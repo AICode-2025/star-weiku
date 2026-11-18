@@ -22,7 +22,15 @@ RUN_USER="www"
 LOG_FILE="/www/wwwlogs/wk-deploy.log"
 LOCK_FILE="/tmp/wk-deploy.lock"
 
-PHP_BIN="${PHP_BIN:-$(command -v php 2>/dev/null || echo /www/server/php/81/bin/php)}"
+# 站点实际跑 PHP 8.2（nginx enable-php-82），fileinfo/gd 也只在 8.2 下齐全；
+# 系统 PATH 里的 php 是 8.1，直接用它跑 composer 会因缺 fileinfo 失败
+if [ -z "${PHP_BIN:-}" ]; then
+    if [ -x /www/server/php/82/bin/php ]; then
+        PHP_BIN=/www/server/php/82/bin/php
+    else
+        PHP_BIN="$(command -v php 2>/dev/null || echo /www/server/php/81/bin/php)"
+    fi
+fi
 COMPOSER_BIN="${COMPOSER_BIN:-$(command -v composer 2>/dev/null || echo /usr/bin/composer)}"
 
 # ===== 日志与并发锁 =====
