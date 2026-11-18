@@ -44,12 +44,24 @@ setup_sparse_checkout() {
 }
 
 apply_sparse_checkout() {
-    # 旧完整 clone 第一次执行时，这一步会把模式外的已跟踪文件从工作区移除；
-    # 未跟踪文件（.env、cert/*.pem）不受 read-tree 影响，且它们位于保留目录 bxb-backend/ 内。
-    if ! git read-tree -mu HEAD >>"$LOG_FILE" 2>&1; then
-        log "sparse-checkout 应用失败，请检查 .git/info/sparse-checkout"
-        exit 1
+    # 宝塔/面板克隆下来的仓库，文件 mtime、权限常与索引记录不一致，
+    # read-tree -m 会认为条目 "not uptodate" 而拒绝删除。先刷新索引 stat。
+    git update-index -q --refresh >/dev/null 2>&1 || true
+
+    if git read-tree -mu HEAD >>"$LOG_FILE" 2>&1; then
+        return 0
     fi
+
+    # 仍有条目归不正：用 reset --hard 重写已跟踪文件（未跟踪的 .env、cert/*.pem 不受影响），
+    # 再按稀疏规则裁一次
+    log "稀疏裁剪首次未完成（工作区 stat 与索引不一致），用 reset --hard 归正后重试"
+    if git reset --hard HEAD >>"$LOG_FILE" 2>&1 && git read-tree -mu HEAD >>"$LOG_FILE" 2>&1; then
+        return 0
+    fi
+
+    # 不阻断部署：残留的只是根目录已跟踪文件，站点只服务 bxb-backend/public
+    log "警告：稀疏裁剪未完成，仓库根目录仍残留 ZWXC-Star、文档等已跟踪文件；残留但无害，站点只服务 bxb-backend/public，不影响本次部署"
+    return 0
 }
 
 exec 9>"$LOCK_FILE"
