@@ -131,7 +131,9 @@ log "更新 $BRANCH: ${OLD_REV:0:8} -> ${NEW_REV:0:8} $(git log -1 --pretty='%s'
 LOCK_AFTER="$(md5sum "$APP_DIR/composer.lock" 2>/dev/null | awk '{print $1}')"
 if [ "$LOCK_BEFORE" != "$LOCK_AFTER" ] || [ ! -d "$APP_DIR/vendor" ]; then
     log "composer install 开始（composer.lock 变化或 vendor 缺失），PHP $("$PHP_BIN" -r 'echo PHP_VERSION;' 2>/dev/null)"
-    if ! (cd "$APP_DIR" && "$PHP_BIN" "$COMPOSER_BIN" install \
+    # 宝塔 php-cli.ini 默认 disable_functions 含 putenv，composer 的 xdebug-handler 会直接致命；
+    # 这里仅对本次 composer 进程放开，不影响站点 FPM
+    if ! (cd "$APP_DIR" && COMPOSER_ALLOW_SUPERUSER=1 "$PHP_BIN" -d disable_functions= "$COMPOSER_BIN" install \
             --no-dev --optimize-autoloader --no-interaction --prefer-dist >>"$LOG_FILE" 2>&1); then
         log "composer install 失败，更新已中止（代码已切到新版本，请尽快处理）"
         chown -R "$RUN_USER:$RUN_USER" "$REPO_DIR"

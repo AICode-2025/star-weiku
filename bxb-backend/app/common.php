@@ -291,7 +291,7 @@ function U($classid){
 	return $url;
 }
 
-function killword($str, $start=0, $length, $charset="utf-8", $suffix=true) {
+function killword($str, $start=0, $length=null, $charset="utf-8", $suffix=true) {
 	if(function_exists("mb_substr"))
 		$slice = mb_substr($str, $start, $length, $charset);
 	elseif(function_exists('iconv_substr')) {
