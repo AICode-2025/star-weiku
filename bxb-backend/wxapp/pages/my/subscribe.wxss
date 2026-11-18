@@ -1,0 +1,50 @@
+page.data-v-2e5faf95 {
+    background-color: #f3f3f3;
+}
+
+.page-subscribe.data-v-2e5faf95 {
+    background-color: #fff;
+    min-height: calc(100vh);
+}
+
+.page-subscribe .top-block-wrap.data-v-2e5faf95 {
+    position: absolute;
+    height: 230px;
+    width: 100%;
+    z-index: 999;
+    background: rgba(0,0,0,.2);
+}
+
+.page-subscribe .top-block.data-v-2e5faf95 {
+    position: relative;
+    height: 230px;
+    width: 100%;
+}
+
+.page-subscribe .top-block .back-btn.data-v-2e5faf95 {
+    position: absolute;
+    left: .5em;
+    top: 50px;
+    width: 30px;
+    z-index: 9999;
+}
+
+.page-subscribe .top-block .userinfo.data-v-2e5faf95 {
+    position: absolute;
+    right: 0;
+    left: 0;
+    bottom: 2em;
+    z-index: 9999;
+}
+
+.page-subscribe .top-block .user-sign.data-v-2e5faf95 {
+    width: 100%;
+    text-align: left;
+    position: absolute;
+    right: 0;
+    left: 0;
+    bottom: 1em;
+    font-size: 12px;
+    color: #fff;
+    z-index: 9999;
+}

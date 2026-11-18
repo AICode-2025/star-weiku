@@ -1,0 +1,13 @@
+<u-popup bind:__l="__l" bind:close="__e" class="data-v-13107a9e" data-event-opts="{{[ [ '^close',[ ['closeHandler'] ] ] ]}}" show="{{show}}" vueId="348b313d-1" vueSlots="{{['default']}}">
+    <view class="u-picker data-v-13107a9e">
+        <u-toolbar bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelColor="{{cancelColor}}" cancelText="{{cancelText}}" class="data-v-13107a9e" confirmColor="{{confirmColor}}" confirmText="{{confirmText}}" data-event-opts="{{[ [ '^cancel',[ ['cancel'] ] ],[ '^confirm',[ ['confirm'] ] ] ]}}" title="{{title}}" vueId="{{'348b313d-2'+','+'348b313d-1'}}" wx:if="{{showToolbar}}"></u-toolbar>
+        <picker-view bindchange="__e" class="u-picker__view data-v-13107a9e" data-event-opts="{{[ [ 'change',[ [ 'changeHandler',['$event'] ] ] ] ]}}" immediateChange="{{immediateChange}}" indicatorStyle="{{'height: '+$root.g1}}" style="{{'height:'+''+$root.g0+';'}}" value="{{innerIndex}}">
+            <picker-view-column class="u-picker__view__column data-v-13107a9e" wx:for="{{$root.l1}}" wx:key="index">
+                <text class="u-picker__view__column__item u-line-1 data-v-13107a9e" style="{{'height:'+item.g3+';'+'line-height:'+item.g4+';'+'font-weight:'+(index1===innerIndex[index]?'bold':'normal')+';'}}" wx:if="{{item.g2}}" wx:for="{{item.l0}}" wx:for-index="index1" wx:for-item="item1" wx:key="index1">{{item1.m0}}</text>
+            </picker-view-column>
+        </picker-view>
+        <view class="u-picker--loading data-v-13107a9e" wx:if="{{loading}}">
+            <u-loading-icon bind:__l="__l" class="data-v-13107a9e" mode="circle" vueId="{{'348b313d-3'+','+'348b313d-1'}}"></u-loading-icon>
+        </view>
+    </view>
+</u-popup>

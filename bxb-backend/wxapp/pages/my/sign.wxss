@@ -1,0 +1,72 @@
+page.data-v-287b22e6 {
+    background-color: #f3f3f3;
+}
+
+.page-sign .top-block.data-v-287b22e6 {
+    height: 260px;
+    width: 100%;
+}
+
+.page-sign .top-block .user-score.data-v-287b22e6 {
+    margin-left: 2em;
+}
+
+.page-sign .top-block .score-record.data-v-287b22e6 {
+    margin-right: 2em;
+}
+
+.page-sign .top-block .score-record__btn.data-v-287b22e6 {
+    width: 120px;
+    height: 40px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 12px;
+}
+
+.page-sign .slot-icon.data-v-287b22e6 {
+    width: 24px;
+    height: 24px;
+}
+
+.page-sign .list-block.data-v-287b22e6 {
+    margin-top: -3em;
+    min-height: 500px;
+    border-radius: 15px 15px 0 0;
+    background: #f3f3f3;
+}
+
+.page-sign .list-block__title.data-v-287b22e6 {
+    height: 60px;
+    width: 90%;
+}
+
+.page-sign .list-block__body.data-v-287b22e6 {
+    width: 90%;
+}
+
+.page-sign .list-block__body .sign-item.data-v-287b22e6 {
+    width: 100%;
+    height: 70px;
+    background: #fff;
+    border-radius: 10px;
+    margin-bottom: .8em;
+}
+
+.sign-btn.data-v-287b22e6 {
+    border-radius: 15px;
+}
+
+.sign-border-btn.data-v-287b22e6,.sign-btn.data-v-287b22e6 {
+    width: 70px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.sign-border-btn.data-v-287b22e6 {
+    border-radius: 15px;
+    border: 1px solid #b5b5b5;
+    color: #b5b5b5;
+}

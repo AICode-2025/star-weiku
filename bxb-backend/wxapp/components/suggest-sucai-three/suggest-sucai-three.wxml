@@ -1,0 +1,34 @@
+<view class="suggest-sucai-three flex-center-column data-v-013cad1d" wx:if="{{sucaiList.length>0}}">
+    <view class="flex-center-start suggest-title data-v-013cad1d">
+        <view class="line data-v-013cad1d" style="{{'background:'+myStyle.c_cat_background_color}}"></view>
+        <view class="data-v-013cad1d" style="margin-left:5px;">精选推荐</view>
+    </view>
+    <view class="sucai-list data-v-013cad1d">
+        <view bindtap="__e" class="left-block data-v-013cad1d" data-event-opts="{{[ [ 'tap',[ [ 'goSucai',['$0'],['sucaiList.__$n0.sucai_id'] ] ] ] ]}}">
+            <view class="sucai-img flex-center data-v-013cad1d">
+                <image class="data-v-013cad1d" mode="aspectFill" src="{{sucaiList[0].sucai_images}}" style="width:100%;height:100%;border-radius:10px 0px 0px 10px;"></image>
+            </view>
+            <view class="sucai-content data-v-013cad1d">
+                <label class="_span data-v-013cad1d" style="padding:.5em;">{{sucaiList[0].sucai_content}}</label>
+            </view>
+        </view>
+        <view class="right-block flex-center-column data-v-013cad1d">
+            <view bindtap="__e" class="right-top data-v-013cad1d" data-event-opts="{{[ [ 'tap',[ [ 'goSucai',['$0'],['sucaiList.__$n1.sucai_id'] ] ] ] ]}}">
+                <view class="sucai-img flex-center data-v-013cad1d">
+                    <image class="data-v-013cad1d" mode="aspectFill" src="{{sucaiList[1].sucai_images}}" style="width:100%;height:100%;border-radius:0px 10px 0px 0px;"></image>
+                </view>
+                <view class="sucai-content data-v-013cad1d">
+                    <label class="_span data-v-013cad1d" style="padding:.5em;">{{sucaiList[1].sucai_content}}</label>
+                </view>
+            </view>
+            <view bindtap="__e" class="right-bottom data-v-013cad1d" data-event-opts="{{[ [ 'tap',[ [ 'goSucai',['$0'],['sucaiList.__$n2.sucai_id'] ] ] ] ]}}">
+                <view class="sucai-img flex-center data-v-013cad1d">
+                    <image class="data-v-013cad1d" mode="aspectFill" src="{{sucaiList[2].sucai_images}}" style="width:100%;height:100%;border-radius:0px 0px 10px 0px;"></image>
+                </view>
+                <view class="sucai-content data-v-013cad1d">
+                    <label class="_span data-v-013cad1d" style="padding:.5em;">{{sucaiList[2].sucai_content}}</label>
+                </view>
+            </view>
+        </view>
+    </view>
+</view>

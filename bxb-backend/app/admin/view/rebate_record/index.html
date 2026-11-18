@@ -1,0 +1,232 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+<el-card shadow="never" style="min-height:650px;">
+<div v-if="search_visible" id="search" class="search">
+	<el-form ref="form" size="small" :model="searchData" inline>
+		<el-form-item label="订单号">
+			<el-input id="order_no" v-model="searchData.order_no"  style="width:150px;" placeholder="请输入订单号"></el-input>
+		</el-form-item>
+		<el-form-item label="分润用户">
+			<el-input id="nickname" v-model="searchData.nickname"  style="width:150px;" placeholder="请输入分润用户"></el-input>
+		</el-form-item>
+		<el-form-item label="被分润用户">
+			<el-input id="rebate_nickname" v-model="searchData.rebate_nickname"  style="width:150px;" placeholder="请输入被分润用户"></el-input>
+		</el-form-item>
+		<el-form-item label="分润类型">
+			<el-select style="width:150px" v-model="searchData.rebate_type" filterable clearable placeholder="请选择">
+				<el-option key="0" label="直推" value="1"></el-option>
+				<el-option key="1" label="间接" value="2"></el-option>
+				<el-option key="2" label="创作者" value="3"></el-option>
+				<el-option key="3" label="创作者VIP分润" value="4"></el-option>
+			</el-select>
+		</el-form-item>
+		<search-tool :search_data.sync="searchData" @refesh_list="index"></search-tool>
+	</el-form>
+</div>
+<div class="btn-group" style="margin-top:10px;margin-bottom:10px;">
+	<div>
+	</div>
+	<div><table-tool :search_visible.sync="search_visible"  @refesh_list="index"></table-tool></div>
+</div>
+<el-table :row-class-name="rowClass" @selection-change="selection"  @row-click="handleRowClick"  row-key="rebate_record_id"  :header-cell-style="{ background: '#eef1f6', color: '#606266' }" @sort-change='sortChange' v-loading="loading"  ref="multipleTable" border class="eltable" :data="list"  style="width: 100%">
+	<el-table-column align="center" type="selection" width="42"></el-table-column>
+	<el-table-column align="center" type = '' property="rebate_record_id"  label="编号"  width="70">
+	</el-table-column>
+	<el-table-column align="center"  property="order_no"  label="订单号" show-overflow-tooltip width="180">
+	</el-table-column>
+	<el-table-column align="center"  property="rebate_item"  label="订单项目" show-overflow-tooltip width="">
+	</el-table-column>
+	<el-table-column align="center"  property="user.nickname"  label="分润用户" show-overflow-tooltip width="150px">
+		<template slot-scope="scope">
+			<div v-if="scope.row.user">
+				{{scope.row.user.nickname}}
+			</div>
+			<div v-else>用户已删除</div>
+		</template>
+	</el-table-column>
+	<el-table-column align="center"  property="user.headimg"  label="分润用户头像" show-overflow-tooltip width="100">
+		<template slot-scope="scope">
+			<div class="demo-image__preview" v-if="scope.row.user">
+				<el-image v-if="scope.row.user.headimg" class="table_list_pic" :src="scope.row.user.headimg"  :preview-src-list="[scope.row.user.headimg]"></el-image>
+			</div>
+			<div v-else>用户已删除</div>
+		</template>
+	</el-table-column>
+	<el-table-column align="center"  property="rebateuser.nickname"  label="被分润用户" show-overflow-tooltip width="150px">
+		<template slot-scope="scope">
+			<div v-if="scope.row.rebateuser">
+				{{scope.row.rebateuser.nickname}}
+			</div>
+			<div v-else>用户已删除</div>
+		</template>
+	</el-table-column>
+	<el-table-column align="center"  property="rebateuser.headimg"  label="被分润用户头像" show-overflow-tooltip width="100">
+		<template slot-scope="scope">
+			<div class="demo-image__preview" v-if="scope.row.rebateuser">
+				<el-image v-if="scope.row.rebateuser.headimg" class="table_list_pic" :src="scope.row.rebateuser.headimg"  :preview-src-list="[scope.row.rebateuser.headimg]"></el-image>
+			</div>
+			<div v-else>用户已删除</div>
+		</template>
+	</el-table-column>
+	<el-table-column align="center"  property="rebate_money"  label="分润金额" show-overflow-tooltip width="80">
+	</el-table-column>
+	<el-table-column align="center"  property="rebate_type"  label="分润类型" show-overflow-tooltip width="120">
+		<template slot-scope="scope">
+			<el-tag type="primary" v-if="scope.row.rebate_type == '1'" size="mini" effect="dark">直推</el-tag>
+			<el-tag type="warning" v-if="scope.row.rebate_type == '2'" size="mini" effect="dark">间接</el-tag>
+			<el-tag type="success" v-if="scope.row.rebate_type == '3'" size="mini" effect="dark">创作者</el-tag>
+			<el-tag type="danger" v-if="scope.row.rebate_type == '4'" size="mini" effect="dark">创作者VIP分润</el-tag>
+		</template>
+	</el-table-column>
+	<el-table-column align="center"  property="rebate_time"  label="分润时间" show-overflow-tooltip width="150">
+		<template slot-scope="scope">
+			{{parseTime(scope.row.rebate_time)}}
+		</template>
+	</el-table-column>
+	<el-table-column :fixed="ismobile()?false:'right'" label="操作" align="center" width="90">
+		<template slot-scope="scope">
+			<div v-if="scope.row.rebate_record_id">
+				<el-button v-if="checkPermission('/admin/RebateRecord/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" @click="del(scope.row)" >删除</el-button>
+			</div>
+		</template>
+	</el-table-column>
+</el-table>
+<Page :total="page_data.total" :page.sync="page_data.page" :limit.sync="page_data.limit" @pagination="index" />
+</el-card>
+
+<!--添加-->
+<Add :show.sync="dialog.addDialogStatus" size="small" @refesh_list="index"></Add>
+<!--修改-->
+<Update :info="updateInfo" :show.sync="dialog.updateDialogStatus" size="small" @refesh_list="index"></Update>
+
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script src="__PUBLIC__/components/admin/rebaterecord/add.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/components/admin/rebaterecord/update.js?v=<?php echo rand(1000,9999)?>"></script>
+<script>
+new Vue({
+	el: '#app',
+	components:{
+	},
+	data: function() {
+		return {
+			dialog: {
+				addDialogStatus : false,
+				updateDialogStatus : false,
+			},
+			searchData:{},
+			button_group:[
+			],
+			loading: false,
+			page_data: {
+				limit: 20,
+				page: 1,
+				total:20,
+			},
+			order:'',
+			sort:'',
+			ids: [],
+			single:true,
+			multiple:true,
+			search_visible:true,
+			list: [],
+			updateInfo:{},
+		}
+	},
+	methods:{
+		index(){
+			let param = {limit:this.page_data.limit,page:this.page_data.page,order:this.order,sort:this.sort}
+			Object.assign(param, this.searchData,this.urlobj)
+			this.loading = true
+			axios.post(base_url + '/RebateRecord/index',param).then(res => {
+				if(res.data.status == 200){
+					this.list = res.data.data.data
+					this.page_data.total = res.data.data.total
+					this.loading = false
+				}else{
+					this.$message.error(res.data.msg);
+				}
+			})
+		},
+		updateExt(row,field){
+			if(row.rebate_record_id){
+				axios.post(base_url + '/RebateRecord/updateExt',{rebate_record_id:row.rebate_record_id,[field]:row[field]}).then(res => {
+					if(res.data.status == 200){
+						this.$message({message: res.data.msg, type: 'success'})
+					}else{
+						this.$message.error(res.data.msg)
+					}
+				})
+			}
+		},
+		add(){
+			this.dialog.addDialogStatus = true
+		},
+		update(row){
+			let id = row.rebate_record_id ? row.rebate_record_id : this.ids.join(',')
+			axios.post(base_url + '/RebateRecord/getUpdateInfo',{rebate_record_id:id}).then(res => {
+				if(res.data.status == 200){
+					this.dialog.updateDialogStatus = true
+					this.updateInfo = res.data.data
+				}else{
+					this.$message.error(res.data.msg)
+				}
+			})
+		},
+		del(row){
+			this.$confirm('确定操作吗?', '提示', {
+				confirmButtonText: '确定',
+				cancelButtonText: '取消',
+				type: 'warning'
+			}).then(() => {
+				let ids = row.rebate_record_id ? row.rebate_record_id : this.ids.join(',')
+				axios.post(base_url + '/RebateRecord/delete',{rebate_record_id:ids}).then(res => {
+					if(res.data.status == 200){
+						this.$message({message: res.data.msg, type: 'success'})
+						this.index()
+					}else{
+						this.$message.error(res.data.msg)
+					}
+				})
+			}).catch(() => {})
+		},
+		selection(selection) {
+			this.ids = selection.map(item => item.rebate_record_id)
+			this.single = selection.length != 1
+			this.multiple = !selection.length
+		},
+		handleRowClick(row, rowIndex,event){
+			if(event.target.className !== 'el-input__inner'){
+				this.$refs.multipleTable.toggleRowSelection(row)
+			}
+		},
+		rowClass ({ row, rowIndex }) {
+			for(let i=0;i<this.ids.length;i++) {
+				if (row.rebate_record_id === this.ids[i]) {
+					return 'rowLight'
+				}
+			}
+		},
+		sortChange(val){
+			if(val.order == 'descending'){
+				this.order= 'desc'
+			}
+			if(val.order == 'ascending'){
+				this.order= 'asc'
+			}
+			this.sort = val.prop
+			this.index()
+		},
+		fn(method){
+			this[method](this.ids)
+		},
+	},
+	mounted(){
+		this.index()
+	},
+})
+</script>
+{/block}

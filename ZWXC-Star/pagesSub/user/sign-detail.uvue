@@ -1,0 +1,38 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="banner"><text class="score">今日积分 {{ todayScore }}</text></view>
+		<view class="btn" @click="sign"><text class="btn-txt">每日签到</text></view>
+		<scroll-view class="list" scroll-y>
+			<view v-if="records.length === 0" class="state"><text class="state-txt">暂无积分记录</text></view>
+			<view class="card" v-for="(r, i) in records" :key="i"><text class="t">{{ r.remark || r.title || '积分变动' }}</text><text class="n">{{ r.score || r.integral || '' }}</text></view>
+		</scroll-view>
+	</view>
+</template>
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+	const todayScore = ref<number>(0)
+	const records = ref<Array<Record<string, unknown>>>([])
+	function load(): void {
+		post<Record<string, unknown>>('ScoreRecord/getTodayScore', { needAuth: true }).then(r => { todayScore.value = Number(r.user_score || r.userScore || 0) }).catch(() => {})
+		post<{ list?: Array<Record<string, unknown>>; data?: Array<Record<string, unknown>> }>('ScoreRecord/findList', { needAuth: true })
+			.then(r => { records.value = r.list || r.data || [] }).catch(() => {})
+	}
+	onShow(() => load())
+	function sign(): void {
+		post('ScoreRecord/sign', { needAuth: true }).then(() => { uni.showToast({ title: '签到成功', icon: 'none' }); load() }).catch(() => {})
+	}
+</script>
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.banner { flex-direction: row; align-items: center; justify-content: center; padding: var(--gap-xl); background-color: var(--color-brand); }
+	.score { font-size: var(--font-lg); color: var(--color-text-main); font-weight: bold; }
+	.btn { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); border-radius: var(--radius-pill); height: 44px; margin: var(--gap-md) var(--gap-lg); }
+	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+	.list { flex: 1; }
+	.card { flex-direction: row; justify-content: space-between; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md); margin: var(--gap-md) 0; }
+	.t { font-size: var(--font-base); color: var(--color-text-main); }
+	.n { font-size: var(--font-base); color: var(--color-error); }
+	.state { flex-direction: row; justify-content: center; padding: 40px; }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

@@ -1,0 +1,33 @@
+<u-popup bind:__l="__l" bind:close="__e" class="data-v-269ff17c" data-event-opts="{{[ [ '^close',[ ['closeHandler'] ] ] ]}}" mode="bottom" round="{{round}}" safeAreaInsetBottom="{{safeAreaInsetBottom}}" show="{{show}}" vueId="0f447b86-1" vueSlots="{{['default']}}">
+    <view class="u-action-sheet data-v-269ff17c">
+        <view class="u-action-sheet__header data-v-269ff17c" wx:if="{{title}}">
+            <text class="u-action-sheet__header__title u-line-1 data-v-269ff17c">{{title}}</text>
+            <view catchtap="__e" class="u-action-sheet__header__icon-wrap data-v-269ff17c" data-event-opts="{{[ [ 'tap',[ [ 'cancel',['$event'] ] ] ] ]}}">
+                <u-icon bind:__l="__l" bold="{{true}}" class="data-v-269ff17c" color="#c8c9cc" name="close" size="17" vueId="{{'0f447b86-2'+','+'0f447b86-1'}}"></u-icon>
+            </view>
+        </view>
+        <text class="u-action-sheet__description data-v-269ff17c" style="{{'margin-top:'+''+(title&&description?0:'18px')+';'}}" wx:if="{{description}}">{{description}}</text>
+        <slot wx:if="{{$slots.default}}"></slot>
+        <block wx:else>
+            <u-line bind:__l="__l" class="data-v-269ff17c" vueId="{{'0f447b86-3'+','+'0f447b86-1'}}" wx:if="{{description}}"></u-line>
+            <view class="u-action-sheet__item-wrap data-v-269ff17c">
+                <block wx:for="{{$root.l0}}" wx:key="index">
+                    <button appParameter="{{appParameter}}" bindcontact="__e" binderror="__e" bindgetphonenumber="__e" bindgetuserinfo="__e" bindlaunchapp="__e" bindopensetting="__e" bindtap="__e" class="u-reset-button data-v-269ff17c" data-event-opts="{{[ [ 'getuserinfo',[ [ 'onGetUserInfo',['$event'] ] ] ],[ 'contact',[ [ 'onContact',['$event'] ] ] ],[ 'getphonenumber',[ [ 'onGetPhoneNumber',['$event'] ] ] ],[ 'error',[ [ 'onError',['$event'] ] ] ],[ 'launchapp',[ [ 'onLaunchApp',['$event'] ] ] ],[ 'opensetting',[ [ 'onOpenSetting',['$event'] ] ] ],[ 'tap',[ [ 'selectHandler',[index] ] ] ] ]}}" hoverClass="{{!item.$orig.disabled&&!item.$orig.loading?'u-action-sheet--hover':''}}" lang="{{lang}}" openType="{{item.$orig.openType}}" sendMessageImg="{{sendMessageImg}}" sendMessagePath="{{sendMessagePath}}" sendMessageTitle="{{sendMessageTitle}}" sessionFrom="{{sessionFrom}}" showMessageCard="{{showMessageCard}}">
+                        <view catchtap="__e" class="u-action-sheet__item-wrap__item data-v-269ff17c" data-event-opts="{{[ [ 'tap',[ [ 'selectHandler',[index] ] ] ] ]}}" hoverClass="{{!item.$orig.disabled&&!item.$orig.loading?'u-action-sheet--hover':''}}" hoverStayTime="{{150}}">
+                            <block wx:if="{{!item.$orig.loading}}">
+                                <text class="u-action-sheet__item-wrap__item__name data-v-269ff17c" style="{{item.s0}}">{{item.$orig.name}}</text>
+                                <text class="u-action-sheet__item-wrap__item__subname data-v-269ff17c" wx:if="{{item.$orig.subname}}">{{item.$orig.subname}}</text>
+                            </block>
+                            <u-loading-icon bind:__l="__l" class="data-v-269ff17c" customClass="van-action-sheet__loading" mode="circle" size="18" vueId="{{'0f447b86-4-'+index+','+'0f447b86-1'}}" wx:else></u-loading-icon>
+                        </view>
+                    </button>
+                    <u-line bind:__l="__l" class="data-v-269ff17c" vueId="{{'0f447b86-5-'+index+','+'0f447b86-1'}}" wx:if="{{index!==actions.length-1}}"></u-line>
+                </block>
+            </view>
+        </block>
+        <u-gap bgColor="#eaeaec" bind:__l="__l" class="data-v-269ff17c" height="6" vueId="{{'0f447b86-6'+','+'0f447b86-1'}}" wx:if="{{cancelText}}"></u-gap>
+        <view class="data-v-269ff17c" hoverClass="u-action-sheet--hover">
+            <text bindtap="__e" catchtouchmove="__e" class="u-action-sheet__cancel-text data-v-269ff17c" data-event-opts="{{[ [ 'touchmove',[ [ '',['$event'] ] ] ],[ 'tap',[ [ 'cancel',['$event'] ] ] ] ]}}" hoverStayTime="{{150}}" wx:if="{{cancelText}}">{{cancelText}}</text>
+        </view>
+    </view>
+</u-popup>

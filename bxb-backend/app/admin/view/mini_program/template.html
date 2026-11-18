@@ -1,0 +1,247 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+    <el-card shadow="never" class="card" style="min-height:650px;">
+        <el-form size="small" ref="form" :model="form" :rules="rules" label-width="200px" >
+            <el-tabs v-model="activeName">
+                <el-tab-pane style="padding-top:10px"  label="模板设置" name="模板设置">
+                    <el-row >
+                        <el-col :span="24">
+                            <el-form-item label="首页模板" prop="index_template">
+                                <el-radio-group v-model="form.index_template">
+                                    <el-radio :label="'1'">朋友圈模式</el-radio>
+                                    <el-radio :label="'2'">单排列表</el-radio>
+                                    <el-radio :label="'3'">双排模式</el-radio>
+                                    <el-radio :label="'4'">瀑布流模式</el-radio>
+                                    <el-radio :label="'5'">纯文档模式</el-radio>
+                                </el-radio-group>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                    <el-row v-if="form.index_template==5">
+                        <el-col :span="24">
+                            <el-form-item label="">
+                                <span class="tip-text">温馨提示：选择<span style="font-weight: 900;color:#333;">[纯文档模式]</span>需<span style="color:red;font-weight: 900;">开启腾讯COS和腾讯文档预览服务</span>，否则将会显示异常。</span>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                    <el-row >
+                        <el-col :span="24">
+                            <el-form-item label="">
+                                <img v-if="form.index_template==1" src="/images/friendtimeline.png" style="height: 500px;"/>
+                                <img v-if="form.index_template==2" src="/images/simple.png" style="height: 500px;"/>
+                                <img v-if="form.index_template==3" src="/images/bigimg.png" style="height: 500px;"/>
+                                <img v-if="form.index_template==4" src="/images/waterfall.png" style="height: 500px;"/>
+                                <img v-if="form.index_template==5" src="/images/doc.png" style="height: 500px;"/>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                    <el-row >
+                        <el-col :span="24">
+                            <el-form-item label="详情页模板" prop="detail_template">
+                                <el-radio-group v-model="form.detail_template">
+                                    <el-radio :label="'1'">通用模式</el-radio>
+                                    <el-radio :label="'2'">文档模式</el-radio>
+                                </el-radio-group>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                    <el-row >
+                        <el-col :span="24">
+                            <el-form-item label="首页精选推荐" prop="is_open_index_suggest">
+                                <el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_open_index_suggest"></el-switch>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                    <el-row v-if="form.is_open_index_suggest==1">
+                        <el-col :span="12">
+                            <el-form-item label="首页精选推荐(三格)" prop="index_suggest_sucai_ids">
+                                <el-input  v-model="form.index_suggest_sucai_ids" autoComplete="off" clearable  placeholder="精选素材ID，英文逗号隔开，最多选择3个"></el-input>
+                            </el-form-item>
+                        </el-col>
+                        <el-col :span="4">
+                            <el-button  @click="showSucaiList = true" size="small" type="primary">选择素材</el-button>
+                        </el-col>
+                    </el-row>
+                    <el-row >
+                        <el-col :span="24">
+                            <el-form-item label="列表显示价格" prop="is_show_price">
+                                <el-radio-group v-model="form.is_show_price">
+                                    <el-radio :label="'0'">隐藏</el-radio>
+                                    <el-radio :label="'1'">显示</el-radio>
+                                </el-radio-group>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                    <el-row >
+                        <el-col :span="24">
+                            <el-form-item label="素材默认封面图" prop="sucai_cover">
+                                <Upload size="small"  upload_type="1" file_ext="jpg,jpeg,png,gif" file_type="image" :image.sync="form.sucai_cover"></Upload>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                    <el-row >
+                        <el-col :span="24">
+                            <el-form-item label="">
+                                <span class="tip-text">图片长宽比例为 3：2</span>
+                            </el-form-item>
+                        </el-col>
+                    </el-row>
+                </el-tab-pane>
+            </el-tabs>
+            <el-form-item>
+                <el-button size="small" type="primary" @click="submit">保存设置</el-button>
+            </el-form-item>
+        </el-form>
+    </el-card>
+    <!--详情-->
+    <Sucailist :show.sync="showSucaiList" :sucaiids.sync="selectIds"></Sucailist>
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script src="__PUBLIC__/components/admin/common/sucaiList.js?v=<?php echo rand(1000,9999)?>"></script>
+<script>
+    new Vue({
+        el: '#app',
+        components:{
+        },
+        watch:{
+            selectIds(val){
+                this.form.index_suggest_sucai_ids = val.join(",")
+            }
+        },
+        data(){
+            return {
+                selectIds:[],
+                showSucaiList:false,
+                form: {
+                    index_template:1,
+                    is_show_price:1,
+                    detail_template:1,
+                    sucai_cover:"",
+                    is_open_index_suggest:0,
+                    index_suggest_sucai_ids:null
+                },
+                show:false,
+                loading:false,
+                activeName:'模板设置',
+                rules: {
+                    first_distri_per:[
+                        {pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '一级比例格式错误'}
+                    ],
+                    second_distri_per:[
+                        {pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '二级比例格式错误'}
+                    ],
+                    platform_distri_rate:[
+                        {pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '平台比例格式错误'}
+                    ],
+                    author_distri_rate:[
+                        {pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '创作者比例格式错误'}
+                    ],
+                    withdraw_rate:[
+                        {pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '手续费比例格式错误'}
+                    ],
+                    withdraw_verify_money:[
+                        {pattern:/(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/, message: '审核金额格式错误'}
+                    ],
+                    min_withdraw_money:[
+                        {pattern:/(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/, message: '最小金额格式错误'}
+                    ],
+                    author_vip_rate:[
+                        {pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '会员比例格式错误'}
+                    ],
+                    sign_score:[
+                        {pattern:/^[0-9]*$/, message: '签到积分格式错误'}
+                    ],
+                    vip_score:[
+                        {pattern:/^[0-9]*$/, message: '开通会员积分格式错误'}
+                    ],
+                    invite_score:[
+                        {pattern:/^[0-9]*$/, message: '邀请新用户积分格式错误'}
+                    ],
+                    sucai_score:[
+                        {pattern:/^[0-9]*$/, message: '解锁素材积分格式错误'}
+                    ],
+                    sucai_score_limit:[
+                        {pattern:/^[0-9]*$/, message: '每日解锁素材积分次数格式错误'}
+                    ],
+                    author_publish_score:[
+                        {pattern:/^[0-9]*$/, message: '创作者创作积分格式错误'}
+                    ],
+                    default_sucai_score:[
+                        {pattern:/^[0-9]*$/, message: '素材默认积分格式错误'}
+                    ],
+                    day_video_limit:[
+                        {pattern:/^[0-9]*$/, message: '每日激励视频次数格式错误'}
+                    ],
+                }
+            }
+        },
+        mounted(){
+            axios.post(base_url + '/MiniProgram/getInfo').then(res => {
+                if(res.data.status == 200){
+                    this.show = true
+                    this.form = JSON.stringify(res.data.data) == '[]' ? {} : res.data.data
+                    this.selectIds = this.form.index_suggest_sucai_ids.split(",");
+                    if(this.selectIds.length>0){
+                        this.selectIds = this.selectIds.map((item)=>{
+                            return parseInt(item);
+                        })
+                    }
+                    this.setDefaultVal('author_write_type')
+                }
+            })
+        },
+        methods: {
+            submit(){
+                this.$refs['form'].validate(valid => {
+
+                    if(valid) {
+                        this.loading = true
+                        axios.post(base_url + '/MiniProgram/index',this.form).then(res => {
+                            if(res.data.status == 200){
+                                this.$message({message: res.data.msg, type: 'success'})
+                            }else{
+                                this.loading = false
+                                this.$message.error(res.data.msg)
+                            }
+                        }).catch(()=>{
+                            this.loading = false
+                        })
+                    }
+                })
+            },
+            setDefaultVal(key){
+                if(this.form[key] == null || this.form[key] == ''){
+                    this.form[key] = []
+                }
+            },
+        }
+    })
+</script>
+<style>
+    .tip-text {
+        color: #aaa;
+        font-size: 12px;
+    }
+    .demo-table-expand {
+        font-size: 0;
+    }
+    .demo-table-expand label {
+        width: 120px;
+        color: #99a9bf;
+        text-align:right!important;
+    }
+    .demo-table-expand .el-form-item {
+        margin-left: 1em;
+        margin-right: 0;
+        margin-bottom: 0;
+        width: 33%;
+    }
+    .tip-text {
+        color: #aaa;
+        font-size: 12px;
+    }
+</style>
+{/block}

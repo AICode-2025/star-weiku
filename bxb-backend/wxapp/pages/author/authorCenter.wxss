@@ -1,0 +1,108 @@
+page.data-v-0ec548d7 {
+    background-color: #f3f3f3;
+}
+
+.page-author .top-block.data-v-0ec548d7 {
+    height: 120px;
+    width: 100%;
+}
+
+.page-author .top-block .avatar.data-v-0ec548d7 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+}
+
+.page-author .top-block .avatar .userinfo.data-v-0ec548d7 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.page-author .top-block .avatar .userinfo .avatar-img.data-v-0ec548d7 {
+    height: 50px;
+    width: 50px;
+    border-radius: 50%;
+}
+
+.page-author .top-block .avatar .userinfo .nickname.data-v-0ec548d7 {
+    margin-left: 1em;
+}
+
+.page-author .top-block .avatar .userinfo .nickname .vip.data-v-0ec548d7 {
+    margin-top: .5em;
+}
+
+.page-author .top-block .avatar .userinfo .nickname .vip__btn-verify.data-v-0ec548d7,.page-author .top-block .avatar .userinfo .nickname .vip__btn.data-v-0ec548d7 {
+    width: 90px;
+    height: 25px;
+    font-weight: 900;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-author .top-block .avatar .userinfo .nickname .vip__btn-verify.data-v-0ec548d7 {
+    margin-left: .5em;
+}
+
+.page-author .author-block.data-v-0ec548d7 {
+    width: 100%;
+}
+
+.page-author .author-block .spread-block.data-v-0ec548d7 {
+    background-color: #fff;
+    margin-top: 5px;
+    width: 90%;
+    border-radius: 10px;
+    border: 1px solid #efefef;
+}
+
+.page-author .author-block .spread-block__title.data-v-0ec548d7 {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #efefef;
+}
+
+.page-author .author-block .spread-block__body.data-v-0ec548d7 {
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid #efefef;
+    width: 100%;
+}
+
+.page-author .author-block .spread-block__share.data-v-0ec548d7 {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.page-author .income-block.data-v-0ec548d7 {
+    width: 100%;
+    margin-top: 1em;
+    margin-bottom: 2em;
+}
+
+.page-author .income-block__title.data-v-0ec548d7 {
+    width: 90%;
+    height: 50px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 10px 10px 0 0;
+}
+
+.page-author .income-block__list.data-v-0ec548d7 {
+    width: 90%;
+    background: #fff;
+    border-radius: 0 0 10px 10px;
+}

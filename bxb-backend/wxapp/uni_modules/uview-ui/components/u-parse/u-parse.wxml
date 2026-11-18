@@ -1,0 +1,4 @@
+<view class="{{[ (selectable?'_select ':'')+'_root' ]}}" id="_root">
+    <slot wx:if="{{!nodes[0]}}"></slot>
+    <node bind:__l="__l" childs="{{nodes}}" opts="{{[lazyLoad,loadingImg,errorImg,showImgMenu]}}" vueId="b824a1f6-1" wx:else></node>
+</view>

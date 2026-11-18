@@ -1,0 +1,101 @@
+<view class="page-author flex-center-column data-v-0ec548d7">
+    <view class="top-block flex-center-column data-v-0ec548d7" style="{{'background:url('+''+myStyle.my_top_backimg+') no-repeat;background-position-x: center;background-position-y: center;background-size: 100% 100%;'}}">
+        <view class="avatar data-v-0ec548d7">
+            <view class="userinfo data-v-0ec548d7">
+                <image class="avatar-img data-v-0ec548d7" src="{{userinfo.headimg}}"></image>
+                <view class="nickname data-v-0ec548d7">
+                    <view class="data-v-0ec548d7">
+                        <label class="_span data-v-0ec548d7">{{userinfo.nickname}}</label>
+                    </view>
+                    <view class="vip flex-center data-v-0ec548d7">
+                        <view class="vip__btn data-v-0ec548d7" style="{{'color:'+myStyle.c_my_vip_level_btn_text+';background:'+myStyle.c_my_vip_level_btn_background}}">
+                            <u-icon bind:__l="__l" class="data-v-0ec548d7" color="{{myStyle.c_my_vip_level_btn_text}}" name="level" size="16" vueId="9eb744ea-1"></u-icon>
+                            <view class="data-v-0ec548d7" style="margin-left:.2em;font-size:12px;">认证创作者</view>
+                        </view>
+                        <view class="vip__btn-verify data-v-0ec548d7" style="{{'color:'+myStyle.c_my_vip_level_btn_background+';background:'+myStyle.c_my_vip_level_btn_text}}" wx:if="{{userinfo.is_author_verify==1}}">
+                            <u-icon bind:__l="__l" class="data-v-0ec548d7" color="{{myStyle.c_my_vip_level_btn_background}}" name="lock-open" size="16" vueId="9eb744ea-2"></u-icon>
+                            <view class="data-v-0ec548d7" style="margin-left:.2em;font-size:12px;">免审核</view>
+                        </view>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view class="author-block flex-center-column data-v-0ec548d7">
+        <view class="spread-block data-v-0ec548d7" wx:if="{{userinfo&&userinfo.is_author==1}}">
+            <view class="spread-block__title data-v-0ec548d7">
+                <view class="flex-center data-v-0ec548d7">
+                    <u-icon bind:__l="__l" class="data-v-0ec548d7" color="#FFC200" customStyle="{{customStyleData}}" name="twitter" size="24" vueId="9eb744ea-3"></u-icon>
+                    <label class="_span data-v-0ec548d7" style="margin-left:.5em;font-size:14px;">数据看板</label>
+                </view>
+                <view class="flex-center data-v-0ec548d7" style="margin-right:.5em;">
+                    <view class="data-v-0ec548d7">
+                        <u-tag bind:__l="__l" bind:click="__e" class="data-v-0ec548d7" data-event-opts="{{[ [ '^click',[ ['gotoWithdraw'] ] ] ]}}" plain="{{true}}" shape="circle" text="去提现" type="warning" vueId="9eb744ea-4"></u-tag>
+                    </view>
+                    <view class="data-v-0ec548d7" style="margin-left:.5em;">
+                        <u-tag bind:__l="__l" bind:click="__e" class="data-v-0ec548d7" data-event-opts="{{[ [ '^click',[ ['e0'] ] ] ]}}" plain="{{true}}" shape="circle" text="收入说明" type="info" vueId="9eb744ea-5"></u-tag>
+                    </view>
+                </view>
+            </view>
+            <view class="spread-block__body data-v-0ec548d7">
+                <view class="flex-center-column data-v-0ec548d7" style="width:45%;border-right:1px solid #e7e7e7;">
+                    <view class="data-v-0ec548d7" style="font-size:14px;color:#d6d6d6;">付费订单</view>
+                    <view class="data-v-0ec548d7">{{''+authorOrderCount+'单'}}</view>
+                </view>
+                <view class="flex-center-column data-v-0ec548d7" style="width:45%;">
+                    <view class="data-v-0ec548d7" style="font-size:14px;color:#d6d6d6;">创作收入</view>
+                    <view class="data-v-0ec548d7">{{'￥'+$root.g0+''}}</view>
+                </view>
+            </view>
+            <view class="spread-block__share data-v-0ec548d7">
+                <view class="flex-center data-v-0ec548d7" style="width:45%;">
+                    <u-button bind:__l="__l" bind:click="__e" class="data-v-0ec548d7" customStyle="{{share_button}}" data-event-opts="{{[ [ '^click',[ [ 'gotoPath',['/pages/author/authorContent'] ] ] ] ]}}" icon="file-text" iconColor="#019541" vueId="9eb744ea-6" vueSlots="{{['default']}}">{{'内容管理('+authorSucaiCount+'条)'}}</u-button>
+                </view>
+                <view class="flex-center data-v-0ec548d7" style="width:45%;">
+                    <u-button bind:__l="__l" bind:click="__e" class="data-v-0ec548d7" customStyle="{{share_button}}" data-event-opts="{{[ [ '^click',[ ['e1'] ] ] ]}}" icon="edit-pen" iconColor="#ff723f" vueId="9eb744ea-7" vueSlots="{{['default']}}">开始创作</u-button>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view class="action-block data-v-0ec548d7">
+        <u-action-sheet actions="{{actionList}}" bind:__l="__l" bind:close="__e" bind:select="__e" class="data-v-0ec548d7" data-event-opts="{{[ [ '^close',[ ['e2'] ] ],[ '^select',[ ['selectWriteType'] ] ] ]}}" show="{{showWriteType}}" title="选择创作类型" vueId="9eb744ea-8"></u-action-sheet>
+    </view>
+    <view class="income-block flex-center-column data-v-0ec548d7">
+        <view class="income-block__title data-v-0ec548d7">
+            <view class="flex-center data-v-0ec548d7">
+                <u-icon bind:__l="__l" class="data-v-0ec548d7" color="#019541" customStyle="{{customStyleData}}" name="rmb-circle" size="24" vueId="9eb744ea-9"></u-icon>
+                <label class="_span data-v-0ec548d7" style="margin-left:.5em;font-size:14px;">创作收入</label>
+            </view>
+            <view class="data-v-0ec548d7" style="margin-right:1em;color:#d0d0d0;font-size:12px;">{{''+'累计：'+total+'笔'+''}}</view>
+        </view>
+        <view class="income-block__list data-v-0ec548d7">
+            <u-cell-group bind:__l="__l" class="data-v-0ec548d7" customStyle="{{$root.a0}}" vueId="9eb744ea-10" vueSlots="{{['default']}}">
+                <u-cell bind:__l="__l" class="data-v-0ec548d7" size="large" vueId="{{'9eb744ea-11-'+index+','+'9eb744ea-10'}}" vueSlots="{{['label','value','title']}}" wx:for="{{$root.l0}}" wx:key="index">
+                    <view class="data-v-0ec548d7" slot="label">
+                        <view class="data-v-0ec548d7" style="font-size:12px;color:#d6d6d6;">{{item.f0}}</view>
+                    </view>
+                    <view class="flex-center-column data-v-0ec548d7" slot="value">
+                        <view class="data-v-0ec548d7" style="color:#ff723f;padding:.2em;font-size:14px;width:100%;text-align:right;">{{'￥'+item.$orig.rebate_money+''}}</view>
+                        <view class="data-v-0ec548d7" style="font-size:12px;color:#d6d6d6;">{{item.g1}}</view>
+                    </view>
+                    <view class="flex-center-start data-v-0ec548d7" slot="title" style="margin-top:.5em;">
+                        <text class="data-v-0ec548d7">{{item.$orig.rebate_type==3?'解锁素材':'开通会员'}}</text>
+                    </view>
+                </u-cell>
+            </u-cell-group>
+            <view class="data-v-0ec548d7" style="height:300px;" wx:if="{{authorIncomeList.length==0}}">
+                <u-empty bind:__l="__l" class="data-v-0ec548d7" icon="{{emptyDataImg}}" text="您暂时没有创作收入哦" vueId="9eb744ea-12"></u-empty>
+            </view>
+            <view class="loadmore data-v-0ec548d7" wx:if="{{authorIncomeList.length!=0}}">
+                <u-loadmore bind:__l="__l" class="data-v-0ec548d7" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{status}}" vueId="9eb744ea-13"></u-loadmore>
+            </view>
+        </view>
+    </view>
+    <u-modal bind:__l="__l" bind:close="__e" class="data-v-0ec548d7" closeOnClickOverlay="{{true}}" data-event-opts="{{[ [ '^close',[ ['e3'] ] ] ]}}" show="{{showIncomeIntro}}" showConfirmButton="{{false}}" showTitle="{{false}}" title="创作者收入说明" vueId="9eb744ea-14" vueSlots="{{['default']}}">
+        <view class="slot-content data-v-0ec548d7" style="width:100%;">
+            <scroll-view class="padding-sm text-sm text-left data-v-0ec548d7" enableBackToTop="{{true}}" scrollWithAnimation="{{true}}" scrollY="{{true}}" style="height:50vh;">
+                <u-parse bind:__l="__l" class="data-v-0ec548d7" content="{{authorIncomeIntro}}" vueId="{{'9eb744ea-15'+','+'9eb744ea-14'}}"></u-parse>
+            </scroll-view>
+        </view>
+    </u-modal>
+</view>

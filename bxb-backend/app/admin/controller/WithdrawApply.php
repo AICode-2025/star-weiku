@@ -1,0 +1,102 @@
+<?php
+
+namespace app\admin\controller;
+
+use app\api\service\WithdrawService;
+use think\facade\Db;
+use think\exception\ValidateException;
+
+/**
+ * 提现申请（后台）
+ *
+ * 审核通过（pay_status=1）不再直接改状态，统一走 WithdrawService 真实打款：
+ *  - 成功才置已发放；
+ *  - 缺凭据/失败/微信处理中一律保持待打款（pay_status=3）并记录原因，可重试。
+ */
+class WithdrawApply extends AdminCrud
+{
+    protected $table = 'withdraw_apply';
+    protected $pk = 'withdraw_apply_id';
+    protected $alias = 't';
+    protected $listFields = 't.*,u.nickname,u.headimg';
+    protected $searchFields = ['pay_status', 'pay_type'];
+    protected $likeFields = ['withdraw_apply_no', 'alipay_account', 'wx_realname', 'ali_realname'];
+    protected $relationLike = ['nickname' => 'u.nickname'];
+    protected $defaultOrder = 't.withdraw_apply_id desc';
+    protected $fieldMap = [
+        'createtime' => 'create_time',
+        'updatetime' => 'update_time',
+    ];
+    protected $exportTitles = [
+        'withdraw_apply_no' => '申请单号',
+        'nickname'          => '用户',
+        'apply_money'       => '申请金额',
+        'fee'               => '手续费',
+        'real_money'        => '到账金额',
+        'pay_type'          => '提现方式',
+        'pay_status'        => '状态',
+        'createtime'        => '申请时间',
+    ];
+
+    /** 编辑保存 */
+    public function update()
+    {
+        return $this->isApproveRequest() ? $this->approveRequest() : parent::update();
+    }
+
+    /** 单字段更新（含重试打款，复用 updateExt 免新增权限节点） */
+    public function updateExt()
+    {
+        return $this->isApproveRequest() ? $this->approveRequest() : parent::updateExt();
+    }
+
+    /** 批量审核 */
+    public function batupdate()
+    {
+        return $this->isApproveRequest() ? $this->approveRequest() : parent::batupdate();
+    }
+
+    /** 是否提交了「审核通过」 */
+    private function isApproveRequest(): bool
+    {
+        $post = $this->request->post();
+
+        return array_key_exists('pay_status', $post) && (int) $post['pay_status'] === WithdrawService::PAY_PAID;
+    }
+
+    /** 审核通过：逐笔真实打款，失败返回明确错误并保持待打款 */
+    private function approveRequest()
+    {
+        $raw = (string) $this->request->param($this->pk, '');
+        $ids = array_values(array_filter(array_map('intval', explode(',', $raw))));
+        if (!$ids) {
+            throw new ValidateException('缺少 ' . $this->pk);
+        }
+
+        $res = (new WithdrawService())->approve($ids);
+
+        $msg = '打款成功 ' . count($res['success']) . ' 笔';
+        if ($res['failed']) {
+            $details = [];
+            foreach ($res['failed'] as $item) {
+                $details[] = '#' . $item['id'] . ' ' . $item['msg'];
+            }
+            $msg .= '，失败 ' . count($res['failed']) . ' 笔：' . implode('；', $details);
+
+            return json([
+                'status' => (int) config('my.errorCode'),
+                'msg'    => $msg,
+                'data'   => $res,
+            ]);
+        }
+
+        return json(['status' => 200, 'msg' => $msg, 'data' => $res]);
+    }
+
+    protected function baseQuery()
+    {
+        return Db::name('withdraw_apply')->alias('t')
+            ->leftJoin('user u', 'u.user_id = t.user_id')
+            ->field($this->listFields);
+    }
+}

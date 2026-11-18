@@ -1,0 +1,48 @@
+@charset "UTF-8";
+
+page.data-v-e1a3ac12 {
+    background-color: #f3f3f3;
+}
+
+.waterfall-list.data-v-e1a3ac12 {
+    margin: .5em;
+}
+
+.demo-warter.data-v-e1a3ac12 {
+    border-radius: 8px;
+    background-color: #fff;
+    position: relative;
+}
+
+.demo-title.data-v-e1a3ac12 {
+    font-family: 微软雅黑;
+    font-weight: 600;
+    font-size: 15px;
+    margin-top: 5px;
+    padding: 0 10px;
+    letter-spacing: 1.3px;
+    color: #303030;
+}
+
+.demo-price.data-v-e1a3ac12 {
+    font-size: 14px;
+    margin-top: 5px;
+    padding: 0 10px;
+}
+
+.vip-sucai-tag.data-v-e1a3ac12 {
+    margin-top: .5em;
+    margin-left: .7em;
+    width: 60px;
+    height: 20px;
+    border-radius: 15px;
+    font-size: 12px;
+}
+
+.demo-shop.data-v-e1a3ac12 {
+    padding: 10px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}

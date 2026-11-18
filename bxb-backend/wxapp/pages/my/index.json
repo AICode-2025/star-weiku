@@ -1,0 +1,25 @@
+{
+    "navigationBarTitleText": "我的",
+    "navigationBarBackgroundColor": "#FFC200",
+    "navigationStyle": "custom",
+    "usingComponents": {
+        "u-icon": "/uni_modules/uview-ui/components/u-icon/u-icon",
+        "u-slider": "/uni_modules/uview-ui/components/u-slider/u-slider",
+        "u-tag": "/uni_modules/uview-ui/components/u-tag/u-tag",
+        "u-button": "/uni_modules/uview-ui/components/u-button/u-button",
+        "u-overlay": "/uni_modules/uview-ui/components/u-overlay/u-overlay",
+        "u--form": "/uni_modules/uview-ui/components/u--form/u--form",
+        "u-tabbar": "/uni_modules/uview-ui/components/u-tabbar/u-tabbar",
+        "u-tabbar-item": "/uni_modules/uview-ui/components/u-tabbar-item/u-tabbar-item",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast",
+        "userlogin": "/components/userlogin/userlogin",
+        "u-modal": "/uni_modules/uview-ui/components/u-modal/u-modal",
+        "u--input": "/uni_modules/uview-ui/components/u--input/u--input",
+        "u-parse": "/uni_modules/uview-ui/components/u-parse/u-parse",
+        "customer-service": "/components/customer-service/customer-service",
+        "l-painter": "/uni_modules/lime-painter/components/l-painter/l-painter",
+        "l-painter-image": "/uni_modules/lime-painter/components/l-painter-image/l-painter-image",
+        "l-painter-view": "/uni_modules/lime-painter/components/l-painter-view/l-painter-view",
+        "l-painter-text": "/uni_modules/lime-painter/components/l-painter-text/l-painter-text"
+    }
+}

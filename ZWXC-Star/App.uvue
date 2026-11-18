@@ -1,0 +1,46 @@
+<script setup lang="ts">
+	import { useUserStore } from './stores/user'
+	import { useConfigStore } from './stores/config'
+	import { pay } from './platform/pay'
+	import { setupRouteGuard } from './common/router'
+
+	let firstBackTime = 0
+
+	onLaunch(() => {
+		// 启动水合：token/userinfo 从本地恢复到 Pinia
+		useUserStore().hydrate()
+		// iOS 禁售开关：由适配层判断
+		useConfigStore().setCanSell(pay.canSellVirtual())
+		// 注册前置路由守卫（uni.onBeforeAppRoute）
+		setupRouteGuard()
+	})
+
+	onAppShow(() => {})
+	onAppHide(() => {})
+
+	// App 端返回键：平台差异收口在 App 根组件（分析文档 §4.4 建议）
+	// #ifdef APP-ANDROID || APP-HARMONY
+	onLastPageBackPress(() => {
+		if (firstBackTime == 0) {
+			uni.showToast({ title: '再按一次退出应用', position: 'bottom', icon: 'none' })
+			firstBackTime = Date.now()
+			setTimeout(() => { firstBackTime = 0 }, 2000)
+		} else if (Date.now() - firstBackTime < 2000) {
+			uni.exit()
+		}
+	})
+	onExit(() => {})
+	// #endif
+</script>
+
+<style>
+	/* 全局引入设计令牌（A=PDF 基准，B=参考源码 app.wxss 语义色） */
+	@import './common/styles/tokens.css';
+
+	.uni-row {
+		flex-direction: row;
+	}
+	.uni-column {
+		flex-direction: column;
+	}
+</style>

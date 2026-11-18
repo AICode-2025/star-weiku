@@ -1,0 +1,21 @@
+{
+    "navigationBarTitleText": "",
+    "enablePullDownRefresh": false,
+    "navigationStyle": "custom",
+    "usingComponents": {
+        "u-icon": "/uni_modules/uview-ui/components/u-icon/u-icon",
+        "u-avatar-group": "/uni_modules/uview-ui/components/u-avatar-group/u-avatar-group",
+        "u-empty": "/uni_modules/uview-ui/components/u-empty/u-empty",
+        "timeline-list": "/components/timeline-list/timeline-list",
+        "simple-list": "/components/simple-list/simple-list",
+        "double-column-list": "/components/double-column-list/double-column-list",
+        "waterfall-list": "/components/waterfall-list/waterfall-list",
+        "doc-list": "/components/doc-list/doc-list",
+        "u-loadmore": "/uni_modules/uview-ui/components/u-loadmore/u-loadmore",
+        "u-popup": "/uni_modules/uview-ui/components/u-popup/u-popup",
+        "u-back-top": "/uni_modules/uview-ui/components/u-back-top/u-back-top",
+        "customer-service": "/components/customer-service/customer-service",
+        "userlogin": "/components/userlogin/userlogin",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast"
+    }
+}

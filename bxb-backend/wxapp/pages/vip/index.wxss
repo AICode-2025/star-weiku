@@ -1,0 +1,180 @@
+page {
+    background-color: #f3f3f3;
+}
+
+.page-vip {
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+    min-height: 100vh;
+}
+
+.page-vip,.page-vip .header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+}
+
+.page-vip .header {
+    width: 100%;
+    height: 422rpx;
+    margin-bottom: 44rpx;
+}
+
+.page-vip .header .headerBg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+.page-vip .header .info {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 180rpx;
+    box-sizing: border-box;
+    padding: 0 60rpx;
+    display: flex;
+    align-items: center;
+}
+
+.page-vip .header .info .right {
+    margin-left: 24rpx;
+}
+
+.page-vip .header .info .right .name .u--text {
+    margin-bottom: 10rpx;
+}
+
+.page-vip .container {
+    flex: 1;
+    padding: 0 32rpx;
+    margin-bottom: 6em;
+}
+
+.page-vip .container .list {
+    margin-bottom: 48rpx;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+}
+
+.page-vip .container .list .vip-item {
+    width: 31%;
+    margin-top: .5em;
+}
+
+.page-vip .container .list .vip-item .select {
+    background: #fff5e9;
+    border: 1px solid #bb7d32;
+    border-radius: 12rpx;
+    padding: 45rpx 21rpx;
+    position: relative;
+}
+
+.page-vip .container .list .vip-item .select .group {
+    margin: 10rpx 0rpx;
+}
+
+.page-vip .container .list .vip-item .item {
+    background-color: #fff;
+    border-radius: 12rpx;
+    padding: 45rpx 21rpx;
+    position: relative;
+}
+
+.page-vip .container .list .vip-item .item .group {
+    margin: 10rpx 0rpx;
+}
+
+.page-vip .container .rule {
+    margin-bottom: 60rpx;
+}
+
+.page-vip .container .rule .title {
+    margin-bottom: 12rpx;
+}
+
+.page-vip .container .rule .item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15rpx;
+}
+
+.page-vip .container .rule .item::before {
+    content: "";
+    width: 12rpx;
+    height: 12rpx;
+    background-color: #000;
+    border-radius: 50%;
+    margin-right: 12rpx;
+}
+
+.page-vip .container .desc {
+    margin-bottom: 66px;
+}
+
+.page-vip .container .desc .title {
+    margin-bottom: 12rpx;
+}
+
+.page-vip .footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
+
+.page-vip .footer .tip {
+    background-color: #efdfcc;
+    padding: 20rpx 30rpx;
+}
+
+.page-vip .footer .pay,.page-vip .footer .tip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.page-vip .footer .pay {
+    background-color: #fff;
+    padding: 46rpx 30rpx;
+}
+
+.page-vip .footer .pay .price {
+    flex: 1;
+}
+
+.page-vip .footer .pay .btn {
+    width: 188rpx;
+}
+
+.page-vip .footer .pay .btn,.page-vip .select-vip-pop .pay-btn {
+    height: 78rpx;
+    background: linear-gradient(262deg,#f9d9b3,#dcb281);
+    box-shadow: 0 3rpx 6rpx rgba(118,11,11,.19);
+    border-radius: 10rpx;
+    color: #8f5d23;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-vip .select-vip-pop .pay-btn {
+    width: 220rpx;
+}
+
+.page-vip .select-vip-pop .no-pay-btn {
+    width: 220rpx;
+    height: 78rpx;
+    background: linear-gradient(262deg,#f9f8f7,#dcdcdc);
+    box-shadow: 0 3rpx 6rpx rgba(118,11,11,.19);
+    border-radius: 10rpx;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

@@ -1,0 +1,22 @@
+<view class="waterfall-list data-v-e1a3ac12">
+    <custom-waterfalls-flow bind:__l="__l" bind:imageClick="__e" class="data-v-e1a3ac12 vue-ref" data-event-opts="{{[ [ '^imageClick',[ ['goSucaiItem'] ] ] ]}}" data-ref="waterfall" imageKey="sucai_images" value="{{newSucaiList}}" vueId="33237f62-1" vueSlots="{{['default']}}">
+        <view class="demo-warter data-v-e1a3ac12" slot="slot{{index}}" wx:for="{{newSucaiList}}" wx:key="index">
+            <view bindtap="__e" class="demo-title data-v-e1a3ac12" data-event-opts="{{[ [ 'tap',[ [ 'goSucai',['$0'],[ [ ['newSucaiList','',index,'sucai_id'] ] ] ] ] ] ]}}">{{''+item.sucai_content+''}}</view>
+            <view bindtap="__e" class="demo-price data-v-e1a3ac12" data-event-opts="{{[ [ 'tap',[ [ 'goSucai',['$0'],[ [ ['newSucaiList','',index,'sucai_id'] ] ] ] ] ] ]}}" style="{{'color:'+item.priceColor}}" wx:if="{{item.is_show_price==1&&!item.vip_id}}">
+                <label class="_span data-v-e1a3ac12">{{item.show_price}}</label>
+                <label class="_span data-v-e1a3ac12" style="color:#afafaf;font-size:12px;text-decoration:line-through;margin-left:1em;" wx:if="{{platform!='ios'&&item.sucai_virtual_price!=null}}">{{item.sucai_virtual_price}}</label>
+            </view>
+            <view class="vip-sucai-tag flex-center data-v-e1a3ac12" style="{{'background:'+item.vipBackcolor+';color:'+item.vipColor}}" wx:if="{{item.vip_id}}">{{''+item.vipTag+''}}</view>
+            <view class="demo-shop data-v-e1a3ac12">
+                <view bindtap="__e" class="flex-center data-v-e1a3ac12" data-event-opts="{{[ [ 'tap',[ [ 'gotoUserpage',['$0'],[ [ ['newSucaiList','',index,'user_id'] ] ] ] ] ] ]}}">
+                    <image class="data-v-e1a3ac12" mode="aspectFill" src="{{item.headimg}}" style="width:20px;height:20px;border-radius:50%;"></image>
+                    <view class="data-v-e1a3ac12" style="font-size:12px;color:#939393;margin-left:.5em;">{{item.nickname}}</view>
+                </view>
+                <view class="flex-center data-v-e1a3ac12">
+                    <u-icon bind:__l="__l" class="data-v-e1a3ac12" color="#3d3d3d" name="eye" vueId="{{'33237f62-2-'+index+','+'33237f62-1'}}"></u-icon>
+                    <label class="_span data-v-e1a3ac12" style="color:#939393;margin-left:2px;">{{item.view_count}}</label>
+                </view>
+            </view>
+        </view>
+    </custom-waterfalls-flow>
+</view>

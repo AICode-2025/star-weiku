@@ -1,0 +1,287 @@
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <!-- import CSS -->
+    <link rel="stylesheet" href="/static/elementui/index.css">
+    <!-- import JavaScript -->
+    <script src="/static/elementui/vue.js"></script>
+    <script src="/static/elementui/index.full.js"></script>
+    <script src="/static/elementui/jquery.min.js"></script>
+    <title>小程序上传</title>
+</head>
+
+<body>
+    <div id="app">
+        <el-container 
+		class="flex-center"
+		v-loading="loading"
+		element-loading-text="代码上传中，请勿进行其他操作"
+		element-loading-spinner="el-icon-loading"
+		element-loading-background="rgba(0, 0, 0, 0.8)">
+          <el-header class="flex-center">
+			  <el-steps :active="active" finish-status="success" simple style="margin-top: 20px;width:100%;">
+			    <el-step title="配置上传密钥" description="配置上传密钥"></el-step>
+			    <el-step title="填写版本信息" description="填写小程序版本信息，上传代码"></el-step>
+			    <el-step title="提交微信审核" description="跳转微信页面提交审核"></el-step>
+			  </el-steps>
+		  </el-header>
+          <el-main class="main-box" :style="'height:'+(windowHeight-100)+'px;'">
+			  <div class="main" v-if="active==0">
+				  <el-row class="flex-center" style="margin-top: 100px;">
+					  <span style="font-weight: 900;font-size:14px;">配置上传密钥</span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 10px;">
+						<span style="font-size:12px;">配置微信小程序上传密钥</span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 20px;">
+				  		<el-form ref="formmini" :model="formmini" size="mini" style="width: 500px;">
+						  <el-form-item>
+						    <el-input type="textarea" rows="15" v-model="formmini.miniuploadkey"></el-input>
+						  </el-form-item>
+						</el-form>
+				  </el-row>
+				  <el-row class="flex-center">
+						<span style="font-size:12px;">请将小程序管理后台的小程序上传密钥中的内容复制到上方的文本框内</span>
+						
+						
+				  </el-row>
+				  <el-row class="flex-center">
+				  		<span style="font-size:12px;">如已配置并无需修改请直接点击下一步，如需修改则点击上传密钥。</span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 20px;">
+				  		<el-button @click="saveKey" class="shenheBtn">上传密钥</el-button>
+						<el-button @click="nextStep" class="shenheBtn">下一步</el-button>
+				  </el-row>
+			  </div>
+			  <div 
+				class="main" 
+				v-if="active==1"
+				>
+				  <el-row class="flex-center" style="margin-top: 100px;">
+					  <span style="font-weight: 900;font-size:14px;">填写版本信息</span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 10px;">
+						<span style="font-size:12px;">填写小程序版本信息，上传代码</span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 10px;font-size:12px;">
+						线上最新版本：<span style="font-size:12px;color:red;">{{current_version}}</span>
+				  </el-row>
+				  
+				  <el-row class="flex-center" style="margin-top: 50px;">
+						<el-form ref="form" :model="form" label-width="80px" size="mini" style="width: 500px;">
+						  <el-form-item label="版本号">
+						  	<el-input v-model="form.version" style="width:100%;"></el-input>
+						  </el-form-item>
+						  <el-form-item label="版本描述">
+						    <el-input type="textarea" v-model="form.description" rows="8"></el-input>
+						  </el-form-item>
+							<el-form-item label="">
+								<el-checkbox-group v-model="form.plugin" @change="selectBox">
+									<el-checkbox label="personalType" name="plugin">个人类型</el-checkbox>
+								</el-checkbox-group>
+							</el-form-item>
+						</el-form>
+				  </el-row>
+				  <el-row class="flex-center">
+						<span style="font-size:12px;color:red;">{{plugin_tips}}</span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 20px;">
+				  		<el-button @click="lastStep" class="shenheBtn">上一步</el-button>
+						<el-button @click="uploadCode" class="shenheBtn">上传代码</el-button>
+				  </el-row>
+			  </div>
+			  <div
+				class="main" 
+				v-if="active==2"
+				>
+				  <el-row class="flex-center" style="margin-top: 150px;">
+					  <i class="el-icon-success" style="color:#1e9fff;font-size: 70px;"></i>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 30px;">
+						<span style="font-weight: 900;font-size:14px;">上传代码成功，请到微信开发者平台小程序后台预览，提交审核应用。</span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 30px;">
+						<span style="font-size:14px;">微信开发平台小程序后台：<a href="https://mp.weixin.qq.com" target="_blank" style="color:#1e9fff ;">https://mp.weixin.qq.com</a></span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 40px;">
+						<el-button @click="gotoShenhe" class="shenheBtn">去提交审核</el-button>
+				  </el-row>
+			  </div>
+		  </el-main>
+        </el-container>
+    </div>
+    <script>
+        const App = {
+            mounted(){
+				this.$nextTick(() => {
+				  window.addEventListener('resize', this.onResize);
+				  window.addEventListener('onscroll', this.onScroll);
+				})
+            },
+			beforeUnmount() {
+			  window.removeEventListener('resize', this.onResize);
+			  window.removeEventListener('onscroll', this.onScroll);
+			},
+            data() {
+                return {
+					getQrcodeText:"获取授权二维码",
+					active:0,
+                    windowHeight: window.innerHeight,
+					qrcode:"/static/elementui/images/scan.png",
+					is_show_qrcode:true,
+					is_login:false,
+					form: {
+						  version: '',
+						  description: '',
+						  plugin: []
+					},
+					formmini:{
+						miniuploadkey:`{$miniuploadkey}`
+					},
+					pluginValues:[],
+					admin_entry:`{$admin_entry}`,
+					current_version:`{$version}`,
+					loading:false,
+					is_finish:false,
+					check_result:{},
+					plugin_tips:"如果您是个人主体小程序，请勾选上方[个人类型]选项，将不会上传[创作者]相关代码。",
+					is_save_key:false
+                };
+            },
+            methods:{
+                onResize() {
+				   this.windowHeight = window.innerHeight
+				},
+				onScroll(){
+
+				},
+				selectBox(val){
+
+					this.pluginValues = val;
+
+				},
+				lastStep(){
+					this.active = 0;
+				},
+				nextStep(){
+					let that = this;
+					if(this.formmini.miniuploadkey==""){
+						this.$message.error("密钥不能为空");
+						return;
+					}else{
+						if(this.is_save_key){
+							this.active = 1;
+						}else{
+							$.post("/"+this.admin_entry+"/MiniUpload/saveKey",{miniuploadkey:this.formmini.miniuploadkey},function(res){
+								if(res.code==200){
+									that.is_save_key = true;
+									that.active = 1;
+								}else{
+									that.$message.error(res.msg);
+								}
+							})
+						}
+						
+					}
+				},
+				saveKey(){
+					let that = this;
+					if(this.formmini.miniuploadkey==""){
+						this.$message.error("密钥不能为空");
+						return;
+					}else{
+						$.post("/"+this.admin_entry+"/MiniUpload/saveKey",{miniuploadkey:this.formmini.miniuploadkey},function(res){
+							if(res.code==200){
+								that.is_save_key = true;
+								that.$message.success(res.msg);
+							}else{
+								that.$message.error(res.msg);
+							}
+						})
+					}
+				},
+				uploadCode(){
+					this.loading = true;
+					let that = this;
+					if(that.form.version==""){
+						that.$message.error("版本号不得为空");
+						return;
+					}else{
+						let json = {
+							version:that.form.version,
+							description:that.form.description,
+							plugin:that.pluginValues
+						}
+						$.post("/"+this.admin_entry+"/MiniUpload/uploadCode",json,function(res){
+						    res = JSON.parse(res);
+						    console.log(res.code);
+							if(res.code!=200){
+								that.loading = false;
+								that.$message.error(res.msg);
+								that.plugin_tips = res.msg;
+							}else{
+								that.loading = false;
+								that.$message.success(res.msg);
+								that.active = 2;
+							}
+							
+						})
+					}
+					
+				},
+				gotoShenhe(){
+					window.open("https://mp.weixin.qq.com");
+				}
+                
+            }
+        };
+        const app = Vue.createApp(App);
+        app.use(ElementPlus);
+        app.mount("#app");
+    </script>
+    <style>
+		body {
+			background-color: #eaeaea;
+		}
+        .flex-center {
+			width: 100%;
+            display:flex;
+			align-items: center;
+			justify-content: center;
+        }
+		.el-main {
+			margin:10px 20px 20px 20px;
+		}
+		.main-box {
+			width: 100%;
+			display:flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.main {
+			width: 100%;
+			height: 100%;
+			background-color: #FFFFFF;
+			border-radius: 5px;
+		}
+		.getQrcodeBtn {
+			border-color: #6A7EDB;
+			padding: 12px 79px;
+			background-color: #6A7EDB;
+			color: #ffffff;
+			border-radius: 2px;
+		}
+		
+		.shenheBtn {
+			border-color: #1e9fff;
+			padding: 12px 79px;
+			background-color: #1e9fff;
+			color: #ffffff;
+			border-radius: 2px;
+		}
+    </style>
+</body>
+
+</html>

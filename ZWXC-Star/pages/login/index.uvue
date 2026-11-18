@@ -1,0 +1,79 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="logo-wrap">
+			<text class="logo-txt">变现宝</text>
+		</view>
+		<view class="form">
+			<!-- 微信小程序：code 一键登录（真实接口 User/qrcodeLogin） -->
+			<button class="btn-wx" v-if="isMpWeixin" @click="onWxLogin">微信一键登录</button>
+			<!-- 其它端：短信登录（smsLogin 后端补充中，开关 canSms 控制） -->
+			<view v-else class="sms-area">
+				<view class="input-wrap"><text class="input-label">手机号</text><input class="input" type="number" v-model="phone" placeholder="请输入手机号" /></view>
+				<view class="input-wrap"><text class="input-label">验证码</text><input class="input" type="number" v-model="code" placeholder="请输入验证码" /></view>
+				<text class="sms-code" @click="onSendCode">获取验证码</text>
+				<button class="btn-wx" @click="onSmsLogin">登录</button>
+				<text v-if="!canSms" class="sms-tip">短信登录接口后端补充中，暂未开放</text>
+			</view>
+			<text class="agree">登录即表示同意《用户协议》与《隐私政策》</text>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { useUserStore } from '../../stores/user'
+	import { auth } from '../../platform'
+	import type { UserInfo } from '../../types/models'
+
+	const userStore = useUserStore()
+	const phone = ref<string>('')
+	const code = ref<string>('')
+	const canSms = ref<boolean>(auth.canSmsLogin())
+	const isMpWeixin = ref<boolean>(auth.isMpWeixin())
+
+	function finish(info: UserInfo | null, token: string): void {
+		if (!token) { uni.showToast({ title: '登录失败：未返回 token', icon: 'none' }); return }
+		userStore.setLogin(token, info)
+		uni.switchTab({ url: '/pages/mine/index' })
+	}
+
+	async function onWxLogin(): Promise<void> {
+		try {
+			const res = await auth.loginByWechat()
+			finish(res.info, res.token)
+		} catch (e) {
+			uni.showToast({ title: (e as Error).message || '登录失败', icon: 'none' })
+		}
+	}
+
+	async function onSmsLogin(): Promise<void> {
+		if (!canSms.value) { uni.showToast({ title: '短信登录暂未开放', icon: 'none' }); return }
+		try {
+			const res = await auth.loginBySms(phone.value, code.value)
+			finish(res.info, res.token)
+		} catch (e) {
+			uni.showToast({ title: (e as Error).message || '登录失败', icon: 'none' })
+		}
+	}
+
+	function onSendCode(): void {
+		auth.sendSmsCode(phone.value)
+			.then(() => uni.showToast({ title: '验证码已发送', icon: 'none' }))
+			.catch((e: Error) => uni.showToast({ title: e.message || '发送失败', icon: 'none' }))
+	}
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.logo-wrap { flex-direction: row; align-items: center; justify-content: center; padding: 80px 0 40px; }
+	.logo-txt { font-size: var(--font-xxl); color: var(--color-brand); font-weight: bold; }
+	.form { flex-direction: column; padding: 0 var(--gap-xl); }
+	.btn-wx { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); color: var(--color-text-main); font-size: var(--font-md); border-radius: var(--radius-pill); height: 44px; margin-top: var(--gap-lg); }
+	.sms-area { flex-direction: column; }
+	.input-wrap { flex-direction: row; align-items: center; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: 0 var(--gap-md); margin-bottom: var(--gap-md); }
+	.input-label { font-size: var(--font-sm); color: var(--color-text-tips); width: 56px; }
+	.input { flex: 1; height: 44px; font-size: var(--font-base); color: var(--color-text-main); }
+	.sms-code { font-size: var(--font-sm); color: var(--color-brand); align-self: flex-end; padding: var(--gap-sm); }
+	.sms-tip { font-size: var(--font-sm); color: var(--color-text-tips); margin-top: var(--gap-md); }
+	.agree { font-size: var(--font-xs); color: var(--color-text-light); margin-top: var(--gap-xl); text-align: center; }
+</style>

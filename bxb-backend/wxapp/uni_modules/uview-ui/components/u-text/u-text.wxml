@@ -1,0 +1,14 @@
+<view bindtap="__e" class="{{['u-text','data-v-6bfb644b']}}" data-event-opts="{{[ [ 'tap',[ [ 'clickHandler',['$event'] ] ] ] ]}}" style="{{'margin:'+margin+';'+'justify-content:'+(align==='left'?'flex-start':align==='center'?'center':'flex-end')+';'}}" wx:if="{{show}}">
+    <text class="{{['data-v-6bfb644b','u-text__price',type&&'u-text__value--'+type]}}" style="{{$root.s0}}" wx:if="{{mode==='price'}}">￥</text>
+    <view class="u-text__prefix-icon data-v-6bfb644b" wx:if="{{prefixIcon}}">
+        <u-icon bind:__l="__l" class="data-v-6bfb644b" customStyle="{{$root.g0}}" name="{{prefixIcon}}" vueId="9fecc246-1"></u-icon>
+    </view>
+    <u-link bind:__l="__l" class="data-v-6bfb644b" href="{{href}}" text="{{value}}" underLine="{{true}}" vueId="9fecc246-2" wx:if="{{mode==='link'}}"></u-link>
+    <block wx:else>
+        <button appParameter="{{appParameter}}" bindcontact="__e" binderror="__e" bindgetphonenumber="__e" bindgetuserinfo="__e" bindlaunchapp="__e" bindopensetting="__e" class="u-reset-button u-text__value data-v-6bfb644b" data-event-opts="{{[ [ 'getuserinfo',[ [ 'onGetUserInfo',['$event'] ] ] ],[ 'contact',[ [ 'onContact',['$event'] ] ] ],[ 'getphonenumber',[ [ 'onGetPhoneNumber',['$event'] ] ] ],[ 'error',[ [ 'onError',['$event'] ] ] ],[ 'launchapp',[ [ 'onLaunchApp',['$event'] ] ] ],[ 'opensetting',[ [ 'onOpenSetting',['$event'] ] ] ] ]}}" data-index="{{index}}" lang="{{lang}}" openType="{{openType}}" sendMessageImg="{{sendMessageImg}}" sendMessagePath="{{sendMessagePath}}" sendMessageTitle="{{sendMessageTitle}}" sessionFrom="{{sessionFrom}}" showMessageCard="{{showMessageCard}}" style="{{$root.s1}}" wx:if="{{openType&&isMp}}">{{''+value+''}}</button>
+        <text class="{{['u-text__value','data-v-6bfb644b',type&&'u-text__value--'+type,lines&&'u-line-'+lines]}}" style="{{$root.s2}}" wx:else>{{value}}</text>
+    </block>
+    <view class="u-text__suffix-icon data-v-6bfb644b" wx:if="{{suffixIcon}}">
+        <u-icon bind:__l="__l" class="data-v-6bfb644b" customStyle="{{$root.g1}}" name="{{suffixIcon}}" vueId="9fecc246-3"></u-icon>
+    </view>
+</view>

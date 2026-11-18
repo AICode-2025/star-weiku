@@ -1,0 +1,589 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+	<el-card shadow="never" style="min-height:650px;">
+		<div v-if="search_visible" id="search" class="search">
+			<el-form ref="form" size="small" :model="searchData" inline>
+				<el-form-item label="内容">
+					<el-input id="sucai_content" v-model="searchData.sucai_content"  style="width:150px;" placeholder="请输入内容"></el-input>
+				</el-form-item>
+				<el-form-item label="类型">
+					<el-select   style="width:100px" v-model="searchData.sucai_type_id" filterable clearable placeholder="请选择">
+						<el-option v-for="(item,i) in sucai_type_id" :key="i" :label="item.key" :value="item.val"></el-option>
+					</el-select>
+				</el-form-item>
+				<el-form-item label="分类">
+					<treeselect style="width:150px" :default-expand-level="2" v-model="searchData.sucai_cat_id" :options="sucai_cat_id" :normalizer="normalizer" :show-count="true" placeholder="请选择分类"/>
+				</el-form-item>
+				<el-form-item label="上架">
+					<el-select style="width:100px" v-model="searchData.sucai_status" filterable clearable placeholder="请选择">
+						<el-option key="0" label="上架" value="1"></el-option>
+						<el-option key="1" label="下架" value="0"></el-option>
+					</el-select>
+				</el-form-item>
+				<el-form-item label="置顶">
+					<el-select style="width:100px" v-model="searchData.is_top" filterable clearable placeholder="请选择">
+						<el-option key="0" label="开启" value="1"></el-option>
+						<el-option key="1" label="关闭" value="0"></el-option>
+					</el-select>
+				</el-form-item>
+				<el-form-item label="用户">
+					<el-input id="nickname" v-model="searchData.nickname"  style="width:150px;" placeholder="请输入所属用户昵称"></el-input>
+				</el-form-item>
+				<el-form-item label="会员专属">
+					<el-select   style="width:150px" v-model="searchData.vip_id" filterable clearable placeholder="请选择">
+						<el-option v-for="(item,i) in vip_id" :key="i" :label="item.key" :value="item.val"></el-option>
+					</el-select>
+				</el-form-item>
+				<el-form-item label="会员额度解锁">
+					<el-select style="width:150px" v-model="searchData.is_vip_unlock_open" filterable clearable placeholder="请选择">
+						<el-option key="0" label="开启" value="1"></el-option>
+						<el-option key="1" label="关闭" value="0"></el-option>
+					</el-select>
+				</el-form-item>
+				<search-tool :search_data.sync="searchData" :is_clear.sync="is_clear" @refesh_list="index"></search-tool>
+			</el-form>
+		</div>
+		<div class="btn-group" style="margin-top:10px;margin-bottom:10px;">
+			<div>
+				<el-button v-for="item in button_group" :key="item.access" v-if="checkPermission(item.access,'{:implode(',',session('admin.access'))}','{:session('admin.role_id')}',[1])" :disabled="$data[item.disabled]" :type="item.color" size="mini" :icon="item.icon" @click="fn(item.clickname)">
+					<span v-if="item.batch" v-text="$data['batchUpdateStatus']?'批量保存':'批量编辑'"></span>
+					<span v-else v-text="item.name"></span>
+				</el-button>
+			</div>
+			<div><table-tool :search_visible.sync="search_visible"  @refesh_list="index"></table-tool></div>
+		</div>
+		<el-table :row-class-name="rowClass" @selection-change="selection"  @row-click="handleRowClick"  row-key="sucai_id"  :header-cell-style="{ background: '#eef1f6', color: '#606266' }" @sort-change='sortChange' v-loading="loading"  ref="multipleTable" border class="eltable" :data="list"  style="width: 100%">
+			<el-table-column type="expand">
+				<template slot-scope="props">
+					<el-form label-position="left" inline class="demo-table-expand">
+						<el-form-item label="会员专属">
+							<div v-if="props.row.vip_id" style="display: flex;align-items: center;justify-content: center;flex-wrap: wrap;" v-html="formatTabStr(props.row.vip_id,vipList)">
+							</div>
+						</el-form-item>
+						<el-form-item label="助力任务人数">
+							<span>{{props.row.invite_num}}</span>
+						</el-form-item>
+						<el-form-item label="素材图片" v-if="props.row.sucai_images && props.row.sucai_images.indexOf('[{') != -1">
+							<div class="demo-image__preview">
+								<el-image style="margin-right:5px" v-for="(item,i) in JSON.parse(props.row.sucai_images)"  class="table_list_pic" :src="item.url" :key="i"  :preview-src-list="[item.url]"></el-image>
+							</div>
+						</el-form-item>
+						<el-form-item label="素材视频" v-if="props.row.sucaitype.sucai_type_id==2">
+							<div v-if="props.row.sucai_video">
+								<el-link style="margin-right:5px; font-size:13px" target="_blank" :href="props.row.sucai_video">下载视频</el-link>
+							</div>
+						</el-form-item>
+						<el-form-item label="音频标题" v-if="props.row.sucaitype.sucai_type_id==3">
+							<div v-if="props.row.audio_title">
+								<span>{{ props.row.audio_title }}</span>
+							</div>
+						</el-form-item>
+						<el-form-item label="素材音频" v-if="props.row.sucaitype.sucai_type_id==3">
+							<div v-if="props.row.sucai_audio">
+								<el-link style="margin-right:5px; font-size:13px" target="_blank" :href="props.row.sucai_audio">下载音频</el-link>
+							</div>
+						</el-form-item>
+						<el-form-item label="文档标题" v-if="props.row.sucaitype.sucai_type_id==4">
+							<div v-if="props.row.sucai_doc_title">
+								<span>{{ props.row.sucai_doc_title }}</span>
+							</div>
+						</el-form-item>
+						<el-form-item label="素材文档" v-if="props.row.sucaitype.sucai_type_id==4">
+							<div v-if="props.row.sucai_doc">
+								<el-link style="margin-right:5px; font-size:13px" target="_blank" :href="props.row.sucai_doc">下载文档</el-link>
+							</div>
+						</el-form-item>
+						<el-form-item label="试看文档页数" v-if="props.row.sucaitype.sucai_type_id==4">
+							<span>{{ props.row.trial_doc_page }}</span>
+						</el-form-item>
+						<el-form-item label="网盘链接" v-if="props.row.sucaitype.sucai_type_id==5">
+							<span>{{ props.row.sucai_pan }}</span>
+						</el-form-item>
+						<el-form-item label="网盘密码" v-if="props.row.sucaitype.sucai_type_id==5">
+							<span>{{ props.row.sucai_pan_code }}</span>
+						</el-form-item>
+						<el-form-item label="划线价格">
+							<span>{{props.row.sucai_virtual_price}}</span>
+						</el-form-item>
+						<el-form-item label="兑换积分">
+							<span>{{props.row.sucai_score}}</span>
+						</el-form-item>
+						<el-form-item label="奖励积分">
+							<span>{{props.row.bonus_score}}</span>
+						</el-form-item>
+						<el-form-item label="音频下载" v-if="props.row.sucaitype.sucai_type_id==3">
+							{{props.row.audio_download==1?'开启':'关闭'}}
+						</el-form-item>
+						<el-form-item label="音频试听时长" v-if="props.row.sucaitype.sucai_type_id==3">
+							<span>{{props.row.audio_free_second}}秒</span>
+						</el-form-item>
+						<el-form-item label="视频下载" v-if="props.row.sucaitype.sucai_type_id==2">
+							{{props.row.video_download==1?'开启':'关闭'}}
+						</el-form-item>
+						<el-form-item label="视频试看时长" v-if="props.row.sucaitype.sucai_type_id==2">
+							<span>{{props.row.video_free_second}}秒</span>
+						</el-form-item>
+						<el-form-item label="关键词">
+							<span>{{props.row.sucai_keyword}}</span>
+						</el-form-item>
+						<el-form-item label="社群" v-if="props.row.socialgroup!=null&&props.row.socialgroup!=undefined">
+							<span>{{props.row.socialgroup.social_group_name}}</span>
+						</el-form-item>
+						<el-form-item label="浏览量">
+							<span>{{props.row.view_count}}</span>
+						</el-form-item>
+						<el-form-item label="分享量">
+							<span>{{props.row.share_count}}</span>
+						</el-form-item>
+						<el-form-item label="下载量">
+							<span>{{props.row.download_count}}</span>
+						</el-form-item>
+						<el-form-item label="创建时间">
+							<span>{{parseTime(props.row.createtime)}}</span>
+						</el-form-item>
+						<el-form-item label="更新时间">
+							<span>{{parseTime(props.row.updatetime)}}</span>
+						</el-form-item>
+					</el-form>
+				</template>
+			</el-table-column>
+			<el-table-column align="center" type="selection" width="50"></el-table-column>
+			<el-table-column align="center" type = '' property="sucai_id"  label="编号"  width="60">
+			</el-table-column>
+			<el-table-column align="left"  property="sucai_content"  label="内容" show-overflow-tooltip>
+			</el-table-column>
+			<el-table-column align="center"  property="sucaitype.sucai_type_name" width="80px" label="素材类型" show-overflow-tooltip>
+			</el-table-column>
+			<el-table-column align="center"  property="sucai_cat_id"  label="素材分类" show-overflow-tooltip width="100px">
+				<template slot-scope="scope">
+					<div v-if="scope.row.sucai_cat_id" style="display: flex;align-items: center;justify-content: center;flex-wrap: wrap;" v-html="formatTabStr(scope.row.sucai_cat_id,catList)">
+
+					</div>
+				</template>
+			</el-table-column>
+			<el-table-column align="center"  property="is_top" width="120px" label="发布用户" show-overflow-tooltip width="">
+				<template slot-scope="scope">
+					{{scope.row.user?scope.row.user.nickname:'已删除'}}
+				</template>
+			</el-table-column>
+			<el-table-column align="center"  property="is_top" width="80px" label="置顶" show-overflow-tooltip width="">
+				<template slot-scope="scope">
+					<el-switch @change="updateExt(scope.row,'is_top')" :active-value="1" :inactive-value="0" v-model="scope.row.is_top"></el-switch>
+				</template>
+			</el-table-column>
+			<el-table-column align="center"  property="sucai_status" width="80px" label="状态" show-overflow-tooltip width="">
+				<template slot-scope="scope">
+					<el-switch @change="updateExt(scope.row,'sucai_status')" :active-value="1" :inactive-value="0" v-model="scope.row.sucai_status"></el-switch>
+				</template>
+			</el-table-column>
+			<el-table-column align="center"  property="sucai_price" width="80px" label="价格" show-overflow-tooltip>
+			</el-table-column>
+			<el-table-column align="center"  property="is_open_video" width="80px" label="激励视频" show-overflow-tooltip>
+				<template slot-scope="scope">
+					<el-switch @change="updateExt(scope.row,'is_open_video')" :active-value="1" :inactive-value="0" v-model="scope.row.is_open_video"></el-switch>
+				</template>
+			</el-table-column>
+			<el-table-column align="center"  property="is_open_invite" width="80px" label="邀请助力" show-overflow-tooltip>
+				<template slot-scope="scope">
+					<el-switch @change="updateExt(scope.row,'is_open_invite')" :active-value="1" :inactive-value="0" v-model="scope.row.is_open_invite"></el-switch>
+				</template>
+			</el-table-column>
+			<el-table-column align="center"  property="is_vip_unlock_open"  label="会员额度解锁" show-overflow-tooltip width="80px">
+				<template slot-scope="scope">
+					<el-switch @change="updateExt(scope.row,'is_vip_unlock_open')" :active-value="1" :inactive-value="0" v-model="scope.row.is_vip_unlock_open"></el-switch>
+				</template>
+			</el-table-column>
+			<el-table-column :fixed="ismobile()?false:'right'" label="操作" align="center" width="370">
+				<template slot-scope="scope">
+					<div v-if="scope.row.sucai_id">
+						<el-button v-if="checkPermission('/admin/Sucai/update.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-edit" type="primary" @click="update(scope.row)" >修改</el-button>
+						<el-button v-if="checkPermission('/admin/Sucai/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" @click="del(scope.row)" >删除</el-button>
+						<el-button size="mini" icon="el-icon-view" type="warning" @click="copyPath(scope.row.sucai_id)" >路径</el-button>
+						<el-button v-if="checkPermission('/admin/Sucai/detail.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-view" type="info" @click="detail(scope.row)" >详情</el-button>
+						<el-button v-if="checkPermission('/admin/Sucai/copySucai.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-document-copy" type="success" @click="copySucai(scope.row)" >复制</el-button>
+					</div>
+				</template>
+			</el-table-column>
+		</el-table>
+		<Page :total="page_data.total" :page.sync="page_data.page" :limit.sync="page_data.limit" @pagination="index" />
+	</el-card>
+
+	<!--添加-->
+	<Add :show.sync="dialog.addDialogStatus" size="small" @refesh_list="index" :is-multiple-doc="isBatchAddDoc"></Add>
+	<!--修改-->
+	<Update :info="updateInfo" :show.sync="dialog.updateDialogStatus" size="small" @refesh_list="index"></Update>
+	<!--详情-->
+	<Detail :info="detailInfo" :show.sync="dialog.detailDialogStatus" size="small" @refesh_list="index"></Detail>
+	<!--导入弹窗-->
+	<import :show.sync="dialog.importDataDialogStatus" import_url='/Sucai/importData' @refesh_list="index"></import>
+	<!--导出弹窗-->
+	<el-dialog title="导出进度条" :visible="dumpshow" :before-close="closedialog" width="500px">
+		<el-progress :percentage="percentage"></el-progress>
+	</el-dialog>
+	<!--批量修改助力任务-->
+	<Batchupdateinvite :info="batchUpdateInviteInfo" :show.sync="dialog.batchUpdateInviteDialogStatus" size="small" @refesh_list="index"></BatchUpdateInvite>
+	<!--批量修改视频任务-->
+	<Batchupdatevideo :info="batchUpdateVideoInfo" :show.sync="dialog.batchUpdateVideoDialogStatus" size="small" @refesh_list="index"></BatchUpdateVideo>
+	<!--复制资源-->
+	<Copysucai :info="copyInfo" :show.sync="dialog.copySucaiDialogStatus" size="small" @refesh_list="index"></CopySucai>
+	<!--一键设置虚拟浏览量-->
+	<Batchviewcount :info="batchViewCountInfo" :show.sync="dialog.batchViewCountDialogStatus" size="small" @refesh_list="index"></BatchViewCount>
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script src="__PUBLIC__/assets/libs/xlsx/xlsx.core.min.js"></script>
+<script src="__PUBLIC__/assets/libs/treeselect/vue-treeselect.umd.min.js"></script>
+<link rel="stylesheet" href="__PUBLIC__/assets/libs/treeselect/vue-treeselect.min.css">
+<script src="__PUBLIC__/assets/libs/vuedragable/Sortable.min.js"></script>
+<script src="__PUBLIC__/assets/libs/vuedragable/vuedraggable.umd.min.js"></script>
+<script src="__PUBLIC__/components/admin/sucai/add.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/components/admin/sucai/update.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/components/admin/sucai/detail.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/components/admin/sucai/batchUpdateInvite.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/components/admin/sucai/batchUpdateVideo.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/components/admin/sucai/copySucai.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/components/admin/sucai/batchViewCount.js?v=<?php echo rand(1000,9999)?>"></script>
+<script>
+	new Vue({
+		el: '#app',
+		components:{
+			'treeselect':VueTreeselect.Treeselect,
+			'draggable':window.vuedraggable,
+		},
+		data: function() {
+			return {
+				dialog: {
+					addDialogStatus : false,
+					updateDialogStatus : false,
+					detailDialogStatus : false,
+					importDataDialogStatus : false,
+					batchUpdateInviteDialogStatus : false,
+					batchUpdateVideoDialogStatus : false,
+					copySucaiDialogStatus : false,
+					batchViewCountDialogStatus : false,
+				},
+				searchData:{},
+				button_group:[
+					{name:'添加',color:'success',access:'/admin/Sucai/add.html',icon:'el-icon-plus',disabled:'',clickname:'add'},
+					{name:'一键上架',color:'primary',access:'/admin/Sucai/sucaiUp.html',icon:'el-icon-edit-outline',disabled:'multiple',clickname:'sucaiUp'},
+					{name:'一键下架',color:'warning',access:'/admin/Sucai/sucaiDown.html',icon:'el-icon-edit-outline',disabled:'multiple',clickname:'sucaiDown'},
+					{name:'批量删除',color:'danger',access:'/admin/Sucai/delete.html',icon:'el-icon-delete',disabled:'multiple',clickname:'del'},
+					{name:'批量导入',color:'warning',access:'/admin/Sucai/importData.html',icon:'el-icon-upload',disabled:'',clickname:'importData'},
+					{name:'批量导出',color:'warning',access:'/admin/Sucai/dumpdata.html',icon:'el-icon-download',disabled:'',clickname:'dumpdata'},
+					{name:'批量添加文档类型素材',color:'warning',access:'/admin/Sucai/batchAddDoc.html',icon:'el-icon-plus',disabled:'',clickname:'batchAddDoc'},
+					{name:'批量修改助力任务',color:'primary',access:'/admin/Sucai/batchUpdateInvite.html',icon:'el-icon-user',disabled:'multiple',clickname:'batchUpdateInvite'},
+					{name:'批量修改视频任务',color:'primary',access:'/admin/Sucai/batchUpdateVideo.html',icon:'fas fa-chalkboard-teacher',disabled:'multiple',clickname:'batchUpdateVideo'},
+					{name:'一键设置虚拟浏览量',color:'primary',access:'/admin/Sucai/batchViewCount.html',icon:'el-icon-view',disabled:'multiple',clickname:'batchViewCount'},
+				],
+				loading: false,
+				page_data: {
+					limit: 20,
+					page: 1,
+					total:20,
+				},
+				order:'',
+				sort:'',
+				ids: [],
+				single:true,
+				multiple:true,
+				search_visible:true,
+				list: [],
+				sucai_type_id: [],
+				sucai_cat_id: [],
+				vip_id: [],
+				updateInfo:{},
+				copyInfo:{},
+				detailInfo:{},
+				is_clear:false,
+				exceldata:[],
+				dumppage:1,
+				ws:{},
+				dumpshow:false,
+				percentage:0,
+				filename:'',
+				isBatchAddDoc:false,
+				batchUpdateInviteInfo:{},
+				batchUpdateVideoInfo:{},
+				batchViewCountInfo:{},
+				catList:[],
+				vipList:[]
+			}
+		},
+		methods:{
+			copyPath(sucai_id){
+				let detail_template = {$detail_template};
+				let detailPath = "templete/detail/detail-simple?sucai_id=";
+				if(detail_template==2){
+					detailPath = "templete/detail/detail-doc?sucai_id=";
+				}
+				const save = function(e) {
+					e.clipboardData.setData('text/plain', detailPath+sucai_id)
+					e.preventDefault() // 阻止默认行为
+				}
+				const once = {
+					once: true
+				}
+				document.addEventListener('copy', save, sucai_id) // 添加一个copy事件,当触发时执行一次,执行完删除
+				document.execCommand('copy') // 执行copy方法
+				this.$message({ message: '复制素材路径成功', type: 'success' })
+			},
+			index(){
+				let param = {limit:this.page_data.limit,page:this.page_data.page,order:this.order,sort:this.sort}
+				Object.assign(param, this.searchData,this.urlobj)
+				this.loading = true
+				axios.post(base_url + '/Sucai/index',param).then(res => {
+					if(res.data.status == 200){
+						this.list = res.data.data.data
+
+						this.catList = res.data.catList.map(item=>{
+							return {"val":item.sucai_cat_id,"key":item.sucai_cat_name};
+						})
+						this.vipList = res.data.vipList.map(item=>{
+							return {"val":item.vip_id,"key":item.vip_name};
+						})
+						this.page_data.total = res.data.data.total
+						this.loading = false
+						if(this.page_data.page == 1){
+							this.sucai_type_id = res.data.sql_field_data.sucai_type_ids
+							this.sucai_cat_id = res.data.sql_field_data.sucai_cat_ids
+							this.vip_id = res.data.sql_field_data.vip_ids
+						}
+					}else{
+						this.$message.error(res.data.msg);
+					}
+				})
+			},
+			updateExt(row,field){
+				if(row.sucai_id){
+					axios.post(base_url + '/Sucai/updateExt',{sucai_id:row.sucai_id,[field]:row[field]}).then(res => {
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}
+			},
+			add(){
+				this.isBatchAddDoc = false
+				this.dialog.addDialogStatus = true
+			},
+			batchAddDoc(){
+				this.isBatchAddDoc = true
+				this.dialog.addDialogStatus = true
+
+			},
+			update(row){
+				let id = row.sucai_id ? row.sucai_id : this.ids.join(',')
+				axios.post(base_url + '/Sucai/getUpdateInfo',{sucai_id:id}).then(res => {
+					if(res.data.status == 200){
+						if(res.data.data.vip_id!=''&&res.data.data.vip_id!=null){
+							res.data.data.vip_id = res.data.data.vip_id.split(",")
+							res.data.data.vip_id = res.data.data.vip_id.map(item=>{
+								return +item;
+							})
+						}
+						this.updateInfo = res.data.data
+						this.dialog.updateDialogStatus = true
+					}else{
+						this.$message.error(res.data.msg)
+					}
+				})
+			},
+			del(row){
+				this.$confirm('确定操作吗?', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					let ids = row.sucai_id ? row.sucai_id : this.ids.join(',')
+					axios.post(base_url + '/Sucai/delete',{sucai_id:ids}).then(res => {
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+							this.index()
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}).catch(() => {})
+			},
+			detail(row){
+				this.dialog.detailDialogStatus = true
+				this.detailInfo = {sucai_id:row.sucai_id ? row.sucai_id : this.ids.join(',')}
+			},
+			sucaiUp(row){
+				this.$confirm('确定操作吗?', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					let ids = row.sucai_id ? row.sucai_id : this.ids.join(',')
+					axios.post(base_url + '/Sucai/sucaiUp',{sucai_id:ids}).then(res => {
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+							this.index()
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}).catch(() => {})
+			},
+			sucaiDown(row){
+				this.$confirm('确定操作吗?', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					let ids = row.sucai_id ? row.sucai_id : this.ids.join(',')
+					axios.post(base_url + '/Sucai/sucaiDown',{sucai_id:ids}).then(res => {
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+							this.index()
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}).catch(() => {})
+			},
+			batchUpdateInvite(row){
+				this.dialog.batchUpdateInviteDialogStatus = true
+				this.batchUpdateInviteInfo = {sucai_id:row.sucai_id ? row.sucai_id : this.ids.join(',')}
+			},
+			batchUpdateVideo(row){
+				this.dialog.batchUpdateVideoDialogStatus = true
+				this.batchUpdateVideoInfo = {sucai_id:row.sucai_id ? row.sucai_id : this.ids.join(',')}
+			},
+			copySucai(row){
+				let id = row.sucai_id ? row.sucai_id : this.ids.join(',')
+				axios.post(base_url + '/Sucai/getUpdateInfo',{sucai_id:id}).then(res => {
+					if(res.data.status == 200){
+						if(res.data.data.vip_id!=''&&res.data.data.vip_id!=null){
+							res.data.data.vip_id = res.data.data.vip_id.split(",")
+							res.data.data.vip_id = res.data.data.vip_id.map(item=>{
+								return +item;
+							})
+						}
+						this.copyInfo = res.data.data
+						this.dialog.copySucaiDialogStatus = true
+					}else{
+						this.$message.error(res.data.msg)
+					}
+				})
+			},
+			batchViewCount(row){
+				this.dialog.batchViewCountDialogStatus = true
+				this.batchViewCountInfo = {sucai_id:row.sucai_id ? row.sucai_id : this.ids.join(',')}
+			},
+			importData(){
+				this.dialog.importDataDialogStatus = true
+			},
+			dumpdata(){
+				this.$confirm('确定操作吗?', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					this.dumpshow = true
+					this.confirmdumpdata()
+				}).catch(() => {})
+			},
+			confirmdumpdata(){
+				let query = {page:this.dumppage,order:this.order,sort:this.sort}
+				Object.assign(query, this.searchData,{sucai_id:this.ids.join(',')},this.urlobj)
+				axios.post(base_url + '/Sucai/dumpdata',query).then(res => {
+					if(res.data.data && res.data.data.length > 0){
+						if(this.dumppage == 1){
+							this.exceldata.push(res.data.header)
+						}
+						res.data.data.forEach((item) => {
+							this.exceldata.push(Object.values(item))
+						})
+						this.percentage = res.data.percentage
+						this.filename = res.data.filename
+						this.ws = XLSX.utils.aoa_to_sheet(this.exceldata)
+						this.dumppage = this.dumppage + 1
+						this.confirmdumpdata()
+					}else{
+						let wb = XLSX.utils.book_new()
+						XLSX.utils.book_append_sheet(wb, this.ws)
+						XLSX.writeFile(wb, this.filename)
+						this.exceldata = []
+						this.dumpshow = false
+						this.dumppage = 1
+						this.percentage = 0
+					}
+				})
+			},
+			closedialog(){
+				this.dumpshow = false
+			},
+			selection(selection) {
+				this.ids = selection.map(item => item.sucai_id)
+				this.single = selection.length != 1
+				this.multiple = !selection.length
+			},
+			handleRowClick(row, rowIndex,event){
+				if(event.target.className !== 'el-input__inner'){
+					this.$refs.multipleTable.toggleRowSelection(row)
+				}
+			},
+			rowClass ({ row, rowIndex }) {
+				for(let i=0;i<this.ids.length;i++) {
+					if (row.sucai_id === this.ids[i]) {
+						return 'rowLight'
+					}
+				}
+			},
+			sortChange(val){
+				if(val.order == 'descending'){
+					this.order= 'desc'
+				}
+				if(val.order == 'ascending'){
+					this.order= 'asc'
+				}
+				this.sort = val.prop
+				this.index()
+			},
+			/** 转换菜单数据结构 */
+			normalizer(node) {
+				if (node.children && !node.children.length) {
+					delete node.children
+				}
+				return {
+					id: node.val,
+					label: node.key,
+					children: node.children
+				}
+			},
+			fn(method){
+				this[method](this.ids)
+			},
+		},
+		mounted(){
+			this.index()
+		},
+	})
+</script>
+<style scoped>
+	.demo-table-expand {
+		font-size: 0;
+	}
+	.demo-table-expand label {
+		width: 120px;
+		color: #99a9bf;
+		text-align:right!important;
+	}
+	.demo-table-expand .el-form-item {
+		margin-left: 1em;
+		margin-right: 0;
+		margin-bottom: 0;
+		width: 33%;
+	}
+	.tip-text {
+		color: #aaa;
+		font-size: 12px;
+	}
+</style>
+{/block}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>数据总览</title>
+    <link rel="stylesheet" href="/static/js/plugins/layui/css/layui.css">
+    <style>
+        body { background: #f5f6fa; padding: 16px; font-family: -apple-system, "Microsoft YaHei", sans-serif; }
+        .stat {
+            display: inline-block; width: 23%; margin: 0 1.5% 14px 0; background: #fff;
+            border-radius: 8px; padding: 22px 12px; box-sizing: border-box;
+            text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.06); vertical-align: top;
+        }
+        .stat .num { font-size: 26px; font-weight: 700; color: #2c62ef; line-height: 1.2; }
+        .stat .label { color: #888; margin-top: 8px; font-size: 13px; }
+        .tip { color: #999; font-size: 12px; margin: 6px 0 14px; }
+    </style>
+</head>
+<body>
+<div class="tip">数据实时统计（刷新本页即可更新）</div>
+<div id="wrap"></div>
+
+<script src="/static/js/plugins/layui/layui.js"></script>
+<script>
+layui.use(['jquery'], function () {
+    var $ = layui.jquery;
+    $.get('/admin/Dashboard/data', function (res) {
+        if (!res || res.status !== 200) { return; }
+        var d = res.data;
+        var items = [
+            ['用户总数', d.user_count],
+            ['今日新增用户', d.today_user],
+            ['素材总数', d.sucai_count],
+            ['今日新增素材', d.sucai_today],
+            ['素材订单数', d.order_count],
+            ['素材收入(元)', d.order_money],
+            ['今日成交', d.order_today],
+            ['会员订单数', d.vip_order_count],
+            ['会员收入(元)', d.vip_order_money],
+            ['专题订单数', d.topic_order_count],
+            ['待审提现', d.withdraw_pending],
+            ['已提现(元)', d.withdraw_total],
+            ['分润总额(元)', d.rebate_total],
+            ['待审入驻申请', d.apply_pending]
+        ];
+        var html = '';
+        items.forEach(function (it) {
+            html += '<div class="stat"><div class="num">' + (it[1] === null ? 0 : it[1]) + '</div><div class="label">' + it[0] + '</div></div>';
+        });
+        $('#wrap').html(html);
+    });
+});
+</script>
+</body>
+</html>

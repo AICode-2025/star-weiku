@@ -1,0 +1,17 @@
+<u-transition bind:__l="__l" class="data-v-41bb1d57" mode="fade" show="{{show}}" vueId="a1aec192-1" vueSlots="{{['default']}}">
+    <view class="u-tag-wrapper data-v-41bb1d57">
+        <view catchtap="__e" class="{{['u-tag','data-v-41bb1d57','u-tag--'+shape,!plain&&'u-tag--'+type,plain&&'u-tag--'+type+'--plain','u-tag--'+size,plain&&plainFill&&'u-tag--'+type+'--plain--fill']}}" data-event-opts="{{[ [ 'tap',[ [ 'clickHandler',['$event'] ] ] ] ]}}" style="{{$root.s0}}">
+            <slot name="icon" wx:if="{{$slots.icon}}"></slot>
+            <block wx:else>
+                <view class="u-tag__icon data-v-41bb1d57" wx:if="{{icon}}">
+                    <image class="data-v-41bb1d57" src="{{icon}}" style="{{$root.s1}}" wx:if="{{$root.g0}}"></image>
+                    <u-icon bind:__l="__l" class="data-v-41bb1d57" color="{{elIconColor}}" name="{{icon}}" size="{{iconSize}}" vueId="{{'a1aec192-2'+','+'a1aec192-1'}}" wx:else></u-icon>
+                </view>
+            </block>
+            <text class="{{['u-tag__text','data-v-41bb1d57','u-tag__text--'+type,plain&&'u-tag__text--'+type+'--plain','u-tag__text--'+size]}}" style="{{$root.s2}}">{{text}}</text>
+        </view>
+        <view catchtap="__e" class="{{['u-tag__close','data-v-41bb1d57','u-tag__close--'+size]}}" data-event-opts="{{[ [ 'tap',[ [ 'closeHandler',['$event'] ] ] ] ]}}" style="{{'background-color:'+closeColor+';'}}" wx:if="{{closable}}">
+            <u-icon bind:__l="__l" class="data-v-41bb1d57" color="#ffffff" name="close" size="{{closeSize}}" vueId="{{'a1aec192-3'+','+'a1aec192-1'}}"></u-icon>
+        </view>
+    </view>
+</u-transition>

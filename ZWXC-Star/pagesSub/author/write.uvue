@@ -1,0 +1,27 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="row"><text class="label">标题</text><input class="input" v-model="form.title" placeholder="请输入标题" /></view>
+		<view class="row"><text class="label">内容</text><textarea class="textarea" v-model="form.content" placeholder="请输入内容" /></view>
+		<view class="btn" @click="publish"><text class="btn-txt">发布</text></view>
+	</view>
+</template>
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+	const form = ref({ title: '', content: '' })
+	function publish(): void {
+		if (!form.value.title) { uni.showToast({ title: '请输入标题', icon: 'none' }); return }
+		post('Sucai/publishSucai', { data: form.value as unknown as Record<string, unknown>, needAuth: true })
+			.then(() => { uni.showToast({ title: '发布成功', icon: 'none' }); uni.navigateBack() })
+			.catch(() => {})
+	}
+</script>
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.row { flex-direction: row; align-items: flex-start; background-color: var(--color-bg-card); padding: var(--gap-md); margin-bottom: var(--gap-sm); }
+	.label { font-size: var(--font-base); color: var(--color-text-main); width: 56px; }
+	.input { flex: 1; height: 40px; font-size: var(--font-base); color: var(--color-text-main); }
+	.textarea { flex: 1; height: 120px; font-size: var(--font-base); color: var(--color-text-main); }
+	.btn { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); border-radius: var(--radius-pill); height: 44px; margin: var(--gap-xl) var(--gap-lg); }
+	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+</style>

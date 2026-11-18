@@ -1,0 +1,76 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="head">
+			<text class="total-label">累计推广收入(元)</text>
+			<text class="total">{{ totalMoney }}</text>
+			<view class="head-acts">
+				<text class="h-act" @click="goWithdraw">提现</text>
+				<text class="h-act" @click="goPoster">推广海报</text>
+			</view>
+		</view>
+		<view class="tabs">
+			<text class="tab" :class="tab === 0 ? 'tab-on' : ''" @click="tab = 0">推广记录</text>
+			<text class="tab" :class="tab === 1 ? 'tab-on' : ''" @click="tab = 1">推广收益</text>
+			<text class="tab" :class="tab === 2 ? 'tab-on' : ''" @click="tab = 2">提现记录</text>
+		</view>
+		<scroll-view class="list" scroll-y>
+			<view v-if="tab === 0">
+				<view v-if="users.length === 0" class="state"><text class="state-txt">暂无推广记录</text></view>
+				<view class="card" v-for="(it, i) in users" :key="i"><text class="t">{{ it.nickname || '下级用户' }}</text><text class="m">{{ it.create_time || '' }}</text></view>
+			</view>
+			<view v-if="tab === 1">
+				<view v-if="rebates.length === 0" class="state"><text class="state-txt">暂无收益记录</text></view>
+				<view class="card" v-for="(it, i) in rebates" :key="i"><text class="t">{{ it.remark || '推广收益' }}</text><text class="m">+{{ it.money || 0 }}</text></view>
+			</view>
+			<view v-if="tab === 2">
+				<text class="link" @click="goWithdrawRecord">查看提现记录 ›</text>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+
+	const tab = ref<number>(0)
+	const totalMoney = ref<string>('0.00')
+	const users = ref<Array<Record<string, unknown>>>([])
+	const rebates = ref<Array<Record<string, unknown>>>([])
+
+	onShow(() => {
+		post<Record<string, unknown>>('RebateRecord/findRebateRecordList', { needAuth: true }).then(r => {
+			totalMoney.value = String(r.total_money || r.totalMoney || '0.00')
+			rebates.value = (r.data || []) as Array<Record<string, unknown>>
+		}).catch(() => {})
+		post<Record<string, unknown>>('User/findSpreadUserList', { needAuth: true }).then(r => {
+			users.value = (r.data || []) as Array<Record<string, unknown>>
+		}).catch(() => {})
+	})
+	function goWithdraw(): void { uni.navigateTo({ url: '/pagesSub/user/withdraw' }) }
+	function goWithdrawRecord(): void { uni.navigateTo({ url: '/pagesSub/user/withdraw-record' }) }
+	function goPoster(): void {
+		post<Record<string, unknown>>('MiniProgram/getMiniQrcode', { data: { scene: 'spread' } }).then(() => {
+			uni.showToast({ title: '海报生成中', icon: 'none' })
+		}).catch(() => {})
+	}
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.head { flex-direction: column; align-items: center; padding: var(--gap-xl); background-color: var(--color-brand); }
+	.total-label { font-size: var(--font-sm); color: var(--color-text-content); }
+	.total { font-size: 32px; color: var(--color-text-main); font-weight: bold; margin-top: var(--gap-xs); }
+	.head-acts { flex-direction: row; margin-top: var(--gap-md); }
+	.h-act { font-size: var(--font-sm); color: var(--color-text-main); background-color: rgba(0,0,0,0.12); border-radius: var(--radius-pill); padding: 6px 16px; margin: 0 var(--gap-sm); }
+	.tabs { flex-direction: row; background-color: var(--color-bg-card); padding: var(--gap-md); }
+	.tab { flex: 1; font-size: var(--font-base); color: var(--color-text-content); text-align: center; }
+	.tab-on { color: var(--color-brand); font-weight: bold; }
+	.list { flex: 1; }
+	.card { flex-direction: row; justify-content: space-between; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md); margin: var(--gap-md); }
+	.t { font-size: var(--font-base); color: var(--color-text-main); }
+	.m { font-size: var(--font-sm); color: var(--color-error); }
+	.link { font-size: var(--font-sm); color: var(--color-brand); }
+	.state { flex-direction: row; justify-content: center; padding: 40px; }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

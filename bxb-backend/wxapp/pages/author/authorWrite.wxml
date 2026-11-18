@@ -1,0 +1,139 @@
+<view class="page-write flex-center-column data-v-2f17a71d">
+    <view class="sucai-title flex-center data-v-2f17a71d">{{''+writeTitle+''}}</view>
+    <view class="sucai-content data-v-2f17a71d">
+        <u--textarea bind:__l="__l" bind:input="__e" border="none" class="data-v-2f17a71d" count="{{true}}" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '$0','sucaiContent','$event',[] ],['form'] ] ] ] ]}}" height="170" maxlength="130" placeholder="*说明:文字内容为必填内容，不可留空，可创作文案、剧本、或者资源类说明简介等内容~" value="{{form.sucaiContent}}" vueId="3d0f8f5d-1"></u--textarea>
+    </view>
+    <view class="sucai-cat flex-center data-v-2f17a71d">
+        <view class="data-v-2f17a71d" style="width:20%;text-align:center;font-size:16px;">分类</view>
+        <view class="data-v-2f17a71d" style="width:45%;">
+            <u--input bind:__l="__l" bind:input="__e" border="bottom" class="data-v-2f17a71d" clearable="{{true}}" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '','selectedSucaiCatName','$event',[] ] ] ] ] ]}}" disabled="{{true}}" placeholder="请选择素材分类" value="{{selectedSucaiCatName}}" vueId="3d0f8f5d-2"></u--input>
+        </view>
+        <view bindtap="__e" class="flex-center data-v-2f17a71d" data-event-opts="{{[ [ 'tap',[ [ 'e0',['$event'] ] ] ] ]}}" style="width:30%;">
+            <view class="select-btn flex-center data-v-2f17a71d">选 择</view>
+        </view>
+    </view>
+    <view class="sucai-images data-v-2f17a71d">
+        <view class="sucai-images__title data-v-2f17a71d">
+            <label class="_span data-v-2f17a71d">图片上传</label>
+            <label class="_span data-v-2f17a71d" style="margin:0em .2em;">{{sucaiImages.length+'/9'}}</label>
+            <label class="_span data-v-2f17a71d" style="color:#d0d0d0;margin-left:.2em;">(非必填)</label>
+        </view>
+        <view class="sucai-images__upload data-v-2f17a71d">
+            <u-upload accept="image" bind:__l="__l" bind:afterRead="__e" bind:delete="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ '^afterRead',[ ['afterRead'] ] ],[ '^delete',[ ['deletePic'] ] ] ]}}" deletable="{{true}}" fileList="{{sucaiImages}}" height="100" maxCount="{{9}}" multiple="{{true}}" previewFullImage="{{true}}" vueId="3d0f8f5d-3" width="100"></u-upload>
+        </view>
+    </view>
+    <view class="sucai-images data-v-2f17a71d" wx:if="{{form.sucaiTypeId==2}}">
+        <view class="sucai-images__title data-v-2f17a71d">
+            <label class="_span data-v-2f17a71d">视频上传</label>
+        </view>
+        <view class="sucai-images__upload data-v-2f17a71d">
+            <u-upload accept="video" bind:__l="__l" bind:afterRead="__e" bind:delete="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ '^afterRead',[ ['afterReadVideo'] ] ],[ '^delete',[ ['deleteVideo'] ] ] ]}}" deletable="{{true}}" fileList="{{sucaiVideo}}" maxCount="{{1}}" name="sucaiVideo" uploadIcon="play-circle" uploadText="请上传视频" vueId="3d0f8f5d-4"></u-upload>
+            <video class="data-v-2f17a71d" controls="{{true}}" enableProgressGesture="{{true}}" hidden="{{!(form.sucaiVideo!=null)}}" id="mainVideo" showCenterPlayBtn="{{true}}" showMuteBtn="{{true}}" src="{{form.sucaiVideo}}" style="width:100%;"></video>
+        </view>
+    </view>
+    <view class="sucai-price flex-center data-v-2f17a71d" wx:if="{{form.sucaiTypeId==2}}">
+        <view class="data-v-2f17a71d" style="width:30%;font-size:16px;">允许下载</view>
+        <view class="data-v-2f17a71d" style="width:50%;">
+            <u-switch activeValue="1" bind:__l="__l" bind:change="__e" bind:input="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ '^change',[ ['videoDownloadChange'] ] ],[ '^input',[ [ '__set_model',[ '$0','video_download','$event',[] ],['form'] ] ] ] ]}}" inactiveValue="0" value="{{form.video_download}}" vueId="3d0f8f5d-5"></u-switch>
+        </view>
+        <view class="data-v-2f17a71d" style="width:10%;"></view>
+    </view>
+    <view class="sucai-price flex-center data-v-2f17a71d" wx:if="{{form.sucaiTypeId==2}}">
+        <view class="data-v-2f17a71d" style="width:30%;font-size:16px;">试看时长(秒)</view>
+        <view class="data-v-2f17a71d" style="width:50%;">
+            <u--input bind:__l="__l" bind:input="__e" border="bottom" class="data-v-2f17a71d" clearable="{{true}}" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '$0','video_free_second','$event',[] ],['form'] ] ] ] ]}}" placeholder="请输入试看秒数,0为禁止试看" value="{{form.video_free_second}}" vueId="3d0f8f5d-6"></u--input>
+        </view>
+        <view class="data-v-2f17a71d" style="width:10%;"></view>
+    </view>
+    <view class="sucai-images data-v-2f17a71d" wx:if="{{form.sucaiTypeId==3}}">
+        <view class="sucai-images__title data-v-2f17a71d">
+            <label class="_span data-v-2f17a71d">音频上传</label>
+        </view>
+        <view class="sucai-images__upload data-v-2f17a71d">
+            <u-upload accept="all" bind:__l="__l" bind:afterRead="__e" bind:delete="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ '^afterRead',[ ['afterReadAudio'] ] ],[ '^delete',[ ['deleteAudio'] ] ] ]}}" deletable="{{true}}" fileList="{{sucaiAudio}}" maxCount="{{1}}" name="sucaiAudio" uploadIcon="kefu-ermai" uploadText="请上传音频" vueId="3d0f8f5d-7"></u-upload>
+        </view>
+        <view class="flex-center data-v-2f17a71d" style="margin:1em;">
+            <audio author="{{userinfo.nickname}}" class="data-v-2f17a71d" controls="{{true}}" hidden="{{!(form.sucaiAudio!=null)}}" name="音频" poster="{{audioIcon}}" src="{{form.sucaiAudio}}"></audio>
+        </view>
+    </view>
+    <view class="sucai-price flex-center data-v-2f17a71d" wx:if="{{form.sucaiTypeId==3}}">
+        <view class="data-v-2f17a71d" style="width:30%;font-size:16px;">允许下载</view>
+        <view class="data-v-2f17a71d" style="width:50%;">
+            <u-switch activeValue="1" bind:__l="__l" bind:change="__e" bind:input="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ '^change',[ ['audioDownloadChange'] ] ],[ '^input',[ [ '__set_model',[ '$0','audio_download','$event',[] ],['form'] ] ] ] ]}}" inactiveValue="0" value="{{form.audio_download}}" vueId="3d0f8f5d-8"></u-switch>
+        </view>
+        <view class="data-v-2f17a71d" style="width:10%;"></view>
+    </view>
+    <view class="sucai-price flex-center data-v-2f17a71d" wx:if="{{form.sucaiTypeId==3}}">
+        <view class="data-v-2f17a71d" style="width:30%;font-size:16px;">试听时长(秒)</view>
+        <view class="data-v-2f17a71d" style="width:50%;">
+            <u--input bind:__l="__l" bind:input="__e" border="bottom" class="data-v-2f17a71d" clearable="{{true}}" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '$0','audio_free_second','$event',[] ],['form'] ] ] ] ]}}" placeholder="请输入试听秒数,0为禁止试听" value="{{form.audio_free_second}}" vueId="3d0f8f5d-9"></u--input>
+        </view>
+        <view class="data-v-2f17a71d" style="width:10%;"></view>
+    </view>
+    <view class="sucai-images data-v-2f17a71d" wx:if="{{form.sucaiTypeId==4}}">
+        <view class="sucai-images__title data-v-2f17a71d">
+            <label class="_span data-v-2f17a71d">文档上传</label>
+        </view>
+        <view class="flex-center data-v-2f17a71d">
+            <view class="data-v-2f17a71d" style="width:30%;text-align:center;font-size:14px;">文档名称</view>
+            <view class="data-v-2f17a71d" style="width:60%;">
+                <u--input bind:__l="__l" bind:input="__e" border="bottom" class="data-v-2f17a71d" clearable="{{true}}" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '$0','sucaiDocTitle','$event',[] ],['form'] ] ] ] ]}}" placeholder="请输入文档名称" value="{{form.sucaiDocTitle}}" vueId="3d0f8f5d-10"></u--input>
+            </view>
+            <view class="data-v-2f17a71d" style="width:10%;"></view>
+        </view>
+        <view class="sucai-images__upload data-v-2f17a71d">
+            <u-upload accept="all" bind:__l="__l" bind:afterRead="__e" bind:delete="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ '^afterRead',[ ['afterReadDoc'] ] ],[ '^delete',[ ['deleteDoc'] ] ] ]}}" deletable="{{true}}" fileList="{{sucaiDoc}}" maxCount="{{1}}" name="sucaiDoc" uploadIcon="file-text" uploadText="正式文档" vueId="3d0f8f5d-11"></u-upload>
+        </view>
+        <view class="sucai-images__upload data-v-2f17a71d">
+            <u-upload accept="all" bind:__l="__l" bind:afterRead="__e" bind:delete="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ '^afterRead',[ ['afterReadTrialDoc'] ] ],[ '^delete',[ ['deleteTrialDoc'] ] ] ]}}" deletable="{{true}}" fileList="{{trialDoc}}" maxCount="{{1}}" name="trialDoc" uploadIcon="file-text" uploadText="试看文档" vueId="3d0f8f5d-12"></u-upload>
+        </view>
+    </view>
+    <view class="sucai-pan flex-center data-v-2f17a71d" wx:if="{{form.sucaiTypeId==5}}">
+        <view class="data-v-2f17a71d" style="width:20%;text-align:center;font-size:16px;">网盘链接</view>
+        <view class="data-v-2f17a71d" style="width:60%;">
+            <u--input bind:__l="__l" bind:input="__e" border="bottom" class="data-v-2f17a71d" clearable="{{true}}" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '$0','sucaiPan','$event',[] ],['form'] ] ] ] ]}}" placeholder="请输入网盘链接" value="{{form.sucaiPan}}" vueId="3d0f8f5d-13"></u--input>
+        </view>
+        <view class="data-v-2f17a71d" style="width:10%;"></view>
+    </view>
+    <view class="sucai-pan flex-center data-v-2f17a71d" wx:if="{{form.sucaiTypeId==5}}">
+        <view class="data-v-2f17a71d" style="width:20%;text-align:center;font-size:16px;">提取码</view>
+        <view class="data-v-2f17a71d" style="width:60%;">
+            <u--input bind:__l="__l" bind:input="__e" border="bottom" class="data-v-2f17a71d" clearable="{{true}}" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '$0','sucaiPanCode','$event',[] ],['form'] ] ] ] ]}}" placeholder="请输入网盘提取码" value="{{form.sucaiPanCode}}" vueId="3d0f8f5d-14"></u--input>
+        </view>
+        <view class="data-v-2f17a71d" style="width:10%;"></view>
+    </view>
+    <view class="sucai-price flex-center data-v-2f17a71d">
+        <view class="data-v-2f17a71d" style="width:20%;text-align:center;font-size:16px;">价格</view>
+        <view class="data-v-2f17a71d" style="width:60%;">
+            <u--input bind:__l="__l" bind:input="__e" border="bottom" class="data-v-2f17a71d" clearable="{{true}}" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '$0','sucaiPrice','$event',[] ],['form'] ] ] ] ]}}" placeholder="请输入素材价格" value="{{form.sucaiPrice}}" vueId="3d0f8f5d-15"></u--input>
+        </view>
+        <view class="data-v-2f17a71d" style="width:10%;"></view>
+    </view>
+    <view bindtap="__e" class="bottom-block flex-center-column data-v-2f17a71d" data-event-opts="{{[ [ 'tap',[ [ 'e1',['$event'] ] ] ] ]}}">
+        <view class="bottom-btn flex-center data-v-2f17a71d">
+            <view class="data-v-2f17a71d">立 即 发 布</view>
+        </view>
+    </view>
+    <view class="author-protocol flex-center data-v-2f17a71d">
+        <view class="data-v-2f17a71d">
+            <u-checkbox-group bind:__l="__l" bind:change="__e" bind:input="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ '^change',[ ['checkboxChange'] ] ],[ '^input',[ [ '__set_model',[ '','authorProtocol','$event',[] ] ] ] ] ]}}" value="{{authorProtocol}}" vueId="3d0f8f5d-16" vueSlots="{{['default']}}">
+                <u-checkbox bind:__l="__l" class="data-v-2f17a71d" name="authorProtocol" shape="circle" vueId="{{'3d0f8f5d-17'+','+'3d0f8f5d-16'}}"></u-checkbox>
+            </u-checkbox-group>
+        </view>
+        <view bindtap="__e" class="data-v-2f17a71d" data-event-opts="{{[ [ 'tap',[ [ 'openProtocol',['$event'] ] ] ] ]}}" style="font-size:14px;color:#515151;">《创作者协议》（打勾代表同意协议内容）</view>
+    </view>
+    <u-modal bind:__l="__l" bind:close="__e" class="data-v-2f17a71d" closeOnClickOverlay="{{true}}" data-event-opts="{{[ [ '^close',[ ['e2'] ] ] ]}}" show="{{showAuthorProtocol}}" showConfirmButton="{{false}}" showTitle="{{false}}" title="创作者协议" vueId="3d0f8f5d-18" vueSlots="{{['default']}}">
+        <view class="slot-content data-v-2f17a71d" style="width:100%;">
+            <scroll-view class="padding-sm text-sm text-left data-v-2f17a71d" enableBackToTop="{{true}}" scrollWithAnimation="{{true}}" scrollY="{{true}}" style="height:50vh;">
+                <u-parse bind:__l="__l" class="data-v-2f17a71d" content="{{authorProtocolContent}}" vueId="{{'3d0f8f5d-19'+','+'3d0f8f5d-18'}}"></u-parse>
+            </scroll-view>
+        </view>
+    </u-modal>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="否" class="data-v-2f17a71d" confirmText="是" content="是否删除图片？" data-event-opts="{{[ [ '^cancel',[ ['e3'] ] ],[ '^confirm',[ ['deletePicHandle'] ] ] ]}}" show="{{showDeleteImages}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="提示" vueId="3d0f8f5d-20"></u-modal>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="否" class="data-v-2f17a71d" confirmText="是" content="是否删除素材视频？" data-event-opts="{{[ [ '^cancel',[ ['e4'] ] ],[ '^confirm',[ ['deleteVideoHandle'] ] ] ]}}" show="{{showDeleteVideo}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="提示" vueId="3d0f8f5d-21"></u-modal>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="否" class="data-v-2f17a71d" confirmText="是" content="是否删除素材音频？" data-event-opts="{{[ [ '^cancel',[ ['e5'] ] ],[ '^confirm',[ ['deleteAudioHandle'] ] ] ]}}" show="{{showDeleteAudio}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="提示" vueId="3d0f8f5d-22"></u-modal>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="否" class="data-v-2f17a71d" confirmText="是" content="是否删除素材文档？" data-event-opts="{{[ [ '^cancel',[ ['e6'] ] ],[ '^confirm',[ ['deleteDocHandle'] ] ] ]}}" show="{{showDeleteDoc}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="提示" vueId="3d0f8f5d-23"></u-modal>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="否" class="data-v-2f17a71d" confirmText="是" content="是否删除试看文档？" data-event-opts="{{[ [ '^cancel',[ ['e7'] ] ],[ '^confirm',[ ['deleteTrialDocHandle'] ] ] ]}}" show="{{showDeleteTrialDoc}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="提示" vueId="3d0f8f5d-24"></u-modal>
+    <u-picker bind:__l="__l" bind:cancel="__e" bind:change="__e" bind:confirm="__e" class="data-v-2f17a71d vue-ref" columns="{{columns}}" data-event-opts="{{[ [ '^cancel',[ ['e8'] ] ],[ '^confirm',[ ['confirmCat'] ] ],[ '^change',[ ['changeHandler'] ] ] ]}}" data-ref="uPicker" immediateChange="{{true}}" keyName="sucai_cat_name" show="{{showCatPicker}}" vueId="3d0f8f5d-25" wx:if="{{columns.length>0}}"></u-picker>
+    <u-toast bind:__l="__l" class="data-v-2f17a71d vue-ref" data-ref="uToast" vueId="3d0f8f5d-26"></u-toast>
+</view>

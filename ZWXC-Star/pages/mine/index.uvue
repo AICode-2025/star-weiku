@@ -1,0 +1,144 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="head">
+			<view class="head-user" @click="goProfile">
+				<image class="avatar" :src="avatarUrl" mode="aspectFill"></image>
+				<view class="user-main">
+					<text class="nickname">{{ nickname }}</text>
+					<text class="vip-tag">{{ vipName }}</text>
+				</view>
+			</view>
+			<text class="gear" @click="goProfile">⚙</text>
+		</view>
+		<view class="progress-wrap">
+			<view class="progress-card">
+				<text class="progress-num">{{ userScore }}/{{ nextCondi }}</text>
+				<view class="progress-bar"><view class="progress-fill" :style="{ width: progressWidth }"></view></view>
+				<view class="progress-actions">
+					<text class="p-btn" @click="goPage('/pages/vip/index')">积分升级</text>
+					<text class="p-btn" @click="goPage('/pages/vip/index')">加速升级&gt;&gt;&gt;</text>
+					<text class="p-btn p-btn-hl" @click="goPage('/pages/vip/index')">立即开通</text>
+				</view>
+			</view>
+		</view>
+		<view class="tabs">
+			<view class="tab tab-green" @click="goPage('/pagesSub/trade/purchased')"><text class="tab-icon">✓</text><text class="tab-txt">我解锁的</text></view>
+			<view class="tab tab-orange" @click="goPage('/pagesSub/user/subscribe')"><text class="tab-icon tab-icon-orange">◉</text><text class="tab-txt">我关注的</text></view>
+		</view>
+		<view class="spread">
+			<view class="spread-head"><text class="spread-title">推广看板</text><text class="spread-more" @click="goPage('/pagesSub/user/spread-user')">去查看</text></view>
+			<view class="spread-stats">
+				<view class="s-stat"><text class="s-label">累计推广</text><text class="s-num">{{ spreadCount }}人</text></view>
+				<view class="s-stat"><text class="s-label">推广收入</text><text class="s-num">¥{{ spreadMoney }}</text></view>
+			</view>
+			<view class="spread-acts">
+				<text class="s-act" @click="goPage('/pagesSub/user/spread-user')">分享给好友</text>
+				<text class="s-act" @click="goPage('/pagesSub/user/spread-rebate')">分享到朋友圈</text>
+			</view>
+		</view>
+		<view class="menu">
+			<view class="row" @click="goPage('/pagesSub/author/center')"><text class="row-txt">进入创作中心</text><text class="row-arrow">›</text></view>
+			<view class="row" @click="onCard"><text class="row-txt">输入卡密激活会员</text><text class="row-arrow">›</text></view>
+			<view class="row" @click="goPage('/pages/webview/index?url=' + platformUrl)"><text class="row-txt">平台简介</text><text class="row-arrow">›</text></view>
+			<view class="row" @click="onCs"><text class="row-txt">联系客服</text><text class="row-arrow">›</text></view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref, computed } from 'vue'
+	import { useUserStore } from '../../stores/user'
+	import { post } from '../../common/request'
+	import { getToken } from '../../common/storage'
+	import { cs } from '../../platform'
+	import type { UserInfo } from '../../types/models'
+
+	const store = useUserStore()
+	const userinfo = ref<UserInfo | null>(store.userinfo)
+	const userScore = ref<number>(0)
+	const nextCondi = ref<number>(2000)
+	const spreadCount = ref<number>(0)
+	const spreadMoney = ref<string>('0.00')
+	const platformUrl = ref<string>('')
+
+	const nickname = computed(() => userinfo.value?.nickname || '点击登录')
+	const vipName = computed(() => (userinfo.value as Record<string, unknown> | null)?.vip_name || '普通用户')
+	const avatarUrl = computed(() => {
+		const a = String(userinfo.value?.headimg || '')
+		return a ? (a.indexOf('http') === 0 ? a : 'http://127.0.0.1:8899' + a) : ''
+	})
+	const progressWidth = computed(() => {
+		const p = nextCondi.value > 0 ? (userScore.value / nextCondi.value) * 100 : 0
+		return Math.max(0, Math.min(100, p)) + '%'
+	})
+
+	function load(): void {
+		userinfo.value = store.userinfo
+		if (!getToken()) return
+		post<Record<string, unknown>>('ScoreRecord/getTodayScore').then(r => {
+			userScore.value = Number(r.user_score || r.userScore || 0)
+		}).catch(() => {})
+		post<Record<string, unknown>>('Vip/getNextVip').then(r => {
+			const nv = (r.nextVip || {}) as Record<string, unknown>
+			if (nv.upgrade_condi) nextCondi.value = Number(nv.upgrade_condi)
+		}).catch(() => {})
+		post<Record<string, unknown>>('User/findSpreadUserList').then(r => {
+			spreadCount.value = Number(r.total || 0)
+		}).catch(() => {})
+		post<Record<string, unknown>>('RebateRecord/findRebateRecordList').then(r => {
+			spreadMoney.value = String(r.total_money || r.totalMoney || '0.00')
+		}).catch(() => {})
+	}
+
+	onShow(() => load())
+
+	function goProfile(): void {
+		if (!getToken()) { uni.navigateTo({ url: '/pages/login/index' }); return }
+		goPage('/pagesSub/user/profile')
+	}
+	function goPage(url: string): void { uni.navigateTo({ url }) }
+	function onCard(): void {
+		uni.showModal({ title: '卡密激活', content: '请在会员开通页输入卡密', success: (r) => { if (r.confirm) goPage('/pages/vip/index') } })
+	}
+	function onCs(): void { cs.open() }
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.head { flex-direction: row; align-items: center; justify-content: space-between; padding: 20px var(--gap-lg); background-color: var(--color-brand); }
+	.head-user { flex-direction: row; align-items: center; }
+	.avatar { width: 54px; height: 54px; border-radius: var(--radius-pill); background-color: var(--color-bg-card); }
+	.user-main { flex-direction: column; margin-left: var(--gap-md); }
+	.nickname { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; }
+	.vip-tag { font-size: var(--font-xs); color: var(--color-text-main); background-color: rgba(0,0,0,0.15); border-radius: var(--radius-pill); padding: 2px 8px; margin-top: 6px; align-self: flex-start; }
+	.gear { font-size: var(--font-lg); color: var(--color-text-main); }
+	.progress-wrap { padding: 0 var(--gap-md); margin-top: -8px; }
+	.progress-card { flex-direction: column; background-color: var(--color-dark-card); border-radius: var(--radius-md); padding: var(--gap-md); }
+	.progress-num { font-size: var(--font-base); color: var(--color-text-inverse); font-weight: bold; }
+	.progress-bar { height: 6px; background-color: rgba(255,255,255,0.2); border-radius: var(--radius-pill); margin: var(--gap-sm) 0; }
+	.progress-fill { height: 6px; background-color: var(--color-brand); border-radius: var(--radius-pill); }
+	.progress-actions { flex-direction: row; justify-content: space-between; }
+	.p-btn { font-size: var(--font-xs); color: var(--color-text-inverse); border-width: 1px; border-style: solid; border-color: rgba(255,255,255,0.4); border-radius: var(--radius-pill); padding: 4px 10px; }
+	.p-btn-hl { background-color: var(--color-brand); color: var(--color-text-main); border-color: var(--color-brand); }
+	.tabs { flex-direction: row; margin: var(--gap-md); }
+	.tab { flex: 1; flex-direction: row; align-items: center; justify-content: center; padding: var(--gap-md); }
+	.tab-green { background-color: var(--color-tab-green); border-radius: var(--radius-md) 0 0 var(--radius-md); }
+	.tab-orange { background-color: var(--color-tab-orange); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+	.tab-icon { font-size: var(--font-base); color: var(--color-success); margin-right: var(--gap-sm); }
+	.tab-icon-orange { color: var(--color-warning); }
+	.tab-txt { font-size: var(--font-base); color: var(--color-text-main); }
+	.spread { flex-direction: column; background-color: var(--color-bg-card); border-radius: var(--radius-md); margin: 0 var(--gap-md) var(--gap-md); padding: var(--gap-md); }
+	.spread-head { flex-direction: row; align-items: center; justify-content: space-between; }
+	.spread-title { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+	.spread-more { font-size: var(--font-xs); color: var(--color-warning); border-width: 1px; border-style: solid; border-color: var(--color-warning); border-radius: var(--radius-pill); padding: 2px 8px; }
+	.spread-stats { flex-direction: row; margin-top: var(--gap-md); }
+	.s-stat { flex: 1; flex-direction: column; align-items: center; }
+	.s-label { font-size: var(--font-xs); color: var(--color-text-tips); }
+	.s-num { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; margin-top: 4px; }
+	.spread-acts { flex-direction: row; justify-content: space-around; margin-top: var(--gap-md); padding-top: var(--gap-md); border-top-width: 1px; border-top-style: solid; border-top-color: var(--color-divider); }
+	.s-act { font-size: var(--font-xs); color: var(--color-text-content); }
+	.menu { flex-direction: column; background-color: var(--color-bg-card); border-radius: var(--radius-md); margin: 0 var(--gap-md); }
+	.row { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--gap-md); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: var(--color-divider); }
+	.row-txt { font-size: var(--font-base); color: var(--color-text-main); }
+	.row-arrow { font-size: var(--font-lg); color: var(--color-text-light); }
+</style>

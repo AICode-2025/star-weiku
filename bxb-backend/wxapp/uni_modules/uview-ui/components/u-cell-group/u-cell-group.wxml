@@ -1,0 +1,10 @@
+<view class="{{['u-cell-group','data-v-83b5ec88',customClass]}}" style="{{$root.s0}}">
+    <view class="u-cell-group__title data-v-83b5ec88" wx:if="{{title}}">
+        <slot name="title" wx:if="{{$slots.title}}"></slot>
+        <text class="u-cell-group__title__text data-v-83b5ec88" wx:else>{{title}}</text>
+    </view>
+    <view class="u-cell-group__wrapper data-v-83b5ec88">
+        <u-line bind:__l="__l" class="data-v-83b5ec88" vueId="0c665406-1" wx:if="{{border}}"></u-line>
+        <slot></slot>
+    </view>
+</view>

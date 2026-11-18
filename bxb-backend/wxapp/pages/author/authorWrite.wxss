@@ -1,0 +1,107 @@
+page.data-v-2f17a71d {
+    background-color: #f3f3f3;
+}
+
+.page-write .sucai-title.data-v-2f17a71d {
+    width: 100%;
+    font-size: 24px;
+    height: 30px;
+    padding: .5em 0;
+    font-weight: 900;
+    background: #ffc200;
+}
+
+.page-write .sucai-content.data-v-2f17a71d {
+    margin-top: .5em;
+    height: 175px;
+}
+
+.page-write .sucai-content.data-v-2f17a71d,.page-write .sucai-images.data-v-2f17a71d {
+    width: 95%;
+    border-style: none;
+    border-color: unset;
+    box-shadow: 0 -3px 10px 0 rgba(0,0,0,.07);
+    border-radius: 10px;
+    font-size: 14px;
+    padding: 0;
+    line-height: 20px;
+    font-weight: 400;
+    font-style: normal;
+    background: #fff none repeat scroll 0 0;
+}
+
+.page-write .sucai-images.data-v-2f17a71d {
+    margin-bottom: 1em;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+}
+
+.page-write .sucai-images__title.data-v-2f17a71d {
+    margin: 1em 1em .5em;
+}
+
+.page-write .sucai-images__upload.data-v-2f17a71d {
+    margin: 1em;
+}
+
+.page-write .sucai-cat.data-v-2f17a71d {
+    margin-top: 2em;
+    margin-bottom: 1em;
+    width: 95%;
+    min-height: 50px;
+    border-style: none;
+    border-color: unset;
+    box-shadow: 0 -3px 10px 0 rgba(0,0,0,.07);
+    border-radius: 10px;
+    font-size: 14px;
+    padding: 0;
+    line-height: 20px;
+    font-weight: 400;
+    font-style: normal;
+    background: #fff none repeat scroll 0 0;
+}
+
+.page-write .sucai-cat .select-btn.data-v-2f17a71d {
+    background: #ffc200;
+    color: #000;
+    border-radius: 5px;
+    height: 30px;
+    width: 60px;
+}
+
+.page-write .sucai-pan.data-v-2f17a71d,.page-write .sucai-price.data-v-2f17a71d {
+    margin-bottom: 1em;
+    width: 95%;
+    min-height: 50px;
+    border-style: none;
+    border-color: unset;
+    box-shadow: 0 -3px 10px 0 rgba(0,0,0,.07);
+    border-radius: 10px;
+    font-size: 14px;
+    padding: 0;
+    line-height: 20px;
+    font-weight: 400;
+    font-style: normal;
+    background: #fff none repeat scroll 0 0;
+}
+
+.page-write .bottom-block.data-v-2f17a71d {
+    width: 95%;
+    height: 50px;
+}
+
+.page-write .bottom-block .bottom-btn.data-v-2f17a71d {
+    width: 100%;
+    height: 100%;
+    background: #ffc200;
+    font-size: 18px;
+    text-align: center;
+    border-radius: 10px;
+}
+
+.page-write .author-protocol.data-v-2f17a71d {
+    margin-top: .5em;
+    margin-bottom: 1em;
+    width: 95%;
+}

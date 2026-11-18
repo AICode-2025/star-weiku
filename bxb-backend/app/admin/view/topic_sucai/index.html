@@ -1,0 +1,157 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+<el-card shadow="never" style="min-height:650px;">
+<div class="btn-group" style="margin-top:10px;margin-bottom:10px;">
+	<div>
+		<el-button v-for="item in button_group" :key="item.access" v-if="checkPermission(item.access,'{:implode(',',session('admin.access'))}','{:session('admin.role_id')}',[1])" :disabled="$data[item.disabled]" :type="item.color" size="mini" :icon="item.icon" @click="fn(item.clickname)">
+			<span v-if="item.batch" v-text="$data['batchUpdateStatus']?'批量保存':'批量编辑'"></span>
+			<span v-else v-text="item.name"></span>
+		</el-button>
+	</div>
+	<div><table-tool :search_visible.sync="search_visible"  @refesh_list="index"></table-tool></div>
+</div>
+<el-table :row-class-name="rowClass" @selection-change="selection"  @row-click="handleRowClick"  row-key="topic_sucai_id"  :header-cell-style="{ background: '#eef1f6', color: '#606266' }" @sort-change='sortChange' v-loading="loading"  ref="multipleTable" border class="eltable" :data="list"  style="width: 100%">
+	<el-table-column align="center" type="selection" width="42"></el-table-column>
+	<el-table-column align="center" type='' property="sucai_id" label="编号" width="60"></el-table-column>
+	<el-table-column align="center" property="sucai_content" label="内容" show-overflow-tooltip>
+    </el-table-column>
+    <el-table-column align="center" property="sucaitype.sucai_type_name" width="80px" label="素材类型" show-overflow-tooltip>
+    </el-table-column>
+    <el-table-column align="center"  property="sucai_cat_id"  label="素材分类" show-overflow-tooltip width="100px">
+        <template slot-scope="scope">
+            <div v-if="scope.row.sucai_cat_id" style="display: flex;align-items: center;justify-content: center;flex-wrap: wrap;" v-html="formatTabStr(scope.row.sucai_cat_id,catList)">
+
+            </div>
+        </template>
+    </el-table-column>
+    </el-table-column>
+    <el-table-column align="center" property="is_top" width="120px" label="发布用户" show-overflow-tooltip>
+        <template slot-scope="scope">
+            {{scope.row.user?scope.row.user.nickname:'已删除'}}
+        </template>
+    </el-table-column>
+    <el-table-column align="center"  property="sucai_price" width="80px" label="价格" show-overflow-tooltip>
+	</el-table-column>	
+</el-table>
+<Page :total="page_data.total" :page.sync="page_data.page" :limit.sync="page_data.limit" @pagination="index" />
+</el-card>
+
+<!--添加-->
+<Add :show.sync="dialog.addDialogStatus" size="small" @refesh_list="index"></Add>
+
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script src="__PUBLIC__/components/admin/topicsucai/add.js?v=<?php echo rand(1000,9999)?>"></script>
+<script>
+new Vue({
+	el: '#app',
+	components:{
+	},
+	data: function() {
+		return {
+			dialog: {
+				addDialogStatus : false,
+			},
+			searchData:{},
+			button_group:[
+				{name:'添加',color:'success',access:'/admin/TopicSucai/add.html',icon:'el-icon-plus',disabled:'',clickname:'add'},
+				{name:'删除',color:'danger',access:'/admin/TopicSucai/delete.html',icon:'el-icon-delete',disabled:'multiple',clickname:'del'},
+			],
+			loading: false,
+			page_data: {
+				limit: 20,
+				page: 1,
+				total:20,
+			},
+			order:'',
+			sort:'',
+			ids: [],
+			single:true,
+			multiple:true,
+			search_visible:true,
+			sucai_topic_id:null,
+			list: [],
+            catList:[]
+		}
+	},
+	methods:{
+		add(){
+			this.dialog.addDialogStatus = true;
+		},
+		index(){
+			let param = {limit:this.page_data.limit,page:this.page_data.page,order:this.order,sort:this.sort}
+			Object.assign(param, this.searchData,this.urlobj)
+			this.loading = true
+			const myURL = new URL(window.location.href)
+            const urlobj = param2Obj(myURL.href)
+            this.sucai_topic_id = urlobj.sucai_topic_id
+			axios.post(base_url + '/TopicSucai/index',param).then(res => {
+				if(res.data.status == 200){
+					this.list = res.data.data.data
+                    this.catList = res.data.catList.map(item=>{
+                        return {"val":item.sucai_cat_id,"key":item.sucai_cat_name};
+                    })
+					this.page_data.total = res.data.data.total
+					this.loading = false
+				}else{
+					this.$message.error(res.data.msg);
+				}
+			})
+		},
+		del(row){
+			this.$confirm('确定操作吗?', '提示', {
+				confirmButtonText: '确定',
+				cancelButtonText: '取消',
+				type: 'warning'
+			}).then(() => {
+				let ids = row.sucai_id ? row.sucai_id : this.ids.join(',')
+				axios.post(base_url + '/TopicSucai/delete',{sucai_id:ids,sucai_topic_id:this.sucai_topic_id}).then(res => {
+					if(res.data.status == 200){
+						this.$message({message: res.data.msg, type: 'success'})
+						this.index()
+					}else{
+						this.$message.error(res.data.msg)
+					}
+				})
+			}).catch(() => {})
+		},
+		selection(selection) {
+			this.ids = selection.map(item => item.sucai_id)
+			this.single = selection.length != 1
+			this.multiple = !selection.length
+		},
+		handleRowClick(row, rowIndex,event){
+			if(event.target.className !== 'el-input__inner'){
+				this.$refs.multipleTable.toggleRowSelection(row)
+			}
+		},
+		rowClass ({ row, rowIndex }) {
+			for(let i=0;i<this.ids.length;i++) {
+				if (row.sucai_id === this.ids[i]) {
+					return 'rowLight'
+				}
+			}
+		},
+		sortChange(val){
+			if(val.order == 'descending'){
+				this.order= 'desc'
+			}
+			if(val.order == 'ascending'){
+				this.order= 'asc'
+			}
+			this.sort = val.prop
+			this.index()
+		},
+		fn(method){
+			this[method](this.ids)
+		},
+	},
+	mounted(){
+		this.index()
+	},
+})
+</script>
+{/block}

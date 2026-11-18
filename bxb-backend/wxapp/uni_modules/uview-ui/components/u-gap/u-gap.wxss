@@ -1,0 +1,13 @@
+page.data-v-72836044 {
+    background-color: #f3f3f3;
+}
+
+scroll-view.data-v-72836044,swiper-item.data-v-72836044,view.data-v-72836044 {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    flex-grow: 0;
+    flex-basis: auto;
+    align-items: stretch;
+    align-content: flex-start;
+}

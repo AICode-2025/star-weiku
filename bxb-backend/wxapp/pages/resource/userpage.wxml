@@ -1,0 +1,32 @@
+<view class="page-subscribe data-v-1c651ca2">
+    <view class="top-block-wrap data-v-1c651ca2"></view>
+    <view class="top-block flex-center-column data-v-1c651ca2" style="{{'background:url('+''+myBackground+') no-repeat;background-position-x: center;background-position-y: center;background-size: auto 100%;'}}">
+        <view class="back-btn flex-center data-v-1c651ca2">
+            <view bindtap="__e" class="data-v-1c651ca2" data-event-opts="{{[ [ 'tap',[ [ 'back2my',['$event'] ] ] ] ]}}">
+                <u-icon bind:__l="__l" class="data-v-1c651ca2" color="#FFF" name="arrow-left" size="24" vueId="7a0e1634-1"></u-icon>
+            </view>
+            <view bindtap="__e" class="data-v-1c651ca2" data-event-opts="{{[ [ 'tap',[ [ 'gotoHome',['$event'] ] ] ] ]}}" style="margin-left:5px;">
+                <u-icon bind:__l="__l" class="data-v-1c651ca2" color="#FFF" name="home" size="24" vueId="7a0e1634-2"></u-icon>
+            </view>
+        </view>
+        <view class="userinfo flex-center-column data-v-1c651ca2">
+            <view class="data-v-1c651ca2">
+                <image class="avatar-img data-v-1c651ca2" mode="widthFix" src="{{friend.headimg}}" style="width:60px;height:60px;border-radius:10px;"></image>
+            </view>
+            <view class="data-v-1c651ca2" style="font-family:'黑体';font-size:16px;font-weight:900;color:#FFF;margin-bottom:1em;margin-right:.5em;">{{''+friend.nickname+''}}</view>
+        </view>
+        <view class="flex-center user-sign data-v-1c651ca2">{{''+(friend.user_sign==null?'':friend.user_sign)+''}}</view>
+    </view>
+    <view class="no-subscribe data-v-1c651ca2" wx:if="{{friendSucaiList.length==0}}">
+        <u-empty bind:__l="__l" class="data-v-1c651ca2" icon="{{emptyDataImg}}" text="该用户尚未发布任何素材哦" vueId="7a0e1634-3"></u-empty>
+    </view>
+    <view class="subscribe-sucai-list data-v-1c651ca2" wx:if="{{friendSucaiList.length>0}}">
+        <timeline-list _currentOpenSucai="{{currentOpenSucai}}" bind:__l="__l" bind:updateMyStyle="__e" bind:updateShareDesc="__e" bind:updateShareImg="__e" bind:updateShare_invite="__e" bind:updateShare_sucai_id="__e" bind:updateUserinfo="__e" bind:update_currentOpenSucai="__e" class="data-v-1c651ca2 vue-ref" data-event-opts="{{[ [ '^updateShareDesc',[ [ '__set_sync',['$0','shareDesc','$event'],[''] ] ] ],[ '^updateShareDesc',[ [ '__set_sync',['$0','shareDesc','$event'],[''] ] ] ],[ '^updateShareImg',[ [ '__set_sync',['$0','shareImg','$event'],[''] ] ] ],[ '^updateShareImg',[ [ '__set_sync',['$0','shareImg','$event'],[''] ] ] ],[ '^update_currentOpenSucai',[ [ '__set_sync',['$0','currentOpenSucai','$event'],[''] ] ] ],[ '^update_currentOpenSucai',[ [ '__set_sync',['$0','currentOpenSucai','$event'],[''] ] ] ],[ '^updateShare_invite',[ [ '__set_sync',['$0','share_invite','$event'],[''] ] ] ],[ '^updateShare_sucai_id',[ [ '__set_sync',['$0','share_sucai_id','$event'],[''] ] ] ],[ '^updateUserinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ] ]}}" data-ref="timeline" isSafeArea="{{false}}" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" platform="{{platform}}" shareDesc="{{shareDesc}}" shareImg="{{shareImg}}" share_invite="{{share_invite}}" share_sucai_id="{{share_sucai_id}}" share_user_id="{{share_user_id}}" sucaiList="{{friendSucaiList}}" userinfo="{{userinfo}}" vueId="7a0e1634-4"></timeline-list>
+        <view class="loadmore data-v-1c651ca2" wx:if="{{friendSucaiList.length!=0}}">
+            <u-loadmore bind:__l="__l" class="data-v-1c651ca2" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{status}}" vueId="7a0e1634-5"></u-loadmore>
+        </view>
+    </view>
+    <view class="wrap data-v-1c651ca2">
+        <u-back-top bind:__l="__l" class="data-v-1c651ca2" customStyle="{{$root.a0}}" duration="1000" iconStyle="{{$root.a1}}" mode="{{mode}}" scrollTop="{{scrollTop}}" vueId="7a0e1634-6"></u-back-top>
+    </view>
+</view>

@@ -1,0 +1,135 @@
+.mode1 {
+    width: 100%;
+    display: flex;
+}
+
+.audio-cover-big {
+    flex: 1;
+}
+
+.audio-cover-big,.mode2 {
+    display: flex;
+    align-items: center;
+}
+
+.mode2 {
+    min-height: 300px;
+    width: 100%;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.audio-cover {
+    position: relative;
+}
+
+.audio {
+    padding: 20rpx 30rpx;
+    background: #333;
+    border-radius: 10px;
+}
+
+.flex {
+    display: flex;
+    flex-direction: row;
+}
+
+.justify-between {
+    justify-content: between;
+}
+
+.align-center {
+    align-items: center;
+}
+
+.flex-1 {
+    flex: 1;
+}
+
+.audio-info {
+    width: 100%;
+    margin-left: .5em;
+}
+
+.audio-info,.audio-info-mode2 {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.audio-info-mode2 {
+    width: 80%;
+    background: #333;
+    border-radius: 10px;
+    padding: .5em 1.5em;
+    opacity: .8;
+}
+
+.audio-title {
+    font-size: 14px;
+    color: #333;
+    justify-content: flex-end;
+}
+
+.audio-title,.audio-tool {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.audio-tool {
+    justify-content: center;
+    margin-top: .3em;
+}
+
+.operate-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 80px;
+    height: 80px;
+}
+
+.operate-btn,.operate-btn-mode2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.operate-btn-mode2 {
+    opacity: .8;
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    background-color: #333;
+}
+
+@-webkit-keyframes box-ani {
+    from {
+        transform: rotate(0);
+    }
+
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@keyframes box-ani {
+    from {
+        transform: rotate(0);
+    }
+
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+.ml-3 {
+    marign-left: 3px;
+    color: #333;
+}
+
+.music-play {
+    animation: box-ani 6s linear infinite;
+}

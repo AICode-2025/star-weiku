@@ -1,0 +1,12 @@
+<view class="u-toast data-v-3392a1a9">
+    <u-overlay bind:__l="__l" class="data-v-3392a1a9" customStyle="{{overlayStyle}}" show="{{isShow}}" vueId="fd5205c6-1" vueSlots="{{['default']}}">
+        <view class="{{['u-toast__content','data-v-3392a1a9','u-type-'+tmpConfig.type,tmpConfig.type==='loading'||tmpConfig.loading?'u-toast__content--loading':'']}}" style="{{$root.s0}}">
+            <u-loading-icon bind:__l="__l" class="data-v-3392a1a9" color="rgb(255, 255, 255)" inactiveColor="rgb(120, 120, 120)" mode="circle" size="25" vueId="{{'fd5205c6-2'+','+'fd5205c6-1'}}" wx:if="{{tmpConfig.type==='loading'}}"></u-loading-icon>
+            <block wx:else>
+                <u-icon bind:__l="__l" class="data-v-3392a1a9" color="{{tmpConfig.type}}" customStyle="{{iconStyle}}" name="{{iconName}}" size="17" vueId="{{'fd5205c6-3'+','+'fd5205c6-1'}}" wx:if="{{tmpConfig.type!=='defalut'&&iconName}}"></u-icon>
+            </block>
+            <u-gap bgColor="transparent" bind:__l="__l" class="data-v-3392a1a9" height="12" vueId="{{'fd5205c6-4'+','+'fd5205c6-1'}}" wx:if="{{tmpConfig.type==='loading'||tmpConfig.loading}}"></u-gap>
+            <text class="{{['u-toast__content__text','data-v-3392a1a9','u-toast__content__text--'+tmpConfig.type]}}" style="max-width:400rpx;">{{tmpConfig.message}}</text>
+        </view>
+    </u-overlay>
+</view>

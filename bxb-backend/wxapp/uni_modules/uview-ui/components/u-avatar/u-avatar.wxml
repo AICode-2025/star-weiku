@@ -1,0 +1,14 @@
+<view bindtap="__e" class="{{['u-avatar','data-v-eaef06c6','u-avatar--'+shape]}}" data-event-opts="{{[ [ 'tap',[ [ 'clickHandler',['$event'] ] ] ] ]}}" style="{{$root.s0}}">
+    <slot wx:if="{{$slots.default}}"></slot>
+    <block wx:else>
+        <open-data class="data-v-eaef06c6" style="{{'width:'+$root.g0+';'+'height:'+$root.g1+';'}}" type="userAvatarUrl" wx:if="{{mpAvatar&&allowMp}}"></open-data>
+        <block wx:if="{{mpAvatar&&allowMp}}"></block>
+        <block wx:else>
+            <u-icon bind:__l="__l" class="data-v-eaef06c6" color="{{color}}" name="{{icon}}" size="{{fontSize}}" vueId="336138dd-1" wx:if="{{icon}}"></u-icon>
+            <block wx:else>
+                <u--text align="center" bind:__l="__l" class="data-v-eaef06c6" color="{{color}}" customStyle="justify-content: center" size="{{fontSize}}" text="{{text}}" vueId="336138dd-2" wx:if="{{text}}"></u--text>
+                <image binderror="__e" class="{{['u-avatar__image','data-v-eaef06c6','u-avatar__image--'+shape]}}" data-event-opts="{{[ [ 'error',[ [ 'errorHandler',['$event'] ] ] ] ]}}" mode="{{mode}}" src="{{avatarUrl||defaultUrl}}" style="{{'width:'+$root.g2+';'+'height:'+$root.g3+';'}}" wx:else></image>
+            </block>
+        </block>
+    </block>
+</view>

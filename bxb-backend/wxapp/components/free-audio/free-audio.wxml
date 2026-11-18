@@ -1,0 +1,57 @@
+<view class="flex justify-between align-center audio" style="{{mode==2?'background-image: url('+audioCover+');background-position:center center;background-size: cover;background-repeat: no-repeat;height:100%;':mode==3?isDocDetail?'color:#333;background-color:#FFF;':'color:#FFF;background-color: rgba(51, 51, 51, .7);':'background:#F3F4F4;'}}" wx:if="{{url}}">
+    <view class="mode1" wx:if="{{mode==1}}">
+        <view class="audio-cover">
+            <image class="{{[status?'music-play':'']}}" mode="scaleToFill" src="{{audioCover}}" style="height:80px;width:80px;border-radius:50%;"></image>
+            <view bindtap="__e" class="operate-btn" data-event-opts="{{[ [ 'tap',[ [ 'getStatus',['$event'] ] ] ] ]}}">
+                <u-icon bind:__l="__l" color="#FFF" name="play-right-fill" size="32" vueId="baa4163c-1" wx:if="{{!status}}"></u-icon>
+                <u-icon bind:__l="__l" color="#FFF" name="pause" size="32" vueId="baa4163c-2" wx:if="{{status}}"></u-icon>
+            </view>
+        </view>
+        <view class="audio-info">
+            <view class="audio-title">{{''+audioTitle+''}}</view>
+            <view class="audio-tool">
+                <view class="flex-1">
+                    <slider activeColor="{{activeColor}}" bindchange="__e" blockSize="20" data-event-opts="{{[ [ 'change',[ [ 'changeAudio',['$event'] ] ] ] ]}}" max="{{$root.g0}}" min="{{0}}" step="{{0.1}}" value="{{$root.g1}}"></slider>
+                </view>
+                <view class="ml-3">{{$root.m0}}</view>
+            </view>
+        </view>
+    </view>
+    <view class="mode2" wx:if="{{mode==2}}">
+        <view class="audio-cover-big">
+            <view class="audio-cover">
+                <view bindtap="__e" class="operate-btn-mode2" data-event-opts="{{[ [ 'tap',[ [ 'getStatus',['$event'] ] ] ] ]}}">
+                    <u-icon bind:__l="__l" color="#FFF" name="play-right-fill" size="40" vueId="baa4163c-3" wx:if="{{!status}}"></u-icon>
+                    <u-icon bind:__l="__l" color="#FFF" name="pause" size="40" vueId="baa4163c-4" wx:if="{{status}}"></u-icon>
+                </view>
+            </view>
+        </view>
+        <view class="audio-info-mode2">
+            <view class="audio-title">{{''+audioTitle+''}}</view>
+            <view class="audio-tool">
+                <view class="flex-1">
+                    <slider activeColor="{{activeColor}}" bindchange="__e" data-event-opts="{{[ [ 'change',[ [ 'changeAudio',['$event'] ] ] ] ]}}" max="{{$root.g2}}" min="{{0}}" step="{{0.1}}" value="{{$root.g3}}"></slider>
+                </view>
+                <view class="ml-3">{{$root.m1}}</view>
+            </view>
+        </view>
+    </view>
+    <view class="mode1" wx:if="{{mode==3}}">
+        <view class="audio-cover">
+            <image class="{{[status?'music-play':'']}}" mode="scaleToFill" src="{{audioCover}}" style="height:80px;width:80px;border-radius:50%;"></image>
+            <view bindtap="__e" class="operate-btn" data-event-opts="{{[ [ 'tap',[ [ 'getStatus',['$event'] ] ] ] ]}}">
+                <u-icon bind:__l="__l" color="#FFF" name="play-right-fill" size="32" vueId="baa4163c-5" wx:if="{{!status}}"></u-icon>
+                <u-icon bind:__l="__l" color="#FFF" name="pause" size="32" vueId="baa4163c-6" wx:if="{{status}}"></u-icon>
+            </view>
+        </view>
+        <view class="audio-info">
+            <view class="audio-title" style="{{isDocDetail?'color:#333;':'color: #FFF!important;'}}">{{''+audioTitle+''}}</view>
+            <view class="audio-tool">
+                <view class="flex-1">
+                    <slider activeColor="{{activeColor}}" bindchange="__e" data-event-opts="{{[ [ 'change',[ [ 'changeAudio',['$event'] ] ] ] ]}}" max="{{$root.g4}}" min="{{0}}" step="{{0.1}}" value="{{$root.g5}}"></slider>
+                </view>
+                <view class="ml-3" style="{{isDocDetail?'color:#333;':'color: #FFF!important;'}}">{{$root.m2}}</view>
+            </view>
+        </view>
+    </view>
+</view>

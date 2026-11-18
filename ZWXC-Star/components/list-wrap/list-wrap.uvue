@@ -1,0 +1,32 @@
+<template>
+	<scroll-view class="list-wrap uni-app-x-tokens" scroll-y :style="{ height: height }" @scrolltolower="onReachBottom">
+		<view class="list-wrap-body">
+			<slot></slot>
+			<view v-if="loading" class="list-wrap-foot"><text class="list-wrap-foot-text">加载中...</text></view>
+			<view v-else-if="finished && !empty" class="list-wrap-foot"><text class="list-wrap-foot-text">没有更多了</text></view>
+			<ui-empty v-if="empty" :text="emptyText"></ui-empty>
+		</view>
+	</scroll-view>
+</template>
+<script setup lang="ts">
+	import UiEmpty from '../ui-empty/ui-empty.uvue'
+	const props = defineProps<{
+		height?: string
+		loading?: boolean
+		finished?: boolean
+		empty?: boolean
+		emptyText?: string
+	}>()
+	const emit = defineEmits<{ (e: 'loadmore'): void }>()
+	const height = props.height || '100%'
+	const emptyText = props.emptyText || '暂无数据'
+	function onReachBottom(): void {
+		if (!props.loading && !props.finished) emit('loadmore')
+	}
+</script>
+<style>
+	.list-wrap { flex-direction: column; width: 100%; }
+	.list-wrap-body { flex-direction: column; }
+	.list-wrap-foot { flex-direction: row; justify-content: center; padding: 16px; }
+	.list-wrap-foot-text { font-size: var(--font-sm); color: var(--color-text-light); }
+</style>

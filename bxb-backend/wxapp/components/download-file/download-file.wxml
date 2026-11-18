@@ -1,0 +1,7 @@
+<view class="page-download data-v-19666bf7">
+    <u-line-progress activeColor="rgb(25, 190, 107)" bind:__l="__l" class="data-v-19666bf7" percentage="{{loadProgress}}" vueId="53d66dbe-1"></u-line-progress>
+    <view class="progress-text data-v-19666bf7">
+        <label class="_span data-v-19666bf7">{{dltDownLvNew+'/'+dltDownLvAll}}</label>
+        <label class="_span data-v-19666bf7" style="margin-left:.5em;">{{'已完成：'+dltDownLvWc}}</label>
+    </view>
+</view>

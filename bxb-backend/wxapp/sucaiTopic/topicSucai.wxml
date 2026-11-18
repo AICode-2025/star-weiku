@@ -1,0 +1,78 @@
+<view class="page-subscribe data-v-3e85d7d3">
+    <view class="back-btn flex-center data-v-3e85d7d3">
+        <view bindtap="__e" class="data-v-3e85d7d3" data-event-opts="{{[ [ 'tap',[ [ 'back2my',['$event'] ] ] ] ]}}">
+            <u-icon bind:__l="__l" class="data-v-3e85d7d3" color="#FFF" name="arrow-left" size="24" vueId="54d87461-1"></u-icon>
+        </view>
+        <view bindtap="__e" class="data-v-3e85d7d3" data-event-opts="{{[ [ 'tap',[ [ 'gotoHome',['$event'] ] ] ] ]}}" style="margin-left:5px;">
+            <u-icon bind:__l="__l" class="data-v-3e85d7d3" color="#FFF" name="home" size="24" vueId="54d87461-2"></u-icon>
+        </view>
+    </view>
+    <view class="top-block-wrap data-v-3e85d7d3">
+        <image class="data-v-3e85d7d3" mode="widthFix" src="{{myBackground}}" style="width:100%;min-height:150px;"></image>
+        <view class="top-block-bottom data-v-3e85d7d3"></view>
+    </view>
+    <view class="userinfo data-v-3e85d7d3" wx:if="{{sucaiTopic}}">
+        <view class="topic-title flex-center data-v-3e85d7d3">
+            <view class="data-v-3e85d7d3" style="width:95%;">{{''+sucaiTopic.sucai_topic_title+''}}</view>
+        </view>
+        <view class="user-sign flex-center data-v-3e85d7d3" wx:if="{{sucaiTopic.sucai_topic_desc!=null}}">
+            <view class="data-v-3e85d7d3" style="width:95%;">{{''+sucaiTopic.sucai_topic_desc+''}}</view>
+        </view>
+        <view class="flex-center-between topic-avatar data-v-3e85d7d3" wx:if="{{sucaiTopic.sucai_topic_price!=null&&sucaiTopic.sucai_topic_price!=0&&sucaiTopic.sucai_topic_price!=''}}">
+            <view class="flex-center data-v-3e85d7d3">
+                <u-avatar-group bind:__l="__l" class="data-v-3e85d7d3" gap="0.4" size="24" urls="{{avatarList}}" vueId="54d87461-3"></u-avatar-group>
+                <view class="item-avatar-text data-v-3e85d7d3" wx:if="{{sucaiTopic.topicorder_count>0}}">{{'已解锁'+sucaiTopic.topicorder_count+10+'次'}}</view>
+            </view>
+            <view class="data-v-3e85d7d3">
+                <view bindtap="__e" class="topic-btn flex-center data-v-3e85d7d3" data-event-opts="{{[ [ 'tap',[ [ 'openTopicPay',['$event'] ] ] ] ]}}" wx:if="{{isTopicUnlock==0}}">解锁专题</view>
+                <view class="topic-btn-already flex-center data-v-3e85d7d3" wx:if="{{isTopicUnlock==1}}">已解锁</view>
+            </view>
+        </view>
+    </view>
+    <view class="no-subscribe data-v-3e85d7d3" wx:if="{{topicSucaiList.length==0}}">
+        <u-empty bind:__l="__l" class="data-v-3e85d7d3" icon="{{emptyDataImg}}" text="该专题暂未发布任何素材哦" vueId="54d87461-4"></u-empty>
+    </view>
+    <view class="subscribe-sucai-list data-v-3e85d7d3" wx:if="{{topicSucaiList.length>0}}">
+        <timeline-list _currentOpenSucai="{{currentOpenSucai}}" bind:__l="__l" bind:updateMyStyle="__e" bind:updateShareDesc="__e" bind:updateShareImg="__e" bind:updateShare_invite="__e" bind:updateShare_sucai_id="__e" bind:updateUserinfo="__e" bind:update_currentOpenSucai="__e" class="data-v-3e85d7d3 vue-ref" data-event-opts="{{[ [ '^updateShareDesc',[ [ '__set_sync',['$0','shareDesc','$event'],[''] ] ] ],[ '^updateShareDesc',[ [ '__set_sync',['$0','shareDesc','$event'],[''] ] ] ],[ '^updateShareImg',[ [ '__set_sync',['$0','shareImg','$event'],[''] ] ] ],[ '^updateShareImg',[ [ '__set_sync',['$0','shareImg','$event'],[''] ] ] ],[ '^update_currentOpenSucai',[ [ '__set_sync',['$0','currentOpenSucai','$event'],[''] ] ] ],[ '^update_currentOpenSucai',[ [ '__set_sync',['$0','currentOpenSucai','$event'],[''] ] ] ],[ '^updateShare_invite',[ [ '__set_sync',['$0','share_invite','$event'],[''] ] ] ],[ '^updateShare_sucai_id',[ [ '__set_sync',['$0','share_sucai_id','$event'],[''] ] ] ],[ '^updateUserinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ] ]}}" data-ref="timeline" isAllUnlock="{{isTopicUnlockTimeline}}" isSafeArea="{{false}}" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" platform="{{platform}}" shareDesc="{{shareDesc}}" shareImg="{{shareImg}}" share_invite="{{share_invite}}" share_sucai_id="{{share_sucai_id}}" share_user_id="{{share_user_id}}" sucaiList="{{topicSucaiList}}" userinfo="{{userinfo}}" vueId="54d87461-5" wx:if="{{index_template==1}}"></timeline-list>
+        <simple-list bind:__l="__l" bind:updateMyStyle="__e" bind:updateUserinfo="__e" class="data-v-3e85d7d3" data-event-opts="{{[ [ '^updateUserinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ] ]}}" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" platform="{{platform}}" sucaiList="{{topicSucaiList}}" userinfo="{{userinfo}}" vueId="54d87461-6" wx:if="{{index_template==2}}"></simple-list>
+        <double-column-list bind:__l="__l" bind:updateMyStyle="__e" bind:updateUserinfo="__e" class="data-v-3e85d7d3" data-event-opts="{{[ [ '^updateUserinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ] ]}}" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" platform="{{platform}}" sucaiList="{{topicSucaiList}}" userinfo="{{userinfo}}" vueId="54d87461-7" wx:if="{{index_template==3}}"></double-column-list>
+        <waterfall-list bind:__l="__l" bind:updateMyStyle="__e" bind:updateUserinfo="__e" class="data-v-3e85d7d3 vue-ref" data-event-opts="{{[ [ '^updateUserinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ] ]}}" data-ref="waterfall" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" platform="{{platform}}" sucaiList="{{topicSucaiList}}" userinfo="{{userinfo}}" vueId="54d87461-8" wx:if="{{index_template==4}}"></waterfall-list>
+        <doc-list bind:__l="__l" bind:updateMyStyle="__e" bind:updateUserinfo="__e" class="data-v-3e85d7d3" data-event-opts="{{[ [ '^updateUserinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ] ]}}" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" platform="{{platform}}" sucaiList="{{topicSucaiList}}" userinfo="{{userinfo}}" vueId="54d87461-9" wx:if="{{index_template==5}}"></doc-list>
+        <view class="loadmore data-v-3e85d7d3" wx:if="{{topicSucaiList.length!=0}}">
+            <u-loadmore bind:__l="__l" class="data-v-3e85d7d3" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{status}}" vueId="54d87461-10"></u-loadmore>
+        </view>
+    </view>
+    <u-popup bind:__l="__l" bind:close="__e" bind:open="__e" class="data-v-3e85d7d3" closeable="{{true}}" data-event-opts="{{[ [ '^close',[ ['closeTopicPay'] ] ],[ '^open',[ ['openTopicHandle'] ] ] ]}}" mode="bottom" round="{{10}}" show="{{showTopicPay}}" vueId="54d87461-11" vueSlots="{{['default']}}">
+        <view class="pay-block data-v-3e85d7d3">
+            <view class="pay-block__title data-v-3e85d7d3">专题解锁</view>
+            <view class="pay-block__item data-v-3e85d7d3" wx:if="{{sucaiTopic.sucai_topic_price!=''&&sucaiTopic.sucai_topic_price!=0&&platform!='ios'}}">
+                <view class="flex-center item-text data-v-3e85d7d3">
+                    <view class="data-v-3e85d7d3">
+                        <image class="data-v-3e85d7d3" mode="widthFix" src="{{wechatpayImg}}" style="width:24px;height:24px;"></image>
+                    </view>
+                    <view class="margin-left-small data-v-3e85d7d3">
+                        <label class="_span data-v-3e85d7d3">{{'支付￥'+(sucaiTopic.vip_price?sucaiTopic.vip_price:sucaiTopic.sucai_topic_price)+(userinfo.vip_id!=null&&sucaiTopic.vip_price!=null?'(会员折扣)':'')+'元解锁'}}</label>
+                    </view>
+                    <view class="badge-text data-v-3e85d7d3" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">支付方式</view>
+                </view>
+                <view bindtap="__e" class="operation-btn data-v-3e85d7d3" data-event-opts="{{[ [ 'tap',[ [ 'payTopicOrder',['$event'] ] ] ] ]}}" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}">解锁</view>
+            </view>
+            <view class="pay-block__item data-v-3e85d7d3" wx:if="{{sucaiTopic.sucai_topic_score>0}}">
+                <view class="flex-center item-text data-v-3e85d7d3">
+                    <view class="data-v-3e85d7d3">
+                        <image class="data-v-3e85d7d3" mode="widthFix" src="{{scoreImg}}" style="width:24px;height:24px;"></image>
+                    </view>
+                    <view class="margin-left-small data-v-3e85d7d3">
+                        <label class="_span data-v-3e85d7d3">{{'需要'+sucaiTopic.sucai_topic_score+'积分'}}</label>
+                    </view>
+                    <view class="badge-text data-v-3e85d7d3" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">积分方式</view>
+                </view>
+                <view bindtap="__e" class="operation-btn data-v-3e85d7d3" data-event-opts="{{[ [ 'tap',[ [ 'scoreTopicOrder',['$event'] ] ] ] ]}}" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}">解锁</view>
+            </view>
+        </view>
+    </u-popup>
+    <u-back-top bind:__l="__l" bottom="150" class="data-v-3e85d7d3" customStyle="{{$root.a0}}" duration="1000" iconStyle="{{$root.a1}}" mode="{{mode}}" scrollTop="{{scrollTop}}" vueId="54d87461-12"></u-back-top>
+    <customer-service bind:__l="__l" class="data-v-3e85d7d3" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" style="position:fixed;z-index:9999;" vueId="54d87461-13" wx:if="{{miniprogramConfig}}"></customer-service>
+    <userlogin _userinfo="{{userinfo}}" bind:__l="__l" bind:updateShowLoginModal="__e" bind:update_userinfo="__e" class="data-v-3e85d7d3" data-event-opts="{{[ [ '^update_userinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateShowLoginModal',[ [ '__set_sync',['$0','showLoginModal','$event'],[''] ] ] ],[ '^updateShowLoginModal',[ [ '__set_sync',['$0','showLoginModal','$event'],[''] ] ] ] ]}}" loginContent="{{loginContent}}" preNickname="{{preNickname}}" showLoginModal="{{showLoginModal}}" showLoginTips="{{showLoginTips}}" vueId="54d87461-14"></userlogin>
+    <u-toast bind:__l="__l" class="data-v-3e85d7d3 vue-ref" data-ref="uToast" vueId="54d87461-15"></u-toast>
+</view>

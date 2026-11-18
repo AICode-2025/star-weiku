@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="__PUBLIC__/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="__PUBLIC__/assets/css/app.min.css" rel="stylesheet" type="text/css" />
+    <link href="__PUBLIC__/assets/element/index.css" rel="stylesheet">
+    <link href="__PUBLIC__/static/pc/css/common.css" rel="stylesheet">
+    <link href="__PUBLIC__/assets/css/base.css" rel="stylesheet">
+    <script src="__PUBLIC__/assets/element/vue.js"></script>
+    <script src="__PUBLIC__/assets/element/index.js"></script>
+    <script src="__PUBLIC__/assets/js/axios.min.js"></script>
+    <script src="__PUBLIC__/components/base.component.js"></script>
+    <script src="__PUBLIC__/assets/libs/jquery/jquery.min.js"></script>
+    <script src="__PUBLIC__/assets/libs/metismenu/metisMenu.min.js"></script>
+    <script src="__PUBLIC__/assets/js/js.cookie.min.js"></script>
+    <script src="__PUBLIC__/assets/js/common.js"></script>
+    <script type="text/javascript">
+    Vue.config.productionTip = false
+    const base_url = '/api';
+    console.log(base_url)
+    const base_dir = ''; //勿要删除
+    </script>
+</head>
+
+<body>
+    <div id="app" class="page-content flex-center">
+        <el-header class="flex-center">
+            <div class="flex-center-between header-container">
+                <div class="header-left flex-center">
+                    <image mode="widthFix" style="width: 60px;height:auto;" src="http://demo.mobantu.com/modown/wp-content/themes/modown/static/img/logo.png"></image>
+                    <div class="nav-text" style="margin-left: 3em;">
+                        首页模板
+                    </div>
+                    <div class="nav-text">
+                        首页模板
+                    </div>
+                    <div class="nav-text">
+                        首页模板
+                    </div>
+                    <div class="nav-text">
+                        首页模板
+                    </div>
+                    <div class="nav-text">
+                        首页模板
+                    </div>
+                </div>
+                <div class="header-right flex-center">
+                    <image mode="widthFix" style="width: 52px;height:auto;" src="/static/pc/images/vip.png"></image>
+                    <div class="nav-icon">
+                        <i class="el-icon-edit"></i>
+                    </div>
+                    <div class="nav-icon">
+                        <i class="el-icon-search"></i>
+                    </div>
+                    <div class="nav-text">
+                        登录
+                    </div>
+                </div>
+            </div>
+        </el-header>
+        {block name="content"}{/block}
+    </div>
+    {block name="script"}{/block}
+</body>
+
+</html>
+<style>
+.el-header {
+    height: 70px !important;
+    background-color: #FFF;
+    box-shadow: 0px 4px 10px 0px rgba(17, 58, 93, 0.1);
+    position: fixed;
+    top: 0;
+    z-index: 999;
+    width: 100%;
+}
+.header-container {
+	width: 1200px;
+	height: 100%
+}
+.nav-text {
+    color: #333;
+    font-size: 14px;
+    margin-left: 1.5em;
+    font-weight:500;
+    font-family:"微软雅黑";
+}
+
+.nav-icon {
+    color: #333;
+    font-size: 20px;
+    margin-left: 1.2em;
+}
+body {
+    font-family:"Microsoft Yahei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB","Microsoft Yahei UI", "Source Han Sans CN", sans-serif;
+    background:#fff;
+}
+</style>

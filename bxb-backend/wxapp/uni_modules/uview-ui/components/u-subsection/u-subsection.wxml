@@ -1,0 +1,6 @@
+<view class="{{['u-subsection','data-v-4e6a7f72','vue-ref','u-subsection--'+mode]}}" data-ref="u-subsection" style="{{$root.s0}}">
+    <view class="{{['u-subsection__bar','data-v-4e6a7f72','vue-ref',mode==='button'&&'u-subsection--button__bar',current===0&&mode==='subsection'&&'u-subsection__bar--first',current>0&&current<list.length-1&&mode==='subsection'&&'u-subsection__bar--center',current===list.length-1&&mode==='subsection'&&'u-subsection__bar--last']}}" data-ref="u-subsection__bar" style="{{$root.s1}}"></view>
+    <view bindtap="__e" class="{{['u-subsection__item','data-v-4e6a7f72','vue-ref-in-for','u-subsection__item--'+index,index<list.length-1&&'u-subsection__item--no-border-right',index===0&&'u-subsection__item--first',index===list.length-1&&'u-subsection__item--last']}}" data-event-opts="{{[ [ 'tap',[ [ 'clickHandler',[index] ] ] ] ]}}" data-ref="{{'u-subsection__item--'+index}}" style="{{item.s2}}" wx:for="{{$root.l0}}" wx:key="index">
+        <text class="u-subsection__item__text data-v-4e6a7f72" style="{{item.s3}}">{{item.m0}}</text>
+    </view>
+</view>

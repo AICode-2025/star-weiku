@@ -1,0 +1,45 @@
+# ===== 临时产物（项目规范：唯一临时区，不纳入版本控制） =====
+/临时文件/
+/tmp/
+*.tmp
+*.bak
+*.cache
+.phpunit.result.cache
+
+# ===== 依赖 =====
+vendor/
+node_modules/
+
+# ===== 前端编译产物（AGENTS.md 4.7：unpackage 不进 git） =====
+**/unpackage/
+
+# ===== 运行时、日志与缓存 =====
+/bxb-backend/runtime/
+*.log
+
+# ===== 环境变量与密钥（禁止提交） =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+id_rsa*
+id_dsa*
+.htpasswd
+
+# ===== IDE / 系统缓存 =====
+.idea/
+.vscode/
+.screenshots/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 其他 =====
+/vendor_old/

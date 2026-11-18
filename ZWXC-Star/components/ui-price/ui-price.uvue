@@ -1,0 +1,20 @@
+<template>
+	<text class="ui-price uni-app-x-tokens">
+		<text class="ui-price-symbol">¥</text>
+		<text class="ui-price-value" :class="sizeClass">{{ value }}</text>
+	</text>
+</template>
+<script setup lang="ts">
+	import { computed } from 'vue'
+	import { formatMoney } from '../../common/format'
+	const props = defineProps<{ amount?: number | string; size?: 'sm' | 'base' | 'lg' }>()
+	const value = computed(() => formatMoney(props.amount))
+	const sizeClass = computed(() => 'ui-price-value-' + (props.size || 'base'))
+</script>
+<style>
+	.ui-price { color: var(--color-error); }
+	.ui-price-symbol { font-size: var(--font-sm); }
+	.ui-price-value { font-size: var(--font-base); }
+	.ui-price-value-lg { font-size: var(--font-xl); }
+	.ui-price-value-sm { font-size: var(--font-sm); }
+</style>

@@ -1,0 +1,3 @@
+<uv-form bind:__l="__l" borderBottom="{{borderBottom}}" class="vue-ref" customStyle="{{customStyle}}" data-ref="uForm" errorType="{{errorType}}" labelAlign="{{labelAlign}}" labelPosition="{{labelPosition}}" labelStyle="{{labelStyle}}" labelWidth="{{labelWidth}}" model="{{model}}" rules="{{rules}}" vueId="6ca8b309-1" vueSlots="{{['default']}}">
+    <slot></slot>
+</uv-form>

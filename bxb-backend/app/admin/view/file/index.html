@@ -1,0 +1,416 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+	<el-card shadow="never" style="min-height:650px;">
+		<el-row :gutter="20" style="padding-left: 10px;">
+			<el-col :span="24">
+				<el-upload class="upload-demo" ref="upload" multiple action="#" :before-upload="beforeUpload" :http-request="upload">
+					<el-button class="el-icon-upload" size="small" type="primary"> 上传图片</el-button>
+				</el-upload>
+				<el-button class="el-icon-delete" size="small" type="danger" @click="deletePic" :disabled="files.length==0"> 批量删除</el-button>
+				<el-button
+						size="small"
+						type="success"
+						@click="showFileCat = true"
+				>
+					添加图片分组
+				</el-button>
+				<span style="margin-left:2em;font-size: 12px;color:#aaa;">将图片移动到</span>
+				<el-select  style="width:200px;margin-left:.5em;" v-model="move_to_file_cat_id" filterable clearable placeholder="请选择">
+					<el-option v-for="(item,i) in catList" :key="i" :label="item.file_cat_name" :value="item.file_cat_id"></el-option>
+				</el-select>
+				<el-button style="margin-left: .5em;" class="el-icon-folder-checked" size="small" type="primary" @click="movePic" :disabled="files.length==0||move_to_file_cat_id==0"> 立即移动</el-button>
+			</el-col>
+
+		</el-row>
+		<el-tabs v-model="activeName" type="card" @tab-click="handleClick" style="margin-top:10px;" closable @tab-remove="removeTab" addable @tab-add="showFileCat = true">
+			<el-tab-pane v-for="item,index in catList" :label="item.file_cat_name" :name="item.file_cat_name" :key="index">
+				<div style="padding-left:10px">
+					<el-row>
+						<el-col :span="24">
+							<el-row>
+								<div class="image-wrap" v-for="(file,i) in item.fileList" :key="i" @click="selection(file.filepath)">
+									<label v-for="(v, k) in files" :key="k" v-show="file.filepath === v">
+										<input type="checkbox" :checked="file.filepath === v">
+										<i>✓</i>
+									</label>
+									<div class="imgStyle">
+										<img :src="file.filepath" /><br />
+									</div>
+									<div class="imgFilename">
+										{{file.filename}}
+									</div>
+								</div>
+							</el-row>
+							<Page :total="item.total" :page.sync="item.page" :limit.sync="item.limit" @pagination="nextPage(index)" />
+						</el-col>
+					</el-row>
+				</div>
+			</el-tab-pane>
+		</el-tabs>
+
+	</el-card>
+	<el-dialog title="添加图片分组" :visible.sync="showFileCat">
+		<el-form>
+			<el-form-item label="分组名称">
+				<el-input v-model="addFileCatName" autocomplete="off"></el-input>
+			</el-form-item>
+		</el-form>
+		<div slot="footer" class="dialog-footer">
+			<el-button @click="showFileCat = false">取 消</el-button>
+			<el-button type="primary" @click="addFileCat">确 定</el-button>
+		</div>
+	</el-dialog>
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script>
+	new Vue({
+		el: '#app',
+		components: {},
+		props: {
+			imagesDiaShow: {
+				type: Boolean,
+				default: false
+			},
+		},
+		watch: {
+			imagesDiaShow(value) {
+				if (value) {
+					this.index()
+				}
+			}
+		},
+		data() {
+			return {
+				addFileCatName:"",
+				showFileCat:false,
+				move_to_file_cat_id:0,
+				activeName:"全部图片",
+				files: [],
+				list: [],
+				loading: false,
+				progressPercent: 0,
+				progress: false,
+				page_data: {
+					limit: 50,
+					page: 1,
+					total: 40,
+				},
+				dialog: {
+					addDialogStatus : false,
+					updateDialogStatus : false,
+				},
+				searchData:{},
+				button_group:[
+					{name:'添加',color:'success',access:'/admin/File/add.html',icon:'el-icon-plus',disabled:'',clickname:'add'},
+					{name:'删除',color:'danger',access:'/admin/File/delete.html',icon:'el-icon-delete',disabled:'multiple',clickname:'del'},
+				],
+				loading: false,
+				order:'',
+				sort:'',
+				ids: [],
+				single:true,
+				multiple:true,
+				search_visible:true,
+				list: [],
+				updateInfo:{},
+				is_clear:false,
+				catList:[]
+			}
+		},
+		methods: {
+			nextPage(i){
+				let param = {
+					file_cat_id: this.catList[i].file_cat_id,
+					page: this.catList[i].page,
+					limit: this.catList[i].limit
+				}
+				this.loading = true
+				axios.post(base_url + '/File/fileList', param).then(res => {
+					this.catList[i].fileList = res.data.data.data
+					this.catList[i].total = res.data.data.total
+					this.loading = false
+				})
+			},
+			addFileCat() {
+				if(this.addFileCatName==""){
+					this.$message.error("请填写分组名称")
+				}else{
+					this.isCatExist().then(res=>{
+						if(!res){
+							//添加分组
+							axios.post(base_url + '/FileCat/add',{file_cat_name:this.addFileCatName}).then(res => {
+								if(res.data.status == 200){
+									this.catList.push({
+										file_cat_id:res.data.data,
+										file_cat_name:this.addFileCatName,
+										limit:50,
+										page:1,
+										total:0,
+										fileList:[]
+									});
+									this.showFileCat = false;
+									this.addFileCatName = "";
+									this.$message({message: res.data.msg, type: 'success'})
+								}else{
+									this.$message.error(res.data.msg)
+								}
+							})
+						}
+					})
+
+				}
+			},
+			isCatExist(){
+				return new Promise((resolve, reject)=>{
+					this.catList.forEach(item=>{
+						if(this.addFileCatName==item.file_cat_name){
+							this.$message.error("与现有分组名重复")
+							resolve(true);
+						}
+					});
+					resolve(false);
+				});
+			},
+			removeTab(targetName) {
+				this.$confirm('是否删除该分组?', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					axios.post(base_url + '/FileCat/delete',{file_cat_id:this.move_to_file_cat_id}).then(res => {
+						if(res.data.status == 200){
+							if (this.activeName === targetName) {
+								this.catList.forEach((tab, index) => {
+									if (tab.file_cat_name === targetName) {
+										let nextTab = this.catList[index + 1] || this.catList[index - 1];
+										if (nextTab) {
+											this.activeName = nextTab.file_cat_name;
+										}
+									}
+								});
+							}
+							this.catList = this.catList.filter(tab => tab.file_cat_name !== targetName);
+							this.$message({message: res.data.msg, type: 'success'})
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				})
+			},
+			handleClick(tab,event){
+				this.activeName = tab._props.name;
+				this.catList.forEach(item=>{
+					if(this.activeName==item.file_cat_name){
+						this.move_to_file_cat_id = item.file_cat_id;
+					}
+				})
+			},
+			updateExt(row,field){
+				if(row.id){
+					axios.post(base_url + '/File/updateExt',{id:row.id,[field]:row[field]}).then(res => {
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}
+			},
+			add(){
+				this.dialog.addDialogStatus = true
+			},
+			update(row){
+				let id = row.id ? row.id : this.ids.join(',')
+				axios.post(base_url + '/File/getUpdateInfo',{id:id}).then(res => {
+					if(res.data.status == 200){
+						this.dialog.updateDialogStatus = true
+						this.updateInfo = res.data.data
+					}else{
+						this.$message.error(res.data.msg)
+					}
+				})
+			},
+			open() {
+				this.files = []
+			},
+			beforeUpload(item) {
+				if (item.type.split('/')[0] !== 'image') {
+					this.$message.error('请选择图片')
+					return false
+				}
+			},
+			selection(filepath) {
+				let index = this.files.indexOf(filepath)
+				if (index === -1) {
+					this.files.push(filepath)
+				} else {
+					this.files.splice(index, 1)
+				}
+			},
+			movePic(){
+				if(this.move_to_file_cat_id==0){
+					this.$message.info("请您选择需要移动到的分组");
+					return;
+				}
+				this.$confirm('是否移动文件到目标分组?', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					axios.post(base_url + '/File/moveFile', {filepath: this.files,file_cat_id:this.move_to_file_cat_id}).then(res => {
+						if (res.data.status == 200) {
+							this.$message({message: '移动成功', type: 'success'})
+							this.files = [];
+							this.index()
+						} else {
+							this.$message.error(res.data.msg)
+						}
+					})
+				})
+			},
+			deletePic() {
+				this.$confirm('是否删除文件?', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					axios.post(base_url + '/Upload/delFile', {filepath: this.files}).then(res => {
+						if (res.data.status == 200) {
+							this.$message({message: '删除成功', type: 'success'})
+							this.files = [];
+							this.index()
+						} else {
+							this.$message.error(res.data.msg)
+						}
+					})
+				})
+			},
+			upload(item) {
+				let formdata = new FormData()
+				let ali = new FormData() //此处非常坑 阿里上传file属性必须要放到最后  所以只能赋值对象
+				formdata.append('file', item.file)
+				formdata.append("file_cat_id",this.move_to_file_cat_id);
+				const config = {
+					onUploadProgress: progressEvent => {
+						if (progressEvent.lengthComputable) {
+							this.progress = true
+							this.progressPercent = Number((progressEvent.loaded / progressEvent.total * 100).toFixed(2))
+						}
+					}
+				}
+				try {
+					axios.post(base_url + '/Upload/upload', formdata, config).then(res => {
+						if (res.data.status == 200) {
+							if (!res.data.filestatus) {
+								if (res.data.data.type == 'qiniuyun') {
+									formdata.append('token', res.data.data.token)
+									formdata.append('key', res.data.data.key)
+									axios.post(res.data.data.serverurl, formdata, config).then(ret => {
+										if (ret.data.key) {
+											axios.post(base_url + '/Upload/createFile', {filepath: res.data.data.domain + '/' + ret.data.key}).then(res => {
+												this.progressPercent = 0
+												this.progress = false
+												this.index()
+											})
+										}
+									})
+								} else if (res.data.data.type == 'tencent') {
+									let vm = this
+									$.getScript(base_dir + "/assets/js/cos-js-sdk-v5.min.js", function (script) {
+										var cos = new COS({
+											SecretId: res.data.data.SecretId,
+											SecretKey: res.data.data.SecretKey
+										});
+										cos.putObject({
+											Bucket: res.data.data.Bucket, // 桶名-APPID  必须
+											Region: res.data.data.Region, //区域 必须
+											Schema: res.data.data.Schema, //区域 必须
+											Key: res.data.data.key, //文件名必须
+											Body: item.file, // 上传文件对象
+											onProgress: function (progressData) {
+											}
+										}, function (err, data) {
+											if (data.Location) {
+												const url = res.data.data.Schema + '://' + data.Location
+												axios.post(base_url + '/Upload/createFile', {filepath: url}).then(result => {
+													vm.setFilePath(item, url)
+												})
+											}
+										})
+									})
+								} else if (res.data.data.type == 'ali') {
+									ali.append('Signature', res.data.data.sign)
+									ali.append('callback', res.data.data.callback)
+									ali.append('OSSAccessKeyId', res.data.data.OSSAccessKeyId)
+									ali.append('policy', res.data.data.policy)
+									ali.append('key', res.data.data.key)
+									ali.append('file', item.file)
+									axios.post(res.data.data.serverurl, ali, config).then(ret => {
+										if (ret.data.code == 1) {
+											axios.post(base_url + '/Upload/createFile', {filepath: ret.data.data}).then(res => {
+												this.progressPercent = 0
+												this.progress = false
+												this.index()
+											})
+										}
+									})
+								} else {
+									this.$message({message: '上传成功', type: 'success'})
+									this.progressPercent = 0
+									this.progress = false
+									this.index()
+								}
+							} else {
+								this.$message.error('文件已经存在')
+							}
+						}
+					})
+				} catch (error) {
+					this.$message.error('上传失败')
+				} finally {
+					this.$refs.upload && this.$refs.upload.clearFiles()
+				}
+			},
+			index() {
+				this.catList = [];
+				this.loading = true
+				axios.post(base_url + '/FileCat/index',{limit:100,page:1}).then(res => {
+					this.catList = res.data.data.data.map(item=>{
+						return {...item,page:1,limit:50,total:0,fileList:[]};
+					});
+
+					this.catList.unshift({
+						file_cat_id:0,
+						file_cat_name:"全部图片",
+						sort:0,
+						createtime:Date.now(),
+						page:1,
+						limit:50,
+						total:0,
+						fileList:[]
+					});
+					this.move_to_file_cat_id = this.catList[0].file_cat_id;
+					for (let i = 0;i < this.catList.length;i++){
+						let param = {
+							file_cat_id: this.catList[i].file_cat_id,
+							page:this.catList[i].page,
+							limit:this.catList[i].limit
+						}
+						axios.post(base_url + '/File/fileList', param).then(res => {
+							this.catList[i].fileList = res.data.data.data
+							this.catList[i].total = res.data.data.total
+						})
+					}
+					this.loading = false
+				})
+			}
+		},
+		mounted(){
+			this.index();
+		}
+	})
+</script>
+{/block}

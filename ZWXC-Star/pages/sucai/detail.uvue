@@ -1,0 +1,117 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<scroll-view class="body" scroll-y>
+			<view v-if="loading" class="state"><text class="state-txt">加载中...</text></view>
+			<view v-else-if="!item" class="state"><text class="state-txt">资源不存在</text></view>
+			<view v-else class="detail">
+				<view class="author">
+					<image class="avatar" :src="avatarUrl" mode="aspectFill"></image>
+					<text class="nickname">{{ authorName }}</text>
+					<text class="time">{{ timeText }}</text>
+				</view>
+				<text class="content">{{ contentText }}</text>
+				<view v-if="images.length > 0" class="images">
+					<image class="img" v-for="(img, i) in images" :key="i" :src="img" mode="aspectFill"></image>
+				</view>
+				<view v-if="isVideo" class="video" @click="onUnlock">
+					<text class="video-play">▶</text>
+					<text class="video-tip">{{ videoFreeSec > 0 ? '试听 ' + videoFreeSec + ' 秒' : '视频素材' }}</text>
+				</view>
+				<view v-if="isDoc" class="doc" @click="onUnlock">
+					<text class="doc-icon">DOC</text>
+					<view class="doc-info"><text class="doc-name">{{ docName }}</text><text class="doc-tip">文档直接在线阅读</text></view>
+				</view>
+				<view v-if="panLink || panCode" class="pan">
+					<view class="pan-row" v-if="panLink"><text class="pan-label">网盘链接</text><text class="pan-value">{{ panLink }}</text><text class="pan-copy" @click="copy(panLink)">复制</text></view>
+					<view class="pan-row" v-if="panCode"><text class="pan-label">网盘密码</text><text class="pan-value">{{ panCode }}</text><text class="pan-copy" @click="copy(panCode)">复制</text></view>
+				</view>
+				<view v-if="!panLink && !isVideo && !isDoc" class="locked"><text class="locked-tip">解锁后可查看完整内容</text></view>
+			</view>
+		</scroll-view>
+		<view class="bottom">
+			<view class="act" @click="onFav"><text class="act-txt">收藏</text></view>
+			<view class="act" @click="onUnlock"><text class="act-txt">解锁</text></view>
+			<view class="act" @click="onOneClick"><text class="act-txt">一键图文</text></view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref, computed } from 'vue'
+	import { find } from '../../api/sucai'
+	import { post } from '../../common/request'
+	import { formatDate } from '../../common/format'
+
+	const item = ref<Record<string, unknown> | null>(null)
+	const loading = ref<boolean>(true)
+	const sucaiId = ref<number>(0)
+
+	function str(...keys: string[]): string {
+		for (const k of keys) { const v = item.value && item.value[k]; if (v !== undefined && v !== null && v !== '') return String(v) }
+		return ''
+	}
+	const author = computed(() => (item.value && (item.value.user || item.value.author) || {}) as Record<string, unknown>)
+	const authorName = computed(() => String(author.value.nickname || '用户'))
+	const avatarUrl = computed(() => { const a = String(author.value.headimg || ''); return a ? (a.indexOf('http') === 0 ? a : 'http://127.0.0.1:8899' + a) : '' })
+	const timeText = computed(() => { const t = Number(item.value && item.value.create_time || 0); return t ? formatDate(t) : '' })
+	const contentText = computed(() => str('content', 'sucai_content', 'title').replace(/<[^>]+>/g, ''))
+	const images = computed(() => {
+		const raw = item.value && item.value.sucai_images
+		let arr: Array<{ url?: string } | string> = []
+		if (Array.isArray(raw)) arr = raw
+		else if (typeof raw === 'string' && raw) { try { arr = JSON.parse(raw) } catch (e) { arr = [] } }
+		return arr.map(x => { const u = typeof x === 'string' ? x : String((x && x.url) || ''); return u ? (u.indexOf('http') === 0 ? u : 'http://127.0.0.1:8899' + u) : '' }).filter(u => u !== '')
+	})
+	const isVideo = computed(() => str('sucai_type_name').indexOf('视频') >= 0 || !!str('sucai_video'))
+	const isDoc = computed(() => str('sucai_type_name').indexOf('文档') >= 0 || !!str('sucai_doc'))
+	const videoFreeSec = computed(() => Number(item.value && item.value.video_free_second || 0))
+	const docName = computed(() => { const d = str('sucai_doc'); return d ? d.split('/').pop() || '文档' : str('title') + '.docx' })
+	const panLink = computed(() => str('sucai_pan'))
+	const panCode = computed(() => str('sucai_pan_code'))
+
+	onLoad((opts) => {
+		sucaiId.value = Number(opts && opts.id ? opts.id : 0)
+		if (!sucaiId.value) { loading.value = false; return }
+		find(sucaiId.value).then(res => { item.value = res as Record<string, unknown>; loading.value = false })
+			.catch(() => { loading.value = false })
+		post('ViewLog/add', { data: { sucai_id: sucaiId.value } }).catch(() => {})
+	})
+
+	function copy(text: string): void { uni.setClipboardData({ data: text, success: () => uni.showToast({ title: '已复制', icon: 'none' }) }) }
+	function onFav(): void { post('UserFav/addFav', { data: { sucai_id: sucaiId.value }, needAuth: true }).then(() => uni.showToast({ title: '已收藏', icon: 'none' })).catch(() => {}) }
+	function onUnlock(): void { uni.navigateTo({ url: '/pages/unlock/index?id=' + sucaiId.value }) }
+	function onOneClick(): void { copy(contentText.value) }
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.body { flex: 1; }
+	.detail { flex-direction: column; padding: var(--gap-md); background-color: var(--color-bg-card); }
+	.author { flex-direction: row; align-items: center; }
+	.avatar { width: 36px; height: 36px; border-radius: var(--radius-pill); background-color: var(--color-bg-hover); }
+	.nickname { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; margin-left: var(--gap-sm); }
+	.time { font-size: var(--font-xs); color: var(--color-text-tips); margin-left: var(--gap-sm); }
+	.content { font-size: var(--font-base); color: var(--color-text-main); margin-top: var(--gap-md); }
+	.images { flex-direction: row; flex-wrap: wrap; margin-top: var(--gap-md); }
+	.img { width: 32%; height: 88px; background-color: var(--color-bg-hover); border-radius: var(--radius-sm); margin: 0 1% 4px 0; }
+	.video { flex-direction: column; align-items: center; justify-content: center; height: 180px; background-color: var(--color-video-bg); border-radius: var(--radius-md); margin-top: var(--gap-md); }
+	.video-play { font-size: 40px; color: var(--color-text-inverse); }
+	.video-tip { font-size: var(--font-xs); color: var(--color-text-light); margin-top: var(--gap-sm); }
+	.doc { flex-direction: row; align-items: center; background-color: var(--color-bg-hover); border-radius: var(--radius-sm); padding: var(--gap-md); margin-top: var(--gap-md); }
+	.doc-icon { width: 36px; height: 42px; background-color: var(--color-primary); color: var(--color-text-inverse); font-size: var(--font-xs); text-align: center; }
+	.doc-info { flex: 1; flex-direction: column; margin-left: var(--gap-md); }
+	.doc-name { font-size: var(--font-sm); color: var(--color-text-main); }
+	.doc-tip { font-size: var(--font-xs); color: var(--color-primary); margin-top: 4px; }
+	.pan { flex-direction: column; background-color: var(--color-bg-hover); border-radius: var(--radius-sm); padding: var(--gap-sm) var(--gap-md); margin-top: var(--gap-md); }
+	.pan-row { flex-direction: row; align-items: center; padding: 6px 0; }
+	.pan-label { font-size: var(--font-xs); color: var(--color-text-tips); width: 56px; }
+	.pan-value { flex: 1; font-size: var(--font-xs); color: var(--color-text-content); }
+	.pan-copy { font-size: var(--font-xs); color: var(--color-text-inverse); background-color: var(--color-warning); border-radius: var(--radius-sm); padding: 4px 8px; }
+	.locked { flex-direction: row; justify-content: center; padding: var(--gap-xl); }
+	.locked-tip { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.bottom { flex-direction: row; justify-content: space-around; padding: var(--gap-md); background-color: var(--color-bg-card); }
+	.act { padding: 6px 12px; }
+	.act-txt { font-size: var(--font-sm); color: var(--color-text-content); }
+	.state { flex-direction: row; justify-content: center; padding: 40px; }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

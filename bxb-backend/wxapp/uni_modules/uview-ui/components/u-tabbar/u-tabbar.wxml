@@ -1,0 +1,9 @@
+<view class="u-tabbar data-v-2a5dc234">
+    <view catchtouchmove="__e" class="{{['u-tabbar__content','data-v-2a5dc234','vue-ref',border&&'u-border-top',fixed&&'u-tabbar--fixed']}}" data-event-opts="{{[ [ 'touchmove',[ [ 'noop',['$event'] ] ] ] ]}}" data-ref="u-tabbar__content" style="{{$root.s0}}">
+        <view class="u-tabbar__content__item-wrapper data-v-2a5dc234">
+            <slot></slot>
+        </view>
+        <u-safe-bottom bind:__l="__l" class="data-v-2a5dc234" vueId="3126b186-1" wx:if="{{safeAreaInsetBottom}}"></u-safe-bottom>
+    </view>
+    <view class="u-tabbar__placeholder data-v-2a5dc234" style="{{'height:'+placeholderHeight+'px'+';'}}" wx:if="{{placeholder}}"></view>
+</view>

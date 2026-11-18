@@ -1,0 +1,118 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="user-card">
+			<image class="avatar" :src="avatarUrl" mode="aspectFill"></image>
+			<view class="user-main">
+				<text class="nickname">{{ nickname }}</text>
+				<text class="expire">{{ expireText }}</text>
+			</view>
+		</view>
+		<scroll-view class="body" scroll-y>
+			<view v-if="loading" class="state"><text class="state-txt">加载中...</text></view>
+			<view v-else-if="vips.length === 0" class="state"><text class="state-txt">暂无套餐</text></view>
+			<view v-else class="plans">
+				<view class="plan" v-for="(v, i) in vips" :key="v.vip_id" :class="i === selected ? 'plan-on' : ''" @click="selected = i">
+					<text class="plan-name">{{ v.vip_name || v.name }}</text>
+					<text class="plan-price">¥{{ v.vip_price || v.price }}</text>
+					<text class="plan-days">{{ v.vip_days || v.days }}天</text>
+				</view>
+			</view>
+			<view class="rights" v-if="currentPlan">
+				<text class="section-title">会员权益</text>
+				<text class="right">• 会员有效期:{{ currentPlan.vip_days || currentPlan.days }} 天</text>
+				<text class="right">• 会员每天免费查看下载{{ currentPlan.free_times }}条素材</text>
+				<text class="right">• 推广会员直推{{ pct(currentPlan.first_distr_rate) }}%,下级分销{{ pct(currentPlan.second_distr_rate) }}%</text>
+				<text class="right">• 付费查看和下载素材{{ discount(currentPlan.pay_rate) }}折</text>
+				<text class="section-title">会员开通说明</text>
+				<text class="right">{{ currentPlan.vip_name || currentPlan.name }}</text>
+			</view>
+			<view class="upgrade" @click="goScore"><text class="upgrade-txt">升级该会员需要 {{ userScore }}/{{ condi }} 积分 &gt;</text></view>
+		</scroll-view>
+		<view class="bottom">
+			<text class="price">¥{{ currentPlan ? (currentPlan.vip_price || currentPlan.price) : '0.00' }}</text>
+			<view class="buy" v-if="canSell" @click="onBuy"><text class="buy-txt">立即升级</text></view>
+			<text v-else class="nosell">iOS 不支持虚拟内容购买</text>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref, computed } from 'vue'
+	import { post } from '../../common/request'
+	import { useUserStore } from '../../stores/user'
+	import { useConfigStore } from '../../stores/config'
+
+	interface Vip { vip_id: number; name?: string; vip_name?: string; price?: string; vip_price?: string; days?: number; vip_days?: number; free_times?: number; first_distr_rate?: string; second_distr_rate?: string; pay_rate?: string }
+
+	const vips = ref<Vip[]>([])
+	const selected = ref<number>(1)
+	const loading = ref<boolean>(true)
+	const userScore = ref<number>(0)
+	const condi = ref<number>(2000)
+	const store = useUserStore()
+	const config = useConfigStore()
+	const canSell = computed(() => config.canSellVirtual)
+	const currentPlan = computed(() => vips.value[selected.value] || null)
+	const nickname = computed(() => store.userinfo?.nickname || '用户')
+	const avatarUrl = computed(() => {
+		const a = String(store.userinfo?.headimg || '')
+		return a ? (a.indexOf('http') === 0 ? a : 'http://127.0.0.1:8899' + a) : ''
+	})
+	const expireText = computed(() => {
+		const e = (store.userinfo as Record<string, unknown> | null)?.expiretime
+		return e ? '有效期至' + new Date(Number(e) * 1000).toLocaleDateString() : '开通会员享更多权益'
+	})
+
+	function pct(v?: string): string { return v ? String(Number(v) * 100) : '0' }
+	function discount(v?: string): string { return v ? String(Number(v) * 10) : '10' }
+
+	onLoad(() => {
+		post<{ data?: Vip[] }>('Vip/getVipList').then(r => {
+			const arr = r.data || []
+			vips.value = Array.isArray(arr) ? arr : []
+			loading.value = false
+		}).catch(() => { loading.value = false })
+		post<Record<string, unknown>>('Vip/getNextVip').then(r => {
+			const nv = (r.nextVip || {}) as Record<string, unknown>
+			if (nv.upgrade_condi) condi.value = Number(nv.upgrade_condi)
+		}).catch(() => {})
+		post<Record<string, unknown>>('ScoreRecord/getTodayScore').then(r => {
+			userScore.value = Number(r.user_score || r.userScore || 0)
+		}).catch(() => {})
+	})
+
+	function goScore(): void { uni.navigateTo({ url: '/pages/sign/index' }) }
+	function onBuy(): void {
+		if (!canSell.value) return
+		// P3 接 VipOrder/createVipOrder + wechatPayVip
+		uni.showToast({ title: '支付能力待 P3 接入', icon: 'none' })
+	}
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.user-card { flex-direction: row; align-items: center; padding: var(--gap-lg); background-color: var(--color-gold-user); }
+	.avatar { width: 48px; height: 48px; border-radius: var(--radius-pill); background-color: var(--color-bg-card); }
+	.user-main { flex-direction: column; margin-left: var(--gap-md); }
+	.nickname { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+	.expire { font-size: var(--font-xs); color: var(--color-text-content); margin-top: 4px; }
+	.body { flex: 1; }
+	.plans { flex-direction: row; padding: var(--gap-md); }
+	.plan { flex: 1; flex-direction: column; align-items: center; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md) 4px; margin: 0 4px; }
+	.plan-on { background-color: var(--color-plan-on); border-width: 1px; border-style: solid; border-color: var(--color-warning); }
+	.plan-name { font-size: var(--font-sm); color: var(--color-text-content); }
+	.plan-price { font-size: var(--font-lg); color: var(--color-error); font-weight: bold; margin-top: var(--gap-sm); }
+	.plan-days { font-size: var(--font-xs); color: var(--color-text-tips); margin-top: 4px; }
+	.rights { flex-direction: column; background-color: var(--color-bg-card); padding: var(--gap-lg); margin: var(--gap-md); border-radius: var(--radius-md); }
+	.section-title { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; margin-bottom: var(--gap-sm); }
+	.right { font-size: var(--font-sm); color: var(--color-text-content); margin-bottom: 6px; }
+	.upgrade { flex-direction: row; justify-content: center; background-color: var(--color-plan-on); padding: var(--gap-md); margin: 0 var(--gap-md) var(--gap-md); }
+	.upgrade-txt { font-size: var(--font-sm); color: var(--color-text-content); }
+	.bottom { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--gap-md); background-color: var(--color-bg-card); }
+	.price { font-size: var(--font-xl); color: var(--color-error); font-weight: bold; }
+	.buy { background-color: var(--color-gold-user); border-radius: var(--radius-sm); padding: 10px 24px; }
+	.buy-txt { font-size: var(--font-base); color: var(--color-text-main); }
+	.nosell { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.state { flex-direction: row; justify-content: center; padding: 40px; }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

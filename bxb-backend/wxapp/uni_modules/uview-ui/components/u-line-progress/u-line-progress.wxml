@@ -1,0 +1,9 @@
+<view class="u-line-progress data-v-79f12130" style="{{$root.s0}}">
+    <view class="u-line-progress__background data-v-79f12130 vue-ref" data-ref="u-line-progress__background" style="{{'background-color:'+inactiveColor+';'+'height:'+$root.g0+';'}}"></view>
+    <view class="u-line-progress__line data-v-79f12130" style="{{$root.s1}}">
+        <slot wx:if="{{$slots.default}}"></slot>
+        <block wx:else>
+            <text class="u-line-progress__text data-v-79f12130" wx:if="{{showText&&percentage>=10}}">{{innserPercentage+'%'}}</text>
+        </block>
+    </view>
+</view>

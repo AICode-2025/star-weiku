@@ -1,0 +1,82 @@
+page.data-v-763f2942 {
+    background-color: #f3f3f3;
+}
+
+.doc-list.data-v-763f2942 {
+    margin-top: .5em;
+}
+
+.doc-list .item.data-v-763f2942 {
+    margin: 0 .5em;
+    padding: 1em;
+    background-color: #fff;
+    height: 120px;
+    font-size: 12px;
+    border-bottom: 1px dashed #efefef;
+}
+
+.doc-list .item.data-v-763f2942:first-child {
+    border-radius: 10px 10px 0 0;
+}
+
+.doc-list .item.data-v-763f2942:last-child {
+    border-radius: 0 0 10px 10px;
+    border-bottom: none;
+}
+
+.doc-list .item .cover.data-v-763f2942 {
+    position: relative;
+    width: 80px;
+    height: 120px;
+}
+
+.doc-list .item .cover .sucai-type.data-v-763f2942 {
+    background-color: rgba(0,0,0,.5);
+    color: #fff;
+}
+
+.doc-list .item .cover .sucai-doc-type.data-v-763f2942,.doc-list .item .cover .sucai-type.data-v-763f2942 {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    border-radius: 5px;
+    width: 40px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.doc-list .item .content.data-v-763f2942 {
+    padding: 0 1em;
+    width: 65%;
+}
+
+.doc-list .item .content .simple-content.data-v-763f2942 {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    position: relative;
+    width: 100%;
+    height: 90px;
+    line-height: 30px;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 600px;
+    color: #333;
+}
+
+.doc-list .item .content .vip-sucai-tag.data-v-763f2942 {
+    width: 60px;
+    height: 20px;
+    border-radius: 15px;
+    font-size: 12px;
+}
+
+.doc-list .item .content .type-icon.data-v-763f2942 {
+    border-radius: 10px;
+    width: 40px;
+    height: 20px;
+    background-color: #f1f1f1;
+    color: #606266;
+}

@@ -1,0 +1,135 @@
+<?php
+// +----------------------------------------------------------------------
+// | 变现宝后端 · 业务配置
+// | 密钥类配置请填写到 .env 或本文件对应项（当前留空，避免泄露）
+// +----------------------------------------------------------------------
+return [
+
+    // ---------------- 基础 ----------------
+    'upload_dir'        => './uploads',        // 文件上传根目录
+    'upload_subdir'     => 'Ym',               // 上传二级目录（日期格式）
+    // 后台免鉴权 URL（保留框架默认，按需增删）
+    'nocheck'           => [
+        'admin/Login/verify', 'admin/Login/index', 'admin/Index/index', 'admin/Index/main',
+        'admin/Login/out', 'admin/Upload/editorUpload', 'admin/Upload/uploadImages',
+        'admin/Upload/uploadUeditor', 'admin/Login/captcha',
+    ],
+    'img_show_status'   => true,
+    'error_log_code'    => 500,
+    'export_per_num'    => 50,
+    'import_type'       => 'xls',
+    'password_secrect'  => 'CHANGE_ME_PASSWORD_SECRET',  // 后台密码加密密钥，务必修改
+    // 后台登录验证码
+    'login_captcha'     => true,
+
+    // ---------------- API 返回码（前端契约） ----------------
+    'api_input_log'     => false,     // 生产环境建议关闭
+    'successCode'       => '200',     // 成功
+    'errorCode'         => '201',     // 业务错误
+    'jwtExpireCode'     => '101',     // 登录过期
+    'jwtErrorCode'      => '102',     // token 失效
+
+    // ---------------- JWT ----------------
+    'jwt_expire_time'   => 86400 * 30,                  // 30 天
+    'jwt_secrect'       => 'CHANGE_ME_JWT_SECRET_32CHARS', // 务必替换为随机 32 位以上
+    'jwt_iss'           => 'client.xhadmin',
+    'jwt_aud'           => 'server.xhadmin',
+
+    // ---------------- 多应用 ----------------
+    // 请求未携带 X-App-Code / app_code，且老 token 无 app_id 时的兜底应用
+    'default_app_code'  => 'kb',
+    'default_tenant_id' => 1,
+
+    // ---------------- 短信（按需填写） ----------------
+    'juhe_sms_key'      => '',
+    'juhe_sms_tempCode' => '',
+    'jisu_sms_key'      => '',
+    'jisu_sms_tempCode' => '',
+    'ali_sms_accessKeyId'     => '',
+    'ali_sms_accessKeySecret' => '',
+    'ali_sms_signname'        => '',
+    'ali_sms_tempCode'        => '',
+
+    // ---------------- 对象存储（oss_status=false 时走本地） ----------------
+    'oss_status'        => false,
+    'oss_default_type'  => 'qiniuyun',   // ali / qiniuyun / tencent
+    'ali_oss_accessKeyId'     => '',
+    'ali_oss_accessKeySecret' => '',
+    'ali_oss_endpoint'        => '',
+    'ali_oss_bucket'          => '',
+    'qny_oss_accessKey'       => '',
+    'qny_oss_secretKey'       => '',
+    'qny_oss_bucket'          => '',
+    'qny_oss_domain'          => '',
+    'tencent_oss_secretId'    => '',
+    'tencent_oss_secretKey'   => '',
+    'tencent_oss_bucket'      => '',
+    'tencent_oss_region'      => '',
+
+    // ---------------- 上传 ----------------
+    'api_upload_domain' => '',
+    'api_upload_ext'    => 'jpg,jpeg,png,gif,webp,mp4,mp3,pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar',
+    'api_upload_max'    => 200 * 1024 * 1024,
+    'upload_hash_status' => true,
+    'filed_name_status'  => false,
+    'reset_button_status'=> false,
+    'api_upload_auth'    => true,    // api 上传是否校验 token
+
+    // ---------------- 小程序 / 公众号 ----------------
+    'mini_program' => [
+        'app_id' => env('WECHAT.APP_ID', ''),      // 小程序 appid（支付用这个）
+        'secret' => env('WECHAT.SECRET', ''),
+    ],
+    'official_accounts' => [
+        'app_id' => '',      // 服务号 appid（H5 JSAPI 支付用）
+        'secret' => '',
+        'token'  => '',
+    ],
+
+    // ---------------- 微信支付 ----------------
+    // 说明：小程序支付用 mini_program.app_id + mch_id；H5 用 official_accounts.app_id
+    'wechart_pay' => [
+        'app_id'       => env('WXPAY.APP_ID', ''),   // 默认使用小程序 appid
+        'mch_id'       => env('WXPAY.MCH_ID', ''),   // 商户号
+        'key'          => env('WXPAY.API_V2_KEY', ''),   // APIv2 密钥
+        'api_v3_key'   => env('WXPAY.API_V3_KEY', ''),   // APIv3 密钥（转账到零钱必须）
+        'cert_path'    => env('WXPAY.CERT_PATH', ''),   // apiclient_cert.pem 绝对路径
+        'key_path'     => env('WXPAY.KEY_PATH', ''),   // apiclient_key.pem 绝对路径
+        'notify_url'   => env('WXPAY.NOTIFY_URL', ''),   // 支付回调地址，如 https://your.domain/api/SucaiOrder/notify
+        'transfer_notify_url' => env('WXPAY.TRANSFER_NOTIFY_URL', ''), // 转账回调
+        'transfer_scene_id'   => env('WXPAY.TRANSFER_SCENE_ID', ''), // 商家转账场景 ID（如 1000 现金奖励；提现必填）
+        'transfer_scene_report_infos' => [], // 场景报备信息 [['info_type'=>..,'info_content'=>..]]
+    ],
+    'pay_display' => true,
+    // 开发期支付模拟：true 时不校验真实支付配置，返回假支付参数；
+    // 并提供 /SucaiOrder/mockPay 模拟支付成功。★上线前务必改为 false
+    'pay_mock'    => true,
+
+    // ---------------- 分销 / 提现 默认规则（可在 cd_config 覆盖） ----------------
+    'distri' => [
+        'is_open'        => true,
+        'first_per'      => 0.10,   // 一级分润 10%
+        'second_per'     => 0.05,   // 二级分润 5%
+        'author_per'     => 0.70,   // 创作者分成 70%（可由 cd_config.author_distri_per 覆盖）
+        'withdraw_rate'  => 0.05,   // 提现手续费 5%
+        'min_withdraw'   => 3.00,   // 最低提现
+        'verify_money'   => 200.00, // 超过则人工审核
+    ],
+
+    // ---------------- 积分默认规则 ----------------
+    'score' => [
+        'sign'        => 10,   // 签到
+        'vip'         => 100,  // 开通会员
+        'invite'      => 30,   // 邀请
+        'publish'     => 30,   // 发布素材
+        'publish_limit' => 3,  // 每日发布奖励上限
+    ],
+
+    // ---------------- 文件注释（代码生成器用） ----------------
+    'comment' => [
+        'api_comment'  => true,
+        'file_comment' => true,
+        'author'       => '',
+        'contact'      => '',
+    ],
+];

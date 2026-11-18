@@ -1,0 +1,12 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="state"><text class="state-txt">我的订单列表接口后端未提供（route.php 无 Order/findList），已列入缺失清单，待后端补齐后接入</text></view>
+	</view>
+</template>
+<script setup lang="ts">
+</script>
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.state { flex-direction: row; justify-content: center; padding: 60px var(--gap-xl); }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

@@ -1,0 +1,15 @@
+.confirm-btn {
+    background-color: #ffc200;
+    color: #333;
+}
+
+.cancel-btn,.confirm-btn {
+    width: 45%;
+    height: 40px;
+    border-radius: 15px;
+}
+
+.cancel-btn {
+    background-color: #efefef;
+    color: #a2a2a2;
+}

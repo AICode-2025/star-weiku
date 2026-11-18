@@ -1,0 +1,540 @@
+{extend name='common/container'}
+{block name="content"}
+<link href="__PUBLIC__/static/pc/css/common.css" rel="stylesheet">
+<div style="margin:0 15px 15px 15px;min-height: 100%;" v-loading="loading" :element-loading-text="loadingText"
+	 element-loading-spinner="el-icon-loading"
+	 element-loading-background="rgba(0, 0, 0, 0.8)">
+	<el-card shadow="never" style="min-height:800px;position: relative;">
+		<!--<div v-if="search_visible" id="search" class="search" style="display: flex;align-items: center;justify-content: space-between;">-->
+		<!--	<el-form ref="form" size="small" :model="searchData" inline>-->
+		<!--		<el-form-item label="用户名">-->
+		<!--			<el-input id="tenant_username" v-model="searchData.tenant_username"  style="width:150px;" placeholder="请输入用户名"></el-input>-->
+		<!--		</el-form-item>-->
+		<!--		<el-form-item label="实名">-->
+		<!--			<el-input id="tenant_realname" v-model="searchData.tenant_realname"  style="width:150px;" placeholder="请输入实名"></el-input>-->
+		<!--		</el-form-item>-->
+		<!--		<el-form-item label="手机号">-->
+		<!--			<el-input id="tenant_mobilephone" v-model="searchData.tenant_mobilephone"  style="width:150px;" placeholder="请输入手机号"></el-input>-->
+		<!--		</el-form-item>-->
+		<!--		<search-tool :search_data.sync="searchData" @refesh_list="index"></search-tool>-->
+		<!--	</el-form>-->
+		<!--	<div class="flex-center" style="cursor:pointer;" v-if="currentIndex==0" @click="changeIndex(1)">-->
+		<!--		<i class="el-icon-delete" style="color: #b5b5b5;"></i> <span style="color: #b5b5b5;font-size: 14px;">回收站</span>-->
+		<!--	</div>-->
+		<!--	<div class="flex-center" style="cursor:pointer;" v-if="currentIndex==1" @click="changeIndex(0)">-->
+		<!--		<i class="el-icon-user" style="color: #b5b5b5;"></i> <span style="color: #b5b5b5;font-size: 14px;">租户</span>-->
+		<!--	</div>-->
+		<!--</div>-->
+		<el-tabs v-model="activeName">
+			<el-tab-pane name="zuhu" style="height:740px;">
+				<span slot="label"><i class="el-icon-user"></i> 租户管理({$active_count})</span>
+				<div class="tenant-list">
+					<div class="add-tenant" @click="add">
+						<div class="flex-center">
+							<i class="el-icon-plus" style="font-size: 80px;color: #b5b5b5;"></i>
+						</div>
+						<div class="flex-center" style="margin-top: 2em;color: #b5b5b5;">
+							添加租户
+						</div>
+					</div>
+					<div class="tenant-item" v-for="item,index in list" :key="index">
+						<div class="flex-center" style="height: 180px;">
+							<el-image :src="item.tenant_headimg" fit="cover" style="width: 200px;height: 180px;"></el-image>
+						</div>
+						<div style="height: 30px;width: 100%;font-size: 12px;padding:1em;color: #333;">
+							{{item.tenant_username}}({{item.tenant_mobilephone}})
+						</div>
+						<div style="height:30px;margin-left:2em;width: 100%;font-size: 12px;color: #b5b5b5;">
+							有效期：{{parseTime(item.tenant_expiretime)}}
+						</div>
+						<div style="height: 40px;display: flex;align-items: center;justify-content: flex-end;width: 100%;margin-right: 1em;">
+							<el-button size="mini" plain type="primary" icon="el-icon-edit" circle @click="update(item.tenant_id)"></el-button>
+							<el-button size="mini" plain type="danger" icon="el-icon-delete" circle v-if="item.tenant_id!=1" @click="softDel(item.tenant_id)"></el-button>
+						</div>
+					</div>
+				</div>
+				<Page style="position: absolute;bottom: 0em;right:.5em;" :total="page_data.total" :page.sync="page_data.page" :limit.sync="page_data.limit" @pagination="index" />
+			</el-tab-pane>
+			<el-tab-pane style="height:740px;">
+				<span slot="label"><i class="el-icon-delete"></i> 回收站({$del_count})</span>
+				<div class="tenant-list">
+					<div class="tenant-item" v-for="item,index in delList" :key="index">
+						<div class="flex-center" style="height: 180px;">
+							<el-image :src="item.tenant_headimg" fit="cover" style="width: 200px;height: 180px;"></el-image>
+						</div>
+						<div style="height: 30px;width: 100%;font-size: 12px;padding:1em;color: #333;">
+							{{item.tenant_username}}({{item.tenant_mobilephone}})
+						</div>
+						<div style="height:30px;margin-left:2em;width: 100%;font-size: 12px;color: #b5b5b5;">
+							有效期：{{parseTime(item.tenant_expiretime)}}
+						</div>
+						<div style="height: 40px;display: flex;align-items: center;justify-content: flex-end;width: 100%;margin-right: 1em;">
+							<el-button size="mini" plain type="primary" icon="el-icon-circle-check" circle @click="restore(item.tenant_id)"></el-button>
+							<el-button size="mini" plain type="danger" icon="el-icon-delete" circle v-if="item.tenant_id!=1" @click="del(item.tenant_id)"></el-button>
+						</div>
+					</div>
+				</div>
+				<Page style="position: absolute;bottom: 0em;right:.5em;" :total="delPage.total" :page.sync="delPage.page" :limit.sync="delPage.limit" @pagination="getDelList" />
+			</el-tab-pane>
+		</el-tabs>
+
+
+	</el-card>
+
+	<!--添加-->
+	<Add :show.sync="dialog.addDialogStatus" size="small" @refesh_list="index"></Add>
+	<!--修改-->
+	<Update :info="updateInfo" :show.sync="dialog.updateDialogStatus" size="small" @refesh_list="index"></Update>
+
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script src="__PUBLIC__/assets/js/echarts-all.js"></script>
+<script src="__PUBLIC__/components/admin/tenant/add.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/components/admin/tenant/update.js?v=<?php echo rand(1000,9999)?>"></script>
+<script>
+	new Vue({
+		el: '#app',
+		components:{
+		},
+		data: function() {
+			return {
+				dynamicLoading:false,
+				viewDate:[new Date(2022, 11, 10, 10, 10), new Date(2022, 11, 11, 10, 10)],
+				activeName: 'zuhu',
+				dynamicType:0,
+				tenantViewList:[],
+				dynamicData:{
+					tenant:[],
+					data:[]
+				},
+				tenantViewPage:{
+					limit: 1000,
+					page: 1,
+					total:10
+				},
+				delList:[],
+				delPage:{
+					limit: 10,
+					page: 1,
+					total:10
+				},
+				currentIndex:0,
+				loadingText:"数据加载中",
+				dialog: {
+					addDialogStatus : false,
+					updateDialogStatus : false,
+				},
+				searchData:{},
+				button_group:[
+					{name:'添加',color:'success',access:'/admin/Tenant/add.html',icon:'el-icon-plus',disabled:'',clickname:'add'},
+				],
+				loading: false,
+				page_data: {
+					limit: 10,
+					page: 1,
+					total:10,
+				},
+				order:'',
+				sort:'',
+				ids: [],
+				single:true,
+				multiple:true,
+				search_visible:true,
+				list: [],
+				updateInfo:{},
+				echart_data:[]
+			}
+		},
+		methods:{
+			changeIndex(index){
+				this.currentIndex = index;
+				console.log(this.currentIndex)
+			},
+			dateChange(){
+				console.log(this.viewDate);
+				console.log(this.viewDate[0].getTime());
+				this.getTenantViewCount(3);
+			},
+			getTenantViewCount(type){
+				this.dynamicLoading = true;
+				this.dynamicType = type;
+				let param = {page:this.tenantViewPage.page,limit:this.tenantViewPage.limit,type:type};
+				if(type==3){
+					param = {...param,startTime:this.viewDate[0].getTime()/1000,endTime:this.viewDate[1].getTime()/1000};
+				}
+
+				axios.post(base_url + '/Tenant/getTenantViewCount',param).then(res => {
+					if(res.data.status == 200){
+						this.tenantViewList = res.data.data;
+						this.dynamicData.data = [];
+						this.dynamicData.tenant = [];
+						this.tenantViewList.forEach(item=>{
+							this.dynamicData.data.push(item.view_count);
+							this.dynamicData.tenant.push(item.tenant.tenant_username);
+						})
+						this.dynamicLoading = false;
+						this.drawDynamicView();
+					}
+				})
+			},
+			drawDynamicView(){
+				let that = this;
+				// 基于准备好的dom，初始化echarts实例
+				var myChart = echarts.init(document.getElementById('dynamicChart'));
+
+				var option = {
+					tooltip: {
+						trigger: 'axis',
+						axisPointer: {
+							type: 'shadow'
+						}
+					},
+					grid: {
+						left: "15",
+						containLabel: true,
+					},
+					xAxis: {
+						type:"value",
+						name:"访问量",
+						show: true,
+						axisLabel: {
+							formatter: '{value}',
+							show: true
+						},
+						splitLine: { show: false },
+						axisLine: {
+							show: true,
+							//这是y轴文字颜色
+							lineStyle: {
+								color: "#65C6E7",
+							},
+						}
+					},
+					yAxis: {
+						type: 'category',
+						offset: 0,
+						axisLine: {
+							//这是x轴文字颜色
+							lineStyle: {
+								color: "#65C6E7",
+							},
+						},
+						data: this.palceDatas,
+						axisPointer: {
+							type: "shadow",
+						},
+						axisTick: {
+							show: false,
+						},
+						data:that.dynamicData.tenant
+					},
+					series: [
+						{
+							name: '访问量',
+							type: 'bar',
+							barWidth: 10,
+							showBackground: true,
+							barMaxWidth: 20,
+							barMinWidth: 5,
+							itemStyle: {
+								//通常情况下：
+								normal: {
+									//每个柱子的颜色即为colorList数组里的每一项，如果柱子数目多于colorList的长度，则柱子颜色循环使用该数组
+									color: function (params) {
+										var colorList = [
+											"#409EFF",
+											"#4B6FB8",
+											"#67C23A",
+											"#E6A23C",
+											"#F56C6C",
+											"#BB612D",
+											"#909399",
+											"#C24545",
+											"#303133",
+										];
+										return colorList[params.dataIndex];
+									},
+								},
+							},
+							data: that.dynamicData.data
+						}
+					]
+				};
+
+
+				// 使用刚指定的配置项和数据显示图表。
+				myChart.setOption(option);
+			},
+			getViewDayCount(){
+				axios.post(base_url + '/Tenant/getViewLogCount').then(res => {
+					if(res.data.status == 200){
+						this.echart_data = res.data.data;
+						this.drawLine(this.echart_data.day_count);
+					}else{
+						this.$message.error(res.data.msg);
+					}
+				})
+			},
+			drawLine(data){
+				let myChart = echarts.init(document.getElementById('myChart'),'macarons')
+				myChart.setOption({
+
+					tooltip : {
+						trigger: 'axis'
+					},
+					grid:{
+						x:40,
+						x2:40,
+						y2:24
+					},
+					calculable : true,
+					xAxis : [
+						{
+							type : 'category',
+							boundaryGap : false,
+							data : data.day
+						}
+					],
+					yAxis : [
+						{
+							type : 'value',
+						}
+					],
+					series : [
+						{
+							name:'访问量',
+							type:'line',
+							data:data.data,
+							markPoint : {
+								data : [
+									{type : 'max', name: '最大值'}
+								]
+							},
+							markLine : {
+								data : [
+									{type : 'average', name: '平均值'}
+								]
+							}
+						}
+					]
+				})
+			},
+			index(){
+				let param = {limit:this.page_data.limit,page:this.page_data.page,order:this.order,sort:this.sort,is_del:0}
+
+				Object.assign(param, this.searchData,this.urlobj)
+				this.loading = true
+				axios.post(base_url + '/Tenant/index',param).then(res => {
+					if(res.data.status == 200){
+						this.list = res.data.data.data
+						this.page_data.total = res.data.data.total
+						this.loading = false
+					}else{
+						this.$message.error(res.data.msg);
+					}
+				})
+
+			},
+			getDelList(){
+				this.loading = true
+				let delParam = {limit:this.delPage.limit,page:this.delPage.page,order:this.order,sort:this.sort,is_del:1}
+				axios.post(base_url + '/Tenant/index',delParam).then(res => {
+					if(res.data.status == 200){
+						this.loading = false
+						this.delList = res.data.data.data
+						this.delPage.total = res.data.data.total
+					}else{
+						this.$message.error(res.data.msg);
+					}
+				})
+			},
+			updateExt(row,field){
+				if(row.tenant_id){
+					axios.post(base_url + '/Tenant/updateExt',{tenant_id:row.tenant_id,[field]:row[field]}).then(res => {
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}
+			},
+			add(){
+				this.dialog.addDialogStatus = true
+			},
+			update(id){
+				axios.post(base_url + '/Tenant/getUpdateInfo',{tenant_id:id}).then(res => {
+					if(res.data.status == 200){
+						this.dialog.updateDialogStatus = true
+						this.updateInfo = res.data.data
+					}else{
+						this.$message.error(res.data.msg)
+					}
+				})
+			},
+			restore(id){
+				this.$confirm('是否恢复该租户？', '提示', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					this.loadingText = "恢复中...";
+					this.loading = true;
+
+					axios.post(base_url + '/Tenant/restore',{tenant_id:id}).then(res => {
+						this.loading = false;
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+							this.getDelList()
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}).catch(() => {})
+			},
+			softDel(id){
+				this.$confirm('是否将该租户放入回收站？执行该操作后该租户将不可使用。', '警告', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					this.loadingText = "清理中...";
+					this.loading = true;
+
+					axios.post(base_url + '/Tenant/softDel',{tenant_id:id}).then(res => {
+						this.loading = false;
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+							this.index()
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}).catch(() => {})
+			},
+			del(id){
+				this.$confirm('删除租户将会删除租户下所有数据，请谨慎操作，确定继续吗?', '警告', {
+					confirmButtonText: '确定',
+					cancelButtonText: '取消',
+					type: 'warning'
+				}).then(() => {
+					this.loadingText = "租户删除中，请勿进行其他操作...";
+					this.loading = true;
+
+					axios.post(base_url + '/Tenant/delete',{tenant_id:id}).then(res => {
+						this.loading = false;
+						if(res.data.status == 200){
+							this.$message({message: res.data.msg, type: 'success'})
+							this.getDelList()
+						}else{
+							this.$message.error(res.data.msg)
+						}
+					})
+				}).catch(() => {})
+			},
+			selection(selection) {
+				this.ids = selection.map(item => item.tenant_id)
+				this.single = selection.length != 1
+				this.multiple = !selection.length
+			},
+			handleRowClick(row, rowIndex,event){
+				if(event.target.className !== 'el-input__inner'){
+					this.$refs.multipleTable.toggleRowSelection(row)
+				}
+			},
+			rowClass ({ row, rowIndex }) {
+				for(let i=0;i<this.ids.length;i++) {
+					if (row.tenant_id === this.ids[i]) {
+						return 'rowLight'
+					}
+				}
+			},
+			sortChange(val){
+				if(val.order == 'descending'){
+					this.order= 'desc'
+				}
+				if(val.order == 'ascending'){
+					this.order= 'asc'
+				}
+				this.sort = val.prop
+				this.index()
+			},
+			fn(method){
+				this[method](this.ids)
+			},
+		},
+		mounted(){
+			this.index()
+			this.getDelList()
+		},
+	})
+</script>
+<style>
+	.tenant-list {
+		padding:1em;
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-start;
+		flex-wrap: wrap;
+	}
+	.add-tenant {
+		cursor: pointer;
+		flex-direction: column;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 200px;
+		margin:1em;
+		height: 280px;
+		background-color: #FFF;
+		position: relative;
+		box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+	}
+	.tenant-item {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		flex-direction: column;
+		width: 200px;
+		margin:1em;
+		height: 280px;
+		background-color: #FFF;
+		position: relative;
+		box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+	}
+
+	.flex-card {
+		height: 100%;
+		width: 100%;
+		position: relative;
+		border:1px solid #efefef;
+		margin:1em;
+	}
+	.flex-card-header {
+		background-color: #F2F6FC;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		height:40px;
+		padding-left: 1em;
+	}
+	.flex-card-header-between {
+		background-color: #F2F6FC;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height:40px;
+		padding-left: 1em;
+	}
+	.flex-card-body {
+		width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		flex-direction: column;
+	}
+</style>
+{/block}

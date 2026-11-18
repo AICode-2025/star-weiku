@@ -1,0 +1,12 @@
+{
+    "navigationBarTitleText": "专题",
+    "enablePullDownRefresh": false,
+    "usingComponents": {
+        "u-loadmore": "/uni_modules/uview-ui/components/u-loadmore/u-loadmore",
+        "u-empty": "/uni_modules/uview-ui/components/u-empty/u-empty",
+        "customer-service": "/components/customer-service/customer-service",
+        "userlogin": "/components/userlogin/userlogin",
+        "u-tabbar": "/uni_modules/uview-ui/components/u-tabbar/u-tabbar",
+        "u-tabbar-item": "/uni_modules/uview-ui/components/u-tabbar-item/u-tabbar-item"
+    }
+}

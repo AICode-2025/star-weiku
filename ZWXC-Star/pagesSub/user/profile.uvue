@@ -1,0 +1,32 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="row"><text class="label">昵称</text><input class="input" v-model="form.nickname" /></view>
+		<view class="row"><text class="label">签名</text><input class="input" v-model="form.user_sign" /></view>
+		<view class="btn" @click="save"><text class="btn-txt">保存</text></view>
+	</view>
+</template>
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+	import { useUserStore } from '../../stores/user'
+	import type { UserInfo } from '../../types/models'
+	const store = useUserStore()
+	const form = ref({ nickname: '', user_sign: '' })
+	onShow(() => {
+		const u = store.userinfo
+		if (u) { form.value.nickname = u.nickname || ''; form.value.user_sign = u.user_sign || '' }
+	})
+	function save(): void {
+		post<{ userinfo?: UserInfo; data?: UserInfo }>('User/saveProfile', { data: form.value as unknown as Record<string, unknown>, needAuth: true })
+			.then(res => { const u = res.userinfo || res.data; if (u) store.updateUser(u); uni.showToast({ title: '保存成功', icon: 'none' }) })
+			.catch(() => {})
+	}
+</script>
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.row { flex-direction: row; align-items: center; background-color: var(--color-bg-card); padding: var(--gap-md); margin-bottom: var(--gap-sm); }
+	.label { font-size: var(--font-base); color: var(--color-text-main); width: 56px; }
+	.input { flex: 1; height: 40px; font-size: var(--font-base); color: var(--color-text-main); }
+	.btn { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); border-radius: var(--radius-pill); height: 44px; margin: var(--gap-xl) var(--gap-lg); }
+	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+</style>

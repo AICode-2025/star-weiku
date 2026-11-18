@@ -1,0 +1,37 @@
+alwaysApply: true
+description: 变现宝项目 AI 开发规则（目录纪律 + 前端技术约束）
+
+# 变现宝项目 AI 开发规则
+
+完整规则见项目根 `AGENTS.md`，开工前必读；已批准计划见 `.trae/documents/变现宝多端前端实施计划.md`。
+
+## 目录纪律
+- 临时文件、参考源码、试跑脚本、分析草稿 → `F:\变现宝\临时文件\<tmp|参考源码|分析草稿|截图与导出件|试编译与临时数据库>\`
+- 项目根与源码树只放稳定资产和定稿交付件
+- `临时文件/参考源码/` 下所有参考源码只读，禁止改动
+- 收尾只清理本次任务的一次性中间件（HANDOFF、截图、草稿、参考源码保留），并分别列出本次清理与本次保留路径
+
+## 前端技术约束（不得擅自更换）
+- 固定：uni-app x + 蒸汽模式 + uni-ui-x + TypeScript + Pinia；HBuilderX 5.36+
+- `.uvue` + `<script setup lang="ts">`；禁止选项式 API、mixin、scoped
+- 只用 class 选择器，禁止关系选择器；样式不继承，文字必须在 `<text>`；显式写 flex-direction；单位优先 px
+- 平台差异只能写在 `platform/` 与 `common/`，`pages/` 禁止 `#ifdef`
+- 请求唯一入口 `common/request.ts`，页面禁止直接 `uni.request`
+- 接口契约：全 POST、`{baseURL}/{Controller}/{Method}`、注入 `tenant_id`、`Authorization: token`、`status===200` 成功、`101` 跳登录
+- 支付仅微信；iOS 禁售虚拟内容（隐藏价格/购买/兑换入口，后端二次拦截）
+- uni-ui-x 不改源码，样式走 externalClass 与 CSS 变量；长列表统一走 `list-wrap`
+- 不使用 nativeplugins，原生能力只走 uts 插件
+
+## 协作约束
+- 复杂任务先计划、先列影响面；批量改动先改 1 个文件验证
+- 只做需求内的事，不顺手重构、不预建抽象层
+- 同一方案失败两次即停手换思路
+- 用户未要求时不跑全量测试/基线；结论说明怎么验证
+
+## TOKEN 纪律
+- 禁读：`vendor/`、`runtime/`、`wxapp/`（仅 siteinfo.js 可按需）、`public/static`、`public/assets`、`临时文件/参考源码/`；需要时只 grep 具体符号
+- 先 Grep/Glob 拿「文件:行号」再按行段读，单次 ≤200 行；禁止以「了解项目」为由整文件通读
+- `CODE_WIKI.md` 只按小节标题 grep 后读该段，不整篇加载；入口不明先查 `PROJECT_MAP.md`
+- 读取优先级：`PROJECT_MAP.md` → `CODE_WIKI.md` 对应小节 → 具体源码行段
+- 一个任务一个会话；交接写 `临时文件/tmp/HANDOFF-<任务名>.md`，格式「进展 / 待办 / 相关文件:行号」，待办清空后归档不删
+- 输出只报结论与「文件:行号」，不复贴代码、不复述过程；验证范围以用户指定为准

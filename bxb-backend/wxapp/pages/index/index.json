@@ -1,0 +1,26 @@
+{
+    "navigationBarBackgroundColor": "#FFF",
+    "navigationBarTitleText": "首页",
+    "enablePullDownRefresh": true,
+    "navigationStyle": "custom",
+    "usingComponents": {
+        "u-avatar": "/uni_modules/uview-ui/components/u-avatar/u-avatar",
+        "u-search": "/uni_modules/uview-ui/components/u-search/u-search",
+        "u-swiper": "/uni_modules/uview-ui/components/u-swiper/u-swiper",
+        "u-scroll-list": "/uni_modules/uview-ui/components/u-scroll-list/u-scroll-list",
+        "suggest-sucai-three": "/components/suggest-sucai-three/suggest-sucai-three",
+        "timeline-list": "/components/timeline-list/timeline-list",
+        "simple-list": "/components/simple-list/simple-list",
+        "double-column-list": "/components/double-column-list/double-column-list",
+        "waterfall-list": "/components/waterfall-list/waterfall-list",
+        "doc-list": "/components/doc-list/doc-list",
+        "u-loadmore": "/uni_modules/uview-ui/components/u-loadmore/u-loadmore",
+        "u-empty": "/uni_modules/uview-ui/components/u-empty/u-empty",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast",
+        "u-tabbar": "/uni_modules/uview-ui/components/u-tabbar/u-tabbar",
+        "u-tabbar-item": "/uni_modules/uview-ui/components/u-tabbar-item/u-tabbar-item",
+        "u-back-top": "/uni_modules/uview-ui/components/u-back-top/u-back-top",
+        "customer-service": "/components/customer-service/customer-service",
+        "userlogin": "/components/userlogin/userlogin"
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "navigationBarTitleText": "会员",
+    "navigationStyle": "custom",
+    "usingComponents": {
+        "u-navbar": "/uni_modules/uview-ui/components/u-navbar/u-navbar",
+        "u-avatar": "/uni_modules/uview-ui/components/u-avatar/u-avatar",
+        "u--text": "/uni_modules/uview-ui/components/u--text/u--text",
+        "u-parse": "/uni_modules/uview-ui/components/u-parse/u-parse",
+        "u-icon": "/uni_modules/uview-ui/components/u-icon/u-icon",
+        "u-popup": "/uni_modules/uview-ui/components/u-popup/u-popup",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast",
+        "u-overlay": "/uni_modules/uview-ui/components/u-overlay/u-overlay",
+        "u-modal": "/uni_modules/uview-ui/components/u-modal/u-modal",
+        "u--input": "/uni_modules/uview-ui/components/u--input/u--input",
+        "customer-service": "/components/customer-service/customer-service"
+    }
+}

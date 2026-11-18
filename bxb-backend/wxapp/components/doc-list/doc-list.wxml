@@ -1,0 +1,44 @@
+<view class="doc-list data-v-763f2942">
+    <view bindtap="__e" class="item flex-center-between data-v-763f2942" data-event-opts="{{[ [ 'tap',[ [ 'goSucai',['$0'],[ [ ['newSucaiList','',index,'sucai_id'] ] ] ] ] ] ]}}" wx:for="{{$root.l0}}" wx:key="index">
+        <view class="cover data-v-763f2942">
+            <image class="data-v-763f2942" lazyLoad="{{true}}" mode="aspectFill" src="{{item.$orig.sucai_images}}" style="border:1px solid #efefef;border-radius:5px;width:100%;height:120px;"></image>
+            <view class="sucai-type data-v-763f2942" wx:if="{{item.$orig.sucai_type_id!=4}}">{{''+item.$orig.sucaitype.sucai_type_name+''}}</view>
+            <view class="sucai-doc-type data-v-763f2942" style="{{'background-color: '+item.m0.doc_icon_color+';'}}" wx:if="{{item.$orig.sucai_type_id==4}}">
+                <text class="data-v-763f2942" style="{{'font-size:12px;color:'+item.m1.doc_icon_text_color+';'}}">{{item.m2.doc_icon_text}}</text>
+            </view>
+        </view>
+        <view class="content flex-center-column data-v-763f2942">
+            <view class="simple-content data-v-763f2942">
+                <view class="flex-center data-v-763f2942" style="height:30px;position:absolute;top:0px;left:0px;" wx:if="{{item.$orig.is_top==1}}">
+                    <view class="flex-center data-v-763f2942" style="{{'width:45px;height:20px;font-size:12px;border-radius:10px;background:'+myStyle.c_suggest_background_color+';color:'+myStyle.c_suggest_text_color}}">{{myStyle.txt_suggest_text}}</view>
+                </view>
+                <view class="data-v-763f2942" style="{{item.$orig.is_top==1?'font-size: 15px;font-weight: 600;text-indent: 50px;height: 60px;line-height: 30px;overflow: hidden;':'font-size: 15px;font-weight: 600;height: 60px;line-height: 30px;overflow: hidden;'}}">{{''+item.$orig.sucai_content+''}}</view>
+            </view>
+            <view class="flex-center-between data-v-763f2942" style="height:20px;width:100%;">
+                <view class="data-v-763f2942" style="display:flex;align-items:flex-end;justify-content:center;" wx:if="{{is_show_price==1&&!item.$orig.vip_id}}">
+                    <label class="_span data-v-763f2942" style="{{'color:'+myStyle.c_price_text_color+';font-size: 12px;margin-right: .5em;'}}" wx:if="{{platform!='ios'&&item.$orig.sucai_price!=0&&item.$orig.sucai_price!=''&&item.$orig.sucai_price!=null}}">¥</label>
+                    <label class="_span data-v-763f2942" style="{{'color:'+myStyle.c_price_text_color+';font-size:14px;'}}">{{platform!='ios'?item.$orig.sucai_price!=0?''+item.m3:item.$orig.sucai_score!=0?''+item.$orig.sucai_score:'限时免费':item.$orig.sucai_score!=0?''+item.$orig.sucai_score:'限时免费'}}</label>
+                    <label class="_span data-v-763f2942" style="{{'color:'+myStyle.c_price_text_color+';font-size: 12px;margin-left: .5em;'}}" wx:if="{{platform=='ios'&&item.$orig.sucai_score!=0||platform!='ios'&&item.$orig.sucai_price==0&&item.$orig.sucai_score!=0}}">积分</label>
+                    <label class="_span data-v-763f2942" style="color:#afafaf;font-size:12px;text-decoration:line-through;margin-left:1em;" wx:if="{{platform!='ios'&&item.$orig.sucai_price!=0&&item.$orig.sucai_virtual_price!=0&&item.$orig.sucai_virtual_price!=null}}">{{item.m4}}</label>
+                </view>
+                <view class="data-v-763f2942" style="display:flex;align-items:flex-end;justify-content:center;" wx:if="{{item.$orig.vip_id}}">
+                    <view class="vip-sucai-tag flex-center data-v-763f2942" style="{{'background:'+myStyle.c_vip_sucai_tag_background+';color:'+myStyle.c_vip_sucai_tag_text}}">{{''+myStyle.txt_vip_sucai_tag+''}}</view>
+                </view>
+                <view class="flex-center data-v-763f2942" style="font-size:12px;color:#b5b5b5;">
+                    <view class="flex-center data-v-763f2942" style="margin-left:.5em;">
+                        <label class="_span data-v-763f2942">
+                            <u-icon bind:__l="__l" class="data-v-763f2942" color="#b5b5b5" name="eye" vueId="{{'3b85ee22-1-'+index}}"></u-icon>
+                        </label>
+                        <label class="_span data-v-763f2942" style="margin-left:.3em;">{{item.m5}}</label>
+                    </view>
+                    <view class="flex-center data-v-763f2942" style="margin-left:.5em;">
+                        <label class="_span data-v-763f2942">
+                            <u-icon bind:__l="__l" class="data-v-763f2942" color="#b5b5b5" name="download" vueId="{{'3b85ee22-2-'+index}}"></u-icon>
+                        </label>
+                        <label class="_span data-v-763f2942" style="margin-left:.3em;">{{item.m6}}</label>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </view>
+</view>

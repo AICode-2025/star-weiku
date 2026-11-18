@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# wk.zwxc.cc 服务器端拉取更新脚本
+# 部署位置：/www/wwwroot/wk.zwxc.cc/deploy/pull.sh（随仓库分发，避免服务器上手写脚本与版本脱节）
+# 调用方：cron 定时执行；也可手动 bash deploy/pull.sh
+#
+# 行为约定：
+#   - 仓库根 = /www/wwwroot/wk.zwxc.cc，站点根 = 仓库根/bxb-backend/public
+#   - 只做 git fetch + reset --hard，不做 git clean，保证 .env、cert/*.pem 等未跟踪文件不被删除
+#   - composer.lock 未变且 vendor 存在时跳过 composer install
+#   - 每次更新后清理 runtime 下编译缓存（runtime/admin/temp 等），避免模板更新不生效
+#   - 结束时把仓库属主改回 www:www
+set -uo pipefail
+
+# ===== 可调参数 =====
+REPO_DIR="/www/wwwroot/wk.zwxc.cc"
+# 分支尚未统一：Gitee 当前默认看起来是 master。
+# 决定统一到 main 后，把这里改成 main，或 cron 里显式传 DEPLOY_BRANCH=main
+BRANCH="${DEPLOY_BRANCH:-master}"
+APP_DIR="$REPO_DIR/bxb-backend"
+WEB_ROOT="$APP_DIR/public"
+RUN_USER="www"
+LOG_FILE="/www/wwwlogs/wk-deploy.log"
+LOCK_FILE="/tmp/wk-deploy.lock"
+
+PHP_BIN="${PHP_BIN:-$(command -v php 2>/dev/null || echo /www/server/php/80/bin/php)}"
+COMPOSER_BIN="${COMPOSER_BIN:-$(command -v composer 2>/dev/null || echo /usr/bin/composer)}"
+
+# ===== 日志与并发锁 =====
+mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || LOG_FILE="/var/log/wk-deploy.log"
+log() { echo "[$(date '+%F %T')] $*" >>"$LOG_FILE"; }
+
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+    log "已有部署任务在执行，本次跳过"
+    exit 0
+fi
+
+# ===== 前置检查 =====
+cd "$REPO_DIR" 2>/dev/null || { log "仓库目录不存在：$REPO_DIR"; exit 1; }
+[ -f "$WEB_ROOT/index.php" ] || { log "站点入口缺失：$WEB_ROOT/index.php"; exit 1; }
+
+# root 操作 www 属主的仓库时，git 会报 dubious ownership
+git config --global --get-all safe.directory 2>/dev/null | grep -qxF "$REPO_DIR" \
+    || git config --global --add safe.directory "$REPO_DIR" >/dev/null 2>&1 || true
+
+OLD_REV="$(git rev-parse HEAD 2>/dev/null || true)"
+[ -n "$OLD_REV" ] || { log "$REPO_DIR 不是有效的 git 仓库"; exit 1; }
+
+# 兜底提醒：.env 一旦被误提交，reset --hard 会覆盖服务器的独立副本
+if git ls-files --error-unmatch "bxb-backend/.env" >/dev/null 2>&1; then
+    log "警告：bxb-backend/.env 已被 Git 跟踪，reset 会覆盖服务器配置，请尽快从仓库移除"
+fi
+
+LOCK_BEFORE="$(md5sum "$APP_DIR/composer.lock" 2>/dev/null | awk '{print $1}')"
+
+# ===== 拉取 =====
+export GIT_TERMINAL_PROMPT=0
+if ! git fetch --prune origin "$BRANCH" >>"$LOG_FILE" 2>&1; then
+    log "git fetch 失败（分支 $BRANCH），请检查部署公钥与网络"
+    exit 1
+fi
+
+NEW_REV="$(git rev-parse "origin/$BRANCH" 2>/dev/null || true)"
+[ -n "$NEW_REV" ] || { log "远程分支不存在：origin/$BRANCH"; exit 1; }
+
+if [ "$OLD_REV" = "$NEW_REV" ]; then
+    exit 0   # 无更新，不写日志，避免每 5 分钟刷一条
+fi
+
+if ! git reset --hard "origin/$BRANCH" >>"$LOG_FILE" 2>&1; then
+    log "git reset --hard 失败，当前 HEAD=${OLD_REV:0:8}"
+    exit 1
+fi
+log "更新 $BRANCH: ${OLD_REV:0:8} -> ${NEW_REV:0:8} $(git log -1 --pretty='%s')"
+
+# ===== 依赖：仅 lock 变化或 vendor 缺失时安装 =====
+LOCK_AFTER="$(md5sum "$APP_DIR/composer.lock" 2>/dev/null | awk '{print $1}')"
+if [ "$LOCK_BEFORE" != "$LOCK_AFTER" ] || [ ! -d "$APP_DIR/vendor" ]; then
+    log "composer install 开始（composer.lock 变化或 vendor 缺失）"
+    if ! (cd "$APP_DIR" && "$PHP_BIN" "$COMPOSER_BIN" install \
+            --no-dev --optimize-autoloader --no-interaction --prefer-dist >>"$LOG_FILE" 2>&1); then
+        log "composer install 失败，更新已中止（代码已切到新版本，请尽快处理）"
+        chown -R "$RUN_USER:$RUN_USER" "$REPO_DIR"
+        exit 1
+    fi
+    log "composer install 完成"
+fi
+
+# ===== 清编译缓存：模板改了但 runtime/admin/temp 命中旧编译文件 =====
+rm -rf "$APP_DIR/runtime/admin/temp" "$APP_DIR/runtime/temp" "$APP_DIR/runtime/cache"
+mkdir -p "$APP_DIR/runtime/admin/temp" "$APP_DIR/runtime/temp" "$APP_DIR/runtime/cache"
+log "已清理 runtime/admin/temp、runtime/temp、runtime/cache"
+
+# ===== 属主回到 www =====
+chown -R "$RUN_USER:$RUN_USER" "$REPO_DIR"
+log "属主已恢复为 $RUN_USER:$RUN_USER"

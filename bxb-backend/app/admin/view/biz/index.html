@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{$tableTitle}</title>
+    <link rel="stylesheet" href="/static/js/plugins/layui/css/layui.css">
+    <style>
+        body { background: #f5f6fa; padding: 12px; font-family: -apple-system, "Microsoft YaHei", sans-serif; }
+        .bar { background: #fff; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; }
+        .bar input { display: inline-block; width: 220px; height: 32px; padding: 0 8px; border: 1px solid #e6e6e6; border-radius: 4px; }
+        .bar button { height: 32px; padding: 0 16px; border: 0; border-radius: 4px; background: #2c62ef; color: #fff; cursor: pointer; }
+        .bar span { margin-left: 10px; color: #888; font-size: 13px; }
+        .wrap { background: #fff; border-radius: 6px; padding: 8px 12px; }
+        .layui-table { margin: 0; }
+        .layui-table th { font-size: 12px; }
+        .layui-table td { font-size: 12px; }
+    </style>
+</head>
+<body>
+<div class="bar">
+    <input id="kw" placeholder="输入关键词搜索">
+    <button id="btnSearch">搜索</button>
+    <span id="total"></span>
+</div>
+<div class="wrap">
+    <div id="list">加载中...</div>
+</div>
+
+<script src="/static/js/plugins/layui/layui.js"></script>
+<script>
+layui.use(['jquery'], function () {
+    var $ = layui.jquery;
+    var TBL = '{$table}';
+
+    function load() {
+        $.get('/admin/Biz/lists', { table: TBL, page: 1, limit: 50, keyword: $.trim($('#kw').val()) }, function (res) {
+            if (!res || res.status !== 200) {
+                $('#list').html('<p style="color:#e74c3c;padding:10px">' + ((res && res.msg) || '加载失败') + '</p>');
+                return;
+            }
+            var rows = (res.data && res.data.list) || [];
+            $('#total').text('共 ' + ((res.data && res.data.total) || 0) + ' 条（最多显示 50 条）');
+
+            if (!rows.length) {
+                $('#list').html('<p style="padding:10px;color:#888">暂无数据</p>');
+                return;
+            }
+
+            var keys = Object.keys(rows[0]);
+            var h = '<table class="layui-table"><thead><tr>';
+            keys.forEach(function (k) { h += '<th>' + k + '</th>'; });
+            h += '</tr></thead><tbody>';
+
+            rows.forEach(function (r) {
+                h += '<tr>';
+                keys.forEach(function (k) {
+                    var v = r[k];
+                    if (v === null || v === undefined) { v = ''; }
+                    else if (typeof v === 'object') { v = JSON.stringify(v); }
+                    v = String(v);
+                    if (v.length > 60) { v = v.slice(0, 60) + '...'; }
+                    h += '<td title="' + v.replace(/"/g, '&quot;') + '">' + v + '</td>';
+                });
+                h += '</tr>';
+            });
+            h += '</tbody></table>';
+            $('#list').html(h);
+        });
+    }
+
+    $('#btnSearch').on('click', load);
+    $('#kw').on('keydown', function (e) { if (e.keyCode === 13) { load(); } });
+    load();
+});
+</script>
+</body>
+</html>

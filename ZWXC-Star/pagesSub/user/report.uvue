@@ -1,0 +1,30 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<text class="section">举报原因</text>
+		<view class="card" v-for="(t, i) in types" :key="i" @click="sel = t"><text class="t">{{ t.title || t.name || '原因' }}</text></view>
+		<view class="btn" @click="submit"><text class="btn-txt">提交举报</text></view>
+	</view>
+</template>
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+	const types = ref<Array<Record<string, unknown>>>([])
+	const sel = ref<Record<string, unknown> | null>(null)
+	const sucaiId = ref<number>(0)
+	onLoad((opts) => { sucaiId.value = Number(opts && opts.id ? opts.id : 0) })
+	post<Array<Record<string, unknown>>>('SucaiReportType/findAll').then(r => { types.value = r || [] }).catch(() => {})
+	function submit(): void {
+		if (!sel.value) { uni.showToast({ title: '请选择原因', icon: 'none' }); return }
+		post('SucaiReport/add', { data: { sucai_id: sucaiId.value, report_type_id: sel.value.report_type_id || sel.value.id }, needAuth: true })
+			.then(() => { uni.showToast({ title: '举报已提交', icon: 'none' }); uni.navigateBack() })
+			.catch(() => {})
+	}
+</script>
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.section { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; padding: var(--gap-md); }
+	.card { background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md); margin: 0 var(--gap-md) var(--gap-sm); }
+	.t { font-size: var(--font-base); color: var(--color-text-main); }
+	.btn { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); border-radius: var(--radius-pill); height: 44px; margin: var(--gap-xl) var(--gap-lg); }
+	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+</style>

@@ -1,0 +1,39 @@
+<view class="u-upload data-v-13af9513" style="{{$root.s0}}">
+    <view class="u-upload__wrap data-v-13af9513">
+        <block wx:if="{{previewImage}}">
+            <view class="u-upload__wrap__preview data-v-13af9513" wx:for="{{$root.l0}}" wx:key="index">
+                <image bindtap="__e" class="u-upload__wrap__preview__image data-v-13af9513" data-event-opts="{{[ [ 'tap',[ [ 'onPreviewImage',['$0'],[ [ ['lists','',index] ] ] ] ] ] ]}}" mode="{{imageMode}}" src="{{item.$orig.thumb||item.$orig.url}}" style="{{'width:'+item.g0+';'+'height:'+item.g1+';'}}" wx:if="{{item.$orig.isImage||item.$orig.type&&item.$orig.type==='image'}}"></image>
+                <view class="u-upload__wrap__preview__other data-v-13af9513" wx:else>
+                    <u-icon bind:__l="__l" class="data-v-13af9513" color="#80CBF9" name="{{item.$orig.isVideo||item.$orig.type&&item.$orig.type==='video'?'movie':'folder'}}" size="26" vueId="{{'d270c846-1-'+index}}"></u-icon>
+                    <text class="u-upload__wrap__preview__other__text data-v-13af9513">{{item.$orig.isVideo||item.$orig.type&&item.$orig.type==='video'?'视频':'文件'}}</text>
+                </view>
+                <view class="u-upload__status data-v-13af9513" wx:if="{{item.$orig.status==='uploading'||item.$orig.status==='failed'}}">
+                    <view class="u-upload__status__icon data-v-13af9513">
+                        <u-icon bind:__l="__l" class="data-v-13af9513" color="#ffffff" name="close-circle" size="25" vueId="{{'d270c846-2-'+index}}" wx:if="{{item.$orig.status==='failed'}}"></u-icon>
+                        <u-loading-icon bind:__l="__l" class="data-v-13af9513" color="#ffffff" mode="circle" size="22" vueId="{{'d270c846-3-'+index}}" wx:else></u-loading-icon>
+                    </view>
+                    <text class="u-upload__status__message data-v-13af9513" wx:if="{{item.$orig.message}}">{{item.$orig.message}}</text>
+                </view>
+                <view catchtap="__e" class="u-upload__deletable data-v-13af9513" data-event-opts="{{[ [ 'tap',[ [ 'deleteItem',[index] ] ] ] ]}}" wx:if="{{item.$orig.status!=='uploading'&&(deletable||item.$orig.deletable)}}">
+                    <view class="u-upload__deletable__icon data-v-13af9513">
+                        <u-icon bind:__l="__l" class="data-v-13af9513" color="#ffffff" name="close" size="10" vueId="{{'d270c846-4-'+index}}"></u-icon>
+                    </view>
+                </view>
+                <view class="u-upload__success data-v-13af9513" wx:if="{{item.$orig.status==='success'}}">
+                    <view class="u-upload__success__icon data-v-13af9513">
+                        <u-icon bind:__l="__l" class="data-v-13af9513" color="#ffffff" name="checkmark" size="12" vueId="{{'d270c846-5-'+index}}"></u-icon>
+                    </view>
+                </view>
+            </view>
+        </block>
+        <block wx:if="{{isInCount}}">
+            <view bindtap="__e" class="data-v-13af9513" data-event-opts="{{[ [ 'tap',[ [ 'chooseFile',['$event'] ] ] ] ]}}" wx:if="{{$slots.default||$slots[$default]}}">
+                <slot></slot>
+            </view>
+            <view bindtap="__e" class="{{['u-upload__button','data-v-13af9513',disabled&&'u-upload__button--disabled']}}" data-event-opts="{{[ [ 'tap',[ [ 'chooseFile',['$event'] ] ] ] ]}}" hoverClass="{{!disabled?'u-upload__button--hover':''}}" hoverStayTime="150" style="{{'width:'+$root.g2+';'+'height:'+$root.g3+';'}}" wx:else>
+                <u-icon bind:__l="__l" class="data-v-13af9513" color="{{uploadIconColor}}" name="{{uploadIcon}}" size="26" vueId="d270c846-6"></u-icon>
+                <text class="u-upload__button__text data-v-13af9513" wx:if="{{uploadText}}">{{uploadText}}</text>
+            </view>
+        </block>
+    </view>
+</view>

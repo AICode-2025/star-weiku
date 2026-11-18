@@ -1,0 +1,71 @@
+page.data-v-3a227a98 {
+    background-color: #f3f3f3;
+}
+
+.item.data-v-3a227a98 {
+    margin: 2%;
+    background-color: #fff;
+    border-radius: 10px;
+    height: 240px;
+    font-size: 12px;
+    width: 46%;
+    flex-wrap: wrap;
+}
+
+.item .cover.data-v-3a227a98 {
+    width: 100%;
+    height: 120px;
+    position: relative;
+}
+
+.item .cover .view-count.data-v-3a227a98 {
+    position: absolute;
+    right: .5em;
+    bottom: .5em;
+    background: rgba(0,0,0,.5);
+    border-radius: 10px;
+    width: 60px;
+    height: 20px;
+    color: #b5b5b5;
+}
+
+.item .cover .top.data-v-3a227a98 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 10px 0 10px 0;
+    width: 40px;
+    height: 20px;
+    font-size: 12px;
+}
+
+.item .content.data-v-3a227a98 {
+    width: 95%;
+}
+
+.item .content .simple-content.data-v-3a227a98 {
+    width: 100%;
+    height: 50px;
+    line-height: 25px;
+    overflow: hidden;
+    font-size: 14px;
+    color: #333;
+}
+
+.item .content .type-icon.data-v-3a227a98 {
+    border-radius: 10px;
+    width: 40px;
+    height: 20px;
+    background-color: #f1f1f1;
+    color: #606266;
+}
+
+.item .content .vip-sucai-tag.data-v-3a227a98 {
+    width: 60px;
+    height: 20px;
+    border-radius: 15px;
+    font-size: 12px;
+}

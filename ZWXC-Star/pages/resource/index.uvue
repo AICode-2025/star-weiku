@@ -1,0 +1,81 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="searchbar" @click="goSearch">
+			<text class="searchbar-txt">搜索资源</text>
+		</view>
+		<scroll-view class="cats" scroll-x>
+			<view class="cats-inner">
+				<text class="cat" :class="currentCat === 0 ? 'cat-on' : ''" @click="switchCat(0)">全部</text>
+				<text class="cat" v-for="c in cats" :key="c.cat_id" :class="currentCat === c.cat_id ? 'cat-on' : ''" @click="switchCat(c.cat_id)">{{ c.cat_name }}</text>
+			</view>
+		</scroll-view>
+		<scroll-view class="list" scroll-y @scrolltolower="loadMore">
+			<view v-if="loading && list.length === 0" class="state"><text class="state-txt">加载中...</text></view>
+			<view v-else-if="!loading && list.length === 0" class="state"><text class="state-txt">暂无资源</text></view>
+			<view v-else class="cards">
+				<view class="card" v-for="item in list" :key="item.sucai_id" @click="goDetail(item.sucai_id)">
+					<text class="card-title">{{ item.title }}</text>
+					<text class="card-type">{{ item.type || '资源' }}</text>
+				</view>
+			</view>
+			<view v-if="!loading && finished && list.length > 0" class="state"><text class="state-txt">没有更多了</text></view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { findList } from '../../api/sucai'
+	import { post } from '../../common/request'
+	import type { SucaiItem } from '../../types/models'
+
+	interface Cat { cat_id: number; cat_name: string }
+	const cats = ref<Cat[]>([])
+	const currentCat = ref<number>(0)
+	const list = ref<SucaiItem[]>([])
+	const loading = ref<boolean>(false)
+	const finished = ref<boolean>(false)
+	const page = ref<number>(1)
+
+	function loadCats(): void {
+		post<Cat[]>('SucaiCat/findList').then(res => { cats.value = res || [] }).catch(() => {})
+	}
+	function loadData(reset: boolean): void {
+		if (loading.value) return
+		if (reset) { page.value = 1; list.value = []; finished.value = false }
+		loading.value = true
+		findList({ page: page.value, limit: 20, cat_id: currentCat.value || undefined })
+			.then(res => {
+				const rows = res.list || res.data || []
+				if (reset) list.value = rows
+				else list.value = list.value.concat(rows)
+				if (rows.length < 20) finished.value = true
+				page.value += 1
+				loading.value = false
+			})
+			.catch(() => { loading.value = false })
+	}
+	function switchCat(id: number): void { currentCat.value = id; loadData(true) }
+	function loadMore(): void { loadData(false) }
+	function goSearch(): void { uni.navigateTo({ url: '/pages/search/index' }) }
+	function goDetail(id: number): void { uni.navigateTo({ url: '/pages/sucai/detail?id=' + id }) }
+
+	onLoad(() => { loadCats(); loadData(true) })
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.searchbar { flex-direction: row; background-color: var(--color-bg-card); margin: var(--gap-md); padding: 10px var(--gap-md); border-radius: var(--radius-pill); }
+	.searchbar-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.cats { flex-direction: row; height: 44px; background-color: var(--color-bg-card); }
+	.cats-inner { flex-direction: row; align-items: center; padding: 0 var(--gap-md); }
+	.cat { font-size: var(--font-base); color: var(--color-text-content); padding: 12px 10px; white-space: nowrap; }
+	.cat-on { color: var(--color-brand); font-weight: bold; }
+	.list { flex: 1; }
+	.cards { flex-direction: column; padding: var(--gap-md); }
+	.card { flex-direction: row; align-items: center; justify-content: space-between; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md); margin-bottom: 10px; }
+	.card-title { font-size: var(--font-base); color: var(--color-text-main); }
+	.card-type { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.state { flex-direction: row; justify-content: center; padding: var(--gap-xl); }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

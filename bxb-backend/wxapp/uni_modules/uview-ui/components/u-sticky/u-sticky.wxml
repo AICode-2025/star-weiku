@@ -1,0 +1,5 @@
+<view class="u-sticky data-v-fd44e92e" id="{{elId}}" style="{{$root.s0}}">
+    <view class="u-sticky__content data-v-fd44e92e" style="{{$root.s1}}">
+        <slot></slot>
+    </view>
+</view>

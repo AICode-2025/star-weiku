@@ -1,0 +1,18 @@
+{
+    "navigationBarTitleText": "收藏",
+    "enablePullDownRefresh": false,
+    "usingComponents": {
+        "u-alert": "/uni_modules/uview-ui/components/u-alert/u-alert",
+        "u-empty": "/uni_modules/uview-ui/components/u-empty/u-empty",
+        "u-icon": "/uni_modules/uview-ui/components/u-icon/u-icon",
+        "u-loadmore": "/uni_modules/uview-ui/components/u-loadmore/u-loadmore",
+        "u-popup": "/uni_modules/uview-ui/components/u-popup/u-popup",
+        "u-modal": "/uni_modules/uview-ui/components/u-modal/u-modal",
+        "download-file": "/components/download-file/download-file",
+        "u-back-top": "/uni_modules/uview-ui/components/u-back-top/u-back-top",
+        "userlogin": "/components/userlogin/userlogin",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast",
+        "u-action-sheet": "/uni_modules/uview-ui/components/u-action-sheet/u-action-sheet",
+        "sucai-vip-tips": "/components/sucai-vip-tips/sucai-vip-tips"
+    }
+}

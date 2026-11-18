@@ -1,0 +1,25 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="summary"><text class="num">已解锁 {{ total }}</text></view>
+		<view class="state"><text class="state-txt">已购/已解锁内容列表接口后端未提供，仅展示总数（列入缺失清单）</text></view>
+		<view class="btn" @click="goResource"><text class="btn-txt">去资源页看看</text></view>
+	</view>
+</template>
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+	const total = ref<number>(0)
+	onShow(() => {
+		post<number>('VipUnlock/getTotalUnlock', { needAuth: true }).then(r => { total.value = Number(r) || 0 }).catch(() => {})
+	})
+	function goResource(): void { uni.switchTab({ url: '/pages/resource/index' }) }
+</script>
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.summary { flex-direction: row; justify-content: center; background-color: var(--color-brand); padding: var(--gap-xl); }
+	.num { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; }
+	.state { flex-direction: row; justify-content: center; padding: var(--gap-xl); }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.btn { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); border-radius: var(--radius-pill); height: 44px; margin: 0 var(--gap-lg); }
+	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+</style>

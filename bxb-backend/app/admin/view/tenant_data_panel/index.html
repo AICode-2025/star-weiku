@@ -1,0 +1,334 @@
+{extend name='common/container'}
+{block name="content"}
+<link href="__PUBLIC__/static/pc/css/common.css" rel="stylesheet">
+<div style="margin:0 15px 15px 15px;min-height: 100%;" v-loading="loading" :element-loading-text="loadingText"
+     element-loading-spinner="el-icon-loading"
+     element-loading-background="rgba(0, 0, 0, 0.8)">
+    <div class="flex-center-column">
+        <div class="flex-card">
+            <div class="flex-card-header">
+                数据总览
+            </div>
+            <div class="flex-card-body">
+                <div class="flex-center-column flex-1">
+                    <div class="flex-center">
+                        <span class="data-title">{$tenant_count}</span><span style="font-size: 32px;color:#b5b5b5;margin-left:.5em;">/</span><span style="font-size: 32px;color:#b5b5b5;margin-left: .5em;">{$app_token_num}</span>
+                    </div>
+                    <div class="flex-center data-tip">
+                        租户数据
+                    </div>
+                </div>
+                <div class="flex-center-column flex-1">
+                    <div class="flex-center">
+                        <span class="data-title">{$total_view_count}</span>
+                    </div>
+                    <div class="flex-center data-tip">
+                        平台总流量(PV)
+                    </div>
+                </div>
+                <div class="flex-center-column flex-1">
+                    <div class="flex-center">
+                        <span class="data-title">{$total_user}</span>
+                    </div>
+                    <div class="flex-center data-tip">
+                        总用户数
+                    </div>
+                </div>
+                <div class="flex-center-column flex-1">
+                    <div class="flex-center">
+                        <span class="data-title">{$del_count}</span>
+                    </div>
+                    <div class="flex-center data-tip">
+                        回收站
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex-card" style="height:500px;width: 100%;">
+            <div class="flex-card-header">
+                平台总流量(日)(PV)
+            </div>
+            <div class="flex-card-body">
+                <div id="myChart" style="height:100%;width: 100%;"></div>
+            </div>
+        </div>
+        <div class="flex-card" style="height:500px;width: 100%;margin-top:2.5em;margin-bottom: 3em;">
+            <div class="flex-card-header-between">
+                <div class="flex-center">
+                    各租户流量统计(PV)
+                </div>
+                <div class="flex-center">
+                    <el-tag plain :type="dynamicType==0?'danger':''" style="cursor: pointer;" @click="getTenantViewCount(0)">日统计</el-tag>
+                    <el-tag plain :type="dynamicType==1?'danger':''" style="cursor: pointer;" @click="getTenantViewCount(1)">周统计</el-tag>
+                    <el-tag plain :type="dynamicType==2?'danger':''" style="cursor: pointer;" @click="getTenantViewCount(2)">月统计</el-tag>
+                    <div>
+                        <el-date-picker
+                                size="mini"
+                                v-model="viewDate"
+                                type="datetimerange"
+                                range-separator="至"
+                                start-placeholder="开始日期"
+                                end-placeholder="结束日期"
+                                @change="dateChange">
+                        </el-date-picker>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-card-body" v-loading="dynamicLoading" element-loading-text="数据加载中..."
+                 element-loading-spinner="el-icon-loading"
+            >
+                <div id="dynamicChart" style="height:100%;width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script src="__PUBLIC__/assets/js/echarts-all.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        components:{
+        },
+        data: function() {
+            return {
+                dynamicLoading:false,
+                viewDate:[new Date(2022, 11, 10, 10, 10), new Date(2022, 11, 11, 10, 10)],
+                dynamicType:0,
+                tenantViewList:[],
+                dynamicData:{
+                    tenant:[],
+                    data:[]
+                },
+                tenantViewPage:{
+                    limit: 1000,
+                    page: 1,
+                    total:10
+                },
+                loadingText:"数据加载中",
+                loading: false,
+                echart_data:[]
+            }
+        },
+        methods:{
+            dateChange(){
+                console.log(this.viewDate);
+                console.log(this.viewDate[0].getTime());
+                this.getTenantViewCount(3);
+            },
+            getTenantViewCount(type){
+                this.dynamicLoading = true;
+                this.dynamicType = type;
+                let param = {page:this.tenantViewPage.page,limit:this.tenantViewPage.limit,type:type};
+                if(type==3){
+                    param = {...param,startTime:this.viewDate[0].getTime()/1000,endTime:this.viewDate[1].getTime()/1000};
+                }
+
+                axios.post(base_url + '/TenantDataPanel/getTenantViewCount',param).then(res => {
+                    if(res.data.status == 200){
+                        this.tenantViewList = res.data.data;
+                        this.dynamicData.data = [];
+                        this.dynamicData.tenant = [];
+                        this.tenantViewList.forEach(item=>{
+                            this.dynamicData.data.push(item.view_count);
+                            this.dynamicData.tenant.push(item.tenant.tenant_username);
+                        })
+                        this.dynamicLoading = false;
+                        this.drawDynamicView();
+                    }
+                })
+            },
+            drawDynamicView(){
+                let that = this;
+                // 基于准备好的dom，初始化echarts实例
+                var myChart = echarts.init(document.getElementById('dynamicChart'));
+
+                var option = {
+                    tooltip: {
+                        trigger: 'axis',
+                        axisPointer: {
+                            type: 'shadow'
+                        }
+                    },
+                    grid: {
+                        left: "15",
+                        containLabel: true,
+                    },
+                    xAxis: {
+                        type:"value",
+                        name:"访问量",
+                        show: true,
+                        axisLabel: {
+                            formatter: '{value}',
+                            show: true
+                        },
+                        splitLine: { show: false },
+                        axisLine: {
+                            show: true,
+                            //这是y轴文字颜色
+                            lineStyle: {
+                                color: "#65C6E7",
+                            },
+                        }
+                    },
+                    yAxis: {
+                        type: 'category',
+                        offset: 0,
+                        axisLine: {
+                            //这是x轴文字颜色
+                            lineStyle: {
+                                color: "#65C6E7",
+                            },
+                        },
+                        data: this.palceDatas,
+                        axisPointer: {
+                            type: "shadow",
+                        },
+                        axisTick: {
+                            show: false,
+                        },
+                        data:that.dynamicData.tenant
+                    },
+                    series: [
+                        {
+                            name: '访问量',
+                            type: 'bar',
+                            barWidth: 10,
+                            showBackground: true,
+                            barMaxWidth: 20,
+                            barMinWidth: 5,
+                            itemStyle: {
+                                //通常情况下：
+                                normal: {
+                                    //每个柱子的颜色即为colorList数组里的每一项，如果柱子数目多于colorList的长度，则柱子颜色循环使用该数组
+                                    color: function (params) {
+                                        var colorList = [
+                                            "#409EFF",
+                                            "#4B6FB8",
+                                            "#67C23A",
+                                            "#E6A23C",
+                                            "#F56C6C",
+                                            "#BB612D",
+                                            "#909399",
+                                            "#C24545",
+                                            "#303133",
+                                        ];
+                                        return colorList[params.dataIndex];
+                                    },
+                                },
+                            },
+                            data: that.dynamicData.data
+                        }
+                    ]
+                };
+
+
+                // 使用刚指定的配置项和数据显示图表。
+                myChart.setOption(option);
+            },
+            getViewDayCount(){
+                axios.post(base_url + '/TenantDataPanel/getViewLogCount').then(res => {
+                    if(res.data.status == 200){
+                        this.echart_data = res.data.data;
+                        this.drawLine(this.echart_data.day_count);
+                    }else{
+                        this.$message.error(res.data.msg);
+                    }
+                })
+            },
+            drawLine(data){
+                let myChart = echarts.init(document.getElementById('myChart'),'macarons')
+                myChart.setOption({
+
+                    tooltip : {
+                        trigger: 'axis'
+                    },
+                    grid:{
+                        x:40,
+                        x2:40,
+                        y2:24
+                    },
+                    calculable : true,
+                    xAxis : [
+                        {
+                            type : 'category',
+                            boundaryGap : false,
+                            data : data.day
+                        }
+                    ],
+                    yAxis : [
+                        {
+                            type : 'value',
+                        }
+                    ],
+                    series : [
+                        {
+                            name:'访问量',
+                            type:'line',
+                            data:data.data,
+                            markPoint : {
+                                data : [
+                                    {type : 'max', name: '最大值'}
+                                ]
+                            },
+                            markLine : {
+                                data : [
+                                    {type : 'average', name: '平均值'}
+                                ]
+                            }
+                        }
+                    ]
+                })
+            },
+            fn(method){
+                this[method](this.ids)
+            },
+        },
+        mounted(){
+            this.getViewDayCount()
+            this.getTenantViewCount(0)
+        },
+    })
+</script>
+<style>
+    .flex-card {
+        height: 100%;
+        width: 100%;
+        position: relative;
+        border:1px solid #efefef;
+        margin-bottom: 1em;
+    }
+    .flex-card-header {
+        background-color: #EFEFEF;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        height:40px;
+        padding-left: 1em;
+    }
+    .flex-card-header-between {
+        background-color: #EFEFEF;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height:40px;
+        padding-left: 1em;
+    }
+    .flex-card-body {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        background-color: #FFF;
+        padding:1em;
+    }
+    .data-title {
+        font-size: 55px;font-weight: 900;color:#409EFF;
+    }
+    .data-tip {
+        color: #333;font-size: 16px;font-weight: 900;margin-top: .5em;
+    }
+</style>
+{/block}

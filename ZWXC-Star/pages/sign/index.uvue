@@ -1,0 +1,109 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="head">
+			<view class="head-top">
+				<text class="score">{{ score }}</text>
+				<text class="score-label">您的当前积分</text>
+				<text class="detail-btn" @click="goDetail">积分明细记录</text>
+			</view>
+		</view>
+		<view class="task-card">
+			<view class="task-head">
+				<text class="task-title">每日任务</text>
+				<text class="task-tip">今日累计再获取 10 积分</text>
+			</view>
+			<view class="task" v-for="t in tasks" :key="t.key">
+				<view class="task-info">
+					<text class="task-name">{{ t.name }}<text class="task-score">+{{ t.score }}积分</text></text>
+					<text class="task-desc">{{ t.desc }}</text>
+				</view>
+				<text class="task-btn" :class="t.done ? 'task-btn-done' : ''" @click="onTask(t)">{{ t.btnText }}</text>
+			</view>
+		</view>
+		<view class="ad-card" v-if="adSucai">
+			<view class="ad-cover"><text class="ad-cover-txt">视频</text></view>
+			<view class="ad-info">
+				<text class="ad-title">{{ adSucai.title }}</text>
+				<text class="ad-tip">观看激励视频解锁素材</text>
+			</view>
+			<text class="ad-btn" @click="goUnlock">解锁</text>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+	import { findList } from '../../api/sucai'
+
+	interface Task { key: string; name: string; score: number; desc: string; btnText: string; done: boolean }
+	const score = ref<number>(0)
+	const todaySign = ref<boolean>(false)
+	const tasks = ref<Task[]>([])
+	const adSucai = ref<{ sucai_id: number; title: string } | null>(null)
+
+	function buildTasks(): void {
+		tasks.value = [
+			{ key: 'sign', name: '每日签到', score: 10, desc: '每日签到可获得10积分', btnText: todaySign.value ? '已签到' : '去签到', done: todaySign.value },
+			{ key: 'vip', name: '开通会员', score: 100, desc: '每开通会员奖励100积分(100积分=1元)', btnText: '去开通', done: false },
+			{ key: 'invite', name: '邀请奖励', score: 30, desc: '邀请新用户奖励积分30积分', btnText: '去邀请', done: false },
+			{ key: 'unlock', name: '解锁素材', score: 30, desc: '每日解锁素材奖励30积分(每日限3次)', btnText: '0/3', done: false }
+		]
+	}
+
+	function load(): void {
+		post<Record<string, unknown>>('ScoreRecord/getTodayScore').then(r => {
+			score.value = Number(r.user_score || r.userScore || 0)
+			todaySign.value = Number(r.is_sign || 0) === 1
+			buildTasks()
+		}).catch(() => { buildTasks() })
+		findList({ page: 1, limit: 1, type: 'video' }).then(res => {
+			const rows = res.data || res.list || []
+			if (rows.length) adSucai.value = { sucai_id: rows[0].sucai_id, title: rows[0].title }
+		}).catch(() => {})
+	}
+
+	onShow(() => load())
+
+	function onTask(t: Task): void {
+		if (t.key === 'sign') {
+			if (t.done) return
+			post('ScoreRecord/sign').then(() => { uni.showToast({ title: '签到成功', icon: 'none' }); load() }).catch(() => {})
+			return
+		}
+		if (t.key === 'vip') { uni.navigateTo({ url: '/pages/vip/index' }); return }
+		if (t.key === 'invite') { uni.navigateTo({ url: '/pagesSub/user/spread-apply' }); return }
+		uni.switchTab({ url: '/pages/index/index' })
+	}
+	function goDetail(): void { uni.navigateTo({ url: '/pagesSub/user/sign-detail' }) }
+	function goUnlock(): void {
+		if (adSucai.value) uni.navigateTo({ url: '/pages/unlock/index?id=' + adSucai.value.sucai_id })
+	}
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.head { flex-direction: column; padding: 24px var(--gap-lg) 20px; background-color: var(--color-brand); }
+	.head-top { flex-direction: column; }
+	.score { font-size: 36px; color: var(--color-text-main); font-weight: bold; }
+	.score-label { font-size: var(--font-sm); color: var(--color-text-content); margin-top: var(--gap-xs); }
+	.detail-btn { flex-direction: row; align-self: flex-start; font-size: var(--font-sm); color: var(--color-text-main); background-color: var(--color-dark-card); border-radius: var(--radius-pill); padding: 6px 14px; margin-top: var(--gap-md); }
+	.task-card { flex-direction: column; background-color: var(--color-bg-card); border-radius: var(--radius-lg) var(--radius-lg) 0 0; margin: -10px var(--gap-md) 0; padding: var(--gap-lg); }
+	.task-head { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: var(--gap-md); }
+	.task-title { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+	.task-tip { font-size: var(--font-xs); color: var(--color-text-tips); }
+	.task { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--gap-md) 0; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: var(--color-divider); }
+	.task-info { flex-direction: column; flex: 1; }
+	.task-name { font-size: var(--font-base); color: var(--color-text-main); }
+	.task-score { font-size: var(--font-xs); color: var(--color-error); margin-left: var(--gap-xs); }
+	.task-desc { font-size: var(--font-xs); color: var(--color-text-tips); margin-top: var(--gap-xs); }
+	.task-btn { font-size: var(--font-sm); color: var(--color-text-main); background-color: var(--color-brand); border-radius: var(--radius-pill); padding: 6px 14px; margin-left: var(--gap-md); }
+	.task-btn-done { background-color: var(--color-bg-page); color: var(--color-text-tips); }
+	.ad-card { flex-direction: row; align-items: center; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md); margin: var(--gap-md); }
+	.ad-cover { width: 80px; height: 60px; background-color: var(--color-dark-card); border-radius: var(--radius-sm); align-items: center; justify-content: center; }
+	.ad-cover-txt { font-size: var(--font-xs); color: var(--color-text-inverse); }
+	.ad-info { flex: 1; flex-direction: column; margin-left: var(--gap-md); }
+	.ad-title { font-size: var(--font-sm); color: var(--color-text-main); }
+	.ad-tip { font-size: var(--font-xs); color: var(--color-text-tips); margin-top: var(--gap-xs); }
+	.ad-btn { font-size: var(--font-sm); color: var(--color-text-inverse); background-color: var(--color-primary); border-radius: var(--radius-pill); padding: 6px 16px; }
+</style>

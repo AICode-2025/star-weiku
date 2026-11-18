@@ -1,0 +1,55 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="cover">
+			<view class="cover-user">
+				<image class="avatar" :src="avatarUrl" mode="aspectFill"></image>
+				<view class="user-main">
+					<text class="nickname">{{ user.nickname || '创作者' }}</text>
+					<text class="sign">{{ user.user_sign || '' }}</text>
+				</view>
+			</view>
+		</view>
+		<scroll-view class="feed" scroll-y>
+			<feed-item v-for="item in list" :key="item.sucai_id" :item="item"></feed-item>
+			<view v-if="!loading && list.length === 0" class="state"><text class="state-txt">暂无创作内容</text></view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref, computed } from 'vue'
+	import { post } from '../../common/request'
+	import FeedItem from '../../components/feed-item/feed-item.uvue'
+	import type { SucaiItem } from '../../types/models'
+
+	const user = ref<Record<string, unknown>>({})
+	const list = ref<SucaiItem[]>([])
+	const loading = ref<boolean>(true)
+	const userId = ref<number>(0)
+	const avatarUrl = computed(() => {
+		const a = String(user.value.headimg || '')
+		return a ? (a.indexOf('http') === 0 ? a : 'http://127.0.0.1:8899' + a) : ''
+	})
+
+	onLoad((opts) => {
+		userId.value = Number(opts && opts.user_id ? opts.user_id : 0)
+		if (!userId.value) { loading.value = false; return }
+		post<Record<string, unknown>>('User/find', { data: { user_id: userId.value } }).then(r => { user.value = r || {} }).catch(() => {})
+		post<{ data?: SucaiItem[]; list?: SucaiItem[] }>('Sucai/getAuthorSucaiList', { data: { user_id: userId.value } })
+			.then(r => { list.value = r.data || r.list || []; loading.value = false })
+			.catch(() => { loading.value = false })
+	})
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.cover { flex-direction: column; justify-content: flex-end; height: 180px; padding: var(--gap-lg); background-color: var(--color-gold-cover); }
+	.cover-user { flex-direction: row; align-items: center; }
+	.avatar { width: 56px; height: 56px; border-radius: var(--radius-pill); background-color: var(--color-bg-card); }
+	.user-main { flex-direction: column; margin-left: var(--gap-md); }
+	.nickname { font-size: var(--font-md); color: var(--color-text-inverse); font-weight: bold; }
+	.sign { font-size: var(--font-xs); color: var(--color-text-inverse); margin-top: 6px; }
+	.feed { flex: 1; }
+	.state { flex-direction: row; justify-content: center; padding: 40px; }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

@@ -1,0 +1,31 @@
+<view class="u-form-item data-v-046b8d56">
+    <view bindtap="__e" class="u-form-item__body data-v-046b8d56" data-event-opts="{{[ [ 'tap',[ [ 'clickHandler',['$event'] ] ] ] ]}}" style="{{$root.s0}}">
+        <slot name="label" wx:if="{{$slots.label}}"></slot>
+        <block wx:else>
+            <view class="u-form-item__body__left data-v-046b8d56" style="{{'width:'+$root.g0+';'+'margin-bottom:'+(parentData.labelPosition==='left'?0:'5px')+';'}}" wx:if="{{required||leftIcon||label}}">
+                <view class="u-form-item__body__left__content data-v-046b8d56">
+                    <text class="u-form-item__body__left__content__required data-v-046b8d56" wx:if="{{required}}">*</text>
+                    <view class="u-form-item__body__left__content__icon data-v-046b8d56" wx:if="{{leftIcon}}">
+                        <u-icon bind:__l="__l" class="data-v-046b8d56" customStyle="{{leftIconStyle}}" name="{{leftIcon}}" vueId="6d69bf9a-1"></u-icon>
+                    </view>
+                    <text class="u-form-item__body__left__content__label data-v-046b8d56" style="{{$root.s1}}">{{label}}</text>
+                </view>
+            </view>
+        </block>
+        <view class="u-form-item__body__right data-v-046b8d56">
+            <view class="u-form-item__body__right__content data-v-046b8d56">
+                <view class="u-form-item__body__right__content__slot data-v-046b8d56">
+                    <slot></slot>
+                </view>
+                <view class="item__body__right__content__icon data-v-046b8d56" wx:if="{{$slots.right}}">
+                    <slot name="right"></slot>
+                </view>
+            </view>
+        </view>
+    </view>
+    <slot name="error" wx:if="{{$slots.error}}"></slot>
+    <block wx:else>
+        <text class="u-form-item__body__right__message data-v-046b8d56" style="{{'margin-left:'+$root.g1+';'}}" wx:if="{{!!message&&parentData.errorType==='message'}}">{{message}}</text>
+    </block>
+    <u-line bind:__l="__l" class="data-v-046b8d56" color="{{message&&parentData.errorType==='border-bottom'?$u.color.error:propsLine.color}}" customStyle="{{'margin-top: '+(message&&parentData.errorType==='message'?'5px':0)}}" vueId="6d69bf9a-2" wx:if="{{borderBottom}}"></u-line>
+</view>

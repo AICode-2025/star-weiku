@@ -1,0 +1,141 @@
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <!-- import CSS -->
+    <link rel="stylesheet" href="/static/elementui/index.css">
+    <!-- import JavaScript -->
+    <script src="/static/elementui/vue.js"></script>
+    <script src="/static/elementui/index.full.js"></script>
+    <script src="/static/elementui/jquery.min.js"></script>
+    <title>系统升级</title>
+</head>
+
+<body>
+    <div id="app">
+        <el-container 
+		class="flex-center"
+		v-loading="loading"
+		element-loading-text="系统升级中，请勿进行其他操作"
+		element-loading-spinner="el-icon-loading"
+		element-loading-background="rgba(0, 0, 0, 0.8)">
+          <el-main class="main-box">
+			  <div
+				class="main" 
+				v-if="active==0"
+				>
+				  <el-row class="flex-center" style="margin-top: 150px;">
+					  <i class="el-icon-success" style="color:#1e9fff;font-size: 150px;"></i>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 30px;">
+						<span style="font-weight: 900;font-size:14px;">当前系统已是最新版</span>
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 30px;">
+						
+				  </el-row>
+				  <el-row class="flex-center" style="margin-top: 40px;">
+						<el-button @click="gotoShenhe" class="shenheBtn">返回首页</el-button>
+				  </el-row>
+			  </div>
+		  </el-main>
+        </el-container>
+    </div>
+    <script>
+        const App = {
+            mounted(){
+				this.$nextTick(() => {
+				  window.addEventListener('resize', this.onResize);
+				  window.addEventListener('onscroll', this.onScroll);
+				})
+            },
+			beforeUnmount() {
+			  window.removeEventListener('resize', this.onResize);
+			  window.removeEventListener('onscroll', this.onScroll);
+			},
+            data() {
+                return {
+                    isDownload:false,
+                    installPercent:0,
+					active:0,
+                    windowHeight: window.innerHeight,
+					sys_update:{$sys_update},
+					latest_version:{$latest_version},
+					form: {
+						  version: '',
+						  description: '',
+						  plugin: []
+					},
+					formmini:{
+						miniuploadkey:`{$miniuploadkey}`
+					},
+					downloadPercent:0,
+					current_version:`{$version}`,
+					loading:false,
+					is_finish:false,
+					is_failed:false,
+					plugin_tips:""
+                };
+            },
+            methods:{
+                onResize() {
+				   this.windowHeight = window.innerHeight
+				},
+				onScroll(){
+
+				},
+				gotoShenhe(){
+					window.location.href = "/admin/Index/main.html";
+				}
+                
+            }
+        };
+        const app = Vue.createApp(App);
+        app.use(ElementPlus);
+        app.mount("#app");
+    </script>
+    <style>
+		body {
+			background-color: #eaeaea;
+		}
+        .flex-center {
+			width: 100%;
+            display:flex;
+			align-items: center;
+			justify-content: center;
+        }
+		.el-main {
+			margin:10px 20px 20px 20px;
+		}
+		.main-box {
+			width: 100%;
+			height: calc(98vh);
+			display:flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.main {
+			width: 100%;
+			height: 100%;
+			background-color: #FFFFFF;
+			border-radius: 5px;
+		}
+		.getQrcodeBtn {
+			border-color: #6A7EDB;
+			padding: 12px 79px;
+			background-color: #6A7EDB;
+			color: #ffffff;
+			border-radius: 2px;
+		}
+		
+		.shenheBtn {
+			border-color: #1e9fff;
+			padding: 12px 79px;
+			background-color: #1e9fff;
+			color: #ffffff;
+			border-radius: 2px;
+		}
+    </style>
+</body>
+
+</html>

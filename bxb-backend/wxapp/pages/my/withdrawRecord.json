@@ -1,0 +1,13 @@
+{
+    "navigationBarTitleText": "申请提现",
+    "enablePullDownRefresh": false,
+    "usingComponents": {
+        "u-tag": "/uni_modules/uview-ui/components/u-tag/u-tag",
+        "u-empty": "/uni_modules/uview-ui/components/u-empty/u-empty",
+        "u-avatar": "/uni_modules/uview-ui/components/u-avatar/u-avatar",
+        "u-loadmore": "/uni_modules/uview-ui/components/u-loadmore/u-loadmore",
+        "u-modal": "/uni_modules/uview-ui/components/u-modal/u-modal",
+        "u-form-item": "/uni_modules/uview-ui/components/u-form-item/u-form-item",
+        "u--input": "/uni_modules/uview-ui/components/u--input/u--input"
+    }
+}

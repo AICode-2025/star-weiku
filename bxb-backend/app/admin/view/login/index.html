@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>管理后台</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="__PUBLIC__/assets/css/icons.min.css" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" href="__PUBLIC__/assets/element/index.css">
+<link rel="stylesheet" href="__PUBLIC__/assets/css/base.css">
+<script src="__PUBLIC__/assets/element/vue.js"></script>
+<script src="__PUBLIC__/assets/element/index.js"></script>
+<script src="__PUBLIC__/assets/js/axios.min.js"></script>
+<script src="__PUBLIC__/assets/js/js.cookie.min.js"></script>
+<script>Vue.config.productionTip = false</script>
+</head>
+
+
+<div id="app" class="body-login">
+	<div class="login-main">
+
+		<div class="login-left" style="width:50%;">
+		    <img src="__PUBLIC__/assets/images/left.png" alt="" style="width: 100%;">
+		</div>
+		<div class="login-right">
+		    <p class="login-right-title">{:config('base_config.site_title')}</p>
+            <p class="login-right-text">Welcome欢迎登录</p>
+		    <el-form ref="login" :model="login" size="medium" :rules="loginRules" class="login-form" label-position="left" >
+			<el-form-item style="margin-bottom:18px;" prop="username">
+				<el-input v-model="login.username"  type="text" placeholder="用户名" prefix-icon="el-icon-user" autocomplete="off" clearable />
+			</el-form-item>
+			<el-form-item style="margin-bottom:18px;" prop="password">
+				<el-input v-model="login.password"  type="text" placeholder="密码" prefix-icon="el-icon-lock" @keyup.enter.native="handleLogin" autocomplete="off" clearable show-password/>
+			</el-form-item>
+			<el-form-item style="margin-bottom:18px;" prop="verify" v-if="verify_status">
+				<el-col :span="13">
+					<el-input v-model="login.verify"  type="text" placeholder="验证码" prefix-icon="el-icon-picture" @keyup.enter.native="handleLogin" autocomplete="off" clearable/>
+				</el-col>
+				<el-col :span="11">
+					<el-image :src="verifySrc"  alt="验证码" title="点击刷新验证码" @click="refeshVerifySrc" style="width:120px;height:40px; margin-top:1px;float:right;cursor:pointer" />
+				</el-col>
+			</el-form-item>
+		</el-form>
+		<el-button :loading="loading" size="small"  type="primary" style="width:100%;" @click.native.prevent="handleLogin" class="login-right-btn">
+			<span v-if="!loading">立 即 登 录</span>
+			<span v-else>登 录 中...</span>
+		</el-button>
+		</div>
+
+	</div>
+	<div class="beian">
+		<a href="https://beian.miit.gov.cn" target="_blank">{:config('base_config.beian_no')}</a>
+	</div>
+	<img src="__PUBLIC__/assets/images/bottom.png" style="width: 100vw;position: absolute;left: 0;bottom: 13em;" />
+</div>
+
+<script>
+base_url = '/admin'
+new Vue({
+	el: '#app',
+	data: function() {
+		return {
+			loading: false,
+			login:{
+				username:'',
+				password:'',
+				rememberMe:false,
+			},
+			loginRules: {
+				username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+				password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+				verify: [{ required: true, message: '请输入验证码', trigger: 'blur' }]
+			},
+			verifySrc:'',
+			verify_status:true,
+			success_url:'',
+			site_title:'',
+		}
+	},
+
+	mounted(){
+		this.captch()
+	},
+	methods:{
+		captch(){
+			axios('{:url("admin/Login/verify")}').then(res => {
+				if(res.data.status == 200){
+					this.verifySrc = res.data.data.img
+					this.login.key = res.data.data.key
+					this.success_url = res.data.success_url
+					this.site_title = res.data.site_title
+					this.verify_status = res.data.verify_status
+				}else{
+					this.$message.error('验证码获取失败!')
+				}
+			})
+		},
+		refeshVerifySrc() {
+			this.captch()
+		},
+		handleLogin(){
+			this.$refs['login'].validate(valid => {
+				if(valid){
+					this.loading = true
+					axios.post('{:url("admin/Login/index")}',this.login).then(res => {
+						if(res.data.status == 200){
+							window.location.href = '{:url("admin/Index/index")}';
+						}else{
+							this.loading = false
+							this.refeshVerifySrc()
+							this.$message.error(res.data.msg)
+						}
+					})
+				}
+			})
+		},
+	},
+})
+</script>
+<style>
+    html {
+        overflow: hidden;
+    }
+    body {
+        margin:0;
+        padding:0;
+        width: 100vw;
+    }
+    .body-login {
+        background: linear-gradient(to right,#2572fd,#27c5ff);
+width: 100vw;
+height: 100vh;
+padding-top: calc((100vh - 500px) / 2);
+min-width: 1000px;
+position: relative;
+    }
+    .login-main {
+    	width: 900px;
+height: 500px;
+background-color: white;
+margin: auto;
+position: relative;
+display: flex;
+justify-content: center;
+align-items: center;
+box-shadow: 0 0px 4px 0 rgba(0, 0, 0, .12), 0 0 8px 0 rgba(0, 0, 0, .04);
+border-radius: 15px;
+z-index: 999;
+    }
+    .beian {
+    	width: 900px;
+		height: 50px;
+		margin: auto;
+		position: relative;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		color:#fff;
+		margin-top:1em;
+		font-size:12px;
+		z-index: 999999;
+    }
+    .beian a {
+    	color: #fff;
+    	text-decoration:none;
+    }
+
+    .login-right {
+        flex: 1;
+padding: 50px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+align-items: center;
+text-align: center;
+    }
+    .login-right-title {
+        margin:0px;
+        font-size: 24px;
+letter-spacing: 10px;
+text-align: left;
+width: 100%;
+font-family: 'Microsoft YaHei','Hiragino Sans GB',Helvetica,Arial,'Lucida Grande',sans-serif;
+    }
+    .login-right-text {
+        color: #d7d7d7;
+font-size: 15px;
+letter-spacing: 2px;
+width: 100%;
+text-align: left;
+    }
+    .login-right-btn {
+        background: #4f93fe;
+color: white;
+width: 130px;
+height: 40px;
+border: 0;
+outline: none !important;
+cursor: pointer;
+margin-top: 30px;
+width: 100%;
+border-radius: 50px;
+letter-spacing: 10px;
+padding-left: 10px;
+font-size:16px;
+    }
+</style>

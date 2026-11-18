@@ -1,0 +1,18 @@
+<view class="{{['u-input','data-v-feb86bbe',inputClass]}}" style="{{$root.s0}}">
+    <view class="u-input__content data-v-feb86bbe">
+        <view class="u-input__content__prefix-icon data-v-feb86bbe" wx:if="{{prefixIcon||$slots.prefix}}">
+            <slot name="prefix" wx:if="{{$slots.prefix}}"></slot>
+            <u-icon bind:__l="__l" class="data-v-feb86bbe" customStyle="{{prefixIconStyle}}" name="{{prefixIcon}}" size="18" vueId="163d0897-1" wx:else></u-icon>
+        </view>
+        <view bindtap="__e" class="u-input__content__field-wrapper data-v-feb86bbe" data-event-opts="{{[ [ 'tap',[ [ 'clickHandler',['$event'] ] ] ] ]}}">
+            <input adjustPosition="{{adjustPosition}}" autoBlur="{{autoBlur}}" bindblur="__e" bindconfirm="__e" bindfocus="__e" bindinput="__e" bindkeyboardheightchange="__e" class="u-input__content__field-wrapper__field data-v-feb86bbe" confirmHold="{{confirmHold}}" confirmType="{{confirmType}}" cursor="{{cursor}}" cursorSpacing="{{cursorSpacing}}" data-event-opts="{{[ [ 'input',[ [ 'onInput',['$event'] ] ] ],[ 'blur',[ [ 'onBlur',['$event'] ] ] ],[ 'focus',[ [ 'onFocus',['$event'] ] ] ],[ 'confirm',[ [ 'onConfirm',['$event'] ] ] ],[ 'keyboardheightchange',[ [ 'onkeyboardheightchange',['$event'] ] ] ] ]}}" disabled="{{disabled||readonly}}" focus="{{focus}}" holdKeyboard="{{holdKeyboard}}" maxlength="{{maxlength}}" password="{{password||type==='password'||undefined}}" placeholder="{{placeholder}}" placeholderClass="{{placeholderClass}}" placeholderStyle="{{placeholderStyle}}" selectionEnd="{{selectionEnd}}" selectionStart="{{selectionStart}}" style="{{$root.s1}}" type="{{type}}" value="{{innerValue}}"></input>
+        </view>
+        <view bindtap="__e" class="u-input__content__clear data-v-feb86bbe" data-event-opts="{{[ [ 'tap',[ [ 'onClear',['$event'] ] ] ] ]}}" wx:if="{{isShowClear}}">
+            <u-icon bind:__l="__l" class="data-v-feb86bbe" color="#ffffff" customStyle="line-height: 12px" name="close" size="11" vueId="163d0897-2"></u-icon>
+        </view>
+        <view class="u-input__content__subfix-icon data-v-feb86bbe" wx:if="{{suffixIcon||$slots.suffix}}">
+            <slot name="suffix" wx:if="{{$slots.suffix}}"></slot>
+            <u-icon bind:__l="__l" class="data-v-feb86bbe" customStyle="{{suffixIconStyle}}" name="{{suffixIcon}}" size="18" vueId="163d0897-3" wx:else></u-icon>
+        </view>
+    </view>
+</view>

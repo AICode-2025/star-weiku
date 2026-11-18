@@ -1,0 +1,76 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="searchbar">
+			<input class="input" v-model="keyword" placeholder="搜索资源" confirm-type="search" @confirm="doSearch" />
+			<text class="search-btn" @click="doSearch">搜索</text>
+		</view>
+		<view class="hot" v-if="!searched">
+			<text class="hot-title">热门搜索</text>
+			<view class="hot-tags"><text class="hot-tag" v-for="(k, i) in hotKeys" :key="i" @click="searchKey(k)">{{ k }}</text></view>
+		</view>
+		<scroll-view class="list" scroll-y @scrolltolower="loadMore">
+			<view v-if="searched && loading" class="state"><text class="state-txt">搜索中...</text></view>
+			<view v-else-if="searched && !loading && list.length === 0" class="state"><text class="state-txt">没有找到相关资源</text></view>
+			<view v-else class="cards">
+				<view class="card" v-for="item in list" :key="item.sucai_id" @click="goDetail(item.sucai_id)">
+					<text class="card-title">{{ item.title }}</text>
+					<text class="card-type">{{ item.type || '资源' }}</text>
+				</view>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { findList } from '../../api/sucai'
+	import { post } from '../../common/request'
+	import type { SucaiItem } from '../../types/models'
+
+	const keyword = ref<string>('')
+	const hotKeys = ref<string[]>([])
+	const list = ref<SucaiItem[]>([])
+	const loading = ref<boolean>(false)
+	const searched = ref<boolean>(false)
+	const page = ref<number>(1)
+
+	post<string[]>('HotKeyword/getTopHotKeyword').then(r => { hotKeys.value = r || [] }).catch(() => {})
+
+	function doSearch(): void {
+		if (!keyword.value) { uni.showToast({ title: '请输入关键词', icon: 'none' }); return }
+		searched.value = true
+		page.value = 1
+		list.value = []
+		loading.value = true
+		findList({ keyword: keyword.value, page: 1, limit: 20 })
+			.then(res => { list.value = res.list || res.data || []; page.value = 2; loading.value = false })
+			.catch(() => { loading.value = false })
+	}
+	function searchKey(k: string): void { keyword.value = k; doSearch() }
+	function loadMore(): void {
+		if (!searched.value || loading.value) return
+		loading.value = true
+		findList({ keyword: keyword.value, page: page.value, limit: 20 })
+			.then(res => { const rows = res.list || res.data || []; list.value = list.value.concat(rows); page.value += 1; loading.value = false })
+			.catch(() => { loading.value = false })
+	}
+	function goDetail(id: number): void { uni.navigateTo({ url: '/pages/sucai/detail?id=' + id }) }
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.searchbar { flex-direction: row; align-items: center; background-color: var(--color-bg-card); margin: var(--gap-md); padding: 4px var(--gap-md); border-radius: var(--radius-pill); }
+	.input { flex: 1; height: 40px; font-size: var(--font-base); color: var(--color-text-main); }
+	.search-btn { font-size: var(--font-base); color: var(--color-brand); padding: 0 var(--gap-sm); }
+	.hot { flex-direction: column; padding: var(--gap-md); }
+	.hot-title { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; }
+	.hot-tags { flex-direction: row; flex-wrap: wrap; margin-top: var(--gap-md); }
+	.hot-tag { font-size: var(--font-sm); color: var(--color-text-content); background-color: var(--color-bg-card); border-radius: var(--radius-pill); padding: 6px 12px; margin: 0 var(--gap-sm) var(--gap-sm) 0; }
+	.list { flex: 1; }
+	.cards { flex-direction: column; padding: var(--gap-md); }
+	.card { flex-direction: row; align-items: center; justify-content: space-between; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md); margin-bottom: 10px; }
+	.card-title { font-size: var(--font-base); color: var(--color-text-main); }
+	.card-type { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.state { flex-direction: row; justify-content: center; padding: 40px; }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

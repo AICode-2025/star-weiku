@@ -1,0 +1,9 @@
+<view catchtouchmove="__e" class="u-toolbar data-v-eb2bb5a0" data-event-opts="{{[ [ 'touchmove',[ [ 'noop',['$event'] ] ] ] ]}}" wx:if="{{show}}">
+    <view class="u-toolbar__cancel__wrapper data-v-eb2bb5a0" hoverClass="u-hover-class">
+        <text bindtap="__e" class="u-toolbar__wrapper__cancel data-v-eb2bb5a0" data-event-opts="{{[ [ 'tap',[ [ 'cancel',['$event'] ] ] ] ]}}" style="{{'color:'+cancelColor+';'}}">{{cancelText}}</text>
+    </view>
+    <text class="u-toolbar__title u-line-1 data-v-eb2bb5a0" wx:if="{{title}}">{{title}}</text>
+    <view class="u-toolbar__confirm__wrapper data-v-eb2bb5a0" hoverClass="u-hover-class">
+        <text bindtap="__e" class="u-toolbar__wrapper__confirm data-v-eb2bb5a0" data-event-opts="{{[ [ 'tap',[ [ 'confirm',['$event'] ] ] ] ]}}" style="{{'color:'+confirmColor+';'}}">{{confirmText}}</text>
+    </view>
+</view>

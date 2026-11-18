@@ -1,0 +1,7 @@
+<u-transition bind:__l="__l" class="data-v-255848cc" customStyle="{{backTopStyle}}" mode="fade" show="{{show}}" vueId="210fe9c6-1" vueSlots="{{['default']}}">
+    <view bindtap="__e" class="u-back-top data-v-255848cc" data-event-opts="{{[ [ 'tap',[ [ 'backToTop',['$event'] ] ] ] ]}}" style="{{$root.s0}}" wx:if="{{!$slots.default&&!$slots[$default]}}">
+        <u-icon bind:__l="__l" class="data-v-255848cc" customStyle="{{iconStyle}}" name="{{icon}}" vueId="{{'210fe9c6-2'+','+'210fe9c6-1'}}"></u-icon>
+        <text class="u-back-top__text data-v-255848cc" wx:if="{{text}}">{{text}}</text>
+    </view>
+    <slot wx:else></slot>
+</u-transition>

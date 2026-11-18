@@ -1,0 +1,69 @@
+@charset "UTF-8";
+
+page.data-v-cffbb048 {
+    background-color: #f3f3f3;
+}
+
+.page-spread-money .rebate-record.data-v-cffbb048 {
+    width: 100%;
+    height: 80px;
+    margin-top: .5em;
+}
+
+.page-spread-money .rebate-record__item.data-v-cffbb048 {
+    width: 95%;
+    height: 100%;
+    border-radius: 5px;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.page-spread-money .rebate-record__item .left-block.data-v-cffbb048 {
+    margin-left: .5em;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.page-spread-money .rebate-record__item .left-block .content.data-v-cffbb048 {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    margin-left: .5em;
+}
+
+.page-spread-money .rebate-record__item .left-block .content .nickname.data-v-cffbb048 {
+    font-size: 16px;
+    font-weight: 900;
+    font-family: 微软雅黑;
+}
+
+.page-spread-money .rebate-record__item .left-block .content .rebate-item.data-v-cffbb048 {
+    margin-top: .5em;
+    font-size: 14px;
+    color: #cbcbcb;
+}
+
+.page-spread-money .rebate-record__item .right-block.data-v-cffbb048 {
+    margin-right: .5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.page-spread-money .rebate-record__item .right-block .rebate-money.data-v-cffbb048 {
+    font-size: 20px;
+    font-weight: 900;
+    font-family: 微软雅黑;
+    color: #ffab23;
+}
+
+.page-spread-money .rebate-record__item .right-block .rebate-time.data-v-cffbb048 {
+    margin-top: .5em;
+    font-size: 12px;
+    color: #e2e2e2;
+}

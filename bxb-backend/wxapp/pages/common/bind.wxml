@@ -1,0 +1,15 @@
+<view class="common-login-main">
+    <view class="mytop-box">
+        <view class="mytop-avatar" wx:if="{{!userinfo&&userinfo!=undefined}}">
+            <open-data type="userAvatarUrl"></open-data>
+        </view>
+        <image class="mytop-avatar" src="{{userinfo.headimg}}" wx:if="{{userinfo}}"></image>
+        <view class="mytop-username">
+            <open-data type="userNickName" wx:if="{{!userinfo}}"></open-data>
+            <label class="_span" wx:if="{{userinfo}}">{{userinfo.nickname}}</label>
+        </view>
+        <view class="desc">{{'账号'+username+'与您的微信绑定'}}</view>
+    </view>
+    <button bindtap="__e" class="btn" data-event-opts="{{[ [ 'tap',[ [ 'getUserProfile',['$event'] ] ] ] ]}}">确认绑定</button>
+    <view bindtap="__e" class="cancel" data-event-opts="{{[ [ 'tap',[ [ 'cancel',['$event'] ] ] ] ]}}">取消</view>
+</view>

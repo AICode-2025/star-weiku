@@ -1,0 +1,27 @@
+<view class="page-topic data-v-c01527d4">
+    <view class="topic-list data-v-c01527d4">
+        <view bindtap="__e" class="topic-item data-v-c01527d4" data-event-opts="{{[ [ 'tap',[ [ 'gotoSucaiList',['$0'],[ [ ['topicList','',index] ] ] ] ] ] ]}}" wx:if="{{topicList.length>0}}" wx:for="{{topicList}}" wx:key="index">
+            <view class="topic-item__image data-v-c01527d4">
+                <image class="data-v-c01527d4" lazyLoad="{{true}}" mode="widthFix" src="{{item.sucai_topic_cover}}" style="width:100%;border-radius:10px 10px 0px 0px;"></image>
+            </view>
+            <view class="topic-item__content flex-center-column data-v-c01527d4">
+                <view class="topic-title data-v-c01527d4">{{''+item.sucai_topic_title+''}}</view>
+                <view class="topic-desc data-v-c01527d4">{{''+item.sucai_topic_desc+''}}</view>
+            </view>
+        </view>
+    </view>
+    <view class="loadmore data-v-c01527d4" wx:if="{{topicList.length!=0}}">
+        <u-loadmore bind:__l="__l" class="data-v-c01527d4" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{status}}" vueId="5ad1ed5d-1"></u-loadmore>
+    </view>
+    <view class="data-v-c01527d4" wx:if="{{topicList.length==0}}">
+        <u-empty bind:__l="__l" class="data-v-c01527d4" icon="{{emptyDataImg}}" text="暂时没有发布专题哦" vueId="5ad1ed5d-2"></u-empty>
+    </view>
+    <customer-service bind:__l="__l" class="data-v-c01527d4" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" vueId="5ad1ed5d-3" wx:if="{{miniprogramConfig}}"></customer-service>
+    <userlogin _userinfo="{{userinfo}}" bind:__l="__l" bind:afterLogin="__e" bind:updateShowLoginModal="__e" bind:update_userinfo="__e" class="data-v-c01527d4" data-event-opts="{{[ [ '^afterLogin',[ ['afterLogin'] ] ],[ '^update_userinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateShowLoginModal',[ [ '__set_sync',['$0','showLoginModal','$event'],[''] ] ] ],[ '^updateShowLoginModal',[ [ '__set_sync',['$0','showLoginModal','$event'],[''] ] ] ] ]}}" loginContent="{{loginContent}}" preNickname="{{preNickname}}" showLoginModal="{{showLoginModal}}" showLoginTips="{{showLoginTips}}" vueId="5ad1ed5d-4"></userlogin>
+    <u-tabbar activeColor="{{myStyle.c_nav_selected_color}}" bind:__l="__l" border="{{false}}" class="data-v-c01527d4" fixed="{{true}}" inactiveColor="{{myStyle.c_nav_text_color}}" placeholder="{{true}}" safeAreaInsetBottom="{{true}}" value="{{navIndex}}" vueId="5ad1ed5d-5" vueSlots="{{['default']}}" zIndex="999999999">
+        <u-tabbar-item bind:__l="__l" bind:click="__e" class="data-v-c01527d4" data-event-opts="{{[ [ '^click',[ ['switchPage'] ] ] ]}}" text="{{item.text}}" vueId="{{'5ad1ed5d-6-'+index+','+'5ad1ed5d-5'}}" vueSlots="{{['active-icon','inactive-icon']}}" wx:for="{{navList}}" wx:key="index">
+            <image class="slot-icon data-v-c01527d4" slot="active-icon" src="{{item.selectedIconPath}}"></image>
+            <image class="slot-icon data-v-c01527d4" slot="inactive-icon" src="{{item.iconPath}}"></image>
+        </u-tabbar-item>
+    </u-tabbar>
+</view>

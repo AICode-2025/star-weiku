@@ -1,0 +1,66 @@
+{
+    "pages": [
+        "pages/index/index",
+        "pages/my/index",
+        "pages/resource/index",
+        "pages/vip/index",
+        "pages/my/spreadUser",
+        "pages/my/spreadMoney",
+        "pages/my/profile",
+        "pages/my/withdrawRecord",
+        "pages/author/authorCenter",
+        "pages/author/authorWrite",
+        "pages/author/authorContent",
+        "pages/my/sign",
+        "pages/my/subscribe",
+        "pages/my/intro",
+        "pages/resource/userpage",
+        "pages/common/webview",
+        "pages/index/topic",
+        "pages/common/login",
+        "pages/common/bind"
+    ],
+    "window": {
+        "navigationBarTextStyle": "black",
+        "navigationBarTitleText": "素材大师",
+        "navigationBarBackgroundColor": "#F8F8F8",
+        "backgroundColor": "#F8F8F8"
+    },
+    "tabBar": {
+        "list": [
+            {
+                "pagePath": "pages/index/index"
+            },
+            {
+                "pagePath": "pages/my/sign"
+            },
+            {
+                "pagePath": "pages/index/topic"
+            },
+            {
+                "pagePath": "pages/my/index"
+            }
+        ]
+    },
+    "subPackages": [
+        {
+            "root": "sucaiTopic/",
+            "pages": [
+                "topicSucai"
+            ]
+        },
+        {
+            "root": "templete/",
+            "pages": [
+                "detail/detail-simple",
+                "detail/detail-doc"
+            ]
+        },
+        {
+            "root": "userPage/",
+            "pages": [
+                "myFav"
+            ]
+        }
+    ]
+}

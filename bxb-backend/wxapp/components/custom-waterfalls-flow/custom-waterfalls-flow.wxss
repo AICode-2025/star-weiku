@@ -1,0 +1,55 @@
+page.data-v-151d1d70 {
+    background-color: #f3f3f3;
+}
+
+.waterfalls-flow.data-v-151d1d70 {
+    overflow: hidden;
+}
+
+.waterfalls-flow-column.data-v-151d1d70 {
+    float: left;
+}
+
+.column-value.data-v-151d1d70 {
+    width: 100%;
+    font-size: 0;
+    overflow: hidden;
+    transition: opacity .4s;
+    opacity: 0;
+    position: relative;
+}
+
+.column-value-show.data-v-151d1d70 {
+    opacity: 1;
+}
+
+.column-value .inner.data-v-151d1d70 {
+    font-size: 30rpx;
+}
+
+.column-value .sucai-type-name.data-v-151d1d70 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 12px;
+    border-radius: 10px;
+    width: 40px;
+    height: 20px;
+    background-color: hsla(0,0%,100%,.7);
+    color: #606266;
+}
+
+.column-value .img.data-v-151d1d70 {
+    width: 100%;
+}
+
+.column-value .img-hide.data-v-151d1d70 {
+    display: none;
+}
+
+.column-value .img-error.data-v-151d1d70 {
+    background: #f2f2f2 url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC4AAAAiAQMAAAAatXkPAAAABlBMVEUAAADMzMzIT8AyAAAAAXRSTlMAQObYZgAAAIZJREFUCNdlzjEKwkAUBNAfEGyCuYBkLyLuxRYW2SKlV1JSeA2tUiZg4YrLjv9PGsHqNTPMSAQuyAJgRDHSyvBPwtZoSJXakeJI9iuRLGDygdl6V0yKDtyMAeMPZySj8yfD+UapvRPj2JOwkyAooSV5IwdDjPdCPspe8LyTl9IKJvDETKKRv6vnlUasgg0fAAAAAElFTkSuQmCC) no-repeat 50%;
+}

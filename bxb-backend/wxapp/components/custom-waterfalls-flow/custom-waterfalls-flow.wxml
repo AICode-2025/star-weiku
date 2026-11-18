@@ -1,0 +1,14 @@
+<view class="waterfalls-flow data-v-151d1d70">
+    <view class="waterfalls-flow-column data-v-151d1d70" id="{{'waterfalls_flow_column_'+(index+1)}}" msg="{{msg}}" style="{{'width:'+w+';'+'margin-left:'+(index==0?0:m)+';'}}" wx:for="{{$root.l1}}" wx:key="index">
+        <view catchtap="__e" class="{{[ 'data-v-151d1d70','column-value',[item2.o?'column-value-show':''] ]}}" data-event-opts="{{[ [ 'tap',[ [ 'e0',['$event'] ] ] ] ]}}" data-event-params="{{item2}}" style="{{item.s0}}" wx:for="{{item.l0}}" wx:for-index="index2" wx:for-item="item2" wx:key="index2">
+            <view class="inner data-v-151d1d70" wx:if="{{data.seat==1}}">
+                <slot name="slot{{item2.index}}"></slot>
+            </view>
+            <view class="sucai-type-name data-v-151d1d70">{{''+item2.type_name+''}}</view>
+            <image binderror="__e" bindload="__e" catchtap="__e" class="{{[ 'data-v-151d1d70','img',[item2[hideImageKey]==true||item2[hideImageKey]==1?'img-hide':''],[!item2[data.imageKey]?'img-error':''] ]}}" data-event-opts="{{[ [ 'load',[ [ 'e1',['$event'] ] ] ],[ 'error',[ [ 'e2',['$event'] ] ] ],[ 'tap',[ [ 'e3',['$event'] ] ] ] ]}}" data-event-params="{{({item2,index,item2,index,item2})}}" mode="widthFix" src="{{item2[data.imageKey]}}"></image>
+            <view class="inner data-v-151d1d70" wx:if="{{data.seat==2}}">
+                <slot name="slot{{item2.index}}"></slot>
+            </view>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,108 @@
+<view class="page-vip">
+    <view class="header">
+        <image mode class="headerBg" src="{{header}}"></image>
+        <u-navbar autoBack="{{true}}" bgColor="rgba(0,0,0,0)" bind:__l="__l" border="{{false}}" title="开通会员" vueId="6456f7af-1"></u-navbar>
+        <view class="info">
+            <u-avatar bind:__l="__l" shape="circle" size="{{56}}" src="{{userinfo.headimg?userinfo.headimg:mini_logo}}" vueId="6456f7af-2"></u-avatar>
+            <view class="right">
+                <view class="name">
+                    <u--text bind:__l="__l" bold="{{true}}" color="#1E1E1E" size="{{18}}" text="{{userinfo.nickname?userinfo.nickname:'爱吃萝卜的咸菜'}}" vueId="6456f7af-3"></u--text>
+                </view>
+                <u--text bind:__l="__l" block="{{true}}" color="#262626" size="{{12}}" text="{{userVip!=null?userVip.vip_name+' 有效期至'+$root.g0:'当前未开通VIP,立即开通尊享服务'}}" vueId="6456f7af-4"></u--text>
+            </view>
+        </view>
+    </view>
+    <view class="container">
+        <view class="list">
+            <view class="vip-item" span="4" style="{{index%3!=2?'margin-right:3%':''}}" wx:for="{{vipList}}" wx:key="index">
+                <view bindtap="__e" class="{{[index==selectIndex?'select':'item']}}" data-event-opts="{{[ [ 'tap',[ [ 'changeVip',[index,'$0'],[ [ ['vipList','',index] ] ] ] ] ] ]}}">
+                    <view class="group">
+                        <u--text align="center" bind:__l="__l" color="{{index==selectIndex?'#000000':'#C19149'}}" size="{{16}}" text="{{item.vip_name}}" vueId="{{'6456f7af-5-'+index}}"></u--text>
+                    </view>
+                    <view class="group" wx:if="{{platform!='ios'}}">
+                        <u--text align="center" bind:__l="__l" color="{{index==selectIndex?'#CE9857':'#000000'}}" size="{{24}}" text="{{'￥'+item.vip_price}}" vueId="{{'6456f7af-6-'+index}}"></u--text>
+                    </view>
+                    <view class="group">
+                        <u--text align="center" bind:__l="__l" color="{{index==selectIndex?'#CE9857':'#e6e6e6'}}" size="{{16}}" text="{{item.validity_day+'天'}}" vueId="{{'6456f7af-7-'+index}}"></u--text>
+                    </view>
+                </view>
+            </view>
+        </view>
+        <view class="rule" wx:if="{{selectVip!=null}}">
+            <view class="title">
+                <u--text bind:__l="__l" color="#232323" size="{{18}}" text="会员权益" vueId="6456f7af-8"></u--text>
+            </view>
+            <view class="item">
+                <u--text bind:__l="__l" block="{{true}}" color="#000000" size="{{14}}" text="{{'会员有效期 : '+selectVip.validity_day+' 天'}}" vueId="6456f7af-9"></u--text>
+            </view>
+            <view class="item" wx:if="{{selectVip.free_times!='0'&&selectVip.free_times!=0}}">
+                <u--text bind:__l="__l" block="{{true}}" color="#000000" size="{{14}}" text="{{'每天免费查看下载'+selectVip.free_times+'条素材'}}" vueId="6456f7af-10"></u--text>
+            </view>
+            <view class="item">
+                <u--text bind:__l="__l" block="{{true}}" color="#000000" size="{{14}}" text="{{'推广员直推分润'+$root.m0+'%,被动分润'+$root.m1+'%'}}" vueId="6456f7af-11"></u--text>
+            </view>
+            <view class="item" wx:if="{{platform!='ios'&&selectVip.pay_rate>0}}">
+                <u--text bind:__l="__l" block="{{true}}" color="#000000" size="{{14}}" text="{{'查看和下载素材'+$root.g1+'折'}}" vueId="6456f7af-12"></u--text>
+            </view>
+        </view>
+        <view class="desc" wx:if="{{selectVip!=null}}">
+            <view class="title">
+                <u--text bind:__l="__l" color="#232323" size="{{18}}" text="会员开通说明" vueId="6456f7af-13"></u--text>
+            </view>
+            <view class="content">
+                <u-parse bind:__l="__l" content="{{selectVip.vip_intro}}" vueId="6456f7af-14"></u-parse>
+            </view>
+        </view>
+    </view>
+    <view class="footer">
+        <view bindtap="__e" class="tip" data-event-opts="{{[ [ 'tap',[ [ 'gotoSign',['$event'] ] ] ] ]}}" wx:if="{{$root.m2}}">
+            <u--text bind:__l="__l" color="#8F5D23" size="{{16}}" text="{{'升级该会员需要 '+userinfo.user_score+' / '+selectVip.upgrade_condi+' 积分'}}" vueId="6456f7af-15"></u--text>
+            <u-icon bind:__l="__l" color="#8F5D23" name="arrow-right" size="{{16}}" vueId="6456f7af-16"></u-icon>
+        </view>
+        <view class="pay">
+            <view>
+                <u--text bind:__l="__l" block="{{true}}" color="#CE9857" size="{{40}}" text="{{'¥'+selectVip.vip_price}}" vueId="6456f7af-17" wx:if="{{platform!='ios'}}"></u--text>
+            </view>
+            <view class="flex-center">
+                <view bindtap="__e" class="btn" data-event-opts="{{[ [ 'tap',[ [ 'scoreUpgrade',['$event'] ] ] ] ]}}" wx:if="{{$root.m3}}">{{''+(userVip.vip_id==selectVip.vip_id?'积分续期':'积分升级')+''}}</view>
+                <view bindtap="__e" class="btn" data-event-opts="{{[ [ 'tap',[ [ 'buyVip',['$event'] ] ] ] ]}}" style="margin-left:.5em;">{{''+(platform=='ios'?'卡密激活':userVip.vip_id==selectVip.vip_id?'支付续费':'支付升级')+''}}</view>
+            </view>
+        </view>
+    </view>
+    <view class="select-vip-pop">
+        <u-popup bind:__l="__l" bind:close="__e" customStyle="{{popCustomStyle}}" data-event-opts="{{[ [ '^close',[ ['closePopUp'] ] ] ]}}" mode="center" round="{{10}}" show="{{showAndroidPay}}" vueId="6456f7af-18" vueSlots="{{['default']}}">
+            <view>
+                <text wx:if="{{userinfo.vip_id!=null&&ValidDay>0}}">{{'您现在是'+userinfo.vip.vip_name+'，还有'+ValidDay+'天有效期，您确定要降低会员级别吗？（降低会员级别将失去'+userinfo.vip.vip_name+'的所有特权）'}}</text>
+                <text wx:if="{{userinfo.vip_id!=null&&ValidDay==0}}">{{'您选择了'+selectVip.vip_name+'套餐，是否立即支付？'}}</text>
+            </view>
+            <view class="{{[userinfo.vip_id!=null&&ValidDay>0?'flex-align-center':'flex-center']}}" style="margin-top:2em;">
+                <view bindtap="__e" class="pay-btn flex-center" data-event-opts="{{[ [ 'tap',[ ['payVip'] ] ] ]}}">{{''+(userinfo.vip_id!=null&&userinfo.vip_id==selectVip.vip_id?'立即续费':'立即支付')+''}}</view>
+                <view bindtap="__e" class="pay-btn flex-center" data-event-opts="{{[ [ 'tap',[ [ 'payVip',[1] ] ] ] ]}}" wx:if="{{userinfo.vip_id!=null&&ValidDay>0}}">{{'续费'+userinfo.vip.vip_name+''}}</view>
+            </view>
+        </u-popup>
+        <u-popup bind:__l="__l" bind:close="__e" customStyle="{{popCustomStyle}}" data-event-opts="{{[ [ '^close',[ ['closeScoreUpgrade'] ] ] ]}}" mode="center" round="{{10}}" show="{{showScoreUpgrade}}" vueId="6456f7af-19" vueSlots="{{['default']}}">
+            <view>
+                <text>{{'您选择了'+selectVip.vip_name+'套餐，本次升级将消耗'+selectVip.upgrade_condi+'积分，是否立即使用积分升级？'}}</text>
+            </view>
+            <view class="flex-center" style="margin-top:2em;">
+                <view bindtap="__e" class="pay-btn flex-center" data-event-opts="{{[ [ 'tap',[ ['handleScoreUpgrade'] ] ] ]}}">
+                    <view>立即升级</view>
+                </view>
+            </view>
+        </u-popup>
+    </view>
+    <u-toast bind:__l="__l" class="vue-ref" data-ref="uToast" vueId="6456f7af-20"></u-toast>
+    <u-overlay bind:__l="__l" bind:click="__e" data-event-opts="{{[ [ '^click',[ ['e0'] ] ] ]}}" show="{{showLoading}}" vueId="6456f7af-21" vueSlots="{{['default']}}">
+        <view style="color:#FFF;">正在创建订单...</view>
+    </u-overlay>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="取消" confirmText="兑换" data-event-opts="{{[ [ '^cancel',[ ['closeShowCard'] ] ],[ '^confirm',[ ['exchangeVip'] ] ] ]}}" show="{{showCardNo}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="卡密激活" vueId="6456f7af-22" vueSlots="{{['default']}}">
+        <view class="slot-content">
+            <view class="card-no flex-center-column">
+                <view>
+                    <u--input bind:__l="__l" bind:input="__e" border="none" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '','vipCardNo','$event',[] ] ] ] ] ]}}" placeholder="请输入会员激活卡密" value="{{vipCardNo}}" vueId="{{'6456f7af-23'+','+'6456f7af-22'}}"></u--input>
+                </view>
+            </view>
+        </view>
+    </u-modal>
+    <customer-service bind:__l="__l" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" vueId="6456f7af-24" wx:if="{{miniprogramConfig}}"></customer-service>
+</view>

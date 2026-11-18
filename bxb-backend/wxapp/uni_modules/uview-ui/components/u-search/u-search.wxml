@@ -1,0 +1,16 @@
+<view bindtap="__e" class="u-search data-v-2d141374" data-event-opts="{{[ [ 'tap',[ [ 'clickHandler',['$event'] ] ] ] ]}}" style="{{$root.s0}}">
+    <view class="u-search__content data-v-2d141374" style="{{'background-color:'+bgColor+';'+'border-radius:'+(shape=='round'?'100px':'4px')+';'+'border-color:'+borderColor+';'}}">
+        <block wx:if="{{$slots.label||label!==null}}">
+            <slot name="label" wx:if="{{$slots.label}}"></slot>
+            <text class="u-search__content__label data-v-2d141374" wx:else>{{label}}</text>
+        </block>
+        <view class="u-search__content__icon data-v-2d141374">
+            <u-icon bind:__l="__l" bind:tap="__e" class="data-v-2d141374" color="{{searchIconColor?searchIconColor:color}}" data-event-opts="{{[ [ '^tap',[ ['clickIcon'] ] ] ]}}" name="{{searchIcon}}" size="{{searchIconSize}}" vueId="3bdd5bfd-1"></u-icon>
+        </view>
+        <input bindblur="__e" bindconfirm="__e" bindfocus="__e" bindinput="__e" class="u-search__content__input data-v-2d141374" confirmType="search" data-event-opts="{{[ [ 'blur',[ [ 'blur',['$event'] ] ] ],[ 'confirm',[ [ 'search',['$event'] ] ] ],[ 'input',[ [ 'inputChange',['$event'] ] ] ],[ 'focus',[ [ 'getFocus',['$event'] ] ] ] ]}}" disabled="{{disabled}}" focus="{{focus}}" maxlength="{{maxlength}}" placeholder="{{placeholder}}" placeholderClass="u-search__content__input--placeholder" placeholderStyle="{{'color: '+placeholderColor}}" style="{{$root.s1}}" type="text" value="{{value}}"></input>
+        <view bindtap="__e" class="u-search__content__icon u-search__content__close data-v-2d141374" data-event-opts="{{[ [ 'tap',[ [ 'clear',['$event'] ] ] ] ]}}" wx:if="{{keyword&&clearabled&&focused}}">
+            <u-icon bind:__l="__l" class="data-v-2d141374" color="#ffffff" customStyle="line-height: 12px" name="close" size="11" vueId="3bdd5bfd-2"></u-icon>
+        </view>
+    </view>
+    <text catchtap="__e" class="{{['u-search__action','data-v-2d141374',(showActionBtn||show)&&'u-search__action--active']}}" data-event-opts="{{[ [ 'tap',[ [ 'custom',['$event'] ] ] ] ]}}" style="{{$root.s2}}">{{actionText}}</text>
+</view>

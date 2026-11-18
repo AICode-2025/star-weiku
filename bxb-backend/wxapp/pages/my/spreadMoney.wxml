@@ -1,0 +1,64 @@
+<view class="page-spread-money data-v-cffbb048">
+    <view class="data-v-cffbb048">
+        <u-alert bind:__l="__l" class="data-v-cffbb048" closable="{{true}}" description="说明:你的用户付费后,你可获得对应佣金" type="warning" vueId="f25beafa-1"></u-alert>
+    </view>
+    <view class="data-v-cffbb048">
+        <u-subsection activeColor="#FFC200" bind:__l="__l" bind:change="__e" class="data-v-cffbb048" current="{{current}}" data-event-opts="{{[ [ '^change',[ ['sectionChange'] ] ] ]}}" list="{{list}}" mode="subsection" vueId="f25beafa-2"></u-subsection>
+    </view>
+    <view class="first-level-block data-v-cffbb048" wx:if="{{current==0}}">
+        <view class="data-v-cffbb048" style="height:300px;" wx:if="{{rebateRecordList[current].list.length==0}}">
+            <u-empty bind:__l="__l" class="data-v-cffbb048" icon="{{emptyDataImg}}" text="您暂时没有直推收入哦" vueId="f25beafa-3"></u-empty>
+        </view>
+        <view class="rebate-record flex-center data-v-cffbb048" wx:for="{{$root.l0}}" wx:key="index">
+            <view class="rebate-record__item data-v-cffbb048">
+                <view class="left-block data-v-cffbb048">
+                    <view class="headimg data-v-cffbb048">
+                        <image class="data-v-cffbb048" mode="widthFix" src="{{item.$orig.user?item.$orig.user.headimg:''}}" style="width:50px;height:50px;border-radius:3px;"></image>
+                    </view>
+                    <view class="content data-v-cffbb048">
+                        <view class="nickname data-v-cffbb048">{{''+(item.$orig.user?item.$orig.user.nickname:'未知')+''}}</view>
+                        <view class="rebate-item data-v-cffbb048">{{''+item.f0+''}}</view>
+                    </view>
+                </view>
+                <view class="right-block data-v-cffbb048">
+                    <view class="rebate-money data-v-cffbb048">
+                        <label class="_span data-v-cffbb048" style="font-size:12px;color:#e2e2e2;">￥</label>
+                        <label class="_span data-v-cffbb048" style="margin-left:.2em;">{{item.g0}}</label>
+                    </view>
+                    <view class="rebate-time data-v-cffbb048">{{''+item.g1+''}}</view>
+                </view>
+            </view>
+        </view>
+        <view class="loadmore data-v-cffbb048" wx:if="{{rebateRecordList[current].list.length!=0}}">
+            <u-loadmore bind:__l="__l" class="data-v-cffbb048" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{rebateRecordList[current].status}}" vueId="f25beafa-4"></u-loadmore>
+        </view>
+    </view>
+    <view class="second-level-block data-v-cffbb048" wx:if="{{current==1}}">
+        <view class="data-v-cffbb048" style="height:300px;" wx:if="{{rebateRecordList[current].list.length==0}}">
+            <u-empty bind:__l="__l" class="data-v-cffbb048" icon="{{emptyDataImg}}" text="您暂时没有被动收入哦" vueId="f25beafa-5"></u-empty>
+        </view>
+        <view class="rebate-record flex-center data-v-cffbb048" wx:for="{{$root.l1}}" wx:key="index">
+            <view class="rebate-record__item data-v-cffbb048">
+                <view class="left-block data-v-cffbb048">
+                    <view class="headimg data-v-cffbb048">
+                        <image class="data-v-cffbb048" mode="widthFix" src="{{item.$orig.user?item.$orig.user.headimg:''}}" style="width:50px;height:50px;border-radius:3px;"></image>
+                    </view>
+                    <view class="content data-v-cffbb048">
+                        <view class="nickname data-v-cffbb048">{{''+(item.$orig.user?item.$orig.user.nickname:'未知')+''}}</view>
+                        <view class="rebate-item data-v-cffbb048">{{''+item.f1+''}}</view>
+                    </view>
+                </view>
+                <view class="right-block data-v-cffbb048">
+                    <view class="rebate-money data-v-cffbb048">
+                        <label class="_span data-v-cffbb048" style="font-size:12px;color:#e2e2e2;">￥</label>
+                        <label class="_span data-v-cffbb048" style="margin-left:.2em;">{{item.g2}}</label>
+                    </view>
+                    <view class="rebate-time data-v-cffbb048">{{''+item.g3+''}}</view>
+                </view>
+            </view>
+        </view>
+        <view class="loadmore data-v-cffbb048" wx:if="{{rebateRecordList[current].list.length!=0}}">
+            <u-loadmore bind:__l="__l" class="data-v-cffbb048" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{rebateRecordList[current].status}}" vueId="f25beafa-6"></u-loadmore>
+        </view>
+    </view>
+</view>

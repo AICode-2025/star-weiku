@@ -1,0 +1,200 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+<el-alert show-icon  title="应用目录名必须设置为index才支持静态化" type="warning" style="margin-botom:10px;"></el-alert>
+<el-card shadow="never" style="min-height:650px;">
+	<el-form :size="size" ref="form" :model="form" label-width="100px">
+		<el-row :gutter="1">
+			<el-col :span="5">
+				<el-form-item label="首页模板：" prop="index_tpl">
+					<el-input  v-model="index_tpl" autoComplete="off" clearable  placeholder="请输入首页模板"></el-input>
+				</el-form-item>
+			</el-col>
+			<el-col :span="5">
+				<el-select :size="size" v-model="select_tpl" @change="setDefaultTpl" prop="select_tpl" clearable filterable placeholder="请选择首页模板">
+					<el-option v-for="(item,index) in tpl_list" :key="index" :label="item.file" :value="item.name"></el-option>
+				</el-select>
+			</el-col>
+		</el-row>
+		<el-row>
+			<el-button size="small" icon="el-icon-check" type="primary" @click="createIndex">生成首页</el-button>
+		</el-row>
+		<el-divider></el-divider>
+		<el-row>
+			<el-col :span="10">
+				<el-form-item label="请选择栏目：" prop="class_id">
+					<treeselect :append_to_body="true" :default-expand-level="1" v-model="class_id" :options="catagory" :normalizer="normalizer" :show-count="true"  placeholder="请选择所属分类"/>
+				</el-form-item>
+			</el-col>
+		</el-row>
+		<el-row>
+			<el-button size="small" icon="el-icon-check" type="primary" @click="createList">生成列表页</el-button>
+		</el-row>
+		<el-divider></el-divider>
+		<el-row>
+			<el-col :span="10">
+				<el-form-item label="请选择栏目：" prop="class_id">
+					<treeselect :append_to_body="true" :default-expand-level="1" v-model="form.class_id" :options="catagory" :normalizer="normalizer" :show-count="true" placeholder="请选择所属分类"/>
+				</el-form-item>
+			</el-col>
+		</el-row>
+		<el-row>
+			<el-col :span="10">
+				<el-form-item label="起始ID：" prop="start_id">
+					<el-input  v-model="form.start_id" autoComplete="off" clearable  placeholder="请输入跳转地址"></el-input>
+				</el-form-item>
+			</el-col>
+		</el-row>
+		<el-row>
+			<el-col :span="10">
+				<el-form-item label="结束ID：" prop="end_id">
+					<el-input  v-model="form.end_id" autoComplete="off" clearable  placeholder="请输入跳转地址"></el-input>
+				</el-form-item>
+			</el-col>
+		</el-row>
+		<el-row>
+			<el-col :span="10">
+				<el-form-item label="每次更新数：" prop="pagesize">
+					<el-input  v-model="form.pagesize" autoComplete="off" clearable  placeholder="每次更新条数"></el-input>
+				</el-form-item>
+			</el-col>
+		</el-row>
+		<el-row>
+			<el-button size="small" icon="el-icon-check" type="primary" @click="createDetail">生成详情页</el-button>
+		</el-row>
+	</el-form>
+	
+	<el-dialog title="生成栏目页" style="margin-top:100px;" width="600px" :visible.sync="list_dialog" @close="close" append-to-body>
+		<el-progress :percentage="percentage"></el-progress>
+		<p style="text-align:center">正在生成：{{filename}}</p>
+	</el-dialog>
+	
+	<el-dialog title="生成列表页" style="margin-top:100px;" width="600px" :visible.sync="detail_dialog" @close="close" append-to-body>
+		<el-progress :percentage="percentage"></el-progress>
+	</el-dialog>
+	
+</el-card>
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script src="__PUBLIC__/assets/libs/treeselect/vue-treeselect.umd.min.js"></script>
+<link rel="stylesheet" href="__PUBLIC__/assets/libs/treeselect/vue-treeselect.min.css">
+<script>
+new Vue({
+	el: '#app',
+	components:{
+		'treeselect':VueTreeselect.Treeselect,
+	},
+	data(){
+		return{
+			size:'small',
+			index_tpl:'index',
+			tpl_list:[],
+			select_tpl:'',
+			catagory:[],
+			class_id:null,
+			list_dialog:false,
+			detail_dialog:false,
+			filename:'',
+			page:1,
+			percentage:0,
+			form:{
+				class_id:null,
+				start_id:'',
+				end_id:'',
+				pagesize:20,
+			}
+		}
+	},
+	watch:{
+		list_dialog(val){
+			if(val){
+				this.doList()
+			}
+		},
+		detail_dialog(val){
+			if(val){
+				this.doDetail()
+			}
+		},
+	},
+	methods:{
+		index(){
+			axios.post(base_url+'/Cms.DoHtml/getInfo').then(res => {
+				if(res.data.status == 200){
+					this.tpl_list = res.data.tplList
+					this.catagory = res.data.class_id
+				}
+			})
+		},
+		createIndex(){
+			axios.post(base_url+'/Cms.DoHtml/createIndex',{index_tpl:this.index_tpl}).then(res => {
+				if(res.data.status == 200){
+					this.$message({message: '生成成功', type: 'success'})
+				}else{
+					this.$message.error(res.data.msg)
+				}
+			})
+		},
+		createList(){
+			this.list_dialog = true
+		},
+		doList(){
+			axios.post(base_url+'/Cms.DoHtml/createList',{class_id:this.class_id,page:this.page}).then(res => {	
+				if(res.data.status == 200){
+					this.percentage = 100
+					setTimeout(() => {
+						this.close()
+					},500);
+				}else{
+					this.percentage = res.data.data.percent
+					this.filename = res.data.data.filename
+					this.page = this.page+1
+					this.doList()
+				}
+			})
+		},
+		createDetail(){
+			this.detail_dialog = true
+		},
+		doDetail(){
+			axios.post(base_url+'/Cms.DoHtml/createDetail',Object.assign(this.form,{page:this.page})).then(res => {	
+				if(res.data.status == 200){
+					this.percentage = 100
+					setTimeout(() => {
+						this.close()
+					},500)
+				}else{
+					this.percentage = res.data.data.percent
+					this.page = this.page+1
+					this.doDetail()
+				}
+			})
+		},
+		setDefaultTpl(val){
+			this.index_tpl = val
+		},
+		close(){
+			this.list_dialog = false
+			this.detail_dialog = false
+			this.percentage = 0
+			this.page = 1
+		},
+		normalizer(node) {
+			if (node.children && !node.children.length) {
+				delete node.children
+			}
+			return {
+				id: node.val,
+				label: node.key,
+				children: node.children
+			}
+		},
+	},
+	mounted(){
+		this.index()
+	},
+})
+</script>
+{/block}

@@ -1,0 +1,696 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+	<el-card shadow="never" class="card" style="min-height:650px;">
+		<el-form size="small" ref="form" :model="form" :rules="rules" label-width="180px" >
+			<el-tabs v-model="activeName">
+				<el-tab-pane style="padding-top:10px"  label="基本信息" name="基本信息">
+					<el-row v-if="admin.username=='admin'">
+						<el-col :span="24">
+							<el-form-item label="管理后台入口" prop="admin_entry">
+								<el-input  v-model="form.admin_entry" autoComplete="off" clearable  placeholder="请输入后台入口"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="admin.username=='admin'">
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：默认后台入口为：你的基础域名/admin，修改后则为：你的基础域名/修改后的入口名</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="站点名称" prop="site_title">
+								<el-input  v-model="form.site_title" autoComplete="off" clearable  placeholder="请输入站点名称"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="站点logo" prop="logo">
+								<Upload size="small"    file_type="image" :image.sync="form.logo"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：站点logo将显示在PC端首页等位置。建议尺寸（长宽）：460 * 120</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="站点关键词" prop="keyword">
+								<Tag :tag_list.sync="form.keyword"></Tag>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：用于PC版网页中关键词(keyword)，主要为SEO配置</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="站点描述" prop="descrip">
+								<el-input  type="textarea" autoComplete="off" v-model="form.descrip"  :autosize="{ minRows: 2, maxRows: 4}" clearable placeholder="请输入站点描述"/>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：用于PC版网页中描述（description），主要为SEO配置</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="&#x7ad9;&#x70b9;&#x7248;&#x6743;" prop="copyright">
+								<el-input  v-model="form.copyright" autoComplete="off" clearable  placeholder="&#x58f9;&#x950b;&#x6e90;&#x7801;&#x0020;&#x0070;&#x0068;&#x0070;&#x0079;&#x0066;&#x00b7;&#x0063;&#x006e;"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="admin.username=='admin'">
+						<el-col :span="24">
+							<el-form-item label="基础域名" prop="base_url">
+								<el-input  v-model="form.base_url" autoComplete="off" clearable  placeholder="请输入基础域名"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="admin.username=='admin'">
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：您的站点主域名，最后一个字符请勿添加 "/" </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="admin.username=='admin'">
+						<el-col :span="24">
+							<el-form-item label="授权密钥" prop="sitetoken">
+								<el-input  v-model="form.sitetoken" autoComplete="off" clearable  placeholder="请输入授权密钥"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="admin.username=='admin'">
+						<el-col :span="24">
+							<el-form-item label="备案号" prop="beian_no">
+								<el-input  v-model="form.beian_no" autoComplete="off" clearable  placeholder="请输入备案号"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：备案号将会显示在后台登录页面、PC版页面底部 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="站点简介" prop="site_intro">
+								<el-input  type="textarea" autoComplete="off" v-model="form.site_intro"  :autosize="{ minRows: 2, maxRows: 4}" clearable placeholder="请输入站点简介"/>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：用于PC版网页底部简介区域文字介绍</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="站点二维码" prop="site_qrcode">
+								<Upload size="small"  upload_type="2"  file_type="image" :image.sync="form.site_qrcode"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：用于PC版网页底部的二维码，图片长宽比例为 1：1</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="免责声明" prop="disclaimers">
+								<wang-editor v-if="showDisclaimers"   :wangcontent.sync="form.disclaimers"></wang-editor>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="上传配置" name="上传配置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="文件大小" prop="filesize">
+								<el-input  v-model="form.filesize" autoComplete="off" clearable  placeholder="请输入文件大小（单位：MB）"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：上传文件最大限制（单位：MB)。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="文件类型" prop="filetype">
+								<el-input  v-model="form.filetype" autoComplete="off" clearable  placeholder="请输入文件类型"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：允许上传的文件类型，添加类型直接在后边添加后缀名，用英文半角逗号隔开。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="水印状态" prop="water_status">
+								<el-radio-group v-model="form.water_status">
+									<el-radio :label="'1'">正常</el-radio>
+									<el-radio :label="'0'">禁用</el-radio>
+								</el-radio-group>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：开启水印需要上传水印图片，水印图片请上传至您程序安装目录下的 /public/static/images/water.png，水印方可生效。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="水印位置" prop="water_position">
+								<el-select style="width:100%" v-model="form.water_position" filterable clearable placeholder="请选择水印位置">
+									<el-option key="9" label="平铺水印" :value="'10'"></el-option>
+									<el-option key="0" label="左上角水印" :value="'1'"></el-option>
+									<el-option key="1" label="上居中水印" :value="'2'"></el-option>
+									<el-option key="2" label="右上角水印" :value="'3'"></el-option>
+									<el-option key="3" label="左居中水印" :value="'4'"></el-option>
+									<el-option key="4" label="居中水印" :value="'5'"></el-option>
+									<el-option key="5" label="右居中水印" :value="'6'"></el-option>
+									<el-option key="6" label="左下角水印" :value="'7'"></el-option>
+									<el-option key="7" label="下居中水印" :value="'8'"></el-option>
+									<el-option key="8" label="右下角水印" :value="'9'"></el-option>
+								</el-select>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="水印透明度" prop="water_alpha">
+								<el-slider v-model="form.water_alpha"></el-slider>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="admin.username=='admin'">
+						<el-col :span="24">
+							<el-form-item label="绑定域名" prop="domain">
+								<el-input  v-model="form.domain" autoComplete="off" clearable  placeholder="请输入绑定域名"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="admin.username=='admin'">
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：未使用OSS时上传文件返回的域名，不填则默认使用相对路径。开启了OSS则该域名自动失效。</span><span style="color:red;font-size: 12px;">如无特殊需求，建议留空即可</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="OSS配置" name="OSS配置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="OSS状态" prop="oss_status">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.oss_status"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="OSS类型" prop="oss_default_type">
+								<el-radio-group v-model="form.oss_default_type">
+									<el-radio :label="'qiniuyun'">七牛云</el-radio>
+									<el-radio :label="'ali'">阿里云</el-radio>
+									<el-radio :label="'tencent'">腾讯云</el-radio>
+								</el-radio-group>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'qiniuyun'">
+						<el-col :span="24">
+							<el-form-item label="accessKey" prop="qny_oss_accessKey">
+								<el-input  v-model="form.qny_oss_accessKey" autoComplete="off" clearable  placeholder="请输入accessKey"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'qiniuyun'">
+						<el-col :span="24">
+							<el-form-item label="secretKey" prop="qny_oss_secretKey">
+								<el-input  v-model="form.qny_oss_secretKey" autoComplete="off" clearable  placeholder="请输入secretKey"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'qiniuyun'">
+						<el-col :span="24">
+							<el-form-item label="bucket" prop="qny_oss_bucket">
+								<el-input  v-model="form.qny_oss_bucket" autoComplete="off" clearable  placeholder="请输入bucket"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'qiniuyun'">
+						<el-col :span="24">
+							<el-form-item label="绑定域名" prop="qny_oss_domain">
+								<el-input  v-model="form.qny_oss_domain" autoComplete="off" clearable  placeholder="请输入绑定域名"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'ali'">
+						<el-col :span="24">
+							<el-form-item label="AKId" prop="ali_oss_accessKeyId">
+								<el-input  v-model="form.ali_oss_accessKeyId" autoComplete="off" clearable  placeholder="阿里云keyId"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'ali'">
+						<el-col :span="24">
+							<el-form-item label="AKSecret" prop="ali_oss_accessKeySecret">
+								<el-input  v-model="form.ali_oss_accessKeySecret" autoComplete="off" clearable  placeholder="阿里云keySecret"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'ali'">
+						<el-col :span="24">
+							<el-form-item label="endpoint" prop="ali_oss_endpoint">
+								<el-input  v-model="form.ali_oss_endpoint" autoComplete="off" clearable  placeholder="建议填写自己绑定的域名"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'ali'">
+						<el-col :span="24">
+							<el-form-item label="aliBucket" prop="ali_oss_bucket">
+								<el-input  v-model="form.ali_oss_bucket" autoComplete="off" clearable  placeholder="阿里云Bucket"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="secretId" prop="tencent_oss_secretId">
+								<el-input  v-model="form.tencent_oss_secretId" autoComplete="off" clearable  placeholder="腾讯云secretId"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="secretKey" prop="tencent_oss_secretKey">
+								<el-input  v-model="form.tencent_oss_secretKey" autoComplete="off" clearable  placeholder="腾讯云secretKey"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="tencentBucket" prop="tencent_oss_bucket">
+								<el-input  v-model="form.tencent_oss_bucket" autoComplete="off" clearable  placeholder="腾讯云Bucket"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="地区" prop="tencent_oss_region">
+								<el-input  v-model="form.tencent_oss_region" autoComplete="off" clearable  placeholder="地区，根据自己的填写"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="访问前缀" prop="tencent_oss_schema">
+								<el-input  v-model="form.tencent_oss_schema" autoComplete="off" clearable  placeholder="访问前缀 支持http  https"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="CDN域名" prop="tencent_cdn_domain">
+								<el-input  v-model="form.tencent_cdn_domain" autoComplete="off" clearable  placeholder="请输入CDN域名"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：若在腾讯云中启用了CDN域名则填写，没有则不填写</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="文档预览服务" prop="doc_preview">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.doc_preview"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：文档预览服务需要在腾讯云中开启文档预览服务，并与上方的bucket(存储桶)进行绑定方可使用</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="文档预览队列ID" prop="doc_process_id">
+								<el-input  v-model="form.doc_process_id" autoComplete="off" clearable  placeholder="请输入文档预览队列ID"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：文档预览队列ID位于bucket列表（桶列表）中的<span style="color: red;font-weight: 900;">[队列与回调]->[文档预览队列]</span>项中，将队列ID复制到上方输入栏即可。开启文档预览服务必须填写此项。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="文档默认预览页码" prop="doc_default_page">
+								<el-input  v-model="form.doc_default_page" autoComplete="off" clearable  placeholder="请输入文档预览默认页码"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.oss_default_type == 'tencent'">
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：此选项为生成预览图片的页码数，填写页码数字即可，例如需要预览文档的前5页，则填写5。保险起见，建议默认为1。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="Web端配置" name="Web端配置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="PC端开关" prop="pc_status">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.pc_status"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="PC主题" prop="default_themes">
+								<el-select style="width:100%" v-model="form.default_themes" filterable clearable placeholder="请选择PC主题">
+									<el-option key="0" label="默认主题" :value="'index'"></el-option>
+									<el-option key="1" label="红色主题" :value="'red'"></el-option>
+								</el-select>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="移动端" prop="mobile_status">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.mobile_status"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：开启移动端，则用手机访问PC端时会自动跳转到移动端H5。若关闭，则使用手机访问时，仍保持PC版样式。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="移动端主题" prop="mobile_themes">
+								<el-select style="width:100%" v-model="form.mobile_themes" filterable clearable placeholder="请选择移动端主题">
+									<el-option key="0" label="默认主题" :value="'mobile'"></el-option>
+								</el-select>
+							</el-form-item>
+						</el-col>
+					</el-row>
+
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="PC端样式配置" name="PC端样式配置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="首页搜索框背景图" prop="search_background">
+								<Upload size="small"  upload_type="2"  file_type="image" :image.sync="form.search_background"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">建议尺寸（长宽）：1920 * 450 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-form-item label="首页素材类型介绍" prop="is_show_type_intro">
+						<el-radio-group v-model="form.is_show_type_intro">
+							<el-radio :label="'1'">显示</el-radio>
+							<el-radio :label="'0'">关闭</el-radio>
+						</el-radio-group>
+					</el-form-item>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="分类页背景图" prop="cat_background">
+								<Upload size="small"  upload_type="2"  file_type="image" :image.sync="form.cat_background"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">建议尺寸（长宽）：1920 * 190 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="专题页背景图" prop="topic_background">
+								<Upload size="small"  upload_type="2"  file_type="image" :image.sync="form.topic_background"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">建议尺寸（长宽）：1920 * 190 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="文章列表页背景图" prop="article_background">
+								<Upload size="small"  upload_type="2"  file_type="image" :image.sync="form.article_background"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">建议尺寸（长宽）：1920 * 190 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="首页搜索框大标题" prop="search_title">
+								<el-input  v-model="form.search_title" autoComplete="off" clearable  placeholder="请输入首页搜索框大标题"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：显示在PC端首页搜索框上方的大标题</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="首页搜索框描述文字" prop="search_tips">
+								<el-input  v-model="form.search_tips" autoComplete="off" clearable  placeholder="请输入首页搜索框描述文字"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：显示在PC端首页搜索框上方的文字描述</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="首页热搜词" prop="search_hotkeyword">
+								<Tag :tag_list.sync="form.search_hotkeyword"></Tag>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：显示在PC端首页搜索框下方的热搜词</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row>
+						<el-col :span="24">
+							<el-form-item label="首页关键词" prop="index_keyword">
+								<Tag :tag_list.sync="form.index_keyword"></Tag>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row>
+						<el-col :span="24">
+							<el-form-item label="首页描述" prop="index_desc">
+								<el-input  v-model="form.index_desc" autoComplete="off" clearable  placeholder="请输入首页描述"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+			</el-tabs>
+			<el-form-item>
+				<el-button size="small" type="primary" @click="submit">保存设置</el-button>
+			</el-form-item>
+		</el-form>
+	</el-card>
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script>
+	new Vue({
+		el: '#app',
+		components:{
+		},
+		data(){
+			return {
+				admin: {:json_encode(session('admin'))},
+				showDisclaimers:false,
+				form: {
+					site_title:'',
+					logo:'',
+					keyword:[],
+					descrip:'',
+					copyright:'',
+					filesize:'0',
+					filetype:'',
+					water_status:1,
+					domain:'',
+					oss_status:0,
+					oss_upload_type:'server',
+					oss_default_type:'qiniuyun',
+					qny_oss_accessKey:'',
+					qny_oss_secretKey:'',
+					qny_oss_bucket:'',
+					qny_oss_domain:'',
+					qny_oss_client_uploadurl:'http://up-z0.qiniup.com',
+					tencent_cdn_domain:'',
+					ali_oss_accessKeyId:'',
+					ali_oss_accessKeySecret:'',
+					ali_oss_endpoint:'',
+					ali_oss_bucket:'',
+					tencent_oss_secretId:'',
+					tencent_oss_secretKey:'',
+					tencent_oss_bucket:'',
+					tencent_oss_region:'',
+					tencent_oss_schema:'http',
+					base_url:'',
+					sitetoken:'',
+					default_themes:'index',
+					mobile_status:0,
+					mobile_themes:'mobile',
+					web_domain:'',
+					mobile_domain:'',
+					beian_no:'',
+					site_intro:'',
+					site_qrcode:'',
+					search_background:'',
+					cat_background:'',
+					topic_background:'',
+					article_background:'',
+					search_title:'',
+					search_tips:'',
+					search_hotkeyword:[],
+					disclaimers:'',
+					index_keyword:'',
+					index_desc:'',
+					admin_entry:'admin',
+					doc_preview:0,
+					doc_process_id:'',
+					doc_default_page:1,
+					is_show_type_intro:1,
+					pc_status:1
+				},
+				loading:false,
+				activeName:'基本信息',
+				rules: {
+					tencent_cdn_domain:[
+						{pattern:/^((ht|f)tps?):\/\/([\w\-]+(\.[\w\-]+)*\/)*[\w\-]+(\.[\w\-]+)*\/?(\?([\w\-\.,@?^=%&:\/~\+#]*)+)?/, message: 'CDN域名格式错误'}
+					],
+					base_url:[
+						{pattern:/^((ht|f)tps?):\/\/([\w\-]+(\.[\w\-]+)*\/)*[\w\-]+(\.[\w\-]+)*\/?(\?([\w\-\.,@?^=%&:\/~\+#]*)+)?/, message: '基础域名格式错误'}
+					],
+				}
+			}
+		},
+		mounted(){
+			axios.post(base_url + '/Baseconfig/getInfo').then(res => {
+				if(res.data.status == 200){
+					this.showDisclaimers = true;
+					this.form = JSON.stringify(res.data.data) == '[]' ? {} : res.data.data
+					this.setDefaultVal('keyword')
+					this.setDefaultVal('search_hotkeyword')
+				}
+			})
+		},
+		methods: {
+			submit(){
+				this.$refs['form'].validate(valid => {
+					if(valid) {
+						this.loading = true
+						if(this.form.oss_status==0||this.form.oss_default_type!='tencent'){
+							this.form.doc_preview = 0;
+						}
+						axios.post(base_url + '/Baseconfig/index',this.form).then(res => {
+							if(res.data.status == 200){
+								this.$message({message: res.data.msg, type: 'success'})
+							}else{
+								this.loading = false
+								this.$message.error(res.data.msg)
+							}
+						}).catch(()=>{
+							this.loading = false
+						})
+					}
+				})
+			},
+			setDefaultVal(key){
+				if(this.form[key] == null || this.form[key] == ''){
+					this.form[key] = []
+				}
+			},
+		}
+	})
+</script>
+<style>
+	.tip-text {
+		color: #aaa;
+		font-size: 12px;
+	}
+</style>
+{/block}

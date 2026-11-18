@@ -1,0 +1,48 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="mask" @click="goBack"></view>
+		<view class="sheet">
+			<text class="title">解锁方式</text>
+			<view class="method" v-for="m in methods" :key="m.key" @click="onMethod(m)">
+				<text class="m-icon">{{ m.icon }}</text>
+				<text class="m-name">{{ m.name }}</text>
+				<text class="m-action">{{ m.action }}</text>
+			</view>
+			<text class="tip">解锁后可查看完整资源，权益开通情况以服务端校验为准</text>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	interface Method { key: string; icon: string; name: string; action: string }
+	const sucaiId = ref<number>(0)
+	const methods = ref<Method[]>([
+		{ key: 'video', icon: '▶', name: '观看视频激励广告', action: '立即观看' },
+		{ key: 'invite', icon: '邀', name: '邀请好友助力 (0/2)', action: '立即邀请' },
+		{ key: 'pay', icon: '¥', name: '支付 ¥0.3 解锁', action: '解锁' },
+		{ key: 'score', icon: '分', name: '需要 299 积分', action: '解锁' },
+		{ key: 'vip', icon: 'V', name: '会员权益免费解锁', action: '去开通' }
+	])
+
+	onLoad((opts) => { sucaiId.value = Number(opts && opts.id ? opts.id : 0) })
+
+	function onMethod(m: Method): void {
+		if (m.key === 'vip') { uni.navigateTo({ url: '/pages/vip/index' }); return }
+		if (m.key === 'invite') { uni.navigateTo({ url: '/pagesSub/user/spread-apply' }); return }
+		// video/pay/score 的真实解锁走 P3（SucaiOrder/wechatPay、ScoreOrder/createScoreOrder、广告凭证）
+		uni.showToast({ title: '解锁能力待 P3 接入', icon: 'none' })
+	}
+	function goBack(): void { uni.navigateBack() }
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; }
+	.mask { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+	.sheet { position: absolute; bottom: 0; left: 0; width: 100%; flex-direction: column; background-color: var(--color-bg-card); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: var(--gap-lg); }
+	.title { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; text-align: center; margin-bottom: var(--gap-md); }
+	.method { flex-direction: row; align-items: center; padding: var(--gap-md) 0; border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: var(--color-divider); }
+	.m-icon { width: 28px; height: 28px; border-radius: var(--radius-pill); background-color: var(--color-brand-light); color: var(--color-brand); font-size: var(--font-sm); text-align: center; }
+	.m-name { flex: 1; font-size: var(--font-base); color: var(--color-text-main); margin-left: var(--gap-md); }
+	.m-action { font-size: var(--font-sm); color: var(--color-primary); }
+	.tip { font-size: var(--font-xs); color: var(--color-text-tips); margin-top: var(--gap-md); text-align: center; }
+</style>

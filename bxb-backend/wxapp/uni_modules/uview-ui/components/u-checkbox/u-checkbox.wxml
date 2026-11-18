@@ -1,0 +1,7 @@
+<view catchtap="__e" class="{{['u-checkbox','data-v-66679f78','u-checkbox-label--'+parentData.iconPlacement,parentData.borderBottom&&parentData.placement==='column'&&'u-border-bottom']}}" data-event-opts="{{[ [ 'tap',[ [ 'wrapperClickHandler',['$event'] ] ] ] ]}}" style="{{$root.s0}}">
+    <view catchtap="__e" class="{{['u-checkbox__icon-wrap','data-v-66679f78',iconClasses]}}" data-event-opts="{{[ [ 'tap',[ [ 'iconClickHandler',['$event'] ] ] ] ]}}" style="{{$root.s1}}">
+        <slot name="icon" wx:if="{{$slots.icon}}"></slot>
+        <u-icon bind:__l="__l" class="u-checkbox__icon-wrap__icon data-v-66679f78" color="{{elIconColor}}" name="checkbox-mark" size="{{elIconSize}}" vueId="17df779d-1" wx:else></u-icon>
+    </view>
+    <text catchtap="__e" class="data-v-66679f78" data-event-opts="{{[ [ 'tap',[ [ 'labelClickHandler',['$event'] ] ] ] ]}}" style="{{'color:'+(elDisabled?elInactiveColor:elLabelColor)+';'+'font-size:'+elLabelSize+';'+'line-height:'+elLabelSize+';'}}">{{label}}</text>
+</view>

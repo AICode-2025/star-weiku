@@ -1,0 +1,22 @@
+<view class="customer-service data-v-7ce2ad8b">
+    <button bindtap="__e" class="flex-center data-v-7ce2ad8b" data-event-opts="{{[ [ 'tap',[ [ 'e0',['$event'] ] ] ] ]}}" style="{{'background:'+myStyle.c_back2top_background+';color:'+myStyle.c_back2top_text+';width:40px;height:40px;border-radius:50%;'}}" wx:if="{{service_type==1}}">
+        <u-icon bind:__l="__l" class="data-v-7ce2ad8b" color="{{myStyle.c_back2top_text}}" name="kefu-ermai" size="32rpx" vueId="7242c3c2-1"></u-icon>
+    </button>
+    <button class="flex-center data-v-7ce2ad8b" openType="contact" style="{{'background:'+myStyle.c_back2top_background+';color:'+myStyle.c_back2top_text+';width:40px;height:40px;border-radius:50%;'}}" wx:if="{{service_type==2}}">
+        <u-icon bind:__l="__l" class="data-v-7ce2ad8b" color="{{myStyle.c_back2top_text}}" name="kefu-ermai" size="32rpx" vueId="7242c3c2-2"></u-icon>
+    </button>
+    <button bindtap="__e" class="flex-center data-v-7ce2ad8b" data-event-opts="{{[ [ 'tap',[ [ 'phoneCall',['$event'] ] ] ] ]}}" style="{{'background:'+myStyle.c_back2top_background+';color:'+myStyle.c_back2top_text+';width:40px;height:40px;border-radius:50%;'}}" wx:if="{{service_type==3}}">
+        <u-icon bind:__l="__l" class="data-v-7ce2ad8b" color="{{myStyle.c_back2top_text}}" name="kefu-ermai" size="32rpx" vueId="7242c3c2-3"></u-icon>
+    </button>
+    <u-overlay bind:__l="__l" class="data-v-7ce2ad8b" show="{{showServiceQrcode}}" vueId="7242c3c2-4" vueSlots="{{['default']}}">
+        <view class="overlay-wrap data-v-7ce2ad8b">
+            <view class="overlay-wrap__image data-v-7ce2ad8b">
+                <image class="data-v-7ce2ad8b" mode="widthFix" showMenuByLongpress="{{true}}" src="{{service_qrcode}}" style="height:auto;width:220px;border-radius:15px;"></image>
+            </view>
+            <view class="data-v-7ce2ad8b" style="font-size:14px;color:#FFF;margin-top:1em;">长按识别二维码添加客服</view>
+            <view class="overlay-wrap__btn data-v-7ce2ad8b">
+                <button bindtap="__e" class="data-v-7ce2ad8b" data-event-opts="{{[ [ 'tap',[ [ 'e1',['$event'] ] ] ] ]}}" size="large" style="{{'border-radius:25px; background:'+myStyle.c_back2top_background+';color:'+myStyle.c_back2top_text}}">关闭二维码</button>
+            </view>
+        </view>
+    </u-overlay>
+</view>

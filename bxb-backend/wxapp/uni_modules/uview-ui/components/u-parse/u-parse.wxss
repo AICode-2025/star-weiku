@@ -1,0 +1,8 @@
+._root {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+._select {
+    user-select: text;
+}

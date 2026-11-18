@@ -1,0 +1,29 @@
+<view class="index-page data-v-04c6b976">
+    <view class="top-block data-v-04c6b976">
+        <view class="search data-v-04c6b976">
+            <u-search bind:__l="__l" bind:clear="__e" bind:input="__e" bind:search="__e" class="data-v-04c6b976" clearabled="{{true}}" data-event-opts="{{[ [ '^clear',[ ['refreshSucai'] ] ],[ '^search',[ ['searchSucai'] ] ],[ '^input',[ [ '__set_model',[ '','keyword','$event',[] ] ] ] ] ]}}" placeholder="请输入关键词" showAction="{{false}}" value="{{keyword}}" vueId="598bba7c-1"></u-search>
+        </view>
+    </view>
+    <view class="sucai-list data-v-04c6b976" wx:if="{{sucaiCatList.length>0}}">
+        <view class="filter-block data-v-04c6b976" wx:if="{{sucaiCatList[currentCatIndex].sucaiList!=0}}">
+            <view class="title data-v-04c6b976">内容排序</view>
+            <view class="sort-type data-v-04c6b976">
+                <view bindtap="__e" class="{{['data-v-04c6b976',filterType=='createtime'?'active':'inactive']}}" data-event-opts="{{[ [ 'tap',[ [ 'sucaiSort',['createtime'] ] ] ] ]}}" style="{{filterType=='createtime'?'border:1px solid '+myStyle.c_sort_btn_border_color+'!important;color:'+myStyle.c_sort_btn_text_color+'!important':''}}">最新</view>
+                <view bindtap="__e" class="{{['data-v-04c6b976',filterType=='view_count'?'active':'inactive']}}" data-event-opts="{{[ [ 'tap',[ [ 'sucaiSort',['view_count'] ] ] ] ]}}" style="{{filterType=='view_count'?'margin-left: .5em;border:1px solid '+myStyle.c_sort_btn_border_color+'!important;color:'+myStyle.c_sort_btn_text_color+'!important':'margin-left: .5em;'}}">热门</view>
+            </view>
+        </view>
+        <timeline-list _currentOpenSucai="{{currentOpenSucai}}" bind:__l="__l" bind:updateMyStyle="__e" bind:updateUserinfo="__e" bind:update_currentOpenSucai="__e" class="data-v-04c6b976 vue-ref" data-event-opts="{{[ [ '^update_currentOpenSucai',[ [ '__set_sync',['$0','currentOpenSucai','$event'],[''] ] ] ],[ '^update_currentOpenSucai',[ [ '__set_sync',['$0','currentOpenSucai','$event'],[''] ] ] ],[ '^updateUserinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ] ]}}" data-ref="timeline" isAllUnlock="{{true}}" isSafeArea="{{false}}" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" platform="{{platform}}" sucaiList="{{sucaiCatList[currentCatIndex].sucaiList}}" userinfo="{{userinfo}}" vueId="598bba7c-2"></timeline-list>
+        <view class="loadmore data-v-04c6b976" wx:if="{{sucaiCatList[currentCatIndex].sucaiList!=0}}">
+            <u-loadmore bind:__l="__l" class="data-v-04c6b976" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{sucaiCatList[currentCatIndex].status}}" vueId="598bba7c-3"></u-loadmore>
+        </view>
+        <view class="data-v-04c6b976" wx:if="{{sucaiCatList[currentCatIndex].sucaiList==0}}">
+            <u-empty bind:__l="__l" class="data-v-04c6b976" icon="{{emptyDataImg}}" text="没有找到您要的素材哦" vueId="598bba7c-4"></u-empty>
+        </view>
+    </view>
+    <view class="modal-block data-v-04c6b976">
+        <u-modal bind:__l="__l" bind:confirm="__e" class="data-v-04c6b976" closeOnClickOverlay="{{true}}" data-event-opts="{{[ [ '^confirm',[ ['e0'] ] ] ]}}" show="{{showDownload}}" showConfirmButton="{{true}}" title="下载进度" vueId="598bba7c-5" vueSlots="{{['default']}}">
+            <download-file bind:__l="__l" class="data-v-04c6b976" downloadUrl="{{currentOpenSucai.sucai_type_id==2?currentOpenSucai.sucai_video:currentOpenSucai.sucai_type_id==3?currentOpenSucai.sucai_audio:currentOpenSucai.sucai_doc}}" showDownload="{{showDownload}}" style="width:100%;" sucaiId="{{currentOpenSucai.sucai_id}}" vueId="{{'598bba7c-6'+','+'598bba7c-5'}}"></download-file>
+        </u-modal>
+    </view>
+    <u-toast bind:__l="__l" class="data-v-04c6b976 vue-ref" data-ref="uToast" vueId="598bba7c-7"></u-toast>
+</view>

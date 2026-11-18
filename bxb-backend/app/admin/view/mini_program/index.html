@@ -1,0 +1,968 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+	<el-card shadow="never" class="card" style="min-height:650px;">
+		<el-form size="small" ref="form" :model="form" :rules="rules" label-width="200px" >
+			<el-tabs v-model="activeName">
+				<el-tab-pane style="padding-top:10px"  label="基础配置" name="基础配置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="小程序名称" prop="app_name">
+								<el-input  v-model="form.app_name" autoComplete="off" clearable  placeholder="请输入小程序名称"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：小程序前端显示的名称。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="小程序用户昵称前缀" prop="app_name">
+								<el-input  v-model="form.pre_nickname" autoComplete="off" clearable  placeholder="请输入用户昵称前缀"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：用户昵称前缀用于新用户登录时随机生成昵称，例如输入“变现宝”，则小程序随机用户昵称为：变现宝-aWq53。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="小程序图标" prop="mini_logo">
+								<Upload size="small"   file_ext="png,gif,jpeg,jpg" file_type="image" :image.sync="form.mini_logo"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：小程序前端用户登录时使用的登录图标。图片长宽比例为 1：1</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="小程序类型" prop="mini_type">
+								<el-radio-group v-model="form.mini_type">
+									<el-radio :label="'1'">企业(含工商个体户)</el-radio>
+									<el-radio :label="'2'">个人</el-radio>
+								</el-radio-group>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：个人类型不开启手机号授权</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="审核模式" prop="is_verify_mode">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_verify_mode"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：开启审核模式后，小程序端仅显示非视频、音频素材</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="会员功能" prop="is_open_vip">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_open_vip"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：关闭后，小程序前端不再展示有关会员的内容</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="小程序appid" prop="mini_appid">
+								<el-input  v-model="form.mini_appid" autoComplete="off" clearable  placeholder="请输入小程序appid"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="小程序secret" prop="mini_appsecret">
+								<el-input  v-model="form.mini_appsecret" autoComplete="off" clearable  placeholder="请输入小程序secret"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="小程序上传密钥" prop="miniuploadkey">
+								<el-input  type="textarea" autoComplete="off" v-model="form.miniuploadkey"  :autosize="{ minRows: 20, maxRows: 40}" clearable placeholder="请输入小程序上传密钥"/>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：上传小程序使用的密钥，需要在您的小程序后台获取，小程序后台地址：https://mp.weixin.qq.com/</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="平台简介" prop="mini_intro">
+								<wang-editor v-if="show"   :wangcontent.sync="form.mini_intro"></wang-editor>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="版权信息" prop="copyright">
+								<el-input  v-model="form.copyright" autoComplete="off" clearable  placeholder="请输入版权信息"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="创作者入驻图" prop="join_author_image">
+								<Upload size="small"    file_type="image" :image.sync="form.join_author_image"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">建议尺寸（长宽）：900 * 240 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="关注顶图" prop="subscribe_background">
+								<Upload size="small"    file_type="image" :image.sync="form.subscribe_background"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">建议尺寸（长宽）：1150 * 600 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="推广设置" name="推广设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="推广者申请开关" prop="is_verify_distri">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_verify_distri"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：开启后，用户需要申请并通过审核，方可成为推广者；反之，用户登录后自动成为推广者。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="推广者分润" prop="is_open_distri">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_open_distri"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：开启后，推广者的下级进行消费，推广者将得到一定比例的分成。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="一级比例" prop="first_distri_per">
+								<el-input  v-model="form.first_distri_per" autoComplete="off" clearable  placeholder="请输入小于等于1的两位小数"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：推广者 <span style="color:red;">子级</span> 消费后的分成比例，填写2位小数</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="二级比例" prop="second_distri_per">
+								<el-input  v-model="form.second_distri_per" autoComplete="off" clearable  placeholder="请输入小于等于1的两位小数"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：推广者 <span style="color:red;">孙子级（即：子级的子级）</span> 消费后的分成比例，填写2位小数</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="推广规则说明" prop="spread_income_intro">
+								<wang-editor v-if="show"   :wangcontent.sync="form.spread_income_intro"></wang-editor>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：将显示在小程序前端推广者说明中</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="创作者分润" prop="is_author_distri">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_author_distri"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：创作者创作的素材被消费后，创作者可以获得一定比例的收入。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="平台比例" prop="platform_distri_rate">
+								<el-input  v-model="form.platform_distri_rate" autoComplete="off" clearable  placeholder="请输入小于等于1的两位小数"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：创作者素材被消费后<span style="color:red;">平台</span>的分成比例，填写2位小数</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="创作者比例" prop="author_distri_rate">
+								<el-input  v-model="form.author_distri_rate" autoComplete="off" clearable  placeholder="请输入小于等于1的两位小数"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：创作者素材被消费后<span style="color:red;">创作者</span>的分成比例，填写2位小数</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="VIP创作者分润比例" prop="author_vip_rate">
+								<el-input  v-model="form.author_vip_rate" autoComplete="off" clearable  placeholder="请输入小于等于1的两位小数"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：创作者素材被VIP免费解锁后<span style="color:red;">按照用户开通会员后 前10个VIP解锁素材中 创作者素材所占比例对VIP价格进行分成，</span>该参数即为分成比例，填写2位小数</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="收入规则说明" prop="author_income_intro">
+								<wang-editor v-if="show"   :wangcontent.sync="form.author_income_intro"></wang-editor>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：将显示在小程序前端创作者说明中</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="推广海报主图" prop="poster_image">
+								<Upload size="small"   file_ext="png,jpg,jpeg,bmp,gif" file_type="image" :image.sync="form.poster_image"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">图片长宽比例为1：1，推荐尺寸：500 * 500 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="推广海报推荐文字" prop="poster_recommend_text">
+								<el-input  v-model="form.poster_recommend_text" autoComplete="off" clearable  placeholder="请输入推荐文字"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：小程序推广海报的标题文字。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="推广海报详细描述" prop="poster_desc">
+								<el-input  v-model="form.poster_desc" autoComplete="off" clearable  placeholder="请输入详细描述"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：小程序推广海报的描述文字。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="创作设置" name="创作设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="创作类型" prop="author_write_type">
+								<el-checkbox-group v-model="form.author_write_type">
+									<el-checkbox key="0" label="1">图文</el-checkbox>
+									<el-checkbox key="1" label="2">视频</el-checkbox>
+									<el-checkbox key="2" label="3">音频</el-checkbox>
+									<el-checkbox key="3" label="4">文档</el-checkbox>
+									<el-checkbox key="4" label="5">网盘</el-checkbox>
+								</el-checkbox-group>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：小程序前端允许的创作类型，如果全部取消选择则前端不展示创作者相关内容。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="创作者积分开关" prop="is_open_author_score">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_open_author_score"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：开启后，创作者每创作一篇素材并审核通过，即可获得一定数量的积分。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="创作者创作积分" prop="author_publish_score">
+								<el-input  v-model="form.author_publish_score" autoComplete="off" clearable  placeholder="请输入创作者创作积分"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="微信支付" name="微信支付">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="微信商户号" prop="mch_id">
+								<el-input  v-model="form.mch_id" autoComplete="off" clearable  placeholder="请输入微信商户号"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="微信商户key" prop="mch_key">
+								<el-input  v-model="form.mch_key" autoComplete="off" clearable  placeholder="请输入微信商户key"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="cert证书" prop="cert_path">
+								<Upload size="small" file_type="file"   :file.sync="form.cert_path"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="key证书" prop="key_path">
+								<Upload size="small" file_type="file"   :file.sync="form.key_path"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="提现设置" name="提现设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="提现方式" prop="withdraw_type">
+								<el-radio-group v-model="form.withdraw_type">
+									<el-radio :label="'1'">微信（企零付）</el-radio>
+									<el-radio :label="'2'">支付宝（手工转账）</el-radio>
+								</el-radio-group>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="手续费比例" prop="withdraw_rate">
+								<el-input  v-model="form.withdraw_rate" autoComplete="off" clearable  placeholder="提现手续费比例，请输入小于等于1的两位小数"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="审核金额" prop="withdraw_verify_money">
+								<el-input  v-model="form.withdraw_verify_money" autoComplete="off" clearable  placeholder="提现审核金额，该金额代表多少钱以上就必须审核"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="提现说明" prop="withdraw_explain">
+								<el-input  v-model="form.withdraw_explain" autoComplete="off" clearable  placeholder="请输入提现说明文字"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="最小金额" prop="min_withdraw_money">
+								<el-input  v-model="form.min_withdraw_money" autoComplete="off" clearable  placeholder="请输入最小金额"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="协议设置" name="协议设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="推广员协议" prop="spread_protocol">
+								<wang-editor v-if="show"   :wangcontent.sync="form.spread_protocol"></wang-editor>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="创作者协议" prop="author_protocol">
+								<wang-editor v-if="show"   :wangcontent.sync="form.author_protocol"></wang-editor>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="积分设置" name="积分设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="签到积分" prop="sign_score">
+								<el-input  v-model="form.sign_score" autoComplete="off" clearable  placeholder="请输入每日签到获取的积分"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="开通会员积分" prop="vip_score">
+								<el-input  v-model="form.vip_score" autoComplete="off" clearable  placeholder="请输入开通VIP获得的积分"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="邀请新用户积分" prop="invite_score">
+								<el-input  v-model="form.invite_score" autoComplete="off" clearable  placeholder="请输入邀请好友并成为你的下级后获得的积分"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="解锁素材积分" prop="sucai_score">
+								<el-input  v-model="form.sucai_score" autoComplete="off" clearable  placeholder="请输入解锁一个素材所获得的积分"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="每日解锁素材积分次数" prop="sucai_score_limit">
+								<el-input  v-model="form.sucai_score_limit" autoComplete="off" clearable  placeholder="请输入每日解锁素材数量（超过该数量不再获得积分）"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="签到观看视频" prop="is_sign_video">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_sign_video"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="素材默认积分" prop="default_sucai_score">
+								<el-input  v-model="form.default_sucai_score" autoComplete="off" clearable  placeholder="请输入素材默认积分"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="流量主设置" name="流量主设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="激励视频ID" prop="video_ad_id">
+								<el-input  v-model="form.video_ad_id" autoComplete="off" clearable  placeholder="请输入激励视频ID"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="Banner广告开关" prop="is_open_banner">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_open_banner"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="Banner广告ID" prop="banner_id">
+								<el-input  v-model="form.banner_id" autoComplete="off" clearable  placeholder="请输入Banner广告ID"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="插屏广告开关" prop="is_open_screen">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_open_screen"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="插屏广告ID" prop="screen_id">
+								<el-input  v-model="form.screen_id" autoComplete="off" clearable  placeholder="请输入插屏广告ID"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+
+				<el-tab-pane style="padding-top:10px"  label="订阅消息" name="订阅消息">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="助力提醒" prop="help_msg_id">
+								<el-input  v-model="form.help_msg_id" autoComplete="off" clearable  placeholder="请输入助力进度提醒订阅消息ID"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：在小程序后台的[订阅消息]中搜索"好友助力通知"，选择[信息查询]类目下的"好友助力通知"，并依次添加"活动名称"、"活动进度"、"温馨提示"，添加完成后将订阅消息ID复制并粘贴到上方文本框。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="专栏上新" prop="subscribe_msg_id">
+								<el-input  v-model="form.subscribe_msg_id" autoComplete="off" clearable  placeholder="请输入专栏上新订阅消息ID"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：在小程序后台的[订阅消息]中搜索"专辑更新通知"，选择[信息查询]类目下的"专辑更新通知"，并依次添加"更新栏目"、"更新内容"，添加完成后将订阅消息ID复制并粘贴到上方文本框。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="积分变动" prop="score_msg_id">
+								<el-input  v-model="form.score_msg_id" autoComplete="off" clearable  placeholder="请输入积分到账订阅消息ID"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：在小程序后台的[订阅消息]中搜索"积分变动提醒"，选择[在线教育]类目下的"积分变动提醒"，并依次添加"当前积分"、"本次变动"、"变动时间"、"备注"，添加完成后将订阅消息ID复制并粘贴到上方文本框。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="审核通知" prop="verify_id">
+								<el-input  v-model="form.verify_id" autoComplete="off" clearable  placeholder="请输入审核通知"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：在小程序后台的[订阅消息]中搜索"审核通过通知"，选择[信息查询]类目下的"审核通过通知"，并依次添加"审核内容"、"审核结果"、"备注"，添加完成后将订阅消息ID复制并粘贴到上方文本框。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="任务设置" name="任务设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="任务解锁逻辑" prop="task_logic">
+								<el-radio-group v-model="form.task_logic">
+									<el-radio :label="'1'">必须同时完成</el-radio>
+									<el-radio :label="'2'">完成其一即可</el-radio>
+								</el-radio-group>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：选择"必须同时完成"，则用户解锁素材需要同时完成[观看激励视频]和[邀请好友助力]两项任务；选择"完成其一即可"则用户解锁素材只需要完成一项任务即可。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="每日任务解锁限制数量" prop="day_unlock_limit">
+								<el-input  v-model="form.day_unlock_limit" autoComplete="off" clearable  placeholder="请输入每日任务解锁限制数量"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="每日激励视频次数" prop="day_video_limit">
+								<el-input  v-model="form.day_video_limit" autoComplete="off" clearable  placeholder="请输入每日激励视频次数"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="助力是否观看激励视频" prop="invite_need_video">
+								<el-radio-group v-model="form.invite_need_video">
+									<el-radio :label="'0'">关闭</el-radio>
+									<el-radio :label="'1'">开启</el-radio>
+								</el-radio-group>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="用户每日可助力次数限制" prop="day_help_limit">
+								<el-input  v-model="form.day_help_limit" autoComplete="off" clearable  placeholder="请输入用户每日可助力次数限制"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：用户每日可帮助好友助力的次数限制，输入 0 则为不限制。</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="分享设置" name="分享设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="自定义分享" prop="is_open_custom_share">
+								<el-switch :active-value="'1'" :inactive-value="'0'" v-model="form.is_open_custom_share"></el-switch>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">温馨提示：姓名/昵称变量为：[用户名]，使用示例：我是@[用户名] ，这个项目很棒快来看看~</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="首页自定义分享文字" prop="index_custom_share_text">
+								<el-input  v-model="form.index_custom_share_text" autoComplete="off" clearable  placeholder="请输入首页自定义分享文字"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="详情页自定义分享文字" prop="detail_custom_share_text">
+								<el-input  v-model="form.detail_custom_share_text" autoComplete="off" clearable  placeholder="请输入详情页自定义分享文字"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="专题页自定义分享文字" prop="topic_custom_share_text">
+								<el-input  v-model="form.topic_custom_share_text" autoComplete="off" clearable  placeholder="请输入专题页自定义分享文字"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="打卡页自定义分享文字" prop="sign_custom_share_text">
+								<el-input  v-model="form.sign_custom_share_text" autoComplete="off" clearable  placeholder="请输入打卡页自定义分享文字"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane style="padding-top:10px"  label="客服设置" name="客服设置">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="客服类型" prop="service_type">
+								<el-radio-group v-model="form.service_type">
+									<el-radio :label="'1'">二维码客服</el-radio>
+									<el-radio :label="'2'">小程序客服</el-radio>
+									<el-radio :label="'3'">拨打手机号</el-radio>
+								</el-radio-group>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.service_type==1">
+						<el-col :span="24">
+							<el-form-item label="客服二维码" prop="service_qrcode">
+								<Upload size="small"    file_type="image" :image.sync="form.service_qrcode"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.service_type==1">
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">建议尺寸（长宽）：500 * 500 </span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row v-if="form.service_type==3">
+						<el-col :span="24">
+							<el-form-item label="客服手机号" prop="service_mobilephone">
+								<el-input  v-model="form.service_mobilephone" autoComplete="off" clearable  placeholder="请输入客服手机号"></el-input>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+			</el-tabs>
+			<el-form-item>
+				<el-button size="small" type="primary" @click="submit">保存设置</el-button>
+			</el-form-item>
+		</el-form>
+	</el-card>
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script>
+	new Vue({
+		el: '#app',
+		components:{
+		},
+		data(){
+			return {
+				showSucaiList:false,
+				form: {
+					app_name:'',
+					mini_appid:'',
+					mini_type:1,
+					mini_appsecret:'',
+					mch_id:'',
+					mch_key:'',
+					miniuploadkey:'',
+					video_ad_id:'',
+					mini_logo:'',
+					is_open_distri:0,
+					is_verify_distri:0,
+					first_distri_per:'0',
+					second_distri_per:'0',
+					spread_income_intro:'',
+					mini_intro:'',
+					copyright:'',
+					is_author_distri:1,
+					platform_distri_rate:'30',
+					author_distri_rate:'70',
+					poster_image:'',
+					poster_recommend_text:'',
+					poster_desc:'',
+					withdraw_type:1,
+					withdraw_rate:'',
+					withdraw_verify_money:'',
+					withdraw_explain:'',
+					min_withdraw_money:'5',
+					cert_path:'',
+					key_path:'',
+					author_vip_rate:'',
+					spread_protocol:'',
+					author_protocol:'',
+					join_author_image:'',
+					sign_score:'',
+					vip_score:'',
+					invite_score:'',
+					sucai_score:'',
+					sucai_score_limit:'',
+					service_qrcode:'',
+					subscribe_background:'',
+					author_income_intro:'',
+					author_write_type:[],
+					help_msg_id:'',
+					subscribe_msg_id:'',
+					score_msg_id:'',
+					verify_id:'',
+					is_open_banner:0,
+					banner_id:'',
+					is_open_screen:0,
+					screen_id:'',
+					is_sign_video:0,
+					is_open_vip:1,
+					is_open_author_score:0,
+					author_publish_score:'',
+					default_sucai_score:'',
+					task_logic:1,
+					day_unlock_limit:5,
+					day_video_limit:'',
+					index_custom_share_text:'',
+					detail_custom_share_text:'',
+					topic_custom_share_text:'',
+					sign_custom_share_text:'',
+					is_verify_mode:0,
+					invite_need_video:0,
+					day_help_limit:0,	//每日助力次数限制，0为不限制,
+					is_open_my_style:0,
+					pre_nickname:"",
+					service_type:1,
+					service_mobilephone:null
+				},
+				show:false,
+				loading:false,
+				activeName:'基础配置',
+				rules: {
+					first_distri_per:[
+						{pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '一级比例格式错误'}
+					],
+					second_distri_per:[
+						{pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '二级比例格式错误'}
+					],
+					platform_distri_rate:[
+						{pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '平台比例格式错误'}
+					],
+					author_distri_rate:[
+						{pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '创作者比例格式错误'}
+					],
+					withdraw_rate:[
+						{pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '手续费比例格式错误'}
+					],
+					withdraw_verify_money:[
+						{pattern:/(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/, message: '审核金额格式错误'}
+					],
+					min_withdraw_money:[
+						{pattern:/(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/, message: '最小金额格式错误'}
+					],
+					author_vip_rate:[
+						{pattern:/^(?:0\.\d+|[01](?:\.0)?)$/, message: '会员比例格式错误'}
+					],
+					sign_score:[
+						{pattern:/^[0-9]*$/, message: '签到积分格式错误'}
+					],
+					vip_score:[
+						{pattern:/^[0-9]*$/, message: '开通会员积分格式错误'}
+					],
+					invite_score:[
+						{pattern:/^[0-9]*$/, message: '邀请新用户积分格式错误'}
+					],
+					sucai_score:[
+						{pattern:/^[0-9]*$/, message: '解锁素材积分格式错误'}
+					],
+					sucai_score_limit:[
+						{pattern:/^[0-9]*$/, message: '每日解锁素材积分次数格式错误'}
+					],
+					author_publish_score:[
+						{pattern:/^[0-9]*$/, message: '创作者创作积分格式错误'}
+					],
+					default_sucai_score:[
+						{pattern:/^[0-9]*$/, message: '素材默认积分格式错误'}
+					],
+					day_video_limit:[
+						{pattern:/^[0-9]*$/, message: '每日激励视频次数格式错误'}
+					],
+				}
+			}
+		},
+		mounted(){
+			axios.post(base_url + '/MiniProgram/getInfo').then(res => {
+				if(res.data.status == 200){
+					this.show = true
+					this.form = JSON.stringify(res.data.data) == '[]' ? {} : res.data.data
+					this.setDefaultVal('author_write_type')
+				}
+			})
+		},
+		methods: {
+			submit(){
+				this.$refs['form'].validate(valid => {
+
+					if(valid) {
+						this.loading = true
+						axios.post(base_url + '/MiniProgram/index',this.form).then(res => {
+							if(res.data.status == 200){
+								this.$message({message: res.data.msg, type: 'success'})
+							}else{
+								this.loading = false
+								this.$message.error(res.data.msg)
+							}
+						}).catch(()=>{
+							this.loading = false
+						})
+					}
+				})
+			},
+			setDefaultVal(key){
+				if(this.form[key] == null || this.form[key] == ''){
+					this.form[key] = []
+				}
+			},
+		}
+	})
+</script>
+<style>
+	.tip-text {
+		color: #aaa;
+		font-size: 12px;
+	}
+	.demo-table-expand {
+		font-size: 0;
+	}
+	.demo-table-expand label {
+		width: 120px;
+		color: #99a9bf;
+		text-align:right!important;
+	}
+	.demo-table-expand .el-form-item {
+		margin-left: 1em;
+		margin-right: 0;
+		margin-bottom: 0;
+		width: 33%;
+	}
+	.tip-text {
+		color: #aaa;
+		font-size: 12px;
+	}
+</style>
+{/block}

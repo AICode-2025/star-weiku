@@ -1,0 +1,24 @@
+<view class="u-navbar data-v-09d26f3a">
+    <view class="u-navbar__placeholder data-v-09d26f3a" style="{{'height:'+$root.g0+';'}}" wx:if="{{fixed&&placeholder}}"></view>
+    <view class="{{['data-v-09d26f3a',fixed&&'u-navbar--fixed']}}">
+        <u-status-bar bgColor="{{bgColor}}" bind:__l="__l" class="data-v-09d26f3a" vueId="25f87206-1" wx:if="{{safeAreaInsetTop}}"></u-status-bar>
+        <view class="{{['u-navbar__content','data-v-09d26f3a',border&&'u-border-bottom']}}" style="{{'height:'+$root.g1+';'+'background-color:'+bgColor+';'}}">
+            <view bindtap="__e" class="u-navbar__content__left data-v-09d26f3a" data-event-opts="{{[ [ 'tap',[ [ 'leftClick',['$event'] ] ] ] ]}}" hoverClass="u-navbar__content__left--hover" hoverStartTime="150">
+                <slot name="left" wx:if="{{$slots.left}}"></slot>
+                <block wx:else>
+                    <u-icon bind:__l="__l" class="data-v-09d26f3a" color="{{leftIconColor}}" name="{{leftIcon}}" size="{{leftIconSize}}" vueId="25f87206-2" wx:if="{{leftIcon}}"></u-icon>
+                    <text class="u-navbar__content__left__text data-v-09d26f3a" style="{{'color:'+leftIconColor+';'}}" wx:if="{{leftText}}">{{leftText}}</text>
+                </block>
+            </view>
+            <slot name="center" wx:if="{{$slots.center}}"></slot>
+            <text class="u-line-1 u-navbar__content__title data-v-09d26f3a" style="{{$root.s0}}" wx:else>{{title}}</text>
+            <view bindtap="__e" class="u-navbar__content__right data-v-09d26f3a" data-event-opts="{{[ [ 'tap',[ [ 'rightClick',['$event'] ] ] ] ]}}" wx:if="{{$slots.right||rightIcon||rightText}}">
+                <slot name="right" wx:if="{{$slots.right}}"></slot>
+                <block wx:else>
+                    <u-icon bind:__l="__l" class="data-v-09d26f3a" name="{{rightIcon}}" size="20" vueId="25f87206-3" wx:if="{{rightIcon}}"></u-icon>
+                    <text class="u-navbar__content__right__text data-v-09d26f3a" wx:if="{{rightText}}">{{rightText}}</text>
+                </block>
+            </view>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,9 @@
+page.data-v-4dc8e9af {
+    background-color: #f3f3f3;
+}
+
+.page-intro.data-v-4dc8e9af {
+    background: #fff;
+    padding: 2em 1em 1em;
+    min-height: calc(100vh);
+}

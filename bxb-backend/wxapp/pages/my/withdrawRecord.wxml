@@ -1,0 +1,70 @@
+<view class="page-withdraw flex-center-column data-v-dc54ce18">
+    <view class="card-block flex-center-between data-v-dc54ce18" style="{{'background:url('+''+vipCardBackground+') no-repeat;'}}">
+        <view class="flex-center-column data-v-dc54ce18" style="margin-left:1em;">
+            <view class="flex-center data-v-dc54ce18" style="font-size:14px;color:#666;">{{'可提现金额（手续费'+withdrawRate*100+'%）'}}</view>
+            <view class="flex-center data-v-dc54ce18" style="margin-top:2em;" wx:if="{{userinfo}}">
+                <view class="data-v-dc54ce18">
+                    <label class="_span data-v-dc54ce18" style="font-size:12px;color:#FFF;">￥</label>
+                    <label class="_span data-v-dc54ce18" style="font-size:24px;color:#FFF;margin-left:.2em;">{{userinfo.money?$root.g0:'0.00'}}</label>
+                </view>
+                <view class="data-v-dc54ce18" style="margin-left:1em;">
+                    <u-tag bind:__l="__l" class="data-v-dc54ce18" plain="{{true}}" size="mini" text="{{'已提现 ￥'+$root.g1}}" type="warning" vueId="77c3b9de-1"></u-tag>
+                </view>
+            </view>
+        </view>
+        <view bindtap="__e" class="withdraw-btn flex-center data-v-dc54ce18" data-event-opts="{{[ [ 'tap',[ [ 'withdrawMoney',['$event'] ] ] ] ]}}">立即提现</view>
+    </view>
+    <view class="withdraw-explain data-v-dc54ce18">{{'提现说明：'+withdrawExplain+''}}</view>
+    <view class="withdraw-block data-v-dc54ce18">
+        <view class="withdraw-block__title data-v-dc54ce18">提现记录</view>
+        <view class="withdraw-block__body data-v-dc54ce18" wx:if="{{userinfo}}">
+            <view class="data-v-dc54ce18" style="height:300px;" wx:if="{{withdrawRecord.length==0}}">
+                <u-empty bind:__l="__l" class="data-v-dc54ce18" icon="{{emptyDataImg}}" text="您暂时没有提现记录哦" vueId="77c3b9de-2"></u-empty>
+            </view>
+            <view class="withdraw-record flex-center data-v-dc54ce18" wx:for="{{$root.l0}}" wx:key="index">
+                <view class="withdraw-record__item data-v-dc54ce18">
+                    <view class="left-block data-v-dc54ce18">
+                        <view class="headimg data-v-dc54ce18">
+                            <u-avatar bgColor="{{item.$orig.pay_type==1?'#19be6b':'#2979ff'}}" bind:__l="__l" class="data-v-dc54ce18" text="{{item.$orig.pay_type==1?'微':'支'}}" vueId="{{'77c3b9de-3-'+index}}"></u-avatar>
+                        </view>
+                        <view class="content data-v-dc54ce18">
+                            <view class="nickname data-v-dc54ce18">{{''+(item.$orig.pay_status==0?'处理中':item.$orig.pay_status==1?'已发放':'已拒绝')+''}}</view>
+                            <view class="withdraw-item data-v-dc54ce18">{{''+item.g2+''}}</view>
+                        </view>
+                    </view>
+                    <view class="right-block data-v-dc54ce18">
+                        <view class="withdraw-money data-v-dc54ce18">
+                            <label class="_span data-v-dc54ce18" style="font-size:12px;color:#e2e2e2;">￥</label>
+                            <label class="_span data-v-dc54ce18" style="margin-left:.2em;">{{item.g3}}</label>
+                        </view>
+                        <view class="withdraw-time data-v-dc54ce18">
+                            <label class="_span data-v-dc54ce18" style="font-size:12px;color:#e2e2e2;">手续费 ￥</label>{{item.g4+''}}</view>
+                    </view>
+                </view>
+            </view>
+            <view class="loadmore data-v-dc54ce18" wx:if="{{withdrawRecord.length!=0}}">
+                <u-loadmore bind:__l="__l" class="data-v-dc54ce18" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{withdrawRecordStatus}}" vueId="77c3b9de-4"></u-loadmore>
+            </view>
+        </view>
+    </view>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="取消" class="data-v-dc54ce18" confirmText="立即提现" data-event-opts="{{[ [ '^cancel',[ ['e0'] ] ],[ '^confirm',[ ['withdraw'] ] ] ]}}" show="{{showWithdraw}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="{{withdrawType==1?'微信提现申请':'支付宝提现申请'}}" vueId="77c3b9de-5" vueSlots="{{['default']}}">
+        <view class="slot-content data-v-dc54ce18">
+            <view class="flex-center-column data-v-dc54ce18">
+                <view class="data-v-dc54ce18" wx:if="{{withdrawType==1}}">
+                    <u-form-item bind:__l="__l" borderBottom="{{true}}" class="data-v-dc54ce18" label="姓名" prop="wxRealname" vueId="{{'77c3b9de-6'+','+'77c3b9de-5'}}" vueSlots="{{['default']}}">
+                        <u--input bind:__l="__l" bind:input="__e" border="none" class="data-v-dc54ce18" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '','wxRealname','$event',[] ] ] ] ] ]}}" placeholder="请输入微信姓名" value="{{wxRealname}}" vueId="{{'77c3b9de-7'+','+'77c3b9de-6'}}"></u--input>
+                    </u-form-item>
+                </view>
+                <view class="data-v-dc54ce18" wx:if="{{withdrawType==2}}">
+                    <u-form-item bind:__l="__l" borderBottom="{{true}}" class="data-v-dc54ce18" label="姓名" prop="aliRealname" vueId="{{'77c3b9de-8'+','+'77c3b9de-5'}}" vueSlots="{{['default']}}">
+                        <u--input bind:__l="__l" bind:input="__e" border="none" class="data-v-dc54ce18" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '','aliRealname','$event',[] ] ] ] ] ]}}" placeholder="请输入支付宝姓名" value="{{aliRealname}}" vueId="{{'77c3b9de-9'+','+'77c3b9de-8'}}"></u--input>
+                    </u-form-item>
+                    <u-form-item bind:__l="__l" borderBottom="{{true}}" class="data-v-dc54ce18" label="账号" prop="aliAccount" vueId="{{'77c3b9de-10'+','+'77c3b9de-5'}}" vueSlots="{{['default']}}">
+                        <u--input bind:__l="__l" bind:input="__e" border="none" class="data-v-dc54ce18" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '','alipayAccount','$event',[] ] ] ] ] ]}}" placeholder="请输入支付宝账号" value="{{alipayAccount}}" vueId="{{'77c3b9de-11'+','+'77c3b9de-10'}}"></u--input>
+                    </u-form-item>
+                </view>
+                <view class="data-v-dc54ce18" style="font-size:12px;color:#c0c4cc;margin-top:1em;margin-bottom:.5em;" wx:if="{{userinfo}}">{{'提现￥'+(userinfo.money?$root.g5:'0.00')+'/手续费￥'+(userinfo.money?$root.g6:'0.00')+'/实到￥'+(userinfo.money?$root.g7:'0.00')+''}}</view>
+            </view>
+        </view>
+    </u-modal>
+</view>

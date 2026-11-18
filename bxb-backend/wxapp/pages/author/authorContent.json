@@ -1,0 +1,22 @@
+{
+    "navigationBarTitleText": "内容管理",
+    "enablePullDownRefresh": false,
+    "navigationBarBackgroundColor": "#FFC200",
+    "usingComponents": {
+        "u-sticky": "/uni_modules/uview-ui/components/u-sticky/u-sticky",
+        "u-tabs": "/uni_modules/uview-ui/components/u-tabs/u-tabs",
+        "u-icon": "/uni_modules/uview-ui/components/u-icon/u-icon",
+        "u-tag": "/uni_modules/uview-ui/components/u-tag/u-tag",
+        "u-scroll-list": "/uni_modules/uview-ui/components/u-scroll-list/u-scroll-list",
+        "free-audio": "/components/free-audio/free-audio",
+        "u-input": "/uni_modules/uview-ui/components/u-input/u-input",
+        "u--text": "/uni_modules/uview-ui/components/u--text/u--text",
+        "u-button": "/uni_modules/uview-ui/components/u-button/u-button",
+        "u-loadmore": "/uni_modules/uview-ui/components/u-loadmore/u-loadmore",
+        "u-empty": "/uni_modules/uview-ui/components/u-empty/u-empty",
+        "u-modal": "/uni_modules/uview-ui/components/u-modal/u-modal",
+        "download-file": "/components/download-file/download-file",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast",
+        "sucai-vip-tips": "/components/sucai-vip-tips/sucai-vip-tips"
+    }
+}

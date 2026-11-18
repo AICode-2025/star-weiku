@@ -1,0 +1,31 @@
+{
+    "navigationBarTitleText": "",
+    "enablePullDownRefresh": false,
+    "navigationStyle": "custom",
+    "usingComponents": {
+        "u-navbar": "/uni_modules/uview-ui/components/u-navbar/u-navbar",
+        "u-icon": "/uni_modules/uview-ui/components/u-icon/u-icon",
+        "userlogin": "/components/userlogin/userlogin",
+        "u-skeleton": "/uni_modules/uview-ui/components/u-skeleton/u-skeleton",
+        "u-swiper": "/uni_modules/uview-ui/components/u-swiper/u-swiper",
+        "free-audio": "/components/free-audio/free-audio",
+        "u-input": "/uni_modules/uview-ui/components/u-input/u-input",
+        "u--text": "/uni_modules/uview-ui/components/u--text/u--text",
+        "u-button": "/uni_modules/uview-ui/components/u-button/u-button",
+        "u-scroll-list": "/uni_modules/uview-ui/components/u-scroll-list/u-scroll-list",
+        "u-parse": "/uni_modules/uview-ui/components/u-parse/u-parse",
+        "u-popup": "/uni_modules/uview-ui/components/u-popup/u-popup",
+        "u-tabs": "/uni_modules/uview-ui/components/u-tabs/u-tabs",
+        "u-modal": "/uni_modules/uview-ui/components/u-modal/u-modal",
+        "download-file": "/components/download-file/download-file",
+        "u-overlay": "/uni_modules/uview-ui/components/u-overlay/u-overlay",
+        "u-action-sheet": "/uni_modules/uview-ui/components/u-action-sheet/u-action-sheet",
+        "u--input": "/uni_modules/uview-ui/components/u--input/u--input",
+        "l-painter": "/uni_modules/lime-painter/components/l-painter/l-painter",
+        "l-painter-image": "/uni_modules/lime-painter/components/l-painter-image/l-painter-image",
+        "l-painter-view": "/uni_modules/lime-painter/components/l-painter-view/l-painter-view",
+        "l-painter-text": "/uni_modules/lime-painter/components/l-painter-text/l-painter-text",
+        "customer-service": "/components/customer-service/customer-service",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast"
+    }
+}

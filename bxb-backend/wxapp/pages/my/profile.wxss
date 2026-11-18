@@ -1,0 +1,24 @@
+page.data-v-92da70b4 {
+    background-color: #f3f3f3;
+    background: #fff!important;
+}
+
+page .page-profile.data-v-92da70b4 {
+    background: #fff;
+}
+
+page .page-profile .save-btn.data-v-92da70b4 {
+    margin-top: .5em;
+    width: 95%;
+    height: 35px;
+    background-color: #ffc200;
+    margin-bottom: 1em;
+}
+
+page .page-profile.data-v-92da70b4 .u-form {
+    width: 100%;
+}
+
+page .page-profile.data-v-92da70b4 .u-form-item {
+    padding: 0 1em;
+}

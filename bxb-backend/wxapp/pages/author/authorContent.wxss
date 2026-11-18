@@ -1,0 +1,175 @@
+.index-page.data-v-3e7d1252,page.data-v-3e7d1252 {
+    background-color: #f3f3f3;
+}
+
+.index-page.data-v-3e7d1252 .u-tabs {
+    padding-bottom: .5em;
+}
+
+.index-page .modal-block.data-v-3e7d1252 {
+    width: 100%;
+}
+
+.index-page .slot-icon.data-v-3e7d1252 {
+    width: 24px;
+    height: 24px;
+}
+
+.index-page .sucai-list.data-v-3e7d1252 {
+    margin-top: .5em;
+}
+
+.index-page .sucai-list .filter-block.data-v-3e7d1252 {
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border-bottom: 1px dashed #f3f3f3;
+}
+
+.index-page .sucai-list .filter-block__item.data-v-3e7d1252 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 31%;
+    font-size: 14px;
+}
+
+.index-page .sucai-list .filter-block .active.data-v-3e7d1252 {
+    color: #606266;
+}
+
+.index-page .sucai-list .filter-block .inactive.data-v-3e7d1252 {
+    color: #b3b3b3;
+}
+
+.index-page .sucai-list__item.data-v-3e7d1252 {
+    margin-bottom: .5em;
+    padding: .2em 1em;
+    background-color: #fff;
+}
+
+.index-page .sucai-list__item .author.data-v-3e7d1252 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 50px;
+    margin-top: .5em;
+}
+
+.index-page .sucai-list__item .author .avatar.data-v-3e7d1252 {
+    display: flex;
+    align-items: center;
+}
+
+.index-page .sucai-list__item .author .avatar .author-name.data-v-3e7d1252 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    margin-left: 1em;
+    color: #b5b5b5;
+    font-size: 14px;
+}
+
+.index-page .sucai-list__item .content.data-v-3e7d1252 {
+    margin: .5em 0;
+    font-size: 14px;
+    color: #474747;
+}
+
+.index-page .sucai-list__item .audio-block.data-v-3e7d1252,.index-page .sucai-list__item .file-list.data-v-3e7d1252 {
+    margin: .5em 0;
+}
+
+.index-page .sucai-list__item .doc-block.data-v-3e7d1252 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 50px;
+    width: 100%;
+    margin: .5em 0;
+    background-color: #fafafa;
+    border-radius: 5px;
+}
+
+.index-page .sucai-list__item .pan-block.data-v-3e7d1252,.index-page .sucai-list__item .video-block.data-v-3e7d1252 {
+    margin: .5em 0;
+}
+
+.index-page .sucai-list__item .pan-block .pan-pass.data-v-3e7d1252 {
+    margin-top: .5em;
+}
+
+.index-page .sucai-list__item .operation-block.data-v-3e7d1252 {
+    margin-bottom: .5em;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.index-page .sucai-list__item .operation-block__save-btn.data-v-3e7d1252 {
+    width: 90px;
+    border: 1px solid #ffc200;
+    color: #333;
+    height: 30px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.index-page .sucai-list__item .operation-block__download-btn.data-v-3e7d1252 {
+    width: 90px;
+    border: 1px solid #3c9cff;
+    color: #333;
+    height: 30px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.index-page .sucai-list__item .operation-block__share-btn.data-v-3e7d1252 {
+    width: 90px;
+    border: 1px solid #fc9559;
+    color: #333;
+    height: 30px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.index-page .pay-block.data-v-3e7d1252 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.index-page .pay-block__title.data-v-3e7d1252 {
+    height: 60px;
+    width: 100%;
+    line-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px dashed #e2e2e2;
+}
+
+.index-page .pay-block__item.data-v-3e7d1252 {
+    height: 60px;
+    width: 90%;
+    border-bottom: 1px dashed #e2e2e2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.index-page .pay-block__item .memo-text.data-v-3e7d1252 {
+    font-size: 12px;
+    color: #888;
+}

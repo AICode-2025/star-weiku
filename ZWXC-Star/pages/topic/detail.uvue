@@ -1,0 +1,53 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<scroll-view class="body" scroll-y>
+			<view v-if="loading" class="state"><text class="state-txt">加载中...</text></view>
+			<view v-else-if="!topic" class="state"><text class="state-txt">专题不存在</text></view>
+			<view v-else class="detail">
+				<text class="title">{{ topic.title || topic.sucai_topic_name || '专题' }}</text>
+				<text class="desc">{{ topic.description || '' }}</text>
+				<text class="section">专题内容</text>
+				<view class="card" v-for="item in items" :key="item.sucai_id" @click="goDetail(item.sucai_id)">
+					<text class="card-title">{{ item.title }}</text>
+				</view>
+				<view v-if="!loading && items.length === 0" class="state"><text class="state-txt">暂无内容</text></view>
+			</view>
+		</scroll-view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+	import type { SucaiItem } from '../../types/models'
+
+	const topic = ref<Record<string, unknown> | null>(null)
+	const items = ref<SucaiItem[]>([])
+	const loading = ref<boolean>(true)
+	const topicId = ref<number>(0)
+
+	onLoad((opts) => {
+		topicId.value = Number(opts && opts.id ? opts.id : 0)
+		if (!topicId.value) { loading.value = false; return }
+		post<Record<string, unknown>>('SucaiTopic/find', { data: { sucai_topic_id: topicId.value } })
+			.then(res => { topic.value = res; loading.value = false })
+			.catch(() => { loading.value = false })
+		post<{ list?: SucaiItem[]; data?: SucaiItem[] }>('SucaiTopic/findTopicSucaiList', { data: { sucai_topic_id: topicId.value } })
+			.then(res => { items.value = res.list || res.data || [] })
+			.catch(() => {})
+	})
+	function goDetail(id: number): void { uni.navigateTo({ url: '/pages/sucai/detail?id=' + id }) }
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.body { flex: 1; }
+	.detail { flex-direction: column; padding: var(--gap-lg); }
+	.title { font-size: var(--font-lg); color: var(--color-text-main); font-weight: bold; }
+	.desc { font-size: var(--font-base); color: var(--color-text-content); margin-top: var(--gap-sm); }
+	.section { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; margin: var(--gap-lg) 0 var(--gap-md); }
+	.card { background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md); margin-bottom: var(--gap-sm); }
+	.card-title { font-size: var(--font-base); color: var(--color-text-main); }
+	.state { flex-direction: row; justify-content: center; padding: 40px; }
+	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+</style>

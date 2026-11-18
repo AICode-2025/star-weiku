@@ -1,0 +1,321 @@
+<view class="page-my flex-center-column data-v-ee88697e" style="{{'min-height:'+windowHeight+'px;position:relative;'}}">
+    <view class="top-block flex-center-column data-v-ee88697e" style="{{'background:url('+''+myStyle.my_top_backimg+') no-repeat;background-position-x: center;background-position-y: center;background-size: 100% 100%;'}}">
+        <view bindtap="__e" class="avatar data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'showLogin',['$event'] ] ] ] ]}}">
+            <view class="userinfo data-v-ee88697e">
+                <image bindtap="__e" class="avatar-img data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoUserpage',['$event'] ] ] ] ]}}" src="{{userinfo.headimg?userinfo.headimg:mini_logo}}"></image>
+                <view class="nickname data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <label class="_span data-v-ee88697e" style="{{'color:'+myStyle.c_my_nickname}}">{{userinfo.nickname?userinfo.nickname:app_name}}</label>
+                    </view>
+                    <view class="vip data-v-ee88697e">
+                        <view class="vip__btn data-v-ee88697e" style="{{'color:'+myStyle.c_my_vip_level_btn_text+';background:'+myStyle.c_my_vip_level_btn_background}}">
+                            <u-icon bind:__l="__l" class="data-v-ee88697e" color="{{myStyle.c_my_vip_level_btn_text}}" name="man-add" size="16" vueId="4a180d5e-1"></u-icon>
+                            <view class="data-v-ee88697e" style="margin-left:.2em;font-size:12px;">{{userinfo.vip?userinfo.vip.vip_name:'普通会员'}}</view>
+                        </view>
+                    </view>
+                </view>
+            </view>
+            <view bindtap="__e" class="user-no data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ ['gotoProfile'] ] ] ]}}" wx:if="{{userinfo.user_id}}">
+                <u-icon bind:__l="__l" class="data-v-ee88697e" color="{{myStyle.c_my_setting}}" name="setting" size="24" vueId="4a180d5e-2"></u-icon>
+            </view>
+        </view>
+        <view class="vip-card data-v-ee88697e" style="{{'background:url('+''+myStyle.my_vip_backimg+') no-repeat;background-position-x: center;background-position-y: center;background-size: 100% 100%;'}}" wx:if="{{userinfo.user_id&&userinfo.vip!=null&&nextVip!=null&&is_open_vip==1}}">
+            <view class="flex-center-start data-v-ee88697e" style="width:80%;">
+                <view class="data-v-ee88697e" style="{{'text-align:center;width:60px;border-radius:5px;padding:.2em;font-size:12px;color:#FFF;font-weight:900;'+'margin-left:calc('+$root.g0*100+'% - 30px);'}}" wx:if="{{nextVip!=null}}">{{userinfo.user_score+'/'+nextVip.upgrade_condi}}</view>
+            </view>
+            <view class="flex-center data-v-ee88697e" style="width:80%;">
+                <u-slider activeColor="{{myStyle.c_my_buy_vip_btn_background}}" bind:__l="__l" bind:change="__e" bind:input="__e" blockSize="12" class="data-v-ee88697e" data-event-opts="{{[ [ '^change',[ [ 'changeSlider',['$event'] ] ] ],[ '^input',[ [ '__set_model',[ '','userScore','$event',[] ] ] ] ] ]}}" inactiveColor="#FFF" max="100" value="{{userScore}}" vueId="4a180d5e-3" wx:if="{{nextVip!=null}}"></u-slider>
+            </view>
+            <view class="flex-center-between data-v-ee88697e" style="width:80%;height:20px;">
+                <view class="data-v-ee88697e" style="{{'font-size: 12px;padding: .2em .5em;border-radius: 10px;color:'+myStyle.c_my_buy_vip_btn_text+';background:'+myStyle.c_my_buy_vip_btn_background}}">{{''+currentVip.vip_name+''}}</view>
+                <view bindtap="__e" class="data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/pages/vip/index'] ] ] ] ]}}" style="{{'font-size: 12px;color:'+myStyle.c_my_buy_vip_btn_background}}">加速升级>>></view>
+                <view class="data-v-ee88697e" style="{{'font-size: 12px;padding: .2em .5em;border-radius: 10px;color:'+myStyle.c_my_buy_vip_btn_text+';background:'+myStyle.c_my_buy_vip_btn_background}}">{{''+nextVip.vip_name+''}}</view>
+            </view>
+        </view>
+        <view class="vip-block data-v-ee88697e" style="{{'background:url('+''+myStyle.my_vip_backimg+') no-repeat;'}}" wx:if="{{is_open_vip==0}}">
+            <view class="vip-text data-v-ee88697e" style="{{'color:'+myStyle.c_my_vip_tips_color}}">
+                <label class="_span data-v-ee88697e">积分惊喜多多，快去获取积分吧</label>
+            </view>
+            <view bindtap="__e" class="vip-btn data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'goScore',['$event'] ] ] ] ]}}">
+                <view class="vip-btn__btn data-v-ee88697e" style="{{'color:'+myStyle.c_my_buy_vip_btn_text+';background:'+myStyle.c_my_buy_vip_btn_background}}">
+                    <u-icon bind:__l="__l" class="data-v-ee88697e" color="{{myStyle.c_my_buy_vip_btn_text}}" name="level" size="16" vueId="4a180d5e-4"></u-icon>
+                    <view class="data-v-ee88697e" style="margin-left:.2em;font-size:12px;">立即前往</view>
+                </view>
+            </view>
+        </view>
+        <view class="vip-block data-v-ee88697e" style="{{'background:url('+''+myStyle.my_vip_backimg+') no-repeat;'}}" wx:if="{{userinfo.user_id&&userinfo.vip==null&&is_open_vip==1}}">
+            <view class="vip-text data-v-ee88697e">
+                <label class="_span data-v-ee88697e">{{myStyle.txt_my_vip_tips_text}}</label>
+            </view>
+            <view bindtap="__e" class="vip-btn data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'goVip',['$event'] ] ] ] ]}}">
+                <view class="vip-btn__btn data-v-ee88697e" style="{{'color:'+myStyle.c_my_buy_vip_btn_text+';background:'+myStyle.c_my_buy_vip_btn_background}}">
+                    <u-icon bind:__l="__l" class="data-v-ee88697e" color="{{myStyle.c_my_buy_vip_btn_text}}" name="level" size="16" vueId="4a180d5e-5"></u-icon>
+                    <view class="data-v-ee88697e" style="margin-left:.2em;font-size:12px;">立即开通</view>
+                </view>
+            </view>
+        </view>
+        <view class="vip-block data-v-ee88697e" style="{{'background:url('+''+myStyle.my_vip_backimg+') no-repeat;'}}" wx:if="{{userinfo.user_id&&userinfo.vip!=null&&nextVip==null&&is_open_vip==1}}">
+            <view class="vip-text data-v-ee88697e">
+                <label class="_span data-v-ee88697e">恭喜您，您已是最高级别的会员</label>
+            </view>
+            <view bindtap="__e" class="vip-btn data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'goVip',['$event'] ] ] ] ]}}">
+                <view class="vip-btn__btn data-v-ee88697e" style="{{'color:'+myStyle.c_my_buy_vip_btn_text+';background:'+myStyle.c_my_buy_vip_btn_background}}">
+                    <u-icon bind:__l="__l" class="data-v-ee88697e" color="{{myStyle.c_my_buy_vip_btn_text}}" name="level" size="16" vueId="4a180d5e-6"></u-icon>
+                    <view class="data-v-ee88697e" style="margin-left:.2em;font-size:12px;">立即续费</view>
+                </view>
+            </view>
+        </view>
+    </view>
+    <view class="menu-list data-v-ee88697e">
+        <view class="my-block flex-center-between data-v-ee88697e" wx:if="{{userinfo}}">
+            <view bindtap="__e" class="my-unlock flex-center data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/pages/resource/index'] ] ] ] ]}}">
+                <view class="flex-center data-v-ee88697e">
+                    <image class="data-v-ee88697e" mode="widthFix" src="{{unlockIcon}}" style="width:25px;height:auto;"></image>
+                </view>
+                <view class="flex-center data-v-ee88697e" style="margin-left:.5em;">
+                    <text class="data-v-ee88697e" style="font-size:15px;">我解锁的</text>
+                </view>
+            </view>
+            <view bindtap="__e" class="my-subscribe flex-center data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/pages/my/subscribe'] ] ] ] ]}}">
+                <view class="flex-center data-v-ee88697e">
+                    <image class="data-v-ee88697e" mode="widthFix" src="{{subscribeIcon}}" style="width:25px;height:auto;"></image>
+                </view>
+                <view class="flex-center data-v-ee88697e" style="margin-left:.5em;">
+                    <text class="data-v-ee88697e" style="font-size:15px;">我关注的</text>
+                </view>
+            </view>
+        </view>
+        <view class="data-v-ee88697e" style="width:90%;margin-top:1em;" wx:if="{{isOpenBanner==1}}">
+            <ad class="data-v-ee88697e" unitId="{{bannerId}}"></ad>
+        </view>
+        <view class="spread-block data-v-ee88697e" wx:if="{{userinfo&&userinfo.is_spread==1&&is_open_distri==1&&is_verify_mode==0}}">
+            <view class="spread-block__title data-v-ee88697e">
+                <view class="flex-center data-v-ee88697e">
+                    <u-icon bind:__l="__l" class="data-v-ee88697e" color="#FFC200" customStyle="{{customStyleData}}" name="twitter" size="24" vueId="4a180d5e-7"></u-icon>
+                    <label class="_span data-v-ee88697e" style="margin-left:.5em;font-size:14px;color:#000000;">推广看板</label>
+                </view>
+                <view class="flex-center data-v-ee88697e" style="margin-right:.5em;">
+                    <view class="data-v-ee88697e">
+                        <u-tag bind:__l="__l" bind:click="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^click',[ ['gotoWithdraw'] ] ] ]}}" plain="{{true}}" shape="circle" text="去提现" type="warning" vueId="4a180d5e-8"></u-tag>
+                    </view>
+                    <view class="data-v-ee88697e" style="margin-left:.5em;">
+                        <u-tag bind:__l="__l" bind:click="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^click',[ ['e0'] ] ] ]}}" plain="{{true}}" shape="circle" text="推广说明" type="info" vueId="4a180d5e-9"></u-tag>
+                    </view>
+                </view>
+            </view>
+            <view class="spread-block__body data-v-ee88697e">
+                <view class="flex-center-column data-v-ee88697e" style="width:45%;border-right:1px solid #e7e7e7;">
+                    <view bindtap="__e" class="data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/pages/my/spreadUser'] ] ] ] ]}}" style="font-size:14px;color:#d6d6d6;">累计推广</view>
+                    <view bindtap="__e" class="data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/pages/my/spreadUser'] ] ] ] ]}}">{{''+(userinfo?userinfo.spread_count:'0')+'人'}}</view>
+                </view>
+                <view class="flex-center-column data-v-ee88697e" style="width:45%;">
+                    <view bindtap="__e" class="data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/pages/my/spreadMoney'] ] ] ] ]}}" style="font-size:14px;color:#d6d6d6;">业绩收入</view>
+                    <view bindtap="__e" class="data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/pages/my/spreadMoney'] ] ] ] ]}}">{{'￥'+(userinfo.spread_money!=undefined?$root.g1:'0.00')+''}}</view>
+                </view>
+            </view>
+            <view class="spread-block__share data-v-ee88697e">
+                <view class="flex-center data-v-ee88697e" style="width:45%;">
+                    <u-button bind:__l="__l" bind:click="__e" class="data-v-ee88697e" customStyle="{{share_button}}" data-event-opts="{{[ [ '^click',[ ['e1'] ] ] ]}}" icon="share" iconColor="#019541" vueId="4a180d5e-10" vueSlots="{{['default']}}">获取推广链接</u-button>
+                </view>
+                <view class="flex-center data-v-ee88697e" style="width:45%;">
+                    <u-button bind:__l="__l" bind:click="__e" class="data-v-ee88697e" customStyle="{{share_button}}" data-event-opts="{{[ [ '^click',[ ['showPosterFunc'] ] ] ]}}" icon="moments" iconColor="#ff723f" vueId="4a180d5e-11" vueSlots="{{['default']}}">海报分享朋友圈</u-button>
+                </view>
+            </view>
+        </view>
+        <view bindtap="__e" class="join-author data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'applyAuthor',['$event'] ] ] ] ]}}" wx:if="{{userinfo&&userinfo.is_author!=1&&writeType==1}}">
+            <image class="data-v-ee88697e" mode="widthFix" src="{{joinAuthorImg}}"></image>
+        </view>
+        <view class="second-block data-v-ee88697e">
+            <view bindtap="__e" class="menu-item data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoAuthor',['$event'] ] ] ] ]}}" style="border-bottom:none!important;" wx:if="{{userinfo.is_author==1&&writeType==1&&is_verify_mode==0}}">
+                <view class="menu-item__text data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <image class="data-v-ee88697e" mode="widthFix" src="{{authorIcon}}" style="width:20px;height:auto;"></image>
+                    </view>
+                    <view class="data-v-ee88697e" style="margin-left:.5em;">
+                        <label class="_span data-v-ee88697e">进入创作中心</label>
+                    </view>
+                </view>
+                <view class="menu-item__arrow data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" color="#c6c6c6" name="arrow-right" size="18" vueId="4a180d5e-12"></u-icon>
+                    </view>
+                </view>
+            </view>
+            <view bindtap="__e" class="menu-item data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'applySpread',['$event'] ] ] ] ]}}" wx:if="{{userinfo&&userinfo.is_spread!=1&&is_open_distri==1&&is_verify_mode==0}}">
+                <view class="menu-item__text data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <image class="data-v-ee88697e" mode="widthFix" src="{{shareIcon}}" style="width:20px;height:auto;"></image>
+                    </view>
+                    <view class="data-v-ee88697e" style="margin-left:.5em;">
+                        <label class="_span data-v-ee88697e">申请成为推广员</label>
+                    </view>
+                </view>
+                <view class="menu-item__arrow data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" color="#c6c6c6" name="arrow-right" size="18" vueId="4a180d5e-13"></u-icon>
+                    </view>
+                </view>
+            </view>
+            <view bindtap="__e" class="menu-item data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'openVipCard',['$event'] ] ] ] ]}}" wx:if="{{userinfo}}">
+                <view class="menu-item__text data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <image class="data-v-ee88697e" mode="widthFix" src="{{vipIcon}}" style="width:20px;height:auto;"></image>
+                    </view>
+                    <view class="data-v-ee88697e" style="margin-left:.5em;">
+                        <label class="_span data-v-ee88697e">输入卡密激活会员</label>
+                    </view>
+                </view>
+                <view class="menu-item__arrow data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" color="#c6c6c6" name="arrow-right" size="18" vueId="4a180d5e-14"></u-icon>
+                    </view>
+                </view>
+            </view>
+            <view bindtap="__e" class="menu-item data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/userPage/myFav'] ] ] ] ]}}" wx:if="{{userinfo}}">
+                <view class="menu-item__text data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <image class="data-v-ee88697e" mode="widthFix" src="{{favIcon}}" style="width:20px;height:auto;"></image>
+                    </view>
+                    <view class="data-v-ee88697e" style="margin-left:.5em;">
+                        <label class="_span data-v-ee88697e">我的收藏</label>
+                    </view>
+                </view>
+                <view class="menu-item__arrow data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" color="#c6c6c6" name="arrow-right" size="18" vueId="4a180d5e-15"></u-icon>
+                    </view>
+                </view>
+            </view>
+            <view bindtap="__e" class="menu-item data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'gotoPath',['/pages/my/intro'] ] ] ] ]}}">
+                <view class="menu-item__text data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <image class="data-v-ee88697e" mode="widthFix" src="{{moreIcon}}" style="width:20px;height:auto;"></image>
+                    </view>
+                    <view class="data-v-ee88697e" style="margin-left:.5em;">
+                        <label class="_span data-v-ee88697e">平台简介</label>
+                    </view>
+                </view>
+                <view class="menu-item__arrow data-v-ee88697e">
+                    <view class="data-v-ee88697e">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" color="#c6c6c6" name="arrow-right" size="18" vueId="4a180d5e-16"></u-icon>
+                    </view>
+                </view>
+            </view>
+        </view>
+        <view class="copyright data-v-ee88697e">
+            <label class="_span data-v-ee88697e">{{copyright}}</label>
+        </view>
+    </view>
+    <u-overlay bind:__l="__l" class="data-v-ee88697e" show="{{showApplySpread}}" vueId="4a180d5e-17" vueSlots="{{['default']}}">
+        <view class="overlay-wrap data-v-ee88697e">
+            <view class="overlay-title data-v-ee88697e">申请推广员</view>
+            <u--form bind:__l="__l" class="data-v-ee88697e vue-ref" data-ref="spreadForm" model="{{spreadForm}}" vueId="{{'4a180d5e-18'+','+'4a180d5e-17'}}" vueSlots="{{['default']}}">
+                <view class="flex-center data-v-ee88697e">您是否要申请为推广者？如需申请请点击下方“提交申请”按钮进行申请（需要您授权手机号进行身份核实）</view>
+                <view class="flex-center-column data-v-ee88697e" style="margin-top:2em;">
+                    <u-button bind:__l="__l" bind:getphonenumber="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^getphonenumber',[ ['getUserMobileSpread'] ] ] ]}}" openType="getPhoneNumber" shape="circle" type="warning" vueId="{{'4a180d5e-19'+','+'4a180d5e-18'}}" vueSlots="{{['default']}}" wx:if="{{mini_type==1}}">提交申请</u-button>
+                    <u-button bind:__l="__l" bind:click="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^click',[ ['getUserMobileSpread'] ] ] ]}}" shape="circle" type="warning" vueId="{{'4a180d5e-20'+','+'4a180d5e-18'}}" vueSlots="{{['default']}}" wx:if="{{mini_type==2}}">提交申请</u-button>
+                    <view bindtap="__e" class="data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'e2',['$event'] ] ] ] ]}}" style="margin-top:1em;font-size:14px;color:#b6b6b6;">关 闭</view>
+                </view>
+            </u--form>
+        </view>
+    </u-overlay>
+    <u-overlay bind:__l="__l" class="data-v-ee88697e" show="{{showApplyAuthor}}" vueId="4a180d5e-21" vueSlots="{{['default']}}">
+        <view class="overlay-wrap data-v-ee88697e">
+            <view class="overlay-title data-v-ee88697e">申请创作者</view>
+            <u--form bind:__l="__l" class="data-v-ee88697e vue-ref" data-ref="spreadForm" model="{{spreadForm}}" vueId="{{'4a180d5e-22'+','+'4a180d5e-21'}}" vueSlots="{{['default']}}">
+                <view class="flex-center data-v-ee88697e">您是否要申请为创作者？如需申请请点击下方“提交申请”按钮进行申请（需要您授权手机号进行身份核实）</view>
+                <view class="flex-center-column data-v-ee88697e" style="margin-top:2em;">
+                    <u-button bind:__l="__l" bind:getphonenumber="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^getphonenumber',[ ['getUserMobileAuthor'] ] ] ]}}" openType="getPhoneNumber" shape="circle" type="warning" vueId="{{'4a180d5e-23'+','+'4a180d5e-22'}}" vueSlots="{{['default']}}" wx:if="{{mini_type==1}}">提交申请</u-button>
+                    <u-button bind:__l="__l" bind:click="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^click',[ ['getUserMobileAuthor'] ] ] ]}}" shape="circle" type="warning" vueId="{{'4a180d5e-24'+','+'4a180d5e-22'}}" vueSlots="{{['default']}}" wx:if="{{mini_type==2}}">提交申请</u-button>
+                    <view bindtap="__e" class="data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'e3',['$event'] ] ] ] ]}}" style="margin-top:1em;font-size:14px;color:#b6b6b6;">关 闭</view>
+                </view>
+            </u--form>
+        </view>
+    </u-overlay>
+    <u-tabbar activeColor="{{myStyle.c_nav_selected_color}}" bind:__l="__l" border="{{false}}" class="data-v-ee88697e" fixed="{{true}}" inactiveColor="{{myStyle.c_nav_text_color}}" placeholder="{{true}}" safeAreaInsetBottom="{{true}}" value="{{navIndex}}" vueId="4a180d5e-25" vueSlots="{{['default']}}" zIndex="999999999">
+        <u-tabbar-item bind:__l="__l" bind:click="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^click',[ ['switchPage'] ] ] ]}}" text="{{item.text}}" vueId="{{'4a180d5e-26-'+index+','+'4a180d5e-25'}}" vueSlots="{{['active-icon','inactive-icon']}}" wx:for="{{navList}}" wx:key="index">
+            <image class="slot-icon data-v-ee88697e" slot="active-icon" src="{{item.selectedIconPath}}"></image>
+            <image class="slot-icon data-v-ee88697e" slot="inactive-icon" src="{{item.iconPath}}"></image>
+        </u-tabbar-item>
+    </u-tabbar>
+    <u-toast bind:__l="__l" class="data-v-ee88697e vue-ref" data-ref="uToast" vueId="4a180d5e-27"></u-toast>
+    <userlogin _userinfo="{{userinfo}}" bind:__l="__l" bind:afterLogin="__e" bind:updateShowLoginModal="__e" bind:update_userinfo="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^afterLogin',[ ['afterLogin'] ] ],[ '^update_userinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateShowLoginModal',[ [ '__set_sync',['$0','showLoginModal','$event'],[''] ] ] ],[ '^updateShowLoginModal',[ [ '__set_sync',['$0','showLoginModal','$event'],[''] ] ] ] ]}}" loginContent="{{loginContent}}" preNickname="{{preNickname}}" showLoginModal="{{showLoginModal}}" showLoginTips="{{showLoginTips}}" vueId="4a180d5e-28"></userlogin>
+    <u-overlay bind:__l="__l" bind:click="__e" class="data-v-ee88697e" data-event-opts="{{[ [ '^click',[ ['e4'] ] ] ]}}" show="{{showPoster}}" vueId="4a180d5e-29" vueSlots="{{['default']}}">
+        <view class="overlay-wrap data-v-ee88697e">
+            <view class="overlay-wrap__image data-v-ee88697e">
+                <image class="data-v-ee88697e" mode="widthFix" src="{{path}}" style="height:auto;"></image>
+            </view>
+            <view class="overlay-wrap__btn data-v-ee88697e">
+                <u-button bind:__l="__l" bind:click="__e" class="data-v-ee88697e" color="#FFC200" customStyle="{{customStyleOne}}" data-event-opts="{{[ [ '^click',[ ['saveImage'] ] ] ]}}" shape="circle" size="large" vueId="{{'4a180d5e-30'+','+'4a180d5e-29'}}" vueSlots="{{['default']}}">保存到相册</u-button>
+            </view>
+        </view>
+    </u-overlay>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="取消" class="data-v-ee88697e" confirmText="激活" data-event-opts="{{[ [ '^cancel',[ ['closeCardNo'] ] ],[ '^confirm',[ ['exchangeVip'] ] ] ]}}" show="{{showCardNo}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="卡密激活" vueId="4a180d5e-31" vueSlots="{{['default']}}">
+        <view class="slot-content data-v-ee88697e">
+            <view class="card-no flex-center-column data-v-ee88697e">
+                <view class="data-v-ee88697e">
+                    <u--input bind:__l="__l" bind:input="__e" border="none" class="data-v-ee88697e" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '','vipCardNo','$event',[] ] ] ] ] ]}}" placeholder="请输入会员激活卡密" value="{{vipCardNo}}" vueId="{{'4a180d5e-32'+','+'4a180d5e-31'}}"></u--input>
+                </view>
+            </view>
+        </view>
+    </u-modal>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="否" class="data-v-ee88697e" confirmText="是" content="您的当前等级高于激活卡密对应等级,是否进行降级激活？" data-event-opts="{{[ [ '^cancel',[ ['e5'] ] ],[ '^confirm',[ ['cardDegrade'] ] ] ]}}" show="{{showCardDegrade}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="提示" vueId="4a180d5e-33"></u-modal>
+    <u-modal bind:__l="__l" bind:close="__e" class="data-v-ee88697e" closeOnClickOverlay="{{true}}" data-event-opts="{{[ [ '^close',[ ['e6'] ] ] ]}}" show="{{showIncomeIntro}}" showConfirmButton="{{false}}" showTitle="{{false}}" title="推广说明" vueId="4a180d5e-34" vueSlots="{{['default']}}">
+        <view class="slot-content data-v-ee88697e" style="width:100%;">
+            <scroll-view class="padding-sm text-sm text-left data-v-ee88697e" enableBackToTop="{{true}}" scrollWithAnimation="{{true}}" scrollY="{{true}}" style="height:50vh;">
+                <u-parse bind:__l="__l" class="data-v-ee88697e" content="{{spreadIncomeIntro}}" vueId="{{'4a180d5e-35'+','+'4a180d5e-34'}}"></u-parse>
+            </scroll-view>
+        </view>
+    </u-modal>
+    <u-modal bind:__l="__l" bind:close="__e" class="data-v-ee88697e" closeOnClickOverlay="{{true}}" data-event-opts="{{[ [ '^close',[ ['e7'] ] ] ]}}" show="{{showShare}}" showConfirmButton="{{false}}" showTitle="{{false}}" title="推广链接信息" vueId="4a180d5e-36" vueSlots="{{['default']}}">
+        <view class="slot-content data-v-ee88697e" style="width:100%;border-top:1px dashed #efefef;border-radius:10px;background-color:#FFF;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+            <view class="data-v-ee88697e" style="width:100%;padding:.5em;margin:.5em;background-color:#efefef;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+                <view class="flex-center-start data-v-ee88697e" style="width:95%;font-size:12px;color:#333;">
+                    <view class="data-v-ee88697e">首页推广链接</view>
+                    <view bindtap="__e" class="flex-center data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'copyText',['/pages/index/index?pid='+userinfo.user_id] ] ] ] ]}}" style="margin-left:.5em;">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" name="file-text" size="24px" vueId="{{'4a180d5e-37'+','+'4a180d5e-36'}}"></u-icon>
+                    </view>
+                </view>
+                <view class="data-v-ee88697e" style="width:95%;background-color:#FFF;margin:.5em;padding:.5em;font-size:12px;border-radius:10px;word-wrap:break-word;">{{'/pages/index/index?pid='+userinfo.user_id+''}}</view>
+                <view class="flex-center-start data-v-ee88697e" style="width:95%;font-size:12px;color:#333;">
+                    <view class="data-v-ee88697e">小程序码链接</view>
+                    <view bindtap="__e" class="flex-center data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'copyText',['$0'],['poster_qrcode'] ] ] ] ]}}" style="margin-left:.5em;">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" name="file-text" size="24px" vueId="{{'4a180d5e-38'+','+'4a180d5e-36'}}"></u-icon>
+                    </view>
+                </view>
+                <view class="data-v-ee88697e" style="width:95%;background-color:#FFF;margin:.5em;padding:.5em;font-size:12px;border-radius:10px;word-wrap:break-word;">{{''+poster_qrcode+''}}</view>
+                <view class="flex-center-start data-v-ee88697e" style="width:95%;font-size:12px;color:#333;">
+                    <view class="data-v-ee88697e">AppId(小程序appid)</view>
+                    <view bindtap="__e" class="flex-center data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'copyText',['$0'],['appid'] ] ] ] ]}}" style="margin-left:.5em;">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" name="file-text" size="24px" vueId="{{'4a180d5e-39'+','+'4a180d5e-36'}}"></u-icon>
+                    </view>
+                </view>
+                <view class="data-v-ee88697e" style="width:95%;background-color:#FFF;margin:.5em;padding:.5em;font-size:12px;border-radius:10px;word-wrap:break-word;">{{''+appid+''}}</view>
+                <view class="flex-center-start data-v-ee88697e" style="width:95%;font-size:12px;color:#333;">
+                    <view class="data-v-ee88697e">推广文案(仅供参考)</view>
+                    <view bindtap="__e" class="flex-center data-v-ee88697e" data-event-opts="{{[ [ 'tap',[ [ 'copyText',['$0'],['poster_desc'] ] ] ] ]}}" style="margin-left:.5em;">
+                        <u-icon bind:__l="__l" class="data-v-ee88697e" name="file-text" size="24px" vueId="{{'4a180d5e-40'+','+'4a180d5e-36'}}"></u-icon>
+                    </view>
+                </view>
+                <view class="data-v-ee88697e" style="width:95%;background-color:#FFF;margin:.5em;padding:.5em;font-size:12px;border-radius:10px;word-wrap:break-word;">{{''+poster_desc+''}}</view>
+            </view>
+        </view>
+    </u-modal>
+    <customer-service bind:__l="__l" class="data-v-ee88697e" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" vueId="4a180d5e-41" wx:if="{{miniprogramConfig}}"></customer-service>
+    <l-painter bind:__l="__l" bind:success="__e" class="data-v-ee88697e" css="width: 750rpx; padding-bottom: 40rpx; background: linear-gradient(,#ff971b 0%, #ff5000 100%)" customStyle="position: fixed; left: 200%" data-event-opts="{{[ [ '^success',[ ['e8'] ] ] ]}}" isCanvasToTempFilePath="{{true}}" vueId="4a180d5e-42" vueSlots="{{['default']}}">
+        <l-painter-image bind:__l="__l" class="data-v-ee88697e" css="margin-left: 40rpx; margin-top: 40rpx; width: 84rpx;  height: 84rpx; border-radius: 50%;" src="{{userinfo.headimg}}" vueId="{{'4a180d5e-43'+','+'4a180d5e-42'}}"></l-painter-image>
+        <l-painter-view bind:__l="__l" class="data-v-ee88697e" css="margin-top: 40rpx; padding-left: 20rpx; display: inline-block" vueId="{{'4a180d5e-44'+','+'4a180d5e-42'}}" vueSlots="{{['default']}}">
+            <l-painter-text bind:__l="__l" class="data-v-ee88697e" css="display: block; padding-bottom: 10rpx; color: #fff; font-size: 32rpx; fontWeight: bold" text="{{userinfo.nickname}}" vueId="{{'4a180d5e-45'+','+'4a180d5e-44'}}"></l-painter-text>
+            <l-painter-text bind:__l="__l" class="data-v-ee88697e" css="color: rgba(255,255,255,.7); font-size: 24rpx" text="{{poster_recommend_text}}" vueId="{{'4a180d5e-46'+','+'4a180d5e-44'}}"></l-painter-text>
+        </l-painter-view>
+        <l-painter-view bind:__l="__l" class="data-v-ee88697e" css="margin-left: 40rpx; margin-top: 30rpx; padding: 32rpx; box-sizing: border-box; background: #fff; border-radius: 16rpx; width: 670rpx; box-shadow: 0 20rpx 58rpx rgba(0,0,0,.15)" vueId="{{'4a180d5e-47'+','+'4a180d5e-42'}}" vueSlots="{{['default']}}">
+            <l-painter-image bind:__l="__l" class="data-v-ee88697e" css="object-fit: cover; object-position: 50% 50%; width: 606rpx; height: 606rpx; border-radius: 12rpx;" src="{{poster_image}}" vueId="{{'4a180d5e-48'+','+'4a180d5e-47'}}"></l-painter-image>
+            <l-painter-view bind:__l="__l" class="data-v-ee88697e" css="margin-top: 20rpx; padding: 32rpx;display:flex;justify-content:center;align-items:center;" vueId="{{'4a180d5e-49'+','+'4a180d5e-47'}}" vueSlots="{{['default']}}">
+                <l-painter-image bind:__l="__l" class="data-v-ee88697e" css="object-position: 50% 50%;width: 150rpx; height: 150rpx;" src="{{poster_qrcode}}" vueId="{{'4a180d5e-50'+','+'4a180d5e-49'}}"></l-painter-image>
+            </l-painter-view>
+            <l-painter-view bind:__l="__l" class="data-v-ee88697e" css="margin-top: 10rpx;width:100%;display:flex;justify-content:center;align-items:center;" vueId="{{'4a180d5e-51'+','+'4a180d5e-47'}}" vueSlots="{{['default']}}">
+                <l-painter-text bind:__l="__l" class="data-v-ee88697e" css="text-align:center;line-clamp: 2; color: #333333; line-height: 1.8em; font-size: 28rpx; width: 520rpx;  box-sizing: border-box" text="{{poster_desc}}" vueId="{{'4a180d5e-52'+','+'4a180d5e-51'}}"></l-painter-text>
+            </l-painter-view>
+        </l-painter-view>
+    </l-painter>
+</view>

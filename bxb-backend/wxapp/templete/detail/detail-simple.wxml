@@ -1,0 +1,418 @@
+<view class="page-detail data-v-2a177971">
+    <u-navbar bind:__l="__l" class="data-v-2a177971" height="50px" vueId="69c5c123-1" vueSlots="{{['left','center']}}">
+        <view class="flex-center-between data-v-2a177971" slot="left" style="width:50px;">
+            <view bindtap="__e" class="data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'goHome',['$event'] ] ] ] ]}}">
+                <u-icon bind:__l="__l" class="data-v-2a177971" name="{{homeIcon}}" size="22" vueId="{{'69c5c123-2'+','+'69c5c123-1'}}"></u-icon>
+            </view>
+            <view bindtap="__e" class="data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'goBack',['$event'] ] ] ] ]}}">
+                <u-icon bind:__l="__l" class="data-v-2a177971" name="{{backIcon}}" size="22" style="margin-left:.5em;" vueId="{{'69c5c123-3'+','+'69c5c123-1'}}"></u-icon>
+            </view>
+        </view>
+        <view class="author flex-center-start data-v-2a177971" slot="center">
+            <view class="flex-center data-v-2a177971" wx:if="{{sucai.user}}">
+                <view bindtap="__e" class="flex-center data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'gotoUserpage',['$0'],['sucai.user.user_id'] ] ] ] ]}}">
+                    <image class="data-v-2a177971" src="{{sucai.user.headimg}}" style="width:25px;height:25px;border-radius:50%;"></image>
+                </view>
+                <view class="flex-center-start data-v-2a177971" style="margin-left:.5em;">
+                    <view class="flex-center data-v-2a177971">
+                        <label class="_span data-v-2a177971" style="font-size:14px;">{{sucai.user.nickname}}</label>
+                    </view>
+                </view>
+            </view>
+            <view bindtap="__e" class="subscribe data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'subscribe',['$0'],['sucai'] ] ] ] ]}}" wx:if="{{sucai.user&&sucai.user.user_id!=userinfo.user_id}}">
+                <view class="subscribe__btn data-v-2a177971" style="{{isSubscribed?'background:#f3f3f3!important;':'color:'+myStyle.c_detail_subscribe_btn_text+';background:'+myStyle.c_detail_subscribe_btn_background}}">
+                    <u-icon bind:__l="__l" class="data-v-2a177971" color="{{myStyle.c_detail_subscribe_btn_text}}" name="{{isSubscribed?'man-add-fill':'man-add'}}" size="16" vueId="{{'69c5c123-4'+','+'69c5c123-1'}}" wx:if="{{sucai.user!=undefined}}"></u-icon>
+                    <view class="data-v-2a177971" style="margin-left:.2em;font-size:12px;" wx:if="{{sucai.user!=undefined}}">{{''+(isSubscribed?'已关注':'关注')+''}}</view>
+                </view>
+            </view>
+        </view>
+    </u-navbar>
+    <userlogin _userinfo="{{userinfo}}" bind:__l="__l" bind:afterLogin="__e" bind:updateShowLoginModal="__e" bind:update_userinfo="__e" class="data-v-2a177971" data-event-opts="{{[ [ '^afterLogin',[ ['afterLogin'] ] ],[ '^update_userinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateShowLoginModal',[ [ '__set_sync',['$0','showLoginModal','$event'],[''] ] ] ],[ '^updateShowLoginModal',[ [ '__set_sync',['$0','showLoginModal','$event'],[''] ] ] ] ]}}" loginContent="{{loginContent}}" preNickname="{{preNickname}}" showLoginModal="{{showLoginModal}}" showLoginTips="{{showLoginTips}}" vueId="69c5c123-5"></userlogin>
+    <u-skeleton bind:__l="__l" class="data-v-2a177971" loading="{{loadingSkeleton}}" rows="20" vueId="69c5c123-6"></u-skeleton>
+    <view class="sucai-swiper data-v-2a177971" style="{{mgtop}}" wx:if="{{sucai!=null&&sucai.sucai_type_id!=4&&sucai.sucai_type_id!=2&&sucai.sucai_type_id!=1||sucai!=null&&sucai.sucai_type_id==4&&doc_preview==0||sucai!=null&&sucai.sucai_type_id==4&&doc_preview==1&&sucai.is_from_excel==1||sucai!=null&&sucai.sucai_type_id==4&&doc_preview==1&&sucai.sucai_images.length>0&&sucai.sucai_images[0].url!=sucai_cover||sucai!=null&&sucai.sucai_type_id==1&&sucai.sucai_images&&sucai.sucai_images.length>1}}">
+        <view class="image-count-wrap data-v-2a177971" wx:if="{{sucai.sucai_type_id!=1}}">
+            <view class="images-count data-v-2a177971">{{''+(currentSwiperIndex+1)+'/'+sucai.sucai_images.length+''}}</view>
+        </view>
+        <view class="data-v-2a177971" style="width:100%;">
+            <u-swiper autoplay="{{false}}" bind:__l="__l" bind:change="__e" bind:click="__e" class="data-v-2a177971" current="{{currentSwiperIndex}}" data-event-opts="{{[ [ '^change',[ ['changeSwiper'] ] ],[ '^click',[ ['previewSwiperImage'] ] ] ]}}" height="300px" keyName="url" list="{{sucai.sucai_images}}" radius="0" style="width:100%;" vueId="69c5c123-7"></u-swiper>
+        </view>
+        <view class="image-count-wrap data-v-2a177971">
+            <view class="images-count data-v-2a177971">{{''+(currentSwiperIndex+1)+'/'+sucai.sucai_images.length+''}}</view>
+        </view>
+        <view class="sucai-attachment-swiper flex-center data-v-2a177971" wx:if="{{sucai!=null&&sucai.sucai_images&&sucai.sucai_images.length>1&&sucai.sucai_type_id==1}}">
+            <view bindtap="__e" class="flex-center data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'imgLeft',['$event'] ] ] ] ]}}" style="width:100%;">
+                <u-icon bind:__l="__l" class="data-v-2a177971" color="#FFF" name="arrow-left" vueId="69c5c123-8"></u-icon>
+            </view>
+            <view class="list data-v-2a177971">
+                <scroll-view bindscroll="__e" class="scroll-view-images data-v-2a177971" data-event-opts="{{[ [ 'scroll',[ [ 'swiperScroll',['$event'] ] ] ] ]}}" scrollIntoView="{{intoSwiperIndex}}" scrollWithAnimation="true" scrollX="true">
+                    <view class="image-list-item data-v-2a177971" wx:for="{{sucai.sucai_images}}" wx:for-index="pic_index" wx:for-item="pic" wx:key="pic_index">
+                        <image bindtap="__e" class="data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'previewImage',['$event','$0'],['sucai'] ] ] ] ]}}" data-src="{{pic.url}}" id="{{'img'+pic_index}}" mode="aspectFill" src="{{pic.url}}" style="height:70px;width:70px;border-radius:5px;"></image>
+                    </view>
+                </scroll-view>
+            </view>
+            <view bindtap="__e" class="flex-center data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'imgRight',['$event'] ] ] ] ]}}" style="width:100%;">
+                <u-icon bind:__l="__l" class="data-v-2a177971" color="#FFF" name="arrow-right" vueId="69c5c123-9"></u-icon>
+            </view>
+        </view>
+        <view class="sucai-attachment-audio data-v-2a177971" style="display:block;margin-bottom:1em;min-height:90px;" wx:if="{{sucai.sucai_type_id==3}}">
+            <free-audio audioCover="{{sucai.sucai_images&&sucai.sucai_images.length>0?sucai.sucai_images[0].url:sucai_cover}}" audioId="{{sucai.sucai_id}}" audioTitle="{{sucai.audio_title}}" bind:__l="__l" bind:openPay="__e" bind:showLogin="__e" bind:updateOrder="__e" class="data-v-2a177971 vue-ref" data-event-opts="{{[ [ '^showLogin',[ ['showLogin'] ] ],[ '^openPay',[ [ 'openPay',['$0',5],['sucai'] ] ] ],[ '^updateOrder',[ [ '__set_sync',['$0','currentOpenSucaiOrder','$event'],[''] ] ] ] ]}}" data-ref="{{'audio'+sucai.sucai_id}}" isUnlock="{{currentOpenSucaiOrder.is_unlock}}" mode="3" order="{{currentOpenSucaiOrder}}" sucai="{{sucai}}" url="{{sucai.sucai_audio}}" vueId="69c5c123-10"></free-audio>
+        </view>
+        <view class="sucai-attachment data-v-2a177971" wx:if="{{sucai.sucai_type_id==4}}">
+            <view bindtap="__e" class="flex-center-start data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'openPay',['$0',6],['sucai'] ] ] ] ]}}" style="margin-left:.5em;">
+                <view class="data-v-2a177971" style="{{'min-width: 50px;height:50px;margin-right:.5em;border-radius:5px;background-color: '+$root.m0.doc_icon_color+';display: flex;align-items: center;justify-content: center;'}}">
+                    <text class="data-v-2a177971" style="{{'font-size:'+($root.m1.doc_icon_text.length>2?'16px':'22px')+';color:'+$root.m2.doc_icon_text_color+';'}}">{{$root.m3.doc_icon_text}}</text>
+                </view>
+                <view class="data-v-2a177971" style="font-size:14px;margin-right:1em;display:flex;align-items:center;justify-content:flex-end;">
+                    <text class="data-v-2a177971">{{sucai.sucai_doc_title}}</text>
+                </view>
+            </view>
+            <view class="flex-center-end data-v-2a177971" style="margin-right:.5em;" wx:if="{{doc_preview_images.length==0||doc_preview==0}}">
+                <view bindtap="__e" class="preview-btn flex-center data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'trialDoc',['$0'],['sucai'] ] ] ] ]}}" style="{{'color:'+myStyle.c_detail_doc_preview_btn_text+';background:'+myStyle.c_detail_doc_preview_btn_background}}">在线预览</view>
+            </view>
+        </view>
+        <view class="sucai-attachment data-v-2a177971" style="justify-content:center;flex-direction:column;height:95px;" wx:if="{{sucai.sucai_type_id==5}}">
+            <view class="pan-url data-v-2a177971">
+                <u-input bind:__l="__l" class="data-v-2a177971" disabled="{{true}}" prefixIcon="pushpin" shape="circle" type="password" value="{{sucai.sucai_pan}}" vueId="69c5c123-11" vueSlots="{{['prefix','suffix']}}">
+                    <u--text bind:__l="__l" class="data-v-2a177971" margin="0 3px 0 0" slot="prefix" text="网盘链接" type="tips" vueId="{{'69c5c123-12'+','+'69c5c123-11'}}"></u--text>
+                    <u-button bind:__l="__l" bind:click="__e" class="data-v-2a177971" customStyle="{{$root.a0}}" data-event-opts="{{[ [ '^click',[ [ 'openPay',['$0',3],['sucai'] ] ] ] ]}}" shape="circle" size="mini" slot="suffix" text="复制链接" type="success" vueId="{{'69c5c123-13'+','+'69c5c123-11'}}"></u-button>
+                </u-input>
+            </view>
+            <view class="pan-pass data-v-2a177971" wx:if="{{sucai!=null&&sucai.sucai_pan_code!=null&&sucai.sucai_pan_code!=''}}">
+                <u-input bind:__l="__l" class="data-v-2a177971" disabled="{{true}}" prefixIcon="eye" shape="circle" type="password" value="{{sucai.sucai_pan_code}}" vueId="69c5c123-14" vueSlots="{{['prefix','suffix']}}">
+                    <u--text bind:__l="__l" class="data-v-2a177971" margin="0 3px 0 0" slot="prefix" text="网盘密码" type="tips" vueId="{{'69c5c123-15'+','+'69c5c123-14'}}"></u--text>
+                    <u-button bind:__l="__l" bind:click="__e" class="data-v-2a177971" customStyle="{{$root.a1}}" data-event-opts="{{[ [ '^click',[ [ 'openPay',['$0',4],['sucai'] ] ] ] ]}}" shape="circle" size="mini" slot="suffix" text="复制密码" type="success" vueId="{{'69c5c123-16'+','+'69c5c123-14'}}"></u-button>
+                </u-input>
+            </view>
+        </view>
+    </view>
+    <view class="sucai-cover-img data-v-2a177971" style="{{mgtop}}" wx:if="{{sucai.sucai_type_id==2}}">
+        <video bindplay="__e" bindtimeupdate="__e" class="data-v-2a177971" controls="{{true}}" data-event-opts="{{[ [ 'play',[ [ 'handlePlay',['$event','$0'],['sucai'] ] ] ],[ 'timeupdate',[ [ 'videoTimeUpdateHandler',['$event','$0'],['sucai'] ] ] ] ]}}" enableProgressGesture="{{true}}" id="{{'mainVideo'+sucai.sucai_id}}" poster="{{sucai.sucai_images&&sucai.sucai_images.length>0?sucai.sucai_images[0].url:sucai_cover}}" showCenterPlayBtn="{{true}}" showMuteBtn="{{true}}" src="{{sucai.sucai_video}}" style="width: 100%;"></video>
+    </view>
+    <view class="sucai-swiper data-v-2a177971" style="{{mgtop}}" wx:if="{{sucai!=null&&sucai.sucai_images.length==0&&sucai.sucai_type_id==4&&doc_preview==1&&doc_preview_images.length>0&&sucai.is_from_excel==0||sucai!=null&&sucai.sucai_images.length==1&&sucai.sucai_images[0].url==sucai_cover&&sucai.sucai_type_id==4&&doc_preview==1&&doc_preview_images.length>0&&sucai.is_from_excel==0}}">
+        <view class="data-v-2a177971" style="width:100%;">
+            <u-swiper autoplay="{{false}}" bind:__l="__l" bind:change="__e" bind:click="__e" class="data-v-2a177971" current="{{currentDocIndex}}" data-event-opts="{{[ [ '^change',[ ['changeDocSwiper'] ] ],[ '^click',[ ['previewDocImage'] ] ] ]}}" height="300px" keyName="url" list="{{doc_preview_images}}" radius="0" style="width:100%;" vueId="69c5c123-17"></u-swiper>
+        </view>
+        <view class="image-count-wrap data-v-2a177971">
+            <view class="images-count data-v-2a177971">{{''+(currentDocIndex+1)+'/'+doc_preview_images.length+''}}</view>
+        </view>
+        <view class="sucai-attachment data-v-2a177971" wx:if="{{sucai.sucai_type_id==4}}">
+            <view bindtap="__e" class="flex-center-start data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'openPay',['$0',6],['sucai'] ] ] ] ]}}" style="margin-left:.5em;">
+                <view class="data-v-2a177971" style="{{'min-width: 50px;height:50px;margin-right:.5em;border-radius:5px;background-color: '+$root.m4.doc_icon_color+';display: flex;align-items: center;justify-content: center;'}}">
+                    <text class="data-v-2a177971" style="{{'font-size:'+($root.m5.doc_icon_text.length>2?'16px':'22px')+';color:'+$root.m6.doc_icon_text_color+';'}}">{{$root.m7.doc_icon_text}}</text>
+                </view>
+                <view class="data-v-2a177971" style="font-size:14px;margin-right:1em;display:flex;align-items:center;justify-content:flex-end;">
+                    <text class="data-v-2a177971">{{sucai.sucai_doc_title}}</text>
+                </view>
+            </view>
+            <view class="flex-center-end data-v-2a177971" style="margin-right:.5em;" wx:if="{{doc_preview_images.length==0||doc_preview==0}}">
+                <view bindtap="__e" class="preview-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'trialDoc',['$0'],['sucai'] ] ] ] ]}}" style="{{'color:'+myStyle.c_detail_doc_preview_btn_text+';background:'+myStyle.c_detail_doc_preview_btn_background}}">在线预览</view>
+            </view>
+        </view>
+    </view>
+    <view class="content-block data-v-2a177971" style="{{sucai&&sucai.sucai_type_id==1&&sucai.sucai_images&&sucai.sucai_images.length<2||!sucai.sucai_images&&doc_preview_images.length==0?mgtop+'background:#FFF!important;':''}}" wx:if="{{sucai!=null}}">
+        <label class="_span data-v-2a177971" style="color:#333;font-size:22px;">{{sucai.sucai_content}}</label>
+    </view>
+    <view class="flex-center-start sucai-info data-v-2a177971" style="{{sucai&&sucai.sucai_type_id==1&&sucai.sucai_images&&sucai.sucai_images.length<2||!sucai.sucai_images&&doc_preview_images.length==0?'background:#FFF!important;':''}}" wx:if="{{sucai!=null}}">
+        <label class="_span data-v-2a177971" style="color:#b5b5b5;margin-right:.5em;font-size:12px;" wx:if="{{sucai.createtime!=null}}">{{$root.g0}}</label>
+        <label class="_span data-v-2a177971">
+            <u-icon bind:__l="__l" class="data-v-2a177971" color="#b5b5b5" name="eye" vueId="69c5c123-18"></u-icon>
+        </label>
+        <label class="_span data-v-2a177971" style="margin-left:.3em;font-size:12px;color:#b5b5b5;">{{$root.m8}}</label>
+    </view>
+    <view class="data-v-2a177971" style="margin-top:.5em;padding:0em .5em;" wx:if="{{isOpenBanner==1}}">
+        <ad class="data-v-2a177971" unitId="{{bannerId}}"></ad>
+    </view>
+    <view class="social-group data-v-2a177971" wx:if="{{sucai.socialgroup}}">
+        <view class="social-group__pic data-v-2a177971">
+            <image class="data-v-2a177971" mode="widthFix" src="{{sucai.socialgroup.social_group_pic}}" style="width:50px;height:50px;border-radius:5px;"></image>
+        </view>
+        <view class="social-group__info data-v-2a177971">
+            <view class="social-group-name data-v-2a177971">{{''+sucai.socialgroup.social_group_name+''}}</view>
+            <view class="social-group-keyword data-v-2a177971" wx:if="{{sucai.socialgroup.social_group_keyword&&sucai.socialgroup.social_group_keyword.length>0}}">
+                <view class="social-group-keyword-item data-v-2a177971" wx:if="{{index<3}}" wx:for="{{sucai.socialgroup.social_group_keyword}}" wx:key="index">{{'#'+item+''}}</view>
+            </view>
+        </view>
+        <view bindtap="__e" class="social-group__btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'joinSocialGroup',['$event'] ] ] ] ]}}" style="{{'color:'+myStyle.c_social_group_btn_text+';background:'+myStyle.c_social_group_btn_background}}">{{''+myStyle.txt_social_group_btn_text+''}}</view>
+    </view>
+    <view class="image-list flex-center-column data-v-2a177971" wx:if="{{sucai!=null&&sucai.sucai_images&&sucai.sucai_images&&sucai.sucai_images.length>1&&sucai.sucai_type_id==2}}">
+        <view class="list data-v-2a177971">
+            <u-scroll-list bind:__l="__l" class="data-v-2a177971" indicator="{{false}}" vueId="69c5c123-19" vueSlots="{{['default']}}">
+                <view class="data-v-2a177971" wx:for="{{sucai.sucai_images}}" wx:for-index="pic_index" wx:for-item="pic" wx:key="pic_index">
+                    <image bindtap="__e" class="data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'previewImage',['$event','$0'],['sucai'] ] ] ] ]}}" data-src="{{pic.url}}" mode="aspectFill" src="{{pic.url}}" style="height:80px;width:80px;margin-right:7px;border-radius:5px;"></image>
+                </view>
+            </u-scroll-list>
+        </view>
+    </view>
+    <view class="detail-block data-v-2a177971" style="{{sucai&&sucai.sucai_type_id==1&&sucai.sucai_images&&sucai.sucai_images.length<2||!sucai.sucai_images?'margin-top:0em!important;padding-top:1em;':''}}" wx:if="{{detailContent!=null&&detailContent!=''}}">
+        <view class="title flex-center-start data-v-2a177971" wx:if="{{sucai&&(sucai.sucai_type_id!=1||sucai.sucai_type_id==1&&sucai.sucai_images&&sucai.sucai_images.length>1)}}">
+            <u-icon bind:__l="__l" class="data-v-2a177971" color="#8a8a8a" name="file-text" size="18" vueId="69c5c123-20"></u-icon>
+            <label class="_span data-v-2a177971" style="margin-left:.5em;">内容详情</label>
+        </view>
+        <view class="data-v-2a177971" wx:if="{{sucai&&sucai.sucai_type_id==1&&sucai.sucai_images&&sucai.sucai_images.length==1&&sucai.is_single_cover==1}}">
+            <image class="data-v-2a177971" mode="widthFix" src="{{sucai.sucai_images[0].url}}" style="width:100%;"></image>
+        </view>
+        <view class="detail-block__content data-v-2a177971" wx:if="{{detailContent.length>0}}">
+            <view class="data-v-2a177971" wx:for="{{detailContent}}" wx:key="index">
+                <u-parse bind:__l="__l" class="data-v-2a177971" content="{{item.content}}" vueId="{{'69c5c123-21-'+index}}" wx:if="{{item.type=='text'}}"></u-parse>
+                <video class="data-v-2a177971" src="{{item.content}}" style="width:100%;" wx:if="{{item.type=='video'}}"></video>
+            </view>
+        </view>
+        <view bindtap="__e" class="lock data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'openPay',['$0',0],['sucai'] ] ] ] ]}}" wx:if="{{currentOpenSucaiOrder.is_unlock==0&&sucai.pay_content!=null&&sucai.pay_content!=''}}">
+            <view class="flex-center data-v-2a177971">
+                <u-icon bind:__l="__l" class="data-v-2a177971" color="#FFC200" name="lock" size="24" vueId="69c5c123-22"></u-icon>
+                <label class="_span data-v-2a177971" style="color:#FFC200;">解锁后查看更多精彩内容</label>
+            </view>
+            <view class="flex-center data-v-2a177971">
+                <u-icon bind:__l="__l" class="data-v-2a177971" color="#FFC200" name="arrow-down" size="24" vueId="69c5c123-23"></u-icon>
+            </view>
+        </view>
+    </view>
+    <view class="disclaimers data-v-2a177971" style="{{'background:'+myStyle.c_disclaimers_background}}" wx:if="{{disclaimers!=null&&disclaimers!=''&&disclaimers!=' '&&disclaimers!='<br/>'}}">
+        <u-parse bind:__l="__l" class="data-v-2a177971" content="{{disclaimers}}" vueId="69c5c123-24"></u-parse>
+    </view>
+    <view class="data-v-2a177971" style="height:80px;"></view>
+    <view class="bottom-block flex-center-between data-v-2a177971" wx:if="{{!showVipPay}}">
+        <view class="share-block flex-center data-v-2a177971">
+            <view bindtap="__e" class="share-block__btn flex-center-column data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'goBack',['$event'] ] ] ] ]}}">
+                <view class="data-v-2a177971">
+                    <u-icon bind:__l="__l" class="data-v-2a177971" name="{{share_invite==1?homeIcon:backIcon}}" size="20" vueId="69c5c123-25"></u-icon>
+                </view>
+                <view class="share-block__text data-v-2a177971">
+                    <label class="_span data-v-2a177971">{{share_invite==1?'首页':'返回'}}</label>
+                </view>
+            </view>
+            <view bindtap="__e" class="share-block__btn flex-center-column data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'fav',['$event'] ] ] ] ]}}">
+                <view class="data-v-2a177971">
+                    <u-icon bind:__l="__l" class="data-v-2a177971" color="{{isFav?'#FFC200':''}}" name="{{isFav?'heart-fill':'heart'}}" size="20" vueId="69c5c123-26"></u-icon>
+                </view>
+                <view class="share-block__text data-v-2a177971">
+                    <label class="_span data-v-2a177971">{{isFav?'取消':'收藏'}}</label>
+                </view>
+            </view>
+            <view class="share-block__btn flex-center-column data-v-2a177971">
+                <button bindtap="__e" class="no-border-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'shareSucai',['$0'],['sucai'] ] ] ] ]}}">
+                    <view class="flex-center data-v-2a177971">
+                        <u-icon bind:__l="__l" class="data-v-2a177971" name="share" size="20" vueId="69c5c123-27"></u-icon>
+                    </view>
+                    <view class="data-v-2a177971" style="font-size:12px;">分享</view>
+                </button>
+            </view>
+            <view bindtap="__e" class="share-block__btn flex-center-column data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'showReportFunc',['$event'] ] ] ] ]}}">
+                <view class="data-v-2a177971">
+                    <u-icon bind:__l="__l" class="data-v-2a177971" name="error-circle" size="20" vueId="69c5c123-28"></u-icon>
+                </view>
+                <view class="share-block__text data-v-2a177971">
+                    <label class="_span data-v-2a177971">举报</label>
+                </view>
+            </view>
+        </view>
+        <view class="pay-btn-block flex-center data-v-2a177971">
+            <view bindtap="__e" class="yijiantuwen flex-center data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'openPay',['$0',1],['sucai'] ] ] ] ]}}" style="{{'color:'+myStyle.c_copy_btn_text+';background:'+myStyle.c_copy_btn_background}}" wx:if="{{sucai.sucai_type_id==1&&sucai.sucai_images&&sucai.sucai_images.length>1&&sucai.sucai_content!=''&&sucai.sucai_content!=null}}">{{''+myStyle.txt_images+''}}</view>
+            <view bindtap="__e" class="yijiantuwen flex-center data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'openPay',['$0',9],['sucai'] ] ] ] ]}}" style="{{'color:'+myStyle.c_copy_btn_text+';background:'+myStyle.c_copy_btn_background}}" wx:if="{{sucai.sucai_type_id==5&&sucai.sucai_pan_code!=null&&sucai.sucai_pan_code!=''}}">{{''+myStyle.txt_copy_pan+''}}</view>
+            <view bindtap="__e" class="yijiantuwen flex-center data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'openPay',['$0',3],['sucai'] ] ] ] ]}}" style="{{'color:'+myStyle.c_copy_btn_text+';background:'+myStyle.c_copy_btn_background}}" wx:if="{{sucai.sucai_type_id==5&&(sucai.sucai_pan_code==null||sucai.sucai_pan_code=='')}}">{{''+myStyle.txt_copy_url+''}}</view>
+            <view bindtap="__e" class="xiazaifujian flex-center data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'openPay',['$0',2],['sucai'] ] ] ] ]}}" style="{{'color:'+myStyle.c_download_btn_text+';background:'+myStyle.c_download_btn_background}}" wx:if="{{sucai.sucai_type_id==2&&sucai.video_download==1||sucai.sucai_type_id==3&&sucai.audio_download==1||sucai.sucai_type_id==4}}">{{''+myStyle.txt_download+''}}</view>
+        </view>
+    </view>
+    <u-popup bind:__l="__l" bind:close="__e" bind:open="__e" class="data-v-2a177971" closeable="{{true}}" data-event-opts="{{[ [ '^close',[ ['closePay'] ] ],[ '^open',[ ['openPayHandle'] ] ] ]}}" mode="bottom" round="{{10}}" safeAreaInsetBottom="{{true}}" show="{{showPay}}" vueId="69c5c123-29" vueSlots="{{['default']}}">
+        <view class="pay-block data-v-2a177971" style="{{platform=='ios'?'margin-bottom: 35px;':'margin-bottom: 70px;'}}">
+            <view class="pay-block__title data-v-2a177971">请选择一种解锁方式</view>
+            <view class="pay-block__item data-v-2a177971" wx:if="{{currentOpenSucai.sucai_price!=''&&currentOpenSucai.sucai_price!=0&&platform!='ios'}}">
+                <view class="flex-center item-text data-v-2a177971">
+                    <view class="data-v-2a177971">
+                        <image class="data-v-2a177971" mode="widthFix" src="{{wechatpayImg}}" style="width:24px;height:24px;"></image>
+                    </view>
+                    <view class="margin-left-small data-v-2a177971">
+                        <label class="_span data-v-2a177971">{{'支付￥'+(currentOpenSucai.vip_price?currentOpenSucai.vip_price:currentOpenSucai.sucai_price)+(userinfo.vip_id!=null&&currentOpenSucai.vip_price!=null?'(会员折扣)':'')+'元解锁'}}</label>
+                    </view>
+                    <view class="badge-text data-v-2a177971" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">支付方式</view>
+                </view>
+                <view bindtap="__e" class="operation-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'payOrder',['$event'] ] ] ] ]}}" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}">解锁</view>
+            </view>
+            <view class="pay-block__item data-v-2a177971" wx:if="{{userinfo.vip_id==null&&is_open_vip==1&&sucai.is_vip_unlock_open==1}}">
+                <view class="flex-center item-text data-v-2a177971">
+                    <view class="data-v-2a177971">
+                        <image class="data-v-2a177971" mode="widthFix" src="{{vipImg}}" style="width:24px;height:24px;"></image>
+                    </view>
+                    <view class="margin-left-small data-v-2a177971">
+                        <label class="_span data-v-2a177971">开通会员免费解锁</label>
+                    </view>
+                    <view class="badge-text data-v-2a177971" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">会员方式</view>
+                </view>
+                <view bindtap="__e" class="operation-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'gotoVip',['$event'] ] ] ] ]}}" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}">开通</view>
+            </view>
+            <view class="pay-block__item data-v-2a177971" wx:if="{{userinfo.vip_id!=null&&userinfo.vip_id!=0&&is_open_vip==1&&userinfo.vip.free_times>0&&userinfo.vip.free_times>vipAlreadyExchangeNum&&sucai.is_vip_unlock_open==1}}">
+                <view class="flex-center item-text data-v-2a177971">
+                    <view class="data-v-2a177971">
+                        <image class="data-v-2a177971" mode="widthFix" src="{{vipImg}}" style="width:24px;height:24px;"></image>
+                    </view>
+                    <view class="margin-left-small data-v-2a177971">
+                        <label class="_span data-v-2a177971">{{'会员额度解锁('+vipAlreadyExchangeNum+'/'+userinfo.vip.free_times+')'}}</label>
+                    </view>
+                    <view class="badge-text data-v-2a177971" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">会员特权</view>
+                </view>
+                <view bindtap="__e" class="operation-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'vipUnlock',['$event'] ] ] ] ]}}" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}">解锁</view>
+            </view>
+            <view class="pay-block__item data-v-2a177971" wx:if="{{currentOpenSucai.sucai_score>0}}">
+                <view class="flex-center item-text data-v-2a177971">
+                    <view class="data-v-2a177971">
+                        <image class="data-v-2a177971" mode="widthFix" src="{{scoreImg}}" style="width:24px;height:24px;"></image>
+                    </view>
+                    <view class="margin-left-small data-v-2a177971">
+                        <label class="_span data-v-2a177971">{{'需要'+currentOpenSucai.sucai_score+'积分'}}</label>
+                    </view>
+                    <view class="badge-text data-v-2a177971" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">积分方式</view>
+                </view>
+                <view bindtap="__e" class="operation-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'scoreOrder',['$event'] ] ] ] ]}}" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}">解锁</view>
+            </view>
+            <view class="pay-block__item data-v-2a177971" wx:if="{{currentOpenSucai.is_open_video&&!currentOpenSucai.is_open_invite}}">
+                <view class="flex-center item-text data-v-2a177971">
+                    <view class="data-v-2a177971">
+                        <image class="data-v-2a177971" mode="widthFix" src="{{videoImg}}" style="width:24px;height:24px;"></image>
+                    </view>
+                    <view class="margin-left-small data-v-2a177971">
+                        <label class="_span data-v-2a177971">观看视频激励广告</label>
+                    </view>
+                    <view class="badge-text data-v-2a177971" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">任务方式</view>
+                </view>
+                <view bindtap="__e" class="operation-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ ['showVideoAd'] ] ] ]}}" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}" wx:if="{{video_already_time<day_video_limit}}">{{''+(currentTaskRecord.is_finish_video==1?'已观看':'观看')+''}}</view>
+                <view class="operation-border-btn data-v-2a177971" wx:if="{{video_already_time>=day_video_limit}}">已用完</view>
+            </view>
+            <view class="pay-block__item data-v-2a177971" wx:if="{{currentOpenSucai.is_open_invite&&!currentOpenSucai.is_open_video}}">
+                <view class="flex-center item-text data-v-2a177971">
+                    <view class="data-v-2a177971">
+                        <image class="data-v-2a177971" mode="widthFix" src="{{inviteImg}}" style="width:24px;height:24px;"></image>
+                    </view>
+                    <view class="margin-left-small data-v-2a177971">
+                        <label class="_span data-v-2a177971">邀请好友助力</label>
+                        <label class="_span data-v-2a177971" style="margin-left:.5em;">{{'( '+currentTaskRecord.invite_num+' / '+currentOpenSucai.invite_num+' )'}}</label>
+                    </view>
+                    <view class="badge-text data-v-2a177971" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">任务方式</view>
+                </view>
+                <view class="operation-no-btn data-v-2a177971">
+                    <button bindtap="__e" class="share-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'inviteUser',['$event'] ] ] ] ]}}" openType="share" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}">{{currentTaskRecord.is_finish_invite==1?'已完成':'邀请'}}</button>
+                </view>
+            </view>
+            <view class="pay-block__item-column data-v-2a177971" wx:if="{{currentOpenSucai.is_open_video&&currentOpenSucai.is_open_invite}}">
+                <view class="flex-center-between data-v-2a177971" style="width:100%;margin-top:1em;">
+                    <view class="flex-center data-v-2a177971" style="margin-left:1em;">
+                        <view class="data-v-2a177971">
+                            <image class="data-v-2a177971" mode="widthFix" src="{{videoImg}}" style="width:24px;height:24px;"></image>
+                        </view>
+                        <view class="margin-left-small data-v-2a177971">
+                            <label class="_span data-v-2a177971">观看视频激励广告</label>
+                        </view>
+                    </view>
+                    <view bindtap="__e" class="operation-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ ['showVideoAd'] ] ] ]}}" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}" wx:if="{{video_already_time<day_video_limit}}">{{''+(currentTaskRecord.is_finish_video==1?'已观看':'观看')+''}}</view>
+                    <view class="operation-border-btn data-v-2a177971" wx:if="{{video_already_time>=day_video_limit}}">已用完</view>
+                </view>
+                <view class="flex-center-between data-v-2a177971" style="margin-top:2.5em;width:100%;">
+                    <view class="flex-center data-v-2a177971" style="margin-left:1em;">
+                        <view class="data-v-2a177971">
+                            <image class="data-v-2a177971" mode="widthFix" src="{{inviteImg}}" style="width:24px;height:24px;"></image>
+                        </view>
+                        <view class="margin-left-small data-v-2a177971">
+                            <label class="_span data-v-2a177971">邀请好友助力</label>
+                            <label class="_span data-v-2a177971" style="margin-left:.5em;">{{'( '+currentTaskRecord.invite_num+' / '+currentOpenSucai.invite_num+' )'}}</label>
+                        </view>
+                    </view>
+                    <view class="operation-no-btn data-v-2a177971">
+                        <button bindtap="__e" class="share-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'inviteUser',['$event'] ] ] ] ]}}" openType="share" style="{{'color:'+myStyle.c_unlock_btn_text+';background:'+myStyle.c_unlock_btn_background}}">{{currentTaskRecord.is_finish_invite==1?'已完成':'邀请'}}</button>
+                    </view>
+                </view>
+                <view class="badge-text data-v-2a177971" style="{{'color:'+myStyle.c_unlock_tag_text+';background:'+myStyle.c_unlock_tag_background}}">任务方式</view>
+                <view class="data-v-2a177971" style="{{'position: absolute;top: 0px;right:0px;width: 150px;height: 20px;display: flex;align-items: center;justify-content: center;font-size: 12px;background-color:'+myStyle.c_unlock_tag_background+' ;border-radius: 0px 10px 0px 10px;color:'+myStyle.c_unlock_tag_text}}">{{''+(task_logic==2?'完成以下任意1项即可解锁':'需同时完成以下2项任务')+''}}</view>
+            </view>
+        </view>
+    </u-popup>
+    <u-popup bind:__l="__l" bind:close="__e" class="data-v-2a177971" closeable="{{true}}" data-event-opts="{{[ [ '^close',[ ['closeVipPay'] ] ] ]}}" mode="bottom" round="{{10}}" safeAreaInsetBottom="{{true}}" show="{{showVipPay}}" vueId="69c5c123-30" vueSlots="{{['default']}}">
+        <view class="vip-pay-block data-v-2a177971">
+            <view class="vip-pay-block__title data-v-2a177971">以下会员等级可免费解锁</view>
+            <view class="vip-pay-block__content data-v-2a177971">
+                <u-tabs bind:__l="__l" bind:click="__e" class="data-v-2a177971" data-event-opts="{{[ [ '^click',[ ['vipChange'] ] ] ]}}" keyName="vip_name" lineColor="#FFC200" list="{{vipList}}" vueId="{{'69c5c123-31'+','+'69c5c123-30'}}"></u-tabs>
+                <view class="rule data-v-2a177971">
+                    <view class="item data-v-2a177971">
+                        <u--text bind:__l="__l" block="{{true}}" class="data-v-2a177971" color="#000000" size="{{14}}" text="{{'会员有效期 : '+selectVip.validity_day+' 天'}}" vueId="{{'69c5c123-32'+','+'69c5c123-30'}}"></u--text>
+                    </view>
+                    <view class="item data-v-2a177971" wx:if="{{selectVip.free_times!='0'&&selectVip.free_times!=0}}">
+                        <u--text bind:__l="__l" block="{{true}}" class="data-v-2a177971" color="#000000" size="{{14}}" text="{{'每天免费查看下载'+selectVip.free_times+'条素材'}}" vueId="{{'69c5c123-33'+','+'69c5c123-30'}}"></u--text>
+                    </view>
+                    <view class="item data-v-2a177971">
+                        <u--text bind:__l="__l" block="{{true}}" class="data-v-2a177971" color="#000000" size="{{14}}" text="{{'推广员直推分润'+selectVip.first_distr_rate*100+'%,被动分润'+selectVip.second_distr_rate*100+'%'}}" vueId="{{'69c5c123-34'+','+'69c5c123-30'}}"></u--text>
+                    </view>
+                    <view class="item data-v-2a177971" wx:if="{{platform!='ios'&&selectVip.pay_rate>0}}">
+                        <u--text bind:__l="__l" block="{{true}}" class="data-v-2a177971" color="#000000" size="{{14}}" text="{{'查看和下载素材'+$root.g1+'折'}}" vueId="{{'69c5c123-35'+','+'69c5c123-30'}}"></u--text>
+                    </view>
+                </view>
+                <view class="flex-center full-width btn-block data-v-2a177971">
+                    <view bindtap="__e" class="flex-center score-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'openShowCard',['$event'] ] ] ] ]}}">卡密激活</view>
+                    <view bindtap="__e" class="flex-center vip-btn data-v-2a177971" data-event-opts="{{[ [ 'tap',[ [ 'payVip',['$event'] ] ] ] ]}}">立即开通</view>
+                </view>
+            </view>
+        </view>
+    </u-popup>
+    <view class="modal-block data-v-2a177971">
+        <u-modal bind:__l="__l" bind:confirm="__e" class="data-v-2a177971" closeOnClickOverlay="{{true}}" data-event-opts="{{[ [ '^confirm',[ ['closeDownload'] ] ] ]}}" show="{{showDownload}}" showConfirmButton="{{true}}" title="下载进度" vueId="69c5c123-36" vueSlots="{{['default']}}">
+            <download-file bind:__l="__l" class="data-v-2a177971" downloadUrl="{{currentOpenSucai.sucai_type_id==2?currentOpenSucai.sucai_video:currentOpenSucai.sucai_type_id==3?currentOpenSucai.sucai_audio:currentOpenSucai.sucai_doc}}" showDownload="{{showDownload}}" style="width:100%;" sucaiId="{{currentOpenSucai.sucai_id}}" vueId="{{'69c5c123-37'+','+'69c5c123-36'}}"></download-file>
+        </u-modal>
+    </view>
+    <u-overlay bind:__l="__l" class="data-v-2a177971" show="{{showSocialGroupQrcode}}" vueId="69c5c123-38" vueSlots="{{['default']}}" wx:if="{{sucai.socialgroup&&sucai.socialgroup.social_group_qrcode}}">
+        <view class="overlay-wrap data-v-2a177971">
+            <view class="overlay-wrap__image data-v-2a177971">
+                <image class="data-v-2a177971" mode="widthFix" showMenuByLongpress="{{true}}" src="{{sucai.socialgroup.social_group_qrcode}}" style="height:auto;"></image>
+            </view>
+            <view class="data-v-2a177971" style="font-size:14px;color:#FFF;margin-top:1em;">长按识别二维码进群</view>
+            <view class="overlay-wrap__btn data-v-2a177971">
+                <u-button bind:__l="__l" bind:click="__e" class="data-v-2a177971" color="#FFC200" customStyle="{{customStyleData}}" data-event-opts="{{[ [ '^click',[ ['closeGroupQrcode'] ] ] ]}}" shape="circle" size="large" vueId="{{'69c5c123-39'+','+'69c5c123-38'}}" vueSlots="{{['default']}}">关闭二维码</u-button>
+            </view>
+        </view>
+    </u-overlay>
+    <u-action-sheet actions="{{reportList}}" bind:__l="__l" bind:close="__e" bind:select="__e" class="data-v-2a177971" closeOnClickAction="{{true}}" closeOnClickOverlay="{{true}}" data-event-opts="{{[ [ '^select',[ ['selectClick'] ] ],[ '^close',[ ['closeReportModal'] ] ] ]}}" safeAreaInsetBottom="{{true}}" show="{{showReportModal}}" title="举报素材" vueId="69c5c123-40"></u-action-sheet>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="否" class="data-v-2a177971" confirmText="是" content="是否举报该素材？" data-event-opts="{{[ [ '^cancel',[ ['closeReport'] ] ],[ '^confirm',[ ['report'] ] ] ]}}" show="{{reportModal}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="提示" vueId="69c5c123-41"></u-modal>
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="取消" class="data-v-2a177971" confirmText="兑换" data-event-opts="{{[ [ '^cancel',[ ['closeShowCard'] ] ],[ '^confirm',[ ['exchangeVip'] ] ] ]}}" show="{{showCardNo}}" showCancelButton="{{true}}" showConfirmButton="{{true}}" title="卡密激活" vueId="69c5c123-42" vueSlots="{{['default']}}">
+        <view class="slot-content data-v-2a177971">
+            <view class="card-no flex-center-column data-v-2a177971">
+                <view class="data-v-2a177971">
+                    <u--input bind:__l="__l" bind:input="__e" border="none" class="data-v-2a177971" data-event-opts="{{[ [ '^input',[ [ '__set_model',[ '','vipCardNo','$event',[] ] ] ] ] ]}}" placeholder="请输入会员激活卡密" value="{{vipCardNo}}" vueId="{{'69c5c123-43'+','+'69c5c123-42'}}"></u--input>
+                </view>
+            </view>
+        </view>
+    </u-modal>
+    <u-overlay bind:__l="__l" bind:click="__e" class="data-v-2a177971" data-event-opts="{{[ [ '^click',[ ['e0'] ] ] ]}}" show="{{showPoster}}" vueId="69c5c123-44" vueSlots="{{['default']}}">
+        <view class="overlay-wrap data-v-2a177971">
+            <view class="overlay-wrap__image data-v-2a177971">
+                <image class="data-v-2a177971" mode="heightFix" src="{{path}}" style="height:500px;"></image>
+            </view>
+            <view class="overlay-wrap__btn data-v-2a177971">
+                <u-button bind:__l="__l" bind:click="__e" class="data-v-2a177971" color="#FFC200" customStyle="{{customStyleData}}" data-event-opts="{{[ [ '^click',[ ['saveImage'] ] ] ]}}" shape="circle" size="large" vueId="{{'69c5c123-45'+','+'69c5c123-44'}}" vueSlots="{{['default']}}">保存到相册</u-button>
+            </view>
+        </view>
+    </u-overlay>
+    <l-painter bind:__l="__l" bind:success="__e" class="data-v-2a177971" css="width: 750rpx; padding-bottom: 40rpx; background: linear-gradient(,#ffc200 0%, #ff5000 100%)" customStyle="position: fixed; left: 200%" data-event-opts="{{[ [ '^success',[ ['e1'] ] ] ]}}" isCanvasToTempFilePath="{{true}}" vueId="69c5c123-46" vueSlots="{{['default']}}">
+        <l-painter-image bind:__l="__l" class="data-v-2a177971" css="margin-left: 40rpx; margin-top: 40rpx; width: 84rpx;  height: 84rpx; border-radius: 50%;" src="{{userinfo.headimg}}" vueId="{{'69c5c123-47'+','+'69c5c123-46'}}"></l-painter-image>
+        <l-painter-view bind:__l="__l" class="data-v-2a177971" css="margin-top: 40rpx; padding-left: 20rpx; display: inline-block" vueId="{{'69c5c123-48'+','+'69c5c123-46'}}" vueSlots="{{['default']}}">
+            <l-painter-text bind:__l="__l" class="data-v-2a177971" css="display: block; padding-bottom: 10rpx; color: #fff; font-size: 32rpx; fontWeight: bold" text="{{userinfo.nickname}}" vueId="{{'69c5c123-49'+','+'69c5c123-48'}}"></l-painter-text>
+            <l-painter-text bind:__l="__l" class="data-v-2a177971" css="color: rgba(255,255,255,.7); font-size: 24rpx" text="{{poster_recommend_text}}" vueId="{{'69c5c123-50'+','+'69c5c123-48'}}"></l-painter-text>
+        </l-painter-view>
+        <l-painter-view bind:__l="__l" class="data-v-2a177971" css="margin-left: 40rpx; margin-top: 30rpx; padding: 32rpx; box-sizing: border-box; background: #fff; border-radius: 16rpx; width: 670rpx; box-shadow: 0 20rpx 58rpx rgba(0,0,0,.15)" vueId="{{'69c5c123-51'+','+'69c5c123-46'}}" vueSlots="{{['default']}}">
+            <l-painter-view bind:__l="__l" class="data-v-2a177971" css="margin-top: 10rpx;width:100%;display:flex;justify-content:center;align-items:center;" vueId="{{'69c5c123-52'+','+'69c5c123-51'}}" vueSlots="{{['default']}}">
+                <l-painter-text bind:__l="__l" class="data-v-2a177971" css="text-align:left;color: #333333; line-height: 1.8em; font-size: 28rpx; width: 606rpx;  box-sizing: border-box" text="{{poster_desc}}" vueId="{{'69c5c123-53'+','+'69c5c123-52'}}"></l-painter-text>
+            </l-painter-view>
+            <l-painter-image bind:__l="__l" class="data-v-2a177971" css="object-fit: cover; object-position: 50% 50%; width: 606rpx; min-height: 100px; border-radius: 12rpx;margin-top: 20rpx;" src="{{poster_image}}" vueId="{{'69c5c123-54'+','+'69c5c123-51'}}"></l-painter-image>
+            <l-painter-view bind:__l="__l" class="data-v-2a177971" css="margin-top: 30rpx; padding: 5rpx; box-sizing: border-box; background: #f9f9f9; border-radius: 10rpx; width: 602rpx;" vueId="{{'69c5c123-55'+','+'69c5c123-51'}}" vueSlots="{{['default']}}">
+                <l-painter-image bind:__l="__l" class="data-v-2a177971" css="margin-left: 10rpx; margin-top: 10rpx;margin-bottom:10rpx; width: 104rpx;  height: 104rpx; border-radius: 50%;" src="{{sucai.user.headimg}}" vueId="{{'69c5c123-56'+','+'69c5c123-55'}}"></l-painter-image>
+                <l-painter-view bind:__l="__l" class="data-v-2a177971" css="margin-top: 20rpx; padding-left: 20rpx; display: inline-block;margin-bottom:20rpx;" vueId="{{'69c5c123-57'+','+'69c5c123-55'}}" vueSlots="{{['default']}}">
+                    <l-painter-text bind:__l="__l" class="data-v-2a177971" css="display: block; padding-bottom: 10rpx; color: #333; font-size: 32rpx; fontWeight: bold" text="{{sucai.user.nickname}}" vueId="{{'69c5c123-58'+','+'69c5c123-57'}}"></l-painter-text>
+                    <l-painter-text bind:__l="__l" class="data-v-2a177971" css="color: #959595; font-size: 24rpx" text="{{sucai.user.user_sign?sucai.user.user_sign:'该作者专栏暂无介绍'}}" vueId="{{'69c5c123-59'+','+'69c5c123-57'}}"></l-painter-text>
+                </l-painter-view>
+            </l-painter-view>
+            <l-painter-view bind:__l="__l" class="data-v-2a177971" css="margin-top: 20rpx; padding: 32rpx;display:flex;justify-content:center;align-items:center;" vueId="{{'69c5c123-60'+','+'69c5c123-51'}}" vueSlots="{{['default']}}">
+                <l-painter-image bind:__l="__l" class="data-v-2a177971" css="object-position: 50% 50%;width: 150rpx; height: 150rpx;" src="{{poster_qrcode}}" vueId="{{'69c5c123-61'+','+'69c5c123-60'}}"></l-painter-image>
+            </l-painter-view>
+            <l-painter-view bind:__l="__l" class="data-v-2a177971" css="margin-top: 10rpx;width:100%;display:flex;justify-content:center;align-items:center;" vueId="{{'69c5c123-62'+','+'69c5c123-51'}}" vueSlots="{{['default']}}">
+                <l-painter-text bind:__l="__l" class="data-v-2a177971" css="text-align:center;line-clamp: 2; color: #333333; line-height: 1.8em; font-size: 28rpx; width: 520rpx;  box-sizing: border-box" text="长按或扫描上方小程序码查看原文" vueId="{{'69c5c123-63'+','+'69c5c123-62'}}"></l-painter-text>
+            </l-painter-view>
+        </l-painter-view>
+    </l-painter>
+    <customer-service bind:__l="__l" class="data-v-2a177971" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" style="position:fixed;z-index:9;" vueId="69c5c123-64" wx:if="{{miniprogramConfig}}"></customer-service>
+    <u-toast bind:__l="__l" class="data-v-2a177971 vue-ref" data-ref="uToast" vueId="69c5c123-65"></u-toast>
+</view>

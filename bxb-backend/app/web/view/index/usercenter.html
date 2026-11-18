@@ -1,0 +1,2347 @@
+{extend name='index/container'} {block name="content"}
+<link rel="stylesheet" href="__PUBLIC__/static/pc/templete/index/css/usercenter.css">
+<div class="page-usercenter" v-cloak>
+    <div class="position" style="width: 1200px;margin-top: 1em;font-size: 14px;">
+        当前位置：<i class="fa fa-home"></i><a href="/web" style="margin-left: 5px;">首页</a>&nbsp;&gt;&gt;&nbsp;<a href="/web/usercenter">会员中心</a>
+    </div>
+    <div class="content-block" v-cloak v-loading="loading" element-loading-text="发布中"
+         element-loading-spinner="el-icon-loading"
+         element-loading-background="rgba(0, 0, 0, 0.8)">
+        <div class="left-menu">
+            <div class="menu-item group" :class="currentMenuIndex==0?'active':''" @click="menuClick(0)" v-if="userinfo&&(userinfo.is_spread==1||userinfo.is_author==1)">
+                <i class="el-icon-house"></i><span class="group-item">主页</span>
+            </div>
+            <div class="menu-item-group" v-if="userinfo&&userinfo.is_author==1">
+                <i class="el-icon-edit"></i><span class="group-item">创作</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==1?'active':''" @click="menuClick(1)"  v-if="userinfo&&userinfo.is_author==1">
+                <span class="normal-item">图文</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==2?'active':''" @click="menuClick(2)"  v-if="userinfo&&userinfo.is_author==1">
+                <span class="normal-item">视频</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==3?'active':''" @click="menuClick(3)" v-if="userinfo&&userinfo.is_author==1">
+                <span class="normal-item">音频</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==4?'active':''" @click="menuClick(4)" v-if="userinfo&&userinfo.is_author==1">
+                <span class="normal-item">文档</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==5?'active':''" @click="menuClick(5)" v-if="userinfo&&userinfo.is_author==1">
+                <span class="normal-item">网盘</span>
+            </div>
+            <div class="menu-item-group" v-if="userinfo&&(userinfo.is_spread==1||userinfo.is_author==1)">
+                <i class="el-icon-position"></i><span class="group-item">数据</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==6?'active':''" @click="menuClick(6)" v-if="userinfo&&userinfo.is_spread==1">
+                <span class="normal-item">推广数据</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==7?'active':''" @click="menuClick(7)" v-if="userinfo&&(userinfo.is_spread==1||userinfo.is_author==1)">
+                <span class="normal-item">业绩收入</span>
+            </div>
+<!--            <div class="menu-item" :class="currentMenuIndex==8?'active':''" @click="menuClick(8)" v-if="userinfo&&userinfo.is_author==1">-->
+<!--                <span class="normal-item">粉丝数据</span>-->
+<!--            </div>-->
+            <div class="menu-item group" :class="currentMenuIndex==9?'active':''" @click="menuClick(9)" v-if="userinfo&&(userinfo.is_spread==1||userinfo.is_author==1)">
+                <i class="el-icon-money"></i><span class="group-item">提现</span>
+            </div>
+            <div class="menu-item-group">
+                <i class="el-icon-coin"></i><span class="group-item">我的</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==10?'active':''" @click="menuClick(10)" v-if="userinfo&&userinfo.is_author==1">
+                <span class="normal-item">作品管理</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==11?'active':''" @click="menuClick(11)">
+                <span class="normal-item">我解锁的</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==12?'active':''" @click="menuClick(12)">
+                <span class="normal-item">我关注的</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==13?'active':''" @click="menuClick(13)">
+                <span class="normal-item">我的收藏</span>
+            </div>
+            <div class="menu-item" :class="currentMenuIndex==14?'active':''" @click="menuClick(14)">
+                <span class="normal-item">个人资料</span>
+            </div>
+        </div>
+        <div class="right-block" v-cloak>
+            <div class="content-item" v-if="currentMenuIndex==0">
+                <div class="total-data">
+                    <div class="data-item">
+                        <div class="data-item-title flex-center">
+                            <img src="__PUBLIC__/static/pc/images/school.png" style="height: 15px;width: 15px;"><span class="ml-2">作品数</span>
+                        </div>
+                        <div class="data-item-num">
+                            {{sucaiCount}}
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-item-title flex-center">
+                            <img src="__PUBLIC__/static/pc/images/partner.png" style="height: 15px;width: 15px;"><span class="ml-2">累计推广</span>
+                        </div>
+                        <div class="data-item-num">
+                            {{lowLevelUserCount}}
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-item-title flex-center">
+                            <img src="__PUBLIC__/static/pc/images/head.png" style="height: 15px;width: 15px;"><span class="ml-2">粉丝数</span>
+                        </div>
+                        <div class="data-item-num">
+                            {{subscribeUserCount}}
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <div class="data-item-title flex-center">
+                            <img src="__PUBLIC__/static/pc/images/royal.png" style="height: 15px;width: 15px;"><span class="ml-2">累计收益</span>
+                        </div>
+                        <div class="data-item-num">
+                            <span style="font-size: 14px;color: #7c7c7c;">￥</span><span class="ml-1">{{spreadMoney.toFixed(2)}}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="works-timeline" v-if="userinfo&&userinfo.is_author==1">
+                    <el-timeline v-if="publishSucaiList.length>0">
+                        <el-timeline-item :timestamp="item.createtime+'发布了一条'+item.sucaitype.sucai_type_name" placement="top" v-for="item,index in publishSucaiList" :key="index" v-if="index<3">
+                            <div class="publish-item-my">
+                                <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==2">
+                                    <video width="60px" height="60px" controls="controls" :src="item.sucai_video"></video>
+                                </div>
+                                <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==3">
+                                    <video width="60px" height="60px" audioPosterMode controls="controls" :src="item.sucai_audio" :poster="default_sucai_cover"></video>
+                                </div>
+                                <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==1||item.sucaitype.sucai_type_id==4||item.sucaitype.sucai_type_id==5">
+                                    <img :src="item.sucai_images[0]?item.sucai_images[0].url:default_sucai_cover" style="width: 60px;height: 60px;"/>
+                                </div>
+                                <div class="publish-item-content flex-start-columns" style="height: 60px;">
+                                    <div class="publish-item-title">
+                                        <el-tooltip class="item" effect="dark" :content="item.sucai_content" placement="top">
+                                            <span style="margin-left: .5em;">{{item.sucai_content}}</span>
+                                        </el-tooltip>
+                                    </div>
+                                    <div class="flex-center-start ml-3 mt-3">
+                                        <img :src="item.user.headimg" style="border-radius: 50%;height: 20px;width: 20px;">
+                                        <div class="publish-item-user-nickname ml-3 flex-center-start">{{item.user.nickname}}
+                                            <i class="dot-green" style="margin-left:1em;"></i>
+                                            <span style="color:#969696; ">{{item.sucaitype.sucai_type_name}}</span>
+                                            <i class="dot-yellow" style="margin-left:1em;" v-if="item.sucai_status==0"></i>
+                                            <span style="color:#969696;" v-if="item.sucai_status==0">待审核</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="publish-item-info">
+                                    <div class="publish-item-data-item">
+                                        <div class="publish-item-num">
+                                            {{item.view_count}}
+                                        </div>
+                                        <div class="data-item-title">
+                                            浏览量
+                                        </div>
+                                    </div>
+                                    <div class="publish-item-data-item">
+                                        <div class="publish-item-num">
+                                            {{item.share_count}}
+                                        </div>
+                                        <div class="data-item-title">
+                                            转发量
+                                        </div>
+                                    </div>
+                                    <div class="publish-item-data-item">
+                                        <div class="publish-item-num">
+                                            {{item.download_count}}
+                                        </div>
+                                        <div class="data-item-title">
+                                            下载量
+                                        </div>
+                                    </div>
+                                    <div class="publish-item-data-item">
+                                        <div class="data-item-title edit-operation" @click="goEdit(item)">
+                                            去编辑>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </el-timeline-item>
+                        <el-timeline-item>
+                            <span style="cursor: pointer;" @click="currentMenuIndex=10">查看更多作品></span>
+                        </el-timeline-item>
+                    </el-timeline>
+                    <div class="flex-center publish-type" v-if="publishSucaiList.length==0">
+                        <div class="publish-type-item flex-center-column" v-for="item,index in sucaiTypeList" :key="index">
+                            <img :src="item.type_icon" style="width: 50px;height: 50px" />
+                            <div class="publish-type-name">{{item.sucai_type_name}}</div>
+                            <div class="publish-btn" @click="goPublish(item.sucai_type_id)">去创作></div>
+                        </div>
+                    </div>
+                </div>
+<!--                <div class="advertise" v-if="publishSucaiList.length==0">-->
+<!--                    <image src="__PUBLIC__/static/pc/images/bg.jpg" mode="aspectFit" style="height: 250px;width: 100%;border-radius:10px;" />-->
+<!--                </div>-->
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==1||currentMenuIndex==2||currentMenuIndex==3||currentMenuIndex==4||currentMenuIndex==5">
+                <el-tabs v-model="activeName" v-if="currentMenuIndex==1||currentMenuIndex==2||currentMenuIndex==3||currentMenuIndex==4||currentMenuIndex==5">
+                    <div class="publish-title">
+                        <div class="item-title-bar"></div>
+                        <div class="item-title-text" v-if="currentMenuIndex==1">
+                            图文
+                        </div>
+                        <div class="item-title-text" v-if="currentMenuIndex==2">
+                            视频
+                        </div>
+                        <div class="item-title-text" v-if="currentMenuIndex==3">
+                            音频
+                        </div>
+                        <div class="item-title-text" v-if="currentMenuIndex==4">
+                            文档
+                        </div>
+                        <div class="item-title-text" v-if="currentMenuIndex==5">
+                            网盘
+                        </div>
+                    </div>
+                    <el-tab-pane label="基本信息" name="imgBaseTab">
+                        <div class="publish-block">
+                            <div class="publish-left">
+                                <div class="form-item">
+                                    素材内容（标题）
+                                </div>
+                                <div class="form-item">
+                                    <el-input
+                                            type="textarea"
+                                            placeholder="请输入素材内容(标题)"
+                                            v-model="form.sucai_content"
+                                            maxlength="130"
+                                            show-word-limit
+                                            rows="5"
+                                    >
+                                    </el-input>
+                                </div>
+                                <div class="form-item">
+                                    素材分类
+                                </div>
+                                <div class="form-item">
+                                    <treeselect style="margin-top: .5em;" @deselect="deselectsucai_cat_id" :flat="true" :appendToBody="true" :default-expand-level="2" multiple v-model="form.sucai_cat_id" :options="sucai_cat_ids" :normalizer="normalizer" :show-count="true" zIndex="999999" placeholder="请选择所属分类" required/>
+                                </div>
+                                <div class="form-item">
+                                    图片上传({{form.sucai_images.length}}/9)
+                                </div>
+                                <div class="form-item">
+                                    <el-upload
+                                            action="/api/Upload/upload"
+                                            :multiple="true"
+                                            :data="{user_id:userinfo.user_id,tenant_id:current_tenant_id}"
+                                            :file-list="form.sucai_images"
+                                            :limit="uploadImageLimit"
+                                            :on-exceed="handleImageExceedLimit"
+                                            list-type="picture-card"
+                                            :on-preview="handlePictureCardPreview"
+                                            :on-success="handleImageUploadSuccess"
+                                            :before-upload="handleBeforeUploadImages"
+                                            :before-remove="beforeRemove"
+                                            :on-remove="handleRemove">
+                                        <i class="el-icon-plus"></i>
+                                    </el-upload>
+                                    <el-dialog :visible.sync="imgPreview">
+                                        <img width="100%" :src="previewImgUrl" alt="">
+                                    </el-dialog>
+                                </div>
+                            </div>
+                            <div class="publish-right">
+                                <div class="form-item">
+                                    素材价格
+                                </div>
+                                <div class="form-item">
+                                    <el-input v-model="form.sucai_price" placeholder="请输入价格"></el-input>
+                                </div>
+                                <div class="form-item">
+                                    划线价格
+                                </div>
+                                <div class="form-item">
+                                    <el-input v-model="form.sucai_virtual_price" placeholder="请输入划线价格"></el-input>
+                                </div>
+                                <div class="form-item">
+                                    解锁积分
+                                </div>
+                                <div class="form-item">
+                                    <el-input v-model="form.sucai_score" placeholder="请输入解锁积分"></el-input>
+                                </div>
+                                <div class="form-item">
+                                    关键词
+                                </div>
+                                <div class="form-item">
+                                    <Tag :tag_list.sync="form.sucai_keyword"></Tag>
+                                </div>
+                                <div class="form-item">
+                                    激励视频任务
+                                </div>
+                                <div class="form-item">
+                                    <el-switch :active-value="1" :inactive-value="0" v-model="form.is_open_video"></el-switch>
+                                </div>
+                                <div class="form-item">
+                                    邀请助力任务
+                                </div>
+                                <div class="form-item">
+                                    <el-switch :active-value="1" :inactive-value="0" v-model="form.is_open_invite"></el-switch>
+                                </div>
+                                <div class="form-item">
+                                    邀请助力人数
+                                </div>
+                                <div class="form-item">
+                                    <el-input  v-model="form.invite_num" autoComplete="off" clearable  placeholder="请输入助力人数"></el-input>
+                                </div>
+                            </div>
+                        </div>
+                    </el-tab-pane>
+                    <el-tab-pane label="素材附件" name="imgAttachTab" v-if="currentMenuIndex==2">
+                        <div class="publish-block">
+                            <div class="publish-left">
+                                <div class="form-item">
+                                    素材视频
+                                </div>
+                                <div class="form-item">
+                                    <el-upload
+                                            class="upload-video"
+                                            accept="video"
+                                            ref="upload"
+                                            :data="{user_id:userinfo.user_id,tenant_id:current_tenant_id}"
+                                            action="/api/Upload/upload"
+                                            :before-remove="beforeRemove"
+                                            :on-remove="handleSingleRemove"
+                                            :on-success="handleVideoUploadSuccess"
+                                            :auto-upload="false">
+                                        <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+                                        <el-button style="margin-left: 10px;" size="small" type="success" @click="submitUpload">上传到服务器</el-button>
+                                        <div slot="tip" class="el-upload__tip tip-text">只能上传mp4、flv文件，且不超过100MB</div>
+                                    </el-upload>
+                                </div>
+                                <div class="form-item">
+                                    视频下载
+                                </div>
+                                <div class="form-item">
+                                    <el-switch :active-value="1" :inactive-value="0" v-model="form.video_download"></el-switch>
+                                </div>
+                                <div class="form-item">
+                                    试看时长（秒）
+                                </div>
+                                <div class="form-item">
+                                    <el-input  v-model="form.video_free_second" autoComplete="off" clearable  placeholder="请输入视频试看时长，0为不允许试看。"></el-input>
+                                </div>
+                            </div>
+                            <div class="publish-right-noborder">
+                                <div class="form-item" v-if="form.sucai_video !=''">
+                                    视频预览
+                                </div>
+                                <div class="form-item">
+                                    <video width="420px" v-if="form.sucai_video !=''" :src="form.sucai_video" class="avatar" controls="controls">您的浏览器不支持视频播放</video>
+                                </div>
+                            </div>
+                        </div>
+                    </el-tab-pane>
+                    <el-tab-pane label="素材附件" name="imgAttachTab" v-if="currentMenuIndex==3">
+                        <div class="publish-block">
+                            <div class="publish-left">
+                                <div class="form-item">
+                                    素材音频
+                                </div>
+                                <div class="form-item">
+                                    <el-upload
+                                            class="upload-video"
+                                            accept="audio"
+                                            ref="upload"
+                                            :data="{user_id:userinfo.user_id,tenant_id:current_tenant_id}"
+                                            action="/api/Upload/upload"
+                                            :on-change="handleChangeAudioUpload"
+                                            :before-remove="beforeRemove"
+                                            :on-remove="handleSingleRemove"
+                                            :on-success="handleAudioUploadSuccess"
+                                            :auto-upload="false">
+                                        <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+                                        <el-button style="margin-left: 10px;" size="small" type="success" @click="submitUpload">上传到服务器</el-button>
+                                        <div slot="tip" class="el-upload__tip tip-text">只能上传mp3文件，且不超过100MB</div>
+                                    </el-upload>
+                                </div>
+                                <div class="form-item">
+                                    音频标题
+                                </div>
+                                <div class="form-item">
+                                    <el-input  v-model="form.audio_title" autoComplete="off" clearable  placeholder="请输入音频标题。"></el-input>
+                                </div>
+                                <div class="form-item">
+                                    音频下载
+                                </div>
+                                <div class="form-item">
+                                    <el-switch :active-value="1" :inactive-value="0" v-model="form.audio_download"></el-switch>
+                                </div>
+                                <div class="form-item">
+                                    试听时长（秒）
+                                </div>
+                                <div class="form-item">
+                                    <el-input  v-model="form.audio_free_second" autoComplete="off" clearable  placeholder="请输入音频试听时长，0为不允许试听。"></el-input>
+                                </div>
+                            </div>
+                            <div class="publish-right-noborder">
+                                <div class="form-item" v-if="form.sucai_audio !=''">
+                                    音频预览
+                                </div>
+                                <div class="form-item">
+                                    <video audioPosterMode :poster="default_sucai_cover" width="420px" v-if="form.sucai_audio !=''" :src="form.sucai_audio" class="avatar" controls="controls">您的浏览器不支持音频播放</video>
+                                </div>
+                            </div>
+                        </div>
+                    </el-tab-pane>
+                    <el-tab-pane label="素材附件" name="imgAttachTab" v-if="currentMenuIndex==4">
+                        <div class="publish-block">
+                            <div class="publish-left">
+                                <div class="form-item">
+                                    素材文档
+                                </div>
+                                <div class="form-item">
+                                    <el-upload
+                                            class="upload-video"
+                                            ref="upload"
+                                            action="/api/Upload/upload"
+                                            :data="{user_id:userinfo.user_id,tenant_id:current_tenant_id}"
+                                            :on-change="handleChangeDocUpload"
+                                            :before-remove="beforeRemove"
+                                            :on-remove="handleSingleRemove"
+                                            :on-success="handleDocUploadSuccess"
+                                            :auto-upload="false">
+                                        <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+                                        <el-button style="margin-left: 10px;" size="small" type="success" @click="submitUpload">上传到服务器</el-button>
+                                    </el-upload>
+                                </div>
+                                <div class="form-item" v-if="{$tencent_cos_status}==0">
+                                    试看文档
+                                </div>
+                                <div class="form-item" v-if="{$tencent_cos_status}==0">
+                                    <el-upload
+                                            class="upload-video"
+                                            ref="trialUpload"
+                                            action="/api/Upload/upload"
+                                            :data="{user_id:userinfo.user_id,tenant_id:current_tenant_id}"
+                                            :before-remove="beforeRemove"
+                                            :on-remove="handleSingleRemove"
+                                            :on-success="handleTrialDocUploadSuccess"
+                                            :auto-upload="false">
+                                        <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+                                        <el-button style="margin-left: 10px;" size="small" type="success" @click="submitTrialUpload">上传到服务器</el-button>
+                                    </el-upload>
+                                </div>
+                                <div class="form-item">
+                                    文档标题
+                                </div>
+                                <div class="form-item">
+                                    <el-input  v-model="form.sucai_doc_title" autoComplete="off" clearable  placeholder="请输入文档标题"></el-input>
+                                </div>
+                                <div class="form-item" v-if="{$tencent_cos_status}==1">
+                                    文档预览页码
+                                </div>
+                                <div class="form-item" v-if="{$tencent_cos_status}==1">
+                                    <el-input  v-model="form.trial_doc_page" autoComplete="off" clearable  placeholder="输入可试看的页码，例如输入2，则用户只可试看文档前2页。"></el-input>
+                                </div>
+                            </div>
+                            <div class="publish-right-noborder">
+                                <div class="form-item" v-if="form.sucai_doc !=''&&{$tencent_cos_status}==1">
+
+                                </div>
+                                <div class="form-item" v-if="{$tencent_cos_status}==1&&form.sucai_doc !=''">
+
+                                </div>
+                            </div>
+                        </div>
+                    </el-tab-pane>
+                    <el-tab-pane label="素材附件" name="imgAttachTab" v-if="currentMenuIndex==5">
+                        <div class="publish-block">
+                            <div class="publish-left">
+                                <div class="form-item">
+                                    素材网盘
+                                </div>
+                                <div class="form-item">
+                                    <el-input  v-model="form.sucai_pan" autoComplete="off" clearable  placeholder="请输入素材网盘地址"></el-input>
+                                </div>
+                                <div class="form-item">
+                                    网盘密码
+                                </div>
+                                <div class="form-item">
+                                    <el-input  v-model="form.sucai_pan_code" autoComplete="off" clearable  placeholder="输入网盘密码"></el-input>
+                                </div>
+                            </div>
+                            <div class="publish-right-noborder">
+
+                            </div>
+                        </div>
+                    </el-tab-pane>
+                    <el-tab-pane label="素材详情" name="imgDetailTabs">
+                        <div class="publish-block">
+                            <div class="publish-left">
+                                <div class="form-item">
+                                    免费详情
+                                </div>
+                                <div class="form-item">
+                                    <wang-editor :is_clear="is_clear" :wangcontent.sync="form.free_content"></wang-editor>
+                                </div>
+                            </div>
+                            <div class="publish-right">
+                                <div class="form-item">
+                                    付费详情
+                                </div>
+                                <div class="form-item">
+                                    <wang-editor :is_clear="is_clear" :wangcontent.sync="form.pay_content"></wang-editor>
+                                </div>
+                            </div>
+                        </div>
+                    </el-tab-pane>
+                </el-tabs>
+                <div class="publish-btn-block" v-if="currentMenuIndex==1||currentMenuIndex==2||currentMenuIndex==3||currentMenuIndex==4||currentMenuIndex==5">
+<!--                    <div class="publish-btn-black" @click="showIframe('https://m.baidu.com')">手机预览</div>-->
+                    <div class="publish-btn-yellow ml-5" @click="publishSucai">立即发布</div>
+                </div>
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==6">
+                <div class="item-title">
+                    <div class="item-title-bar"></div>
+                    <div class="item-title-text">
+                        推广数据
+                    </div>
+                </div>
+                <div class="flex-start-center">
+                    <div class="publish-left">
+                        <div class="flex-center mt-3" style="width: 100%">
+                            <div class="publish-item-data-item">
+                                <div class="publish-item-num">
+                                    <span class="big-title">{{spreadFirstTotalCount}}</span>
+                                </div>
+                                <div class="data-item-title mt-4">
+                                    直推用户数
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-data" v-if="spreadFirstList.length==0">
+                            <div class="no-data-img">
+                                <img src="__PUBLIC__/images/nodata.png" width="100%" height="100%" />
+                            </div>
+                        </div>
+                        <div class="withdraw-list mt-4" v-if="spreadFirstList.length>0">
+                            <div class="withdraw-item" v-for="item,index in spreadFirstList" :key="index">
+                                <div class="ml-4">
+                                    <img :src="item.headimg" class="userinfo-headimg" />
+                                </div>
+                                <div class="flex-start-column ml-4" style="flex:1;">
+                                    <div>
+                                        {{item.nickname}}
+                                    </div>
+                                </div>
+                                <div class="flex-center-column mr-3">
+                                    {{item.createtime}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-center-end mt-4" style="width: 100%;" v-if="spreadFirstList.length>0">
+                            <el-pagination
+                                    @current-change="handleSpreadFirstCurrentChange"
+                                    :current-page="spreadFirstPage"
+                                    :page-size="spreadLimit"
+                                    layout="total, prev, pager, next, jumper"
+                                    :total="spreadFirstTotalCount">
+                            </el-pagination>
+                        </div>
+                    </div>
+                    <div class="publish-right">
+                        <div class="flex-center mt-3" style="width: 100%">
+                            <div class="publish-item-data-item">
+                                <div class="publish-item-num">
+                                    <span class="big-title">{{spreadSecondTotalCount}}</span>
+                                </div>
+                                <div class="data-item-title mt-4">
+                                    被动用户数
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-data" v-if="spreadSecondList.length==0">
+                            <div class="no-data-img">
+                                <img src="__PUBLIC__/images/nodata.png" width="100%" height="100%" />
+                            </div>
+                        </div>
+                        <div class="withdraw-list mt-4" v-if="spreadSecondList.length>0">
+                            <div class="withdraw-item" v-for="item,index in spreadSecondList" :key="index">
+                                <div class="ml-4">
+                                    <img :src="item.headimg" class="userinfo-headimg" />
+                                </div>
+                                <div class="flex-start-column ml-4" style="flex:1;">
+                                    <div>
+                                        {{item.nickname}}
+                                    </div>
+                                </div>
+                                <div class="flex-center-column mr-3">
+                                    {{item.createtime}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-center-end mt-4" style="width: 100%;" v-if="spreadSecondList.length>0">
+                            <el-pagination
+                                    @current-change="handleSpreadSecondCurrentChange"
+                                    :current-page="spreadSecondPage"
+                                    :page-size="spreadLimit"
+                                    layout="total, prev, pager, next, jumper"
+                                    :total="spreadSecondTotalCount">
+                            </el-pagination>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==7">
+                <div class="item-title">
+                    <div class="item-title-bar"></div>
+                    <div class="item-title-text">
+                        业绩收入
+                    </div>
+                </div>
+                <div class="flex-start-center">
+                    <div class="publish-left">
+                        <div class="flex-center mt-3" style="width: 100%">
+                            <div class="publish-item-data-item">
+                                <div class="publish-item-num">
+                                    <span class="big-title">{{firstMoney.toFixed(2)}}</span>
+                                </div>
+                                <div class="data-item-title mt-4">
+                                    直推收入
+                                </div>
+                            </div>
+                            <div class="publish-item-data-item">
+                                <div class="publish-item-num">
+                                    <span class="big-title">{{secondMoney.toFixed(2)}}</span>
+                                </div>
+                                <div class="data-item-title mt-4">
+                                    被动收入
+                                </div>
+                            </div>
+                            <div class="publish-item-data-item">
+                                <div class="publish-item-num">
+                                    <span class="big-title">{{authorMoney.toFixed(2)}}</span>
+                                </div>
+                                <div class="data-item-title mt-4">
+                                    创作者收入
+                                </div>
+                            </div>
+                            <div class="publish-item-data-item">
+                                <div class="publish-item-num">
+                                    <span class="big-title">{{authorVipMoney.toFixed(2)}}</span>
+                                </div>
+                                <div class="data-item-title mt-4">
+                                    创作者VIP分润
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-center mt-5" style="width: 100%">
+                            <div id="rebatePie" style="width: 500px;height: 400px;">
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="publish-right">
+                        <div class="item-title">
+                            <div class="item-title-bar-grey"></div>
+                            <div class="item-title-text">
+                                分润记录 ( {{rebateTotalCount}} )
+                            </div>
+                        </div>
+                        <div class="no-data" v-if="rebateRecordList.length==0">
+                            <div class="no-data-img">
+                                <img src="__PUBLIC__/images/nodata.png" width="100%" height="100%" />
+                            </div>
+                        </div>
+                        <div class="withdraw-list" v-if="rebateRecordList.length>0">
+                            <div class="withdraw-item" v-for="item,index in rebateRecordList" :key="index">
+                                <div class="ml-4">
+                                    <img :src="item.user?item.user.headimg:default_user_headimg" class="userinfo-headimg" />
+                                </div>
+                                <div class="flex-start-column ml-4" style="flex:1;">
+                                    <div class="flex-center">
+                                        <div>
+                                            {{item.user?item.user.nickname:'未知'}}
+                                        </div>
+                                        <div class="withdraw-badge" v-if="item.rebate_type==1">
+                                            直推收入
+                                        </div>
+                                        <div class="withdraw-badge" v-if="item.rebate_type==2">
+                                            被动收入
+                                        </div>
+                                        <div class="withdraw-badge" v-if="item.rebate_type==3">
+                                            创作者收入
+                                        </div>
+                                        <div class="withdraw-badge" v-if="item.rebate_type==4">
+                                            创作者VIP分润
+                                        </div>
+
+                                    </div>
+                                    <div class="tip-text mt-3">
+                                        {{item.rebate_item}}
+                                    </div>
+                                </div>
+                                <div class="flex-center-column mr-3">
+                                    <div>
+                                        <span class="tip-text">￥</span><span class="text-yellow ml-3">{{item.rebate_money}}</span>
+                                    </div>
+                                    <div>
+                                        <span class="tip-text">{{item.rebate_time}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="publish-item-page" v-if="rebateRecordList.length>0">
+                            <el-pagination
+                                    @current-change="handleRebateCurrentChange"
+                                    :current-page="rebatePage"
+                                    :page-size="rebateLimit"
+                                    layout="total, prev, pager, next, jumper"
+                                    :total="rebateTotalCount">
+                            </el-pagination>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==8">
+                粉丝数据
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==9">
+                <div class="item-title">
+                    <div class="item-title-bar"></div>
+                    <div class="item-title-text">
+                        提现
+                    </div>
+                </div>
+                <div class="flex-start-center">
+                    <div class="publish-left">
+                        <div class="flex-center mt-5" style="width: 100%">
+                            <div class="publish-item-data-item" style="width: 50%">
+                                <div class="publish-item-num">
+                                    <span class="tip-text">￥</span><span class="big-title ml-3">{{userinfo.money}}</span>
+                                </div>
+                                <div class="data-item-title mt-4">
+                                    余额
+                                </div>
+                            </div>
+                            <div class="publish-item-data-item" style="width: 50%">
+                                <div class="publish-item-num">
+                                    <span class="tip-text">￥</span><span class="big-title ml-3">{{totalWithdrawMoney}}</span>
+                                </div>
+                                <div class="data-item-title mt-4">
+                                    累计提现(含待审核)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-center mt-5" style="width: 100%;padding-bottom: 2em;border-bottom: 1px dashed #efefef;">
+                            <span class="tip-text">{$withdraw_explain}</span>
+                        </div>
+                        <div class="form-item">
+                            实名
+                        </div>
+                        <div class="form-item">
+                            <el-input v-model="userform.realname" placeholder="请输入您的实名"></el-input>
+                        </div>
+                        <div class="form-item" v-if="{$withdraw_type}==2">
+                            支付宝账号
+                        </div>
+                        <div class="form-item" v-if="{$withdraw_type}==2">
+                            <el-input v-model="userform.alipay_account" placeholder="请输入您的支付宝账号"></el-input>
+                        </div>
+                        <div class="form-item flex-center-end" style="margin-top: 2em!important;">
+                            <div class="publish-btn-yellow ml-5" @click="withdrawApply">{{{$withdraw_type}==1?'微信提现':'支付宝提现'}}</div>
+                        </div>
+                    </div>
+                    <div class="publish-right">
+                        <div class="item-title">
+                            <div class="item-title-bar-grey"></div>
+                            <div class="item-title-text">
+                                提现记录 ( {{withdrawTotalCount}} )
+                            </div>
+                        </div>
+                        <div class="no-data" v-if="withdrawList.length==0">
+                            <div class="no-data-img">
+                                <img src="__PUBLIC__/images/nodata.png" width="100%" height="100%" />
+                            </div>
+                        </div>
+                        <div class="withdraw-list" v-if="withdrawList.length>0">
+                            <div class="withdraw-item" v-for="item,index in withdrawList" :key="index">
+                                <div :class="item.pay_type==1?'ml-4 huge-text flex-center withdraw-icon bg-green':'ml-4 huge-text flex-center withdraw-icon bg-blue'">
+                                    {{item.pay_type==1?"微":"支"}}
+                                </div>
+                                <div class="flex-start-column ml-4" style="flex:1;">
+                                    <div>
+                                        {{item.pay_status==0?'处理中':item.pay_status==1?'已发放':'已拒绝'}}
+                                    </div>
+                                    <div class="tip-text mt-3">
+                                        {{item.createtime}}
+                                    </div>
+                                </div>
+                                <div class="flex-center-column mr-3">
+                                    <div>
+                                        <span class="tip-text">￥</span><span class="text-yellow ml-3">{{item.apply_money}}</span>
+                                    </div>
+                                    <div>
+                                        <span class="tip-text">手续费 ￥</span>{{(item.apply_money - item.real_money).toFixed(2)}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="publish-item-page" v-if="withdrawList.length>0">
+                            <el-pagination
+                                    @size-change="handleWithdrawSizeChange"
+                                    @current-change="handleWithdrawCurrentChange"
+                                    :current-page="withdrawPage"
+                                    :page-size="withdrawLimit"
+                                    layout="total, prev, pager, next, jumper"
+                                    :total="withdrawTotalCount">
+                            </el-pagination>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==10">
+                <div class="item-title">
+                    <div class="item-title-bar"></div>
+                    <div class="item-title-text">
+                        作品管理
+                    </div>
+                </div>
+                <div class="publish-item-my" v-for="item,index in publishSucaiList" :key="index" v-if="publishSucaiList.length>0">
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==2">
+                        <video width="60px" height="60px" controls="controls" :src="item.sucai_video"></video>
+                    </div>
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==3">
+                        <video width="60px" height="60px" audioPosterMode controls="controls" :src="item.sucai_audio" :poster="default_sucai_cover"></video>
+                    </div>
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==1||item.sucaitype.sucai_type_id==4||item.sucaitype.sucai_type_id==5">
+                        <img :src="item.sucai_images[0]?item.sucai_images[0].url:default_sucai_cover" style="width: 60px;height: 60px;"/>
+                    </div>
+                    <div class="publish-item-content flex-start-columns" style="height: 60px;">
+                        <div class="publish-item-title">
+                            <el-tooltip class="item" effect="dark" :content="item.sucai_content" placement="top">
+                                <span style="margin-left: .5em;">{{item.sucai_content}}</span>
+                            </el-tooltip>
+                        </div>
+                        <div class="flex-center-start ml-3 mt-3">
+                            <img :src="item.user.headimg" style="border-radius: 50%;height: 20px;width: 20px;">
+                            <div class="publish-item-user-nickname ml-3 flex-center-start">{{item.user.nickname}}<i class="dot-green" style="margin-left:1em;"></i><span style="color:#969696; ">{{item.sucaitype.sucai_type_name}}</span><i class="dot-yellow" style="margin-left:1em;" v-if="item.sucai_status==0"></i>
+                                <span style="color:#969696;" v-if="item.sucai_status==0">待审核</span><span class="ml-5">{{item.createtime}}</span></div>
+                        </div>
+                    </div>
+                    <div class="publish-item-info">
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.view_count}}
+                            </div>
+                            <div class="data-item-title">
+                                浏览量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.share_count}}
+                            </div>
+                            <div class="data-item-title">
+                                转发量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.download_count}}
+                            </div>
+                            <div class="data-item-title">
+                                下载量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="data-item-title edit-operation" @click="goEdit(item)">
+                                去编辑>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="publish-item-page" v-if="publishSucaiList.length>0">
+                    <el-pagination
+                            @size-change="handlePublishSucaiSizeChange"
+                            @current-change="handlePublishSucaiCurrentChange"
+                            :current-page="publishPage"
+                            :page-size="publishLimit"
+                            layout="total, prev, pager, next, jumper"
+                            :total="publishTotalCount">
+                    </el-pagination>
+                </div>
+
+                <div class="no-data" v-if="publishSucaiList.length==0">
+                    <div class="no-data-img">
+                        <img src="__PUBLIC__/images/nodata.png" width="100%" height="100%" />
+                    </div>
+                </div>
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==11">
+                <div class="item-title">
+                    <div class="item-title-bar"></div>
+                    <div class="item-title-text">
+                        我解锁的
+                    </div>
+                </div>
+                <div class="publish-item-my" v-for="item,index in sucaiList" :key="index" v-if="sucaiList.length>0">
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==2">
+                        <video width="60px" height="60px" controls="controls" :src="item.sucai_video"></video>
+                    </div>
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==3">
+                        <video width="60px" height="60px" audioPosterMode controls="controls" :src="item.sucai_audio" :poster="default_sucai_cover"></video>
+                    </div>
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==1||item.sucaitype.sucai_type_id==4||item.sucaitype.sucai_type_id==5">
+                        <img :src="item.sucai_images[0]?item.sucai_images[0].url:default_sucai_cover" style="width: 60px;height: 60px;"/>
+                    </div>
+                    <div class="publish-item-content flex-start-columns" style="height: 60px;">
+                        <div class="publish-item-title">
+                            <el-tooltip class="item" effect="dark" :content="item.sucai_content" placement="top">
+                                <span style="margin-left: .5em;">{{item.sucai_content}}</span>
+                            </el-tooltip>
+                        </div>
+                        <div class="flex-center-start ml-3">
+                            <img :src="item.user.headimg" style="border-radius: 50%;height: 20px;width: 20px;">
+                            <div class="publish-item-user-nickname ml-3 flex-center-start">{{item.user.nickname}}<i class="dot-green" style="margin-left:1em;"></i><span style="color:#969696; ">{{item.sucaitype.sucai_type_name}}</span><span class="ml-5">{{item.createtime}}</span></div>
+                        </div>
+                    </div>
+                    <div class="publish-item-info">
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.view_count}}
+                            </div>
+                            <div class="data-item-title">
+                                浏览量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.share_count}}
+                            </div>
+                            <div class="data-item-title">
+                                转发量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.download_count}}
+                            </div>
+                            <div class="data-item-title">
+                                下载量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="data-item-title edit-operation" @click="goSucai(item.sucai_id)">
+                                去查看>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="publish-item-page" v-if="sucaiList.length>0">
+                    <el-pagination
+                            @size-change="handleMySucaiSizeChange"
+                            @current-change="handleMySucaiCurrentChange"
+                            :current-page="page"
+                            :page-size="limit"
+                            layout="total, prev, pager, next, jumper"
+                            :total="totalCount">
+                    </el-pagination>
+                </div>
+
+                <div class="no-data" v-if="sucaiList.length==0">
+                    <div class="no-data-img">
+                        <img src="__PUBLIC__/images/nodata.png" width="100%" height="100%" />
+                    </div>
+                </div>
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==12">
+                <div class="item-title">
+                    <div class="item-title-bar"></div>
+                    <div class="item-title-text">
+                        我关注的
+                    </div>
+                </div>
+                <div class="subcribe-block">
+                    <div class="subscribe-item" v-for="item,index in subscribeUserList" :key="index" v-if="subscribeUserList.length>0">
+                        <div class="subscribe-headimg">
+                            <img :src="item.headimg" class="subscribe-headimg-img" />
+                        </div>
+                        <div class="subscribe-nickname mt-4">
+                            <span>{{item.nickname}}</span>
+                        </div>
+                        <div class="user-sign">
+                            <span>{{item.user_sign?item.user_sign:'这家伙很懒，什么都没留下'}}</span>
+                        </div>
+                        <div class="subscribe-info flex-center">
+                            <div class="subcribe-sucai-count subscribe-user-btn flex-center">
+                                {{item.sucai_count}} 篇
+                            </div>
+                            <div class="subscribe-userpage subscribe-user-btn flex-center ml-3" @click="goUserpage(item.user_id)">
+                                主页
+                            </div>
+                            <div class="subscribe-cancel subscribe-user-btn flex-center ml-3" @click="cancelSubscribe(item.user_id)">
+                                取关
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="publish-item-page" v-if="subscribeUserList.length>0">
+                    <el-pagination
+                            @size-change="handleSubscribeSizeChange"
+                            @current-change="handleSubscribeCurrentChange"
+                            :current-page="subscribeUserPage"
+                            :page-size="subscribeUserLimit"
+                            layout="total, prev, pager, next, jumper"
+                            :total="subscribeUserTotalCount">
+                    </el-pagination>
+                </div>
+
+                <div class="no-data" v-if="subscribeUserList.length==0">
+                    <div class="no-data-img">
+                        <img src="__PUBLIC__/images/nodata.png" width="100%" height="100%" />
+                    </div>
+                </div>
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==13">
+                <div class="item-title">
+                    <div class="item-title-bar"></div>
+                    <div class="item-title-text">
+                        我的收藏
+                    </div>
+                </div>
+                <div class="publish-item-my" v-for="item,index in favSucaiList" :key="index" v-if="favSucaiList.length>0">
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==2">
+                        <video width="60px" height="60px" controls="controls" :src="item.sucai_video"></video>
+                    </div>
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==3">
+                        <video width="60px" height="60px" audioPosterMode controls="controls" :src="item.sucai_audio" :poster="default_sucai_cover"></video>
+                    </div>
+                    <div class="publish-item-pic" v-if="item.sucaitype.sucai_type_id==1||item.sucaitype.sucai_type_id==4||item.sucaitype.sucai_type_id==5">
+                        <img :src="item.sucai_images[0]?item.sucai_images[0].url:default_sucai_cover" style="width: 60px;height: 60px;"/>
+                    </div>
+                    <div class="publish-item-content flex-start-columns" style="height: 60px;">
+                        <div class="publish-item-title">
+                            <el-tooltip class="item" effect="dark" :content="item.sucai_content" placement="top">
+                                <span style="margin-left: .5em;">{{item.sucai_content}}</span>
+                            </el-tooltip>
+                        </div>
+                        <div class="flex-center-start ml-3">
+                            <img :src="item.user.headimg" style="border-radius: 50%;height: 20px;width: 20px;">
+                            <div class="publish-item-user-nickname ml-3 flex-center-start">{{item.user.nickname}}<i class="dot-green" style="margin-left:1em;"></i><span style="color:#969696; ">{{item.sucaitype.sucai_type_name}}</span><span class="ml-5">{{item.createtime}}</span></div>
+                        </div>
+                    </div>
+                    <div class="publish-item-info">
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.view_count}}
+                            </div>
+                            <div class="data-item-title">
+                                浏览量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.share_count}}
+                            </div>
+                            <div class="data-item-title">
+                                转发量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="publish-item-num">
+                                {{item.download_count}}
+                            </div>
+                            <div class="data-item-title">
+                                下载量
+                            </div>
+                        </div>
+                        <div class="publish-item-data-item">
+                            <div class="data-item-title edit-operation" @click="goSucai(item.sucai_id)">
+                                去查看>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="publish-item-page" v-if="favSucaiList.length>0">
+                    <el-pagination
+                            @size-change="handleFavSucaiSizeChange"
+                            @current-change="handleFavSucaiCurrentChange"
+                            :current-page="favPage"
+                            :page-size="favLimit"
+                            layout="total, prev, pager, next, jumper"
+                            :total="favTotalCount">
+                    </el-pagination>
+                </div>
+
+                <div class="no-data" v-if="favSucaiList.length==0">
+                    <div class="no-data-img">
+                        <img src="__PUBLIC__/images/nodata.png" width="100%" height="100%" />
+                    </div>
+                </div>
+            </div>
+            <div class="content-item" v-if="currentMenuIndex==14">
+                <div class="item-title">
+                    <div class="item-title-bar"></div>
+                    <div class="item-title-text">
+                        个人资料
+                    </div>
+                </div>
+                <div class="flex-start-center">
+                    <div class="publish-left">
+                        <div class="form-item flex-center-column">
+                            <div class="subscribe-headimg flex-center-column">
+                                <img :src="userinfo.headimg" class="subscribe-headimg-img" />
+                            </div>
+                            <div class="subscribe-nickname mt-3">
+                                <span class="mr-1">{{userinfo.nickname}}</span><span>{{userinfo.mobilephone}}</span>
+                            </div>
+                            <div class="mt-4 flex-center">
+                                <i class="dot-green"></i>
+                                <span style="color:#969696; ">余额 {{userinfo.money}}</span>
+                                <i class="dot" style="margin-left:1em;"></i>
+                                <span style="color:#969696;">积分 {{userinfo.user_score}}</span>
+                                <i class="dot-yellow" style="margin-left:1em;" v-if="userinfo.vip_id!=0"></i>
+                                <span style="color:#969696; " v-if="userinfo.vip_id!=0">{{userinfo.vip.vip_name}}</span>
+                            </div>
+                            <div class="mt-5 flex-center">
+                                <img :src="(userinfo.vip_id==0||userinfo.vip_id==null)?'__PUBLIC__/static/pc/images/icon/vip-inactive.png':'__PUBLIC__/static/pc/images/icon/vip.png'" title="VIP" class="user-icon mr-4" @click="goPage('/web/vip')">
+                                <img :src="(userinfo.is_author==0)?'__PUBLIC__/static/pc/images/icon/author-inactive.png':'__PUBLIC__/static/pc/images/icon/author.png'" title="创作者" class="user-icon mr-4" @click="handleAuthorIconClick">
+                                <img :src="(userinfo.is_spread==0)?'__PUBLIC__/static/pc/images/icon/spread-inactive.png':'__PUBLIC__/static/pc/images/icon/spread.png'" title="推广员" class="user-icon" @click="handleSpreadIconClick">
+                            </div>
+
+                        </div>
+                        <div class="form-item">
+                            实名
+                        </div>
+                        <div class="form-item">
+                            <el-input v-model="userform.realname" placeholder="请输入实名"></el-input>
+                        </div>
+                        <div class="form-item">
+                            微信号
+                        </div>
+                        <div class="form-item">
+                            <el-input v-model="userform.wechat" placeholder="请输入微信号"></el-input>
+                        </div>
+                        <div class="form-item">
+                            支付宝账号
+                        </div>
+                        <div class="form-item">
+                            <el-input v-model="userform.alipay_account" placeholder="请输入支付宝账号"></el-input>
+                        </div>
+                        <div class="form-item">
+                            支付宝收款码
+                        </div>
+                        <div class="form-item">
+                            <el-upload
+                                    action="/api/Upload/upload"
+                                    :multiple="false"
+                                    :data="{user_id:userinfo.user_id,current_tenant_id}"
+                                    :limit="limitOne"
+                                    :file-list="userform.alipay_qrcode?[{'url':userform.alipay_qrcode}]:[]"
+                                    list-type="picture-card"
+                                    :on-preview="handlePictureCardPreview"
+                                    :on-success="handleAlipayQrcodeUploadSuccess"
+                                    :before-remove="beforeRemove"
+                                    :on-remove="handleAlipayQrcodeRemove">
+                                <i class="el-icon-plus"></i>
+                            </el-upload>
+                            <el-dialog :visible.sync="imgPreview">
+                                <img width="100%" :src="previewImgUrl" alt="">
+                            </el-dialog>
+                        </div>
+                    </div>
+                    <div class="publish-right">
+                        <div class="form-item">
+                            个人签名
+                        </div>
+                        <div class="form-item">
+                            <el-input
+                                    type="textarea"
+                                    placeholder="请输入个人签名"
+                                    v-model="userform.user_sign"
+                                    maxlength="130"
+                                    show-word-limit
+                                    rows="5"
+                            >
+                            </el-input>
+                        </div>
+                        <div class="form-item">
+                            个人主页背景图
+                        </div>
+                        <div class="form-item">
+                            <el-upload
+                                    action="/api/Upload/upload"
+                                    :multiple="false"
+                                    :data="{user_id:userinfo.user_id,tenant_id:current_tenant_id}"
+                                    :limit="limitOne"
+                                    list-type="picture-card"
+                                    :file-list="userform.user_background?[{'url':userform.user_background}]:[]"
+                                    :on-preview="handlePictureCardPreview"
+                                    :on-success="handleUserBackgroundUploadSuccess"
+                                    :before-remove="beforeRemove"
+                                    :on-remove="handleUserBackgroundRemove">
+                                <i class="el-icon-plus"></i>
+                            </el-upload>
+                            <el-dialog :visible.sync="imgPreview">
+                                <img width="100%" :src="previewImgUrl" alt="">
+                            </el-dialog>
+                        </div>
+                        <div class="form-item">
+                            登录账号
+                        </div>
+                        <div class="form-item">
+                            <el-input v-model="userform.username" placeholder="请输入登录账号"></el-input>
+                        </div>
+                        <div class="form-item">
+                            密码
+                        </div>
+                        <div class="form-item">
+                            <el-input v-model="userform.password" type="password" placeholder="请输入密码"></el-input>
+                        </div>
+                    </div>
+                </div>
+                <div class="publish-btn-block">
+                    <div class="publish-btn-yellow ml-5" @click="saveUserinfo">保存资料</div>
+                </div>
+            </div>
+            <div class="content-item flex-center" v-if="currentMenuIndex==15" style="margin-bottom: 20%;">
+                <el-result icon="success" title="发布成功">
+                    <template slot="extra">
+                        <div class="publish-btn-yellow" @click="currentMenuIndex = 0">返回主页</div>
+                    </template>
+                </el-result>
+            </div>
+        </div>
+    </div>
+
+</div>
+<el-dialog
+        title="创作者说明"
+        :visible.sync="showAuthorMemo"
+        width="30%"
+        >
+    {$author_income_intro}
+    <div slot="footer" class="dialog-footer">
+        <div class="publish-btn-yellow ml-5" @click="showAuthorMemo=false">关 闭</div>
+    </div>
+</el-dialog>
+<el-dialog
+        title="推广员说明"
+        :visible.sync="showSpreadMemo"
+        width="30%"
+        >
+    {$spread_income_intro}
+    <div slot="footer" class="dialog-footer">
+        <div class="publish-btn-yellow ml-5" @click="showSpreadMemo=false">关 闭</div>
+    </div>
+</el-dialog>
+<el-dialog
+        title="创作者协议"
+        :visible.sync="showAuthorApply"
+        width="30%"
+>
+    {$author_protocol}
+    <div slot="footer" class="dialog-footer">
+        <div class="publish-btn-yellow ml-5" @click="handleAuthorApply">同意并申请</div>
+    </div>
+</el-dialog>
+<el-dialog
+        title="推广员协议"
+        :visible.sync="showSpreadApply"
+        width="30%"
+>
+    {$spread_protocol}
+    <div slot="footer" class="dialog-footer">
+        <div class="publish-btn-yellow ml-5" @click="handleSpreadApply">同意并申请</div>
+    </div>
+</el-dialog>
+<Login :show.sync="showLogin" size="small"></Login>
+{/block} {block name="script"}
+<script src="__PUBLIC__/assets/libs/treeselect/vue-treeselect.umd.min.js"></script>
+<link rel="stylesheet" href="__PUBLIC__/assets/libs/treeselect/vue-treeselect.min.css">
+<script src="__PUBLIC__/assets/libs/vuedragable/Sortable.min.js"></script>
+<script src="__PUBLIC__/assets/libs/vuedragable/vuedraggable.umd.min.js"></script>
+<script src="__PUBLIC__/components/web/login/login.js?v=<?php echo rand(1000,9999)?>"></script>
+<script src="__PUBLIC__/assets/js/echarts-all.js"></script>
+<script>
+    new Vue({
+        el: '#app',
+        components:{
+            'treeselect':VueTreeselect.Treeselect,
+            'draggable':window.vuedraggable,
+        },
+        data: function() {
+            return {
+                default_user_headimg:'__PUBLIC__/static/pc/images/default_headimg.png',
+                default_sucai_cover:"{$default_sucai_cover}",
+                loading:false,
+                firstMoney:0.00,
+                secondMoney:0.00,
+                authorMoney:0.00,
+                authorVipMoney:0.00,
+                rebateRecordList:[],
+                rebatePage:1,
+                rebateLimit:5,
+                rebateTotalCount:0,
+                spreadFirstList:[],
+                spreadFirstPage:1,
+                spreadLimit:5,
+                spreadFirstTotalCount:0,
+                spreadSecondList:[],
+                spreadSecondPage:1,
+                spreadSecondTotalCount:0,
+                withdrawList:[],
+                withdrawPage:1,
+                withdrawLimit:5,
+                withdrawTotalCount:0,
+                totalWithdrawMoney:"0.00",
+                showAuthorMemo:false,
+                showSpreadMemo:false,
+                showAuthorApply:false,
+                showSpreadApply:false,
+                is_clear:false,
+                activeName:"imgBaseTab",
+                uploadImageLimit:9,
+                imgPreview:false,
+                previewImgUrl:"",
+                upload_config_id:1,
+                showLogin:false,
+                userinfo:null,
+                tabPosition: 'left',
+                sucaiList:[],
+                limit:6,
+                page:1,
+                totalCount:0,
+                currentMenuIndex:0,
+                publishSucaiList:[],
+                publishLimit:6,
+                publishPage:1,
+                publishTotalCount:0,
+                favSucaiList:[],
+                favLimit:6,
+                favPage:1,
+                favTotalCount:0,
+                subscribeUserList:[],
+                subscribeUserLimit:10,
+                subscribeUserPage:1,
+                subscribeUserTotalCount:0,
+                sucaiTypeList:[
+                    {sucai_type_id:1,sucai_type_name:'图文类型',type_icon:"/static/pc/images/sucai_type/image_icon.png"},
+                    {sucai_type_id:2,sucai_type_name:'视频类型',type_icon:"/static/pc/images/sucai_type/video_icon.png"},
+                    {sucai_type_id:3,sucai_type_name:'音频类型',type_icon:"/static/pc/images/sucai_type/audio_icon.png"},
+                    {sucai_type_id:4,sucai_type_name:'文档类型',type_icon:"/static/pc/images/sucai_type/doc_icon.png"},
+                    {sucai_type_id:5,sucai_type_name:'网盘类型',type_icon:"/static/pc/images/sucai_type/pan_icon.png"}
+                ],
+                form: {
+                    sucai_content:'',
+                    sucai_type_id:1,
+                    sucai_cat_id:[],
+                    social_group_ids:[],
+                    sucai_status:1,
+                    sucai_images:[],
+                    sucai_video:'',
+                    sucai_audio:'',
+                    sucai_doc:'',
+                    sucai_docs:[],
+                    sucai_doc_title:'',
+                    sucai_pan:'',
+                    sucai_pan_code:'',
+                    is_top:0,
+                    view_count:'0',
+                    download_count:'0',
+                    share_count:'0',
+                    user_id:'',
+                    createtime:'',
+                    sucai_price:'0',
+                    sucai_virtual_price:'0',
+                    is_open_video:0,
+                    is_open_invite:0,
+                    invite_num:0,
+                    sucai_score:{$default_sucai_score},
+                    audio_download:1,
+                    video_download:1,
+                    audio_free_second:'0',
+                    video_free_second:'0',
+                    trial_doc:'',
+                    free_content:'',
+                    pay_content:'',
+                    is_single_cover:0,
+                    audio_title:'',
+                    sucai_keyword:[],
+                    social_group_id:'',
+                    trial_doc_page:''
+                },
+                userform:{
+                    user_id:null,
+                  username:"",
+                  password:"",
+                  realname:"",
+                  wechat:"",
+                  alipay_account:"",
+                  alipay_qrcode:"",
+                  user_sign:"",
+                    user_background:""
+
+                },
+                sucai_cat_ids:[],
+                sucai_type_ids:[],
+                social_group_ids:[],
+                sucaiCount:0,
+                lowLevelUserCount:0,
+                subscribeUserCount:0,
+                spreadMoney:0,
+                limitOne:1,
+                current_tenant_id:tenant_id
+            }
+        },
+        methods: {
+            addViewLog(){
+                axios.post('{$web_prefix}/ajax/viewLog', {view_page:"PC端个人中心页",tenant_id:tenant_id});
+            },
+            init(){
+                console.log(this.current_tenant_id)
+                this.addViewLog()
+                this.getUserinfo();
+                axios.post(base_url + '/Sucai/getFieldList',{tenant_id:tenant_id}).then(res => {
+                    console.log(res.data);
+                    if(res.data.status == 200){
+                        this.sucai_type_ids = res.data.data.sucai_type_ids
+                        this.sucai_cat_ids = res.data.data.sucai_cat_ids
+                        console.log("sucai_cat_ids",this.sucai_cat_ids)
+                        this.social_group_ids = res.data.data.social_group_ids
+                    }
+                })
+            },
+            getRebateList(){
+                axios.post(base_url + "/RebateRecord/findRebateList",{user_id:this.userinfo.user_id,limit:this.rebateLimit,page:this.rebatePage,tenant_id:tenant_id}).then(res=>{
+                    if(res.data.status==200){
+                        this.rebateRecordList = [];
+                        res.data.data.forEach(item=>{
+                            item.rebate_time = this.getLocalTime(item.rebate_time);
+                            item.rebate_money = parseFloat(item.rebate_money).toFixed(2);
+                            if(item.rebate_item.length>20){
+                                item.rebate_item = item.rebate_item.substring(0,20) + "...";
+                            }
+
+                            this.rebateRecordList.push(item);
+                        })
+                        this.rebateTotalCount = res.data.total;
+                    }
+                })
+            },
+            getRebateMoney(){
+              axios.post(base_url + "/RebateRecord/getRebateMoney",{user_id:this.userinfo.user_id,tenant_id:tenant_id}).then(res=>{
+                  if(res.data.status==200){
+                      this.firstMoney = res.data.firstMoney;
+                      this.secondMoney = res.data.secondMoney;
+                      this.authorMoney = res.data.authorMoney;
+                      this.authorVipMoney = res.data.authorVipMoney;
+
+
+
+                  }
+              })
+            },
+            getSpreadUsers(level){
+                let params = {
+                    user_id:this.userinfo.user_id,
+                    user_type:level,
+                    limit:this.spreadLimit,
+                    tenant_id:tenant_id
+                }
+                if(level==1){
+                    params.page = this.spreadFirstPage;
+                }else{
+                    params.page = this.spreadSecondPage;
+                }
+                axios({
+                    method:"post",
+                    url:base_url + '/User/findSpreadUserList',
+                    data: params,
+                    headers:{'Authorization':this.token}
+                }).then(res => {
+                    if(res.data.status == 200){
+                        if(level==1){
+                            this.spreadFirstList = [];
+                            res.data.data.data.forEach(item=>{
+                                item.createtime = this.getLocalTime(item.createtime);
+                                this.spreadFirstList.push(item)
+                            })
+                            this.spreadFirstTotalCount = res.data.data.childTotal;
+                            this.spreadSecondTotalCount = res.data.data.grandsonTotal;
+                        }else{
+                            this.spreadSecondList = [];
+                            res.data.data.data.forEach(item=>{
+                                item.createtime = this.getLocalTime(item.createtime);
+                                this.spreadSecondList.push(item)
+                            })
+                            this.spreadFirstTotalCount = res.data.data.childTotal;
+                            this.spreadSecondTotalCount = res.data.data.grandsonTotal;
+                        }
+                    }
+                });
+            },
+            refreshUserinfo(){
+                axios({
+                    method:"post",
+                    url:base_url + '/User/refreshUserinfoByUserId',
+                    data: {user_id:this.userinfo.user_id,tenant_id:tenant_id},
+                    headers:{'Authorization':this.token}
+                }).then(res => {
+                    if(res.data.status == 200){
+                        this.userinfo = res.data.data;
+                    }
+                });
+            },
+            getAlreadyWithdrawMoney(){
+                axios({
+                    method:"post",
+                    url:base_url + '/WithdrawApply/getAlreadyWithdraw',
+                    data: {user_id:this.userinfo.user_id,tenant_id:tenant_id},
+                    headers:{'Authorization':this.token}
+                }).then(res => {
+                    if(res.data.status == 200){
+                        this.totalWithdrawMoney = res.data.data.toFixed(2);
+                    }else{
+                        this.totalWithdrawMoney = 0.00;
+                    }
+                });
+            },
+            withdrawApply(){
+                if(this.userform.realname==""){
+                    this.$message({
+                        message:"请填写您的实名",
+                        type:"info"
+                    })
+                    return;
+                }
+                if({$withdraw_type}==2&&this.userform.alipay_account==""){
+                    this.$message({
+                        message:"请填写您的支付宝账号",
+                        type:"info"
+                    })
+                    return;
+                }
+                if(this.userinfo.money<{$min_withdraw_money}){
+                    this.$message({
+                        message:"余额小于最低提现金额，暂时无法提现",
+                        type:"info"
+                    })
+                    return;
+                }
+                let params = {
+                    user_id:this.userinfo.user_id,
+                    openid:this.userinfo.openid,
+                    pay_type:{$withdraw_type},
+                    alipay_account:this.userform.alipay_account,
+                    wx_realname:this.userform.realname,
+                    ali_realname:this.userform.realname,
+                    tenant_id:tenant_id
+                }
+                let serviceRate = parseFloat({$withdraw_rate}).toFixed(2);
+                let serviceFee = (parseFloat(this.userinfo.money) * serviceRate).toFixed(2);
+                let applyMoney = parseFloat(this.userinfo.money).toFixed(2)
+                let currentWithdrawMoney =  (applyMoney - serviceFee).toFixed(2);
+                let serviceFeePercent = serviceRate * 100;
+                this.$confirm('本次提现金额为'+currentWithdrawMoney+'，手续费为'+serviceFee+'(手续费率'+serviceFeePercent+'%)，是否立即提现?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios({
+                        method:"post",
+                        url:base_url + '/WithdrawApply/withdraw',
+                        data:params,
+                        headers:{'Authorization':this.token}
+                    }).then(res => {
+                        if(res.data.status == 200){
+                            axios({
+                                method:"post",
+                                url:base_url + '/User/saveProfile',
+                                data:this.userform,
+                                headers:{'Authorization':this.token}
+                            });
+                            this.$message({message: "提现成功", type: 'success'})
+                            this.getWithdrawList();
+                            this.refreshUserinfo();
+                            this.getAlreadyWithdrawMoney();
+                        }else{
+                            this.$message.error(res.data.msg)
+                        }
+                    }).catch(()=>{
+
+                    })
+
+                }).catch(() => {
+
+                });
+            },
+            getWithdrawList(){
+                axios({
+                    method:"post",
+                    url:base_url + '/WithdrawApply/findList',
+                    data:{user_id:this.userform.user_id,page:this.withdrawPage,limit:this.withdrawLimit,tenant_id:tenant_id},
+                    headers:{'Authorization':this.token}
+                }).then(res=>{
+                    if(res.data.status==200){
+                        this.withdrawList = [];
+                        res.data.data.data.forEach(item=>{
+                            item.createtime = this.getLocalTime(item.createtime);
+                            this.withdrawList.push(item);
+                        })
+                        this.withdrawTotalCount = res.data.data.total;
+                    }
+                })
+            },
+            handleRebateCurrentChange(val){
+                this.rebatePage = val;
+                this.getRebateList()
+            },
+            handleSpreadFirstCurrentChange(val){
+                this.spreadFirstPage = val;
+                this.getSpreadUsers(1);
+            },
+            handleSpreadSecondCurrentChange(val){
+                this.spreadSecondPage = val;
+                this.getSpreadUsers(2);
+            },
+            handleWithdrawCurrentChange(val){
+                this.withdrawPage = val;
+                this.getWithdrawList();
+            },
+            handleWithdrawSizeChange(e){
+
+            },
+            handleAuthorApply(){
+                this.$confirm('申请创作者代表您已同意以上协议，是否立即申请?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    if(this.userform.realname==""){
+                        this.showAuthorApply = false;
+                        this.$message({
+                            message:"请填写您的实名",
+                            type:"info"
+                        });
+                        return;
+                    }
+                    if(this.userform.wechat==""){
+                        this.showAuthorApply = false;
+                        this.$message({
+                            message:"请填写您的微信号",
+                            type:"info"
+                        });
+                        return;
+                    }
+                    axios({
+                        method:"post",
+                        url:base_url + '/AuthorApply/apply',
+                        data:{user_id:this.userform.user_id,realname:this.userform.realname,wechat:this.userform.wechat,tenant_id:tenant_id},
+                        headers:{'Authorization':this.token}
+                    }).then(res=>{
+                        if(res.data.status==200){
+                            this.$message({
+                                message:"申请成功",
+                                type:"success"
+                            })
+                            this.showAuthorApply = false;
+                        }else{
+                            this.$message({
+                                message:"申请失败",
+                                type:"info"
+                            })
+                        }
+                    })
+                }).catch(() => {
+
+                });
+            },
+            handleSpreadApply(){
+                this.$confirm('申请推广员代表您已同意以上协议，是否立即申请?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    if(this.userform.realname==""){
+                        this.showSpreadApply = false;
+                        this.$message({
+                            message:"请填写您的实名",
+                            type:"info"
+                        });
+                        return;
+                    }
+                    if(this.userform.wechat==""){
+                        this.showSpreadApply = false;
+                        this.$message({
+                            message:"请填写您的微信号",
+                            type:"info"
+                        });
+                        return;
+                    }
+                    axios({
+                        method:"post",
+                        url:base_url + '/SpreadApply/apply',
+                        data:{user_id:this.userform.user_id,realname:this.userform.realname,wechat:this.userform.wechat,tenant_id:tenant_id},
+                        headers:{'Authorization':this.token}
+                    }).then(res=>{
+                        if(res.data.status==200){
+                            this.$message({
+                                message:"申请成功",
+                                type:"success"
+                            })
+                            this.showSpreadApply = false;
+                        }else{
+                            this.$message({
+                                message:"申请失败",
+                                type:"info"
+                            })
+                        }
+                    })
+                }).catch(() => {
+
+                });
+            },
+            handleAuthorIconClick(){
+              if(this.userinfo.is_author==1){
+                  this.showAuthorMemo = true;
+              }else{
+                  axios.post(base_url + '/AuthorApply/findByUserId',{user_id:this.userinfo.user_id,tenant_id:tenant_id}).then(res => {
+                      if(res.data.status == 200){
+                          if(res.data.data!=null){
+                              this.$message({
+                                  message:"您的申请正在审核中...",
+                                  type:"warning"
+                              })
+                          }else{
+                              this.showAuthorApply = true;
+                          }
+                      }
+                  })
+
+              }
+            },
+            handleSpreadIconClick(){
+                if(this.userinfo.is_spread==1){
+                    this.showSpreadMemo = true;
+                }else{
+                    axios.post(base_url + '/SpreadApply/findByUserId',{user_id:this.userinfo.user_id,tenant_id:tenant_id}).then(res => {
+                        if(res.data.status == 200){
+                            if(res.data.data!=null){
+                                this.$message({
+                                    message:"您的申请正在审核中...",
+                                    type:"warning"
+                                })
+                            }else{
+                                this.showSpreadApply = true;
+                            }
+                        }
+                    })
+                }
+            },
+            goPage(page){
+                window.open(page);
+            },
+            saveUserinfo(){
+                this.$confirm('是否保存您的用户资料?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios({
+                        method:"post",
+                        url:base_url + '/User/saveProfile',
+                        data:this.userform,
+                        headers:{'Authorization':this.token}
+                    }).then(res=>{
+                        console.log(res);
+                        if(res.data.data.code==200){
+                            this.$message({
+                                message:"保存成功",
+                                type:"success"
+                            })
+                        }else{
+                            this.$message({
+                                message:"保存失败",
+                                type:"info"
+                            })
+                        }
+                    })
+                }).catch(() => {
+
+                });
+
+            },
+            cancelSubscribe(user_id){
+                this.$confirm('是否取消关注该用户?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    axios({
+                        method:"post",
+                        url:base_url + '/Subscribe/cancel',
+                        data: {subscribe_user_id:this.userinfo.user_id,user_id:user_id,tenant_id:tenant_id},
+                        headers:{'Authorization':this.token}
+                    }).then(res => {
+                        if(res.data.status == 200){
+                            this.$message({message: "取关成功", type: 'success'})
+                            this.getSubscribeUsers()
+                        }else{
+                            this.$message.error("取关失败，请重试")
+                        }
+                    }).catch(()=>{
+
+                    })
+                }).catch(() => {
+
+                });
+            },
+            goUserpage(user_id){
+                window.open("/web/userpage/"+user_id);
+            },
+            handleSubscribeSizeChange(e){
+                console.log(e)
+                console.log(this.subscribeUserPage)
+            },
+            handleSubscribeCurrentChange(val){
+                this.subscribeUserPage = val;
+                console.log(val)
+                this.getSubscribeUsers();
+            },
+            handleFavSucaiSizeChange(e){
+                console.log(e)
+                console.log(this.favPage)
+            },
+            handleFavSucaiCurrentChange(val){
+                this.favPage = val;
+                this.getFavSucaiList();
+            },
+            handleMySucaiSizeChange(e){
+                console.log(e)
+                console.log(this.page)
+            },
+            handleMySucaiCurrentChange(val){
+                this.page = val;
+                console.log(val)
+                this.getMySucaiList();
+            },
+            handlePublishSucaiSizeChange(e){
+                console.log(e)
+                console.log(this.publishPage)
+            },
+            handlePublishSucaiCurrentChange(val){
+                this.publishPage = val;
+                this.getAuthorSucaiList();
+            },
+            goEdit(sucai){
+              this.form = sucai;
+              this.form.user_id = this.userinfo.user_id;
+              if(!Array.isArray(sucai.sucai_cat_id)){
+                  this.form.sucai_cat_id = sucai.sucai_cat_id.split(",");
+              }
+              if(sucai.sucai_keyword&&!Array.isArray(sucai.sucai_keyword)&&sucai.sucai_keyword.length>0){
+                  this.form.sucai_keyword = sucai.sucai_keyword.split(",");
+                  console.log("aaa")
+              }else{
+                  this.form.sucai_keyword = [];
+              }
+
+              this.currentMenuIndex = sucai.sucaitype.sucai_type_id;
+            },
+            goSucai(sucai_id){
+                window.open("/web/sucai/"+sucai_id);
+            },
+            submitUpload(){
+                console.log("手动上传")
+                this.$refs.upload.submit();
+            },
+            submitTrialUpload(){
+                console.log("手动上传")
+                this.$refs.trialUpload.submit();
+            },
+            publishSucai(){
+                this.form.sucai_type_id = this.currentMenuIndex;
+                if(!this.form.sucai_content){
+                    this.$message({
+                        message:"请填写素材内容（标题）",
+                        type:"info"
+                    })
+                    return;
+                }
+                if(this.form.sucai_cat_id.length==0){
+                    this.$message({
+                        message:"请选择分类",
+                        type:"info"
+                    })
+                    return;
+                }
+                if(this.currentMenuIndex==2){
+                    if(!this.form.sucai_video){
+                        this.$message({
+                            message:"请上传视频或等待视频上传完毕",
+                            type:"info"
+                        })
+                        return;
+                    }
+                }
+                this.$confirm('是否立即发布该素材?', '提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    this.loading = true;
+                    axios({
+                        method:"post",
+                        url:base_url + '/Sucai/publishSucai',
+                        data:this.form,
+                        headers:{'Authorization':this.token}
+                    }).then(res => {
+                        this.loading = false;
+                        if(res.data.status == 200){
+                            this.$message({message: "发布成功", type: 'success'})
+                            this.currentMenuIndex = 15;
+                            this.clearForm()
+                            this.publishPage = 1;
+                            this.getAuthorSucaiList();
+                            this.getUserData()
+                        }else{
+                            this.$message.error("发布失败，请重试")
+                        }
+                    }).catch(()=>{
+
+                    })
+                }).catch(() => {
+
+                });
+
+            },
+            handleBeforeUploadImages(file){
+                console.log(file);
+                if(this.form.sucai_images.length>=9){
+                    this.$message({
+                        message: "最多上传9张"
+                    });
+                    return false;
+                }
+            },
+            handleImageExceedLimit(file,fileList){
+                this.$message({
+                    message:"最多上传9张",
+                    type:"info"
+                });
+                return false;
+            },
+            handleAlipayQrcodeRemove(file,fileList){
+                console.log(file)
+                if (file && file.status==="success") {
+                    axios.post(base_url + '/Upload/delFile', { filepath: [file.url],tenant_id:tenant_id }).then(res => {
+                        if (res.data.status == 200) {
+                            this.$message({ message: '删除成功', type: 'success' })
+                            this.userform.alipay_qrcode = "";
+                        } else {
+                            this.$message.error(res.data.msg)
+                        }
+                    })
+                }
+            },
+            handleUserBackgroundRemove(file,fileList){
+                console.log(file)
+                if (file && file.status==="success") {
+                    axios.post(base_url + '/Upload/delFile', { filepath: [file.url],tenant_id:tenant_id }).then(res => {
+                        if (res.data.status == 200) {
+                            this.$message({ message: '删除成功', type: 'success' })
+                            this.userform.user_background = "";
+                        } else {
+                            this.$message.error(res.data.msg)
+                        }
+                    })
+                }
+            },
+            handleRemove(file,fileList){
+                if (file && file.status==="success") {
+                    axios.post(base_url + '/Upload/delFile', { filepath: [file.url],tenant_id:tenant_id }).then(res => {
+                        if (res.data.status == 200) {
+                            this.$message({ message: '删除成功', type: 'success' })
+                            for (let i = 0; i < this.form.sucai_images.length; i++) {
+                                if(file.uid == this.form.sucai_images[i].uid){
+                                    this.form.sucai_images.splice(i);
+                                    break;
+                                }
+                            }
+                        } else {
+                            this.$message.error(res.data.msg)
+                        }
+                    })
+                }
+            },
+            handleSingleRemove(file,fileList){
+                console.log(file)
+                if (file && file.status==="success") {
+                    axios.post(base_url + '/Upload/delFile', { filepath: [file.response.data],tenant_id:tenant_id }).then(res => {
+                        if (res.data.status == 200) {
+                            this.$message({ message: '删除成功', type: 'success' })
+                        } else {
+                            this.$message.error(res.data.msg)
+                        }
+                    })
+                }
+            },
+            beforeRemove(file, fileList) {
+                if(file && file.status === "success"){
+                    return this.$confirm('此操作将永久删除该文件, 是否继续?', '系统提示',{
+                        confirmButtonText: '确认',
+                        cancelButtonText: '取消',
+                        type: 'warning',
+                        center: true
+                    }).then(() => {
+
+                    }).catch(() => {
+                        this.$message({
+                            type: 'info',
+                            message: '已取消删除!'
+                        });
+                        reject(false);
+                    });
+                };
+            },
+            handlePictureCardPreview(file) {
+                this.previewImgUrl = file.url;
+                this.imgPreview = true;
+            },
+            handleImageUploadSuccess(res, file, fileList){
+                let that = this;
+                if(res.status==200){
+                    setTimeout(function(){
+                        that.form.sucai_images.push(
+                            {"url":res.data,"name":""}
+                        );
+                    },1000);
+
+                }else{
+                    this.$message({
+                        message:"上传失败"
+                    });
+                }
+            },
+            handleUserBackgroundUploadSuccess(res, file, fileList){
+                let that = this;
+                if(res.status==200){
+                    this.userform.user_background = res.data;
+                }else{
+                    this.$message({
+                        message:"上传失败"
+                    });
+                }
+            },
+            handleAlipayQrcodeUploadSuccess(res, file, fileList){
+                let that = this;
+                if(res.status==200){
+                    this.userform.alipay_qrcode = res.data;
+                }else{
+                    this.$message({
+                        message:"上传失败"
+                    });
+                }
+            },
+            handleChangeDocUpload(file,fileList){
+                this.form.sucai_doc_title = file.name;
+            },
+            handleDocUploadSuccess(res,file,fileList){
+                if(res.status==200){
+                    this.form.sucai_doc = res.data;
+                }else{
+                    this.$message({
+                        message:"上传失败"
+                    });
+                }
+            },
+            handleTrialDocUploadSuccess(res,file,fileList){
+                if(res.status==200){
+                    this.form.trial_doc = res.data;
+                }else{
+                    this.$message({
+                        message:"上传失败"
+                    });
+                }
+            },
+            handleChangeAudioUpload(file,fileList){
+                this.form.audio_title = file.name;
+            },
+            handleAudioUploadSuccess(res,file,fileList){
+                if(res.status==200){
+                    this.form.sucai_audio = res.data;
+                }else{
+                    this.$message({
+                        message:"上传失败"
+                    });
+                }
+            },
+            handleVideoUploadSuccess(res,file,fileList){
+                if(res.status==200){
+                    this.form.sucai_video = res.data;
+                }else{
+                    this.$message({
+                        message:"上传失败"
+                    });
+                }
+            },
+            menuClick(menuIndex){
+                let that = this;
+                this.activeName = "imgBaseTab";
+                this.currentMenuIndex = menuIndex;
+                this.clearForm()
+                if(menuIndex==7){
+                    setTimeout(function(){
+                        that.drawRebatePie()
+                    },300);
+                }
+            },
+            getUserinfo(){
+                axios.post('{$web_prefix}/user/getUserinfoSession', {}).then(res => {
+                    if (res.data.status == 200) {
+                        this.userinfo = res.data.data;
+                        this.form.user_id = this.userinfo.user_id;
+                        this.userform = {
+                            user_id:this.userinfo.user_id,
+                            username:this.userinfo.username,
+                            password:"",
+                            realname:this.userinfo.realname,
+                            wechat:this.userinfo.wechat,
+                            alipay_account:this.userinfo.alipay_account,
+                            alipay_qrcode:this.userinfo.alipay_qrcode,
+                            user_sign:this.userinfo.user_sign,
+                            user_background:this.userinfo.user_background,
+                            tenant_id:tenant_id
+                        }
+                        if(this.userinfo.is_author==0&&this.userinfo.is_spread==0){
+                            this.currentMenuIndex = 11;
+                        }
+                        this.token = res.data.token;
+                        this.getUserData();
+                        if(this.userinfo.is_author==1){
+                            this.getAuthorSucaiList();
+                        }
+                        this.getMySucaiList();
+                        this.getFavSucaiList();
+                        this.getSubscribeUsers()
+                        this.getWithdrawList()
+                        this.getAlreadyWithdrawMoney();
+                        this.getSpreadUsers(1);
+                        this.getSpreadUsers(2);
+                        this.getRebateMoney();
+                        this.getRebateList();
+                    }
+                })
+            },
+            getUserData(){
+                axios.post(base_url + '/User/getUserData',{user_id:this.userinfo.user_id,tenant_id:tenant_id}).then(res=>{
+                    if(res.data.status==200){
+                        this.sucaiCount = res.data.sucaiCount;
+                        this.lowLevelUserCount = res.data.lowLevelUserCount;
+                        this.subscribeUserCount = res.data.subscribeUserCount;
+                        this.spreadMoney = res.data.spreadMoney;
+                    }
+                })
+            },
+            getAuthorSucaiList(){
+                let params = {user_id:this.userinfo.user_id,limit:this.publishLimit,page:this.publishPage,tenant_id:tenant_id};
+                axios({
+                    method:"post",
+                    url:base_url + '/Sucai/getAuthorSucaiListWeb',
+                    data:params,
+                    headers:{'Authorization':this.token}
+                }).then(res=>{
+                    if(res.data.status==200){
+                        this.publishSucaiList = [];
+                        res.data.data.data.forEach(item =>{
+                            if (item.sucai_images != null && item.sucai_images != "" && item.sucai_images!="null") {
+                                item.sucai_images = (typeof item.sucai_images === "string") ? (item.sucai_images ? JSON.parse(item.sucai_images) : []) : item.sucai_images;
+                            }else{
+                                item.sucai_images = [];
+                            }
+                            item.createtime = this.getDateDiff(item.createtime);
+                            this.publishSucaiList.push(item);
+                        });
+                        this.publishTotalCount = res.data.data.total;
+                    }
+                })
+            },
+            getMySucaiList(){
+                axios.post(base_url + '/Sucai/getMySucaiList', {user_id:this.userinfo.user_id,limit:this.limit,page:this.page,tenant_id:tenant_id}).then(res => {
+                    if(res.data.status==200){
+                        this.sucaiList = [];
+                        res.data.data.data.forEach(item =>{
+                            if (item.sucai_images != null && item.sucai_images != "" && item.sucai_images!="null") {
+                                item.sucai_images = (typeof item.sucai_images === "string") ? (item.sucai_images ? JSON.parse(item.sucai_images) : []) : item.sucai_images;
+                            }else{
+                                item.sucai_images = [];
+                            }
+                            item.createtime = this.getDateDiff(item.createtime);
+                            this.sucaiList.push(item);
+                        });
+                        this.totalCount = res.data.data.total;
+                    }
+                });
+            },
+            getFavSucaiList(){
+                axios({
+                    method:"post",
+                    url:base_url + '/UserFav/findList',
+                    data:{user_id:this.userinfo.user_id,limit:this.favLimit,page:this.favPage,tenant_id:tenant_id},
+                    headers:{'Authorization':this.token}
+                }).then(res=>{
+                    if(res.data.status==200){
+                        this.favSucaiList = [];
+                        res.data.data.data.forEach(item =>{
+                            if (item.sucai_images != null && item.sucai_images != "" && item.sucai_images!="null") {
+                                item.sucai_images = (typeof item.sucai_images === "string") ? (item.sucai_images ? JSON.parse(item.sucai_images) : []) : item.sucai_images;
+                            }else{
+                                item.sucai_images = [];
+                            }
+                            item.createtime = this.getDateDiff(item.createtime);
+                            this.favSucaiList.push(item);
+                        });
+                        this.favTotalCount = res.data.data.total;
+                    }
+                })
+            },
+            getSubscribeUsers(){
+                axios.post(base_url + '/Subscribe/getSubscribeUsers', {subscribe_user_id:this.userinfo.user_id,limit:this.subscribeUserLimit,page:this.subscribeUserPage,tenant_id:tenant_id}).then(res => {
+                    if(res.data.status==200){
+                        this.subscribeUserList = [];
+                        res.data.data.forEach(item =>{
+                            if (item.sucai_images != null && item.sucai_images != "" && item.sucai_images!="null") {
+                                item.sucai_images = (typeof item.sucai_images === "string") ? (item.sucai_images ? JSON.parse(item.sucai_images) : []) : item.sucai_images;
+                            }else{
+                                item.sucai_images = [];
+                            }
+                            item.createtime = this.getDateDiff(item.createtime);
+                            this.subscribeUserList.push(item);
+                        });
+                        this.subscribeUserTotalCount = res.data.total;
+                    }
+                });
+            },
+            normalizer(node) {
+                if (node.children && !node.children.length) {
+                    delete node.children
+                }
+                return {
+                    id: node.val,
+                    label: node.key,
+                    children: node.children
+                }
+            },
+            deselectsucai_cat_id(node){
+                const arr = this.form.sucai_cat_id
+                arr.splice(arr.findIndex(item => item == node.val),1)
+            },
+            clearForm(){
+                let that = this;
+                this.is_clear = true
+                setTimeout(function(){
+                    if(that.form.sucai_images.length>0){
+                        that.$refs.upload.clearFiles();
+                    }
+                },500);
+
+                this.form = {
+                    user_id:this.userinfo.user_id,
+                    sucai_content:'',
+                        sucai_type_id:1,
+                        sucai_cat_id:[],
+                        social_group_ids:[],
+                        sucai_status:1,
+                        sucai_images:[],
+                        sucai_video:'',
+                        sucai_audio:'',
+                        sucai_doc:'',
+                        sucai_docs:[],
+                        sucai_doc_title:'',
+                        sucai_pan:'',
+                        sucai_pan_code:'',
+                        is_top:0,
+                        view_count:'0',
+                        download_count:'0',
+                        share_count:'0',
+                        createtime:'',
+                        sucai_price:'0',
+                        sucai_virtual_price:'0',
+                        is_open_video:0,
+                        is_open_invite:0,
+                        invite_num:0,
+                        sucai_score:{$default_sucai_score},
+                        audio_download:1,
+                        video_download:1,
+                        audio_free_second:'0',
+                        video_free_second:'0',
+                        trial_doc:'',
+                        free_content:'',
+                        pay_content:'',
+                        is_single_cover:0,
+                        audio_title:'',
+                        sucai_keyword:[],
+                        social_group_id:'',
+                        trial_doc_page:''
+                }
+            },
+            showIframe(url){
+                $("<div id='showMobilePreview'>" +
+                    "<div class='mobile_preview_header'><i class='mobile_preview_header_icon'></i></div>" +
+                    "<div class='mobile_preview_frame'><iframe id='YuFrameMobilePreview' name='YuFrameMobilePreview' ></iframe></div>" +
+                    "<div class='mobile_preview_footer'><i class='mobile_preview_footer_icon'></i></div>" +
+                    "</div>").prependTo('body');
+
+                $("#YuFrameMobilePreview").attr("src", url);
+                //添加背景遮罩
+                $("<div id='YuFrameMobilePreviewBg' style='cursor:pointer;width:100%;height:100%;background-color: Gray;display:block;z-index:9998;position:absolute;left:0px;top:0px;filter:Alpha(Opacity=30);/* IE */-moz-opacity:0.4;/* Moz + FF */opacity: 0.4; '/>").prependTo('body');
+
+                //点击背景遮罩移除iframe和背景
+                $("#YuFrameMobilePreviewBg").click(function() {
+                    $("#showMobilePreview").remove();
+                    $("#YuFrameMobilePreviewBg").remove();
+                });
+            },
+            goPublish(sucai_type_id){
+                this.currentMenuIndex = sucai_type_id;
+            },
+            drawRebatePie(){
+                //1.初始化图表
+                let myCharts = echarts.init(document.getElementById('rebatePie'))
+                //2.准备数据
+                //饼图无需配置 xaxis 和 yaxis  数据是由 value name构成的数组
+                let data = [
+                    { value: this.firstMoney.toFixed(2), name: "直推收入",percent:(this.firstMoney / this.spreadMoney).toFixed(2) * 100 },
+                    { value: this.secondMoney.toFixed(2), name: "被动收入",percent:(this.secondMoney / this.spreadMoney).toFixed(2) * 100 },
+                    { value: this.authorMoney, name: "创作收入" ,percent:(this.authorMoney / this.spreadMoney).toFixed(2) * 100},
+                    { value: this.authorVipMoney, name: "创作VIP收入" ,percent:(this.authorVipMoney / this.spreadMoney).toFixed(2) * 100},
+                ]
+                //3.配置
+                let option = {
+                    series: [
+                        {
+                            type: 'pie',
+                            roseType: 'radius', //指定为南格尔玫瑰图
+                            data: data,
+                            avoidLabelOverlap: true,
+                            minAngle:5,
+                            label: {
+                                show: true,
+                                formatter: function (arg) {
+                                    console.log(arg);
+                                    return arg.data.name + arg.data.value + '元\n' + arg.data.percent + '%'
+                                }
+                            }
+                        }
+                    ]
+                }
+                //4.渲染图表
+                myCharts.setOption(option)
+            }
+        },
+        created() {
+            this.init();
+        }
+    })
+</script>
+<style>
+
+</style>
+{/block}

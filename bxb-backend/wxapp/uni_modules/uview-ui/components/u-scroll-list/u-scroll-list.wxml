@@ -1,0 +1,13 @@
+<view class="u-scroll-list data-v-399d7358 vue-ref" data-ref="u-scroll-list">
+    <scroll-view bindscroll="{{wxs.scroll}}" bindscrolltolower="{{wxs.scrolltolower}}" bindscrolltoupper="{{wxs.scrolltoupper}}" class="u-scroll-list__scroll-view data-v-399d7358" data-barWidth="{{$root.g0}}" data-indicatorWidth="{{$root.g1}}" data-scrollWidth="{{scrollWidth}}" lowerThreshold="{{0}}" scrollX="{{true}}" showScrollbar="{{false}}" upperThreshold="{{0}}">
+        <view class="u-scroll-list__scroll-view__content data-v-399d7358">
+            <slot></slot>
+        </view>
+    </scroll-view>
+    <view class="u-scroll-list__indicator data-v-399d7358" style="{{$root.s0}}" wx:if="{{indicator}}">
+        <view class="u-scroll-list__indicator__line data-v-399d7358" style="{{$root.s1}}">
+            <view class="u-scroll-list__indicator__line__bar data-v-399d7358 vue-ref" data-ref="u-scroll-list__indicator__line__bar" style="{{$root.s2}}"></view>
+        </view>
+    </view>
+</view>
+<wxs module="wxs" src="scrollWxs.wxs" />

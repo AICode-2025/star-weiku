@@ -1,0 +1,10 @@
+<view class="page-login">
+    <u-modal bind:__l="__l" bind:cancel="__e" bind:confirm="__e" cancelText="随便逛逛" closeOnClickOverlay="{{true}}" confirmText="立即登录" content="{{showLoginTips}}" data-event-opts="{{[ [ '^cancel',[ ['closeModal'] ] ],[ '^confirm',[ ['mp_wx_get_userinfo'] ] ] ]}}" show="{{showLoginModal}}" showCancelButton="{{true}}" showTitle="{{false}}" vueId="d04bf2f8-1" vueSlots="{{['default','confirm-button']}}">
+        <view class="slot-content">
+            <rich-text nodes="{{loginContent}}"></rich-text>
+        </view>
+        <view slot="confirm-button" style="margin-top:.4em;margin-right:.5em;">
+            <u-button bind:__l="__l" customStyle="{{loginBtnStyle}}" hairLine="{{false}}" vueId="{{'d04bf2f8-2'+','+'d04bf2f8-1'}}" vueSlots="{{['default']}}">立即登录</u-button>
+        </view>
+    </u-modal>
+</view>

@@ -1,0 +1,11 @@
+<view>
+    <u-modal bind:__l="__l" bind:close="__e" closeOnClickOverlay="{{true}}" data-event-opts="{{[ [ '^close',[ ['closeSucaiVipTips'] ] ] ]}}" show="{{isShow}}" showCancelButton="{{true}}" title="解锁提示" vueId="77537bc2-1" vueSlots="{{['default','confirmButton']}}">
+        <view class="slot-content">
+            <rich-text nodes="{{showContent}}"></rich-text>
+        </view>
+        <view class="flex-center-between" slot="confirmButton" style="width:100%;">
+            <view bindtap="__e" class="flex-center cancel-btn" data-event-opts="{{[ [ 'tap',[ [ 'closeSucaiVipTips',['$event'] ] ] ] ]}}">关闭</view>
+            <view bindtap="__e" class="flex-center confirm-btn" data-event-opts="{{[ [ 'tap',[ [ 'sucaiVipClick',['$event'] ] ] ] ]}}">去开通</view>
+        </view>
+    </u-modal>
+</view>

@@ -1,0 +1,17 @@
+{
+    "component": true,
+    "usingComponents": {
+        "u-icon": "/uni_modules/uview-ui/components/u-icon/u-icon",
+        "u-scroll-list": "/uni_modules/uview-ui/components/u-scroll-list/u-scroll-list",
+        "free-audio": "/components/free-audio/free-audio",
+        "u-input": "/uni_modules/uview-ui/components/u-input/u-input",
+        "u--text": "/uni_modules/uview-ui/components/u--text/u--text",
+        "u-button": "/uni_modules/uview-ui/components/u-button/u-button",
+        "u-popup": "/uni_modules/uview-ui/components/u-popup/u-popup",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast",
+        "userlogin": "/components/userlogin/userlogin",
+        "u-modal": "/uni_modules/uview-ui/components/u-modal/u-modal",
+        "download-file": "/components/download-file/download-file",
+        "sucai-vip-tips": "/components/sucai-vip-tips/sucai-vip-tips"
+    }
+}

@@ -1,0 +1,58 @@
+<view class="page-spread-user data-v-149d1095">
+    <view class="data-v-149d1095">
+        <u-alert bind:__l="__l" class="data-v-149d1095" closable="{{true}}" description="说明:邀请好友登录,即可锁定成为你的用户" type="warning" vueId="3a083c0e-1"></u-alert>
+    </view>
+    <view class="data-v-149d1095">
+        <u-subsection activeColor="#FFC200" bind:__l="__l" bind:change="__e" class="data-v-149d1095" current="{{current}}" data-event-opts="{{[ [ '^change',[ ['sectionChange'] ] ] ]}}" list="{{list}}" mode="subsection" vueId="3a083c0e-2"></u-subsection>
+    </view>
+    <view class="first-level-block data-v-149d1095" wx:if="{{current==0}}">
+        <view class="data-v-149d1095" style="height:300px;" wx:if="{{spreadUserList[current].list.length==0}}">
+            <u-empty bind:__l="__l" class="data-v-149d1095" icon="{{emptyDataImg}}" text="您暂时没有直推用户哦" vueId="3a083c0e-3"></u-empty>
+        </view>
+        <block wx:else>
+            <view class="spread-user flex-center data-v-149d1095" wx:for="{{$root.l0}}" wx:key="index">
+                <view class="spread-user__item data-v-149d1095">
+                    <view class="left-block data-v-149d1095">
+                        <view class="headimg data-v-149d1095">
+                            <image class="data-v-149d1095" mode="widthFix" src="{{item.$orig.headimg?item.$orig.headimg:''}}" style="width:50px;height:50px;border-radius:3px;"></image>
+                        </view>
+                        <view class="content data-v-149d1095">
+                            <view class="nickname data-v-149d1095">{{''+item.$orig.nickname+''}}</view>
+                        </view>
+                    </view>
+                    <view class="right-block data-v-149d1095">
+                        <view class="rebate-time data-v-149d1095">{{''+item.g0+''}}</view>
+                    </view>
+                </view>
+            </view>
+        </block>
+        <view class="loadmore data-v-149d1095" wx:if="{{spreadUserList[current].list.length!=0}}">
+            <u-loadmore bind:__l="__l" class="data-v-149d1095" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{spreadUserList[current].status}}" vueId="3a083c0e-4"></u-loadmore>
+        </view>
+    </view>
+    <view class="second-level-block data-v-149d1095" wx:if="{{current==1}}">
+        <view class="data-v-149d1095" style="height:300px;" wx:if="{{spreadUserList[current].list.length==0}}">
+            <u-empty bind:__l="__l" class="data-v-149d1095" icon="{{emptyDataImg}}" text="您暂时没有被动用户哦" vueId="3a083c0e-5"></u-empty>
+        </view>
+        <block wx:else>
+            <view class="spread-user flex-center data-v-149d1095" wx:for="{{$root.l1}}" wx:key="index">
+                <view class="spread-user__item data-v-149d1095">
+                    <view class="left-block data-v-149d1095">
+                        <view class="headimg data-v-149d1095">
+                            <image class="data-v-149d1095" mode="widthFix" src="{{item.$orig.headimg?item.$orig.headimg:''}}" style="width:50px;height:50px;border-radius:3px;"></image>
+                        </view>
+                        <view class="content data-v-149d1095">
+                            <view class="nickname data-v-149d1095">{{''+item.$orig.nickname+''}}</view>
+                        </view>
+                    </view>
+                    <view class="right-block data-v-149d1095">
+                        <view class="rebate-time data-v-149d1095">{{''+item.g1+''}}</view>
+                    </view>
+                </view>
+            </view>
+        </block>
+        <view class="loadmore data-v-149d1095" wx:if="{{spreadUserList[current].list.length!=0}}">
+            <u-loadmore bind:__l="__l" class="data-v-149d1095" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{spreadUserList[current].status}}" vueId="3a083c0e-6"></u-loadmore>
+        </view>
+    </view>
+</view>

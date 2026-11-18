@@ -1,0 +1,33 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="info"><text class="label">可提现余额</text><text class="amount">¥{{ balance }}</text></view>
+		<view class="row"><text class="label">提现金额</text><input class="input" type="digit" v-model="money" placeholder="请输入金额" /></view>
+		<view class="btn" @click="submit"><text class="btn-txt">申请提现</text></view>
+		<text class="link" @click="goRecord">提现记录 ›</text>
+	</view>
+</template>
+<script setup lang="ts">
+	import { ref } from 'vue'
+	import { post } from '../../common/request'
+	import { useUserStore } from '../../stores/user'
+	const balance = ref<number>(Number(useUserStore().userinfo?.money || 0))
+	const money = ref<string>('')
+	function submit(): void {
+		if (!money.value || Number(money.value) <= 0) { uni.showToast({ title: '请输入金额', icon: 'none' }); return }
+		post('WithdrawApply/withdraw', { data: { money: money.value }, needAuth: true })
+			.then(() => { uni.showToast({ title: '申请已提交', icon: 'none' }); money.value = '' })
+			.catch(() => {})
+	}
+	function goRecord(): void { uni.navigateTo({ url: '/pagesSub/user/withdraw-record' }) }
+</script>
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.info { flex-direction: column; align-items: center; padding: var(--gap-xl); background-color: var(--color-brand); }
+	.label { font-size: var(--font-sm); color: var(--color-text-content); }
+	.amount { font-size: var(--font-xxl); color: var(--color-text-main); font-weight: bold; margin-top: var(--gap-sm); }
+	.row { flex-direction: row; align-items: center; background-color: var(--color-bg-card); padding: var(--gap-md); margin-top: var(--gap-md); }
+	.input { flex: 1; height: 40px; font-size: var(--font-base); color: var(--color-text-main); margin-left: var(--gap-md); }
+	.btn { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); border-radius: var(--radius-pill); height: 44px; margin: var(--gap-xl) var(--gap-lg); }
+	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+	.link { font-size: var(--font-sm); color: var(--color-brand); text-align: center; }
+</style>

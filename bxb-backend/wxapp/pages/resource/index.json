@@ -1,0 +1,13 @@
+{
+    "navigationBarTitleText": "我解锁的",
+    "enablePullDownRefresh": false,
+    "usingComponents": {
+        "u-search": "/uni_modules/uview-ui/components/u-search/u-search",
+        "timeline-list": "/components/timeline-list/timeline-list",
+        "u-loadmore": "/uni_modules/uview-ui/components/u-loadmore/u-loadmore",
+        "u-empty": "/uni_modules/uview-ui/components/u-empty/u-empty",
+        "u-modal": "/uni_modules/uview-ui/components/u-modal/u-modal",
+        "download-file": "/components/download-file/download-file",
+        "u-toast": "/uni_modules/uview-ui/components/u-toast/u-toast"
+    }
+}

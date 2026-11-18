@@ -1,0 +1,123 @@
+page.data-v-013cad1d {
+    background-color: #f3f3f3;
+}
+
+.suggest-sucai-three.data-v-013cad1d {
+    height: 280px;
+    margin: 1em 0 1.5em;
+}
+
+.suggest-sucai-three .line.data-v-013cad1d {
+    width: 5px;
+    height: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.suggest-sucai-three .suggest-title.data-v-013cad1d {
+    color: #b5b5b5;
+    margin-top: .5em;
+    width: 95%;
+    margin-bottom: .5em;
+    font-size: 14px;
+}
+
+.suggest-sucai-three .sucai-list.data-v-013cad1d {
+    height: 280px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.suggest-sucai-three .sucai-list .left-block.data-v-013cad1d {
+    position: relative;
+    margin: .5em .2em .5em .5em;
+    flex: 1;
+    height: 100%;
+    background-color: #fff;
+    border-radius: 10px 0 0 10px;
+}
+
+.suggest-sucai-three .sucai-list .left-block .sucai-img.data-v-013cad1d {
+    width: 100%;
+    height: 100%;
+}
+
+.suggest-sucai-three .sucai-list .left-block .sucai-content.data-v-013cad1d {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 50px;
+    line-height: 20px;
+    background-color: rgba(0,0,0,.3);
+    color: #fff;
+    font-size: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    border-radius: 0 0 0 10px;
+}
+
+.suggest-sucai-three .sucai-list .right-block.data-v-013cad1d {
+    position: relative;
+    margin: .5em .5em .5em .2em;
+    height: 100%;
+    flex: 1;
+    border-radius: 0 10px 10px 0;
+}
+
+.suggest-sucai-three .sucai-list .right-block .right-top.data-v-013cad1d {
+    background-color: #fff;
+    width: 100%;
+    height: 49%;
+    margin: 0 0 .2em;
+    border-radius: 0 10px 0 0;
+    position: relative;
+}
+
+.suggest-sucai-three .sucai-list .right-block .right-top .sucai-img.data-v-013cad1d {
+    width: 100%;
+    height: 100%;
+}
+
+.suggest-sucai-three .sucai-list .right-block .right-top .sucai-content.data-v-013cad1d {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 25px;
+    line-height: 25px;
+    background-color: rgba(0,0,0,.3);
+    color: #fff;
+    font-size: 12px;
+    overflow: hidden;
+}
+
+.suggest-sucai-three .sucai-list .right-block .right-bottom.data-v-013cad1d {
+    background-color: #fff;
+    width: 100%;
+    height: 49%;
+    margin: .2em 0 0;
+    border-radius: 0 0 10px 0;
+    position: relative;
+}
+
+.suggest-sucai-three .sucai-list .right-block .right-bottom .sucai-img.data-v-013cad1d {
+    width: 100%;
+    height: 100%;
+}
+
+.suggest-sucai-three .sucai-list .right-block .right-bottom .sucai-content.data-v-013cad1d {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 25px;
+    line-height: 25px;
+    background-color: rgba(0,0,0,.3);
+    color: #fff;
+    font-size: 12px;
+    overflow: hidden;
+    border-radius: 0 0 10px 0;
+}

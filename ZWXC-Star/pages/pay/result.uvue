@@ -1,0 +1,41 @@
+<template>
+	<view class="page uni-app-x-tokens">
+		<view class="result">
+			<text class="icon">{{ paid ? '✓' : '!' }}</text>
+			<text class="title">{{ paid ? '支付成功' : '支付处理中' }}</text>
+			<text class="desc">{{ msg }}</text>
+		</view>
+		<view class="actions">
+			<view class="btn" @click="goPurchased"><text class="btn-txt">查看已购内容</text></view>
+			<view class="btn2" @click="goHome"><text class="btn2-txt">返回首页</text></view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref } from 'vue'
+
+	const paid = ref<boolean>(false)
+	const msg = ref<string>('订单状态确认中')
+	const orderNo = ref<string>('')
+
+	onLoad((opts) => {
+		orderNo.value = String(opts && opts.order_no ? opts.order_no : '')
+		// P3 接订单轮询；P1 仅展示占位，不伪造成功
+	})
+	function goPurchased(): void { uni.navigateTo({ url: '/pagesSub/trade/purchased' }) }
+	function goHome(): void { uni.switchTab({ url: '/pages/index/index' }) }
+</script>
+
+<style>
+	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
+	.result { flex-direction: column; align-items: center; padding: 80px var(--gap-lg); }
+	.icon { font-size: 56px; color: var(--color-brand); }
+	.title { font-size: var(--font-xl); color: var(--color-text-main); font-weight: bold; margin-top: var(--gap-lg); }
+	.desc { font-size: var(--font-sm); color: var(--color-text-tips); margin-top: var(--gap-sm); }
+	.actions { flex-direction: column; padding: 0 var(--gap-xl); }
+	.btn { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); border-radius: var(--radius-pill); height: 44px; }
+	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+	.btn2 { flex-direction: row; align-items: center; justify-content: center; border-radius: var(--radius-pill); height: 44px; margin-top: var(--gap-md); }
+	.btn2-txt { font-size: var(--font-base); color: var(--color-text-content); }
+</style>

@@ -1,0 +1,29 @@
+<view class="page-subscribe data-v-2e5faf95">
+    <view class="top-block-wrap data-v-2e5faf95"></view>
+    <view class="top-block flex-center-column data-v-2e5faf95" style="{{'background:url('+''+myBackground+') no-repeat;background-position-x: center;background-position-y: center;background-size: auto 100%;'}}">
+        <view bindtap="__e" class="back-btn data-v-2e5faf95" data-event-opts="{{[ [ 'tap',[ [ 'back2my',['$event'] ] ] ] ]}}">
+            <u-icon bind:__l="__l" class="data-v-2e5faf95" color="#FFF" name="arrow-left" size="24" vueId="95ee5a34-1"></u-icon>
+        </view>
+        <view class="userinfo flex-center-column data-v-2e5faf95">
+            <view class="data-v-2e5faf95">
+                <image class="avatar-img data-v-2e5faf95" mode="widthFix" src="{{userinfo.headimg}}" style="width:60px;height:60px;border-radius:10px;"></image>
+            </view>
+            <view class="data-v-2e5faf95" style="font-family:'黑体';font-size:16px;font-weight:900;color:#FFF;margin-bottom:1em;margin-right:.5em;">{{''+userinfo.nickname+''}}</view>
+        </view>
+        <view class="flex-center user-sign data-v-2e5faf95">{{''+(userinfo.user_sign==null?'':userinfo.user_sign)+''}}</view>
+    </view>
+    <view class="no-subscribe data-v-2e5faf95" wx:if="{{subscribeSucaiList.length==0}}">
+        <u-empty bind:__l="__l" class="data-v-2e5faf95" icon="{{emptyDataImg}}" text="您没有关注任何创作者哦" vueId="95ee5a34-2"></u-empty>
+    </view>
+    <view class="subscribe-sucai-list data-v-2e5faf95" wx:if="{{subscribeSucaiList.length>0}}">
+        <timeline-list _currentOpenSucai="{{currentOpenSucai}}" bind:__l="__l" bind:updateMyStyle="__e" bind:updateShareDesc="__e" bind:updateShareImg="__e" bind:updateUserinfo="__e" bind:update_currentOpenSucai="__e" class="data-v-2e5faf95 vue-ref" data-event-opts="{{[ [ '^updateShareDesc',[ [ '__set_sync',['$0','shareDesc','$event'],[''] ] ] ],[ '^updateShareDesc',[ [ '__set_sync',['$0','shareDesc','$event'],[''] ] ] ],[ '^updateShareImg',[ [ '__set_sync',['$0','shareImg','$event'],[''] ] ] ],[ '^updateShareImg',[ [ '__set_sync',['$0','shareImg','$event'],[''] ] ] ],[ '^update_currentOpenSucai',[ [ '__set_sync',['$0','currentOpenSucai','$event'],[''] ] ] ],[ '^update_currentOpenSucai',[ [ '__set_sync',['$0','currentOpenSucai','$event'],[''] ] ] ],[ '^updateUserinfo',[ [ '__set_sync',['$0','userinfo','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ],[ '^updateMyStyle',[ [ '__set_sync',['$0','myStyle','$event'],[''] ] ] ] ]}}" data-ref="timeline" isSaveAread="{{false}}" miniprogramConfig="{{miniprogramConfig}}" myStyle="{{myStyle}}" platform="{{platform}}" shareDesc="{{shareDesc}}" shareImg="{{shareImg}}" share_invite="{{share_invite}}" sucaiList="{{subscribeSucaiList}}" userinfo="{{userinfo}}" vueId="95ee5a34-3"></timeline-list>
+        <view class="loadmore data-v-2e5faf95" wx:if="{{subscribeSucaiList.length!=0}}">
+            <u-loadmore bind:__l="__l" class="data-v-2e5faf95" height="30" icon="{{true}}" line="{{true}}" loadingText="努力加载中,先喝杯茶" status="{{status}}" vueId="95ee5a34-4"></u-loadmore>
+        </view>
+    </view>
+    <view class="wrap data-v-2e5faf95">
+        <u-back-top bind:__l="__l" class="data-v-2e5faf95" customStyle="{{$root.a0}}" duration="1000" iconStyle="{{$root.a1}}" mode="{{mode}}" scrollTop="{{scrollTop}}" vueId="95ee5a34-5"></u-back-top>
+    </view>
+    <u-toast bind:__l="__l" class="data-v-2e5faf95 vue-ref" data-ref="uToast" vueId="95ee5a34-6"></u-toast>
+    <sucai-vip-tips bind:__l="__l" bind:updateIsShow="__e" class="data-v-2e5faf95" data-event-opts="{{[ [ '^updateIsShow',[ [ '__set_sync',['$0','showSucaiVipTips','$event'],[''] ] ] ],[ '^updateIsShow',[ [ '__set_sync',['$0','showSucaiVipTips','$event'],[''] ] ] ] ]}}" isShow="{{showSucaiVipTips}}" showContent="{{sucaiVipContent}}" vueId="95ee5a34-7"></sucai-vip-tips>
+</view>

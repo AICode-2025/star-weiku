@@ -1,0 +1,3 @@
+<view class="{{['u-checkbox-group','data-v-7974943c',bemClass]}}">
+    <slot></slot>
+</view>

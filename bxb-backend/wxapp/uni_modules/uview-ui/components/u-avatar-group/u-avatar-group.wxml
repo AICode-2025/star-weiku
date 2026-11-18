@@ -1,0 +1,8 @@
+<view class="u-avatar-group data-v-4d33de1a">
+    <view class="u-avatar-group__item data-v-4d33de1a" style="{{'margin-left:'+(index===0?0:item.g0)+';'}}" wx:for="{{$root.l0}}" wx:key="index">
+        <u-avatar bind:__l="__l" class="data-v-4d33de1a" mode="{{mode}}" shape="{{shape}}" size="{{size}}" src="{{item.g1?keyName&&item.$orig[keyName]||item.$orig.url:item.$orig}}" vueId="{{'4311ec9d-1-'+index}}"></u-avatar>
+        <view bindtap="__e" class="u-avatar-group__item__show-more data-v-4d33de1a" data-event-opts="{{[ [ 'tap',[ [ 'clickHandler',['$event'] ] ] ] ]}}" wx:if="{{showMore&&index===showUrl.length-1&&(urls.length>maxCount||extraValue>0)}}">
+            <u--text align="center" bind:__l="__l" class="data-v-4d33de1a" color="#ffffff" customStyle="justify-content: center" size="{{size*0.4}}" text="{{'+'+(extraValue||urls.length-showUrl.length)}}" vueId="{{'4311ec9d-2-'+index}}"></u--text>
+        </view>
+    </view>
+</view>

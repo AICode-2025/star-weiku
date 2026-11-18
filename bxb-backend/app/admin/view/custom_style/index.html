@@ -1,0 +1,2491 @@
+{extend name='common/container'}
+{block name="content"}
+<link rel="stylesheet" href="/static/pc/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+<div style="margin:0 15px 15px 15px;display: flex;align-items: center;justify-content: space-between;">
+	<el-card shadow="never" class="card" style="min-height:650px;width:70%;">
+		<el-form size="small" ref="form" :model="form" :rules="rules" label-width="150px" >
+			<el-tabs v-model="activeName" @tab-click="tabChange">
+				<el-tab-pane label="通用设置" name="index">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="顶部背景图" prop="top_backimg">
+								<Upload size="small" file_type="image" :image.sync="form.top_backimg"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">图片建议尺寸比例为2：1</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+
+						<div class="flex-center">
+							<div>
+								<el-form-item label="分类设置" prop="c_cat_background_color" label-width="150px">
+									<el-input  v-model="form.c_cat_background_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_cat_background_color"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_cat_text_color" label-width="0px">
+									<el-input  v-model="form.c_cat_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_cat_text_color"></el-color-picker>
+							</div>
+
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="排序设置" prop="c_sort_btn_border_color" label-width="150px">
+									<el-input  v-model="form.c_sort_btn_border_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">排序按钮边框颜色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_sort_btn_border_color"></el-color-picker>
+							</div>
+
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_sort_btn_text_color" label-width="0px">
+									<el-input  v-model="form.c_sort_btn_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">排序按钮文字颜色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_sort_btn_text_color"></el-color-picker>
+							</div>
+
+						</div>
+
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="关注按钮" prop="c_index_subscribe_background_color" label-width="150px">
+									<el-input  v-model="form.c_index_subscribe_background_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_index_subscribe_background_color"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_index_subscribe_text_color" label-width="0px">
+									<el-input  v-model="form.c_index_subscribe_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_index_subscribe_text_color"></el-color-picker>
+							</div>
+
+						</div>
+
+
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div >
+								<el-form-item label="推荐标签" prop="c_suggest_background_color" label-width="150px">
+									<el-input  v-model="form.c_suggest_background_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_suggest_background_color"></el-color-picker>
+							</div>
+
+						</div>
+						<div class="flex-center">
+							<div >
+								<el-form-item label="" prop="c_suggest_text_color" label-width="0px">
+									<el-input  v-model="form.c_suggest_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_suggest_text_color"></el-color-picker>
+							</div>
+
+						</div>
+						<div class="flex-center">
+							<div >
+								<el-form-item label="" prop="txt_suggest_text" label-width="0px">
+									<el-input  maxlength="2"  v-model="form.txt_suggest_text" autoComplete="off" clearable  placeholder="">
+										<template slot="prepend">推荐文字</template>
+									</el-input>
+								</el-form-item>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div >
+								<el-form-item label="会员专属标签" prop="c_vip_sucai_tag_background" label-width="150px">
+									<el-input  v-model="form.c_vip_sucai_tag_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_vip_sucai_tag_background"></el-color-picker>
+							</div>
+
+						</div>
+						<div class="flex-center">
+							<div >
+								<el-form-item label="" prop="c_vip_sucai_tag_text" label-width="0px">
+									<el-input  v-model="form.c_vip_sucai_tag_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_vip_sucai_tag_text"></el-color-picker>
+							</div>
+
+						</div>
+						<div class="flex-center">
+							<div >
+								<el-form-item label="" prop="txt_vip_sucai_tag" label-width="0px">
+									<el-input  maxlength="4"  v-model="form.txt_vip_sucai_tag" autoComplete="off" clearable  placeholder="">
+										<template slot="prepend">文字</template>
+									</el-input>
+								</el-form-item>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="返回顶部(客服)按钮" prop="c_back2top_background" label-width="150px">
+									<el-input  v-model="form.c_back2top_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_back2top_background"></el-color-picker>
+							</div>
+
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_back2top_text" label-width="0px">
+									<el-input  v-model="form.c_back2top_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_back2top_text"></el-color-picker>
+							</div>
+
+						</div>
+
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="价格颜色" prop="c_price_text_color" label-width="150px">
+									<el-input  v-model="form.c_price_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_price_text_color"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="底部导航" prop="c_nav_selected_color" label-width="150px">
+									<el-input  v-model="form.c_nav_selected_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">底部导航文字选中颜色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_nav_selected_color"></el-color-picker>
+							</div>
+
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_nav_text_color" label-width="0px">
+									<el-input  v-model="form.c_nav_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">底部导航文字颜色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_nav_text_color"></el-color-picker>
+							</div>
+
+						</div>
+					</div>
+					<el-form-item label="底部导航文字">
+						<div style="display: flex;align-items: center;justify-content: flex-start;">
+							<div>
+								<el-input  v-model="form.txt_index_text" autoComplete="off" clearable  placeholder="请输入首页文字">
+									<template slot="prepend">首页文字</template>
+								</el-input>
+							</div>
+							<div>
+								<el-input  v-model="form.txt_topic_text" autoComplete="off" clearable  placeholder="请输入专题文字">
+									<template slot="prepend">专题文字</template>
+								</el-input>
+							</div>
+							<div>
+								<el-input  v-model="form.txt_sign_text" autoComplete="off" clearable  placeholder="请输入打卡文字">
+									<template slot="prepend">打卡文字</template>
+								</el-input>
+							</div>
+							<div>
+								<el-input  v-model="form.txt_my_text" autoComplete="off" clearable  placeholder="请输入我的文字">
+									<template slot="prepend">我的文字</template>
+								</el-input>
+							</div>
+						</div>
+
+					</el-form-item>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="首页图标" prop="ic_index_inactive">
+								<Upload size="small" file_type="image" :image.sync="form.ic_index_inactive"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="首页选中图标" prop="ic_index_active">
+								<Upload size="small" file_type="image" :image.sync="form.ic_index_active"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="专题图标" prop="ic_topic_inactive">
+								<Upload size="small" file_type="image" :image.sync="form.ic_topic_inactive"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="专题选中图标" prop="ic_topic_active">
+								<Upload size="small" file_type="image" :image.sync="form.ic_topic_active"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="打卡图标" prop="ic_sign_inactive">
+								<Upload size="small" file_type="image" :image.sync="form.ic_sign_inactive"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="打卡选中图标" prop="ic_sign_active">
+								<Upload size="small" file_type="image" :image.sync="form.ic_sign_active"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="我的图标" prop="ic_my_inactive">
+								<Upload size="small" file_type="image" :image.sync="form.ic_my_inactive"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="我的选中图标" prop="ic_my_active">
+								<Upload size="small" file_type="image" :image.sync="form.ic_my_active"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+				</el-tab-pane>
+				<el-tab-pane label="打卡页" name="sign">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="顶部背景图" prop="sign_top_backimg">
+								<Upload size="small" file_type="image" :image.sync="form.sign_top_backimg"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">图片建议尺寸比例为2：1</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="积分记录按钮背景图" prop="sign_btn_background">
+								<Upload size="small" file_type="image" :image.sync="form.sign_btn_background"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">图片建议尺寸为500*120(像素)</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="每日任务图标" prop="sign_icon">
+								<Upload size="small" file_type="image" :image.sync="form.sign_icon"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="您的当前积分" prop="c_score_text_color" label-width="150px">
+									<el-input  v-model="form.c_score_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字颜色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_score_text_color"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="签到按钮颜色" prop="c_sign_btn_background_color" label-width="150px">
+									<el-input  v-model="form.c_sign_btn_background_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_sign_btn_background_color"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_sign_btn_text_color" label-width="0px">
+									<el-input  v-model="form.c_sign_btn_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_sign_btn_text_color"></el-color-picker>
+							</div>
+						</div>
+					</div>
+
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="其他设置" prop="c_sign_highlight" label-width="150px">
+									<el-input  v-model="form.c_sign_highlight" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">增加积分字体颜色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_sign_highlight"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_record_btn_text_color" label-width="0px">
+									<el-input  v-model="form.c_record_btn_text_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">积分获取记录文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_record_btn_text_color"></el-color-picker>
+							</div>
+						</div>
+
+					</div>
+				</el-tab-pane>
+				<el-tab-pane label="详情页" name="detail">
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="素材类型切换" label-width="150px">
+									<el-radio v-model="sucaiType" label="1">文档类型</el-radio>
+									<el-radio v-model="sucaiType" label="2">网盘类型</el-radio>
+								</el-form-item>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="顶部关注按钮" prop="c_detail_subscribe_btn_background" label-width="150px">
+									<el-input  v-model="form.c_detail_subscribe_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_detail_subscribe_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_detail_subscribe_btn_text" label-width="0px">
+									<el-input  v-model="form.c_detail_subscribe_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_detail_subscribe_btn_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="文档在线预览" prop="c_detail_doc_preview_btn_background" label-width="150px">
+									<el-input  v-model="form.c_detail_doc_preview_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_detail_doc_preview_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_detail_doc_preview_btn_text" label-width="0px">
+									<el-input  v-model="form.c_detail_doc_preview_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_detail_doc_preview_btn_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="网盘操作按钮" prop="c_pan_btn_background" label-width="150px">
+									<el-input  v-model="form.c_pan_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_pan_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_pan_btn_text" label-width="0px">
+									<el-input  v-model="form.c_pan_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_pan_btn_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="复制网盘|一键图文" prop="c_copy_btn_background" label-width="150px">
+									<el-input  v-model="form.c_copy_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_copy_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_copy_btn_text" label-width="0px">
+									<el-input  v-model="form.c_copy_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_copy_btn_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="下载附件" prop="c_download_btn_background" label-width="150px">
+									<el-input  v-model="form.c_download_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_download_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_download_btn_text" label-width="0px">
+									<el-input  v-model="form.c_download_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_download_btn_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="进群按钮" prop="c_social_group_btn_background" label-width="150px">
+									<el-input  v-model="form.c_social_group_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_social_group_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_social_group_btn_text" label-width="0px">
+									<el-input  v-model="form.c_social_group_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_social_group_btn_text"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="txt_social_group_btn_text" label-width="0px">
+									<el-input  v-model="form.txt_social_group_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字</template>
+									</el-input>
+								</el-form-item>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="免责声明" prop="c_disclaimers_background" label-width="150px">
+									<el-input  v-model="form.c_disclaimers_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_disclaimers_background"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="解锁左上标签" prop="c_unlock_tag_background" label-width="150px">
+									<el-input  v-model="form.c_unlock_tag_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">标签背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_unlock_tag_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_unlock_tag_text" label-width="0px">
+									<el-input  v-model="form.c_unlock_tag_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">标签文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_unlock_tag_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="解锁按钮" prop="c_unlock_btn_background" label-width="150px">
+									<el-input  v-model="form.c_unlock_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_unlock_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_unlock_btn_text" label-width="0px">
+									<el-input  v-model="form.c_unlock_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_unlock_btn_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<el-form-item label="操作按钮文字">
+						<div style="display: flex;align-items: center;justify-content: flex-start;">
+							<div>
+								<el-input  v-model="form.txt_images" autoComplete="off" clearable  placeholder="">
+									<template slot="prepend">一键图文</template>
+								</el-input>
+							</div>
+							<div>
+								<el-input  v-model="form.txt_copy_pan" autoComplete="off" clearable  placeholder="">
+									<template slot="prepend">复制网盘</template>
+								</el-input>
+							</div>
+							<div>
+								<el-input  v-model="form.txt_copy_url" autoComplete="off" clearable  placeholder="">
+									<template slot="prepend">复制链接</template>
+								</el-input>
+							</div>
+							<div>
+								<el-input  v-model="form.txt_download" autoComplete="off" clearable  placeholder="">
+									<template slot="prepend">下载附件</template>
+								</el-input>
+							</div>
+						</div>
+
+					</el-form-item>
+				</el-tab-pane>
+				<el-tab-pane label="我的页" name="my">
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="顶部背景图" prop="my_top_backimg">
+								<Upload size="small" file_type="image" :image.sync="form.my_top_backimg"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">图片建议尺寸比例为2：1</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="VIP卡片背景图" prop="my_vip_backimg">
+								<Upload size="small" file_type="image" :image.sync="form.my_vip_backimg"></Upload>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<el-row >
+						<el-col :span="24">
+							<el-form-item label="">
+								<span class="tip-text">图片建议尺寸为500*120(像素)</span>
+							</el-form-item>
+						</el-col>
+					</el-row>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="用户信息" prop="c_my_nickname" label-width="150px">
+									<el-input  v-model="form.c_my_nickname" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">用户名文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_my_nickname"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_my_vip_level_btn_background" label-width="0px">
+									<el-input  v-model="form.c_my_vip_level_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">会员等级按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_my_vip_level_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_my_vip_level_btn_text" label-width="0px">
+									<el-input  v-model="form.c_my_vip_level_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">会员等级按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_my_vip_level_btn_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="开通会员按钮" prop="c_my_buy_vip_btn_background" label-width="150px">
+									<el-input  v-model="form.c_my_buy_vip_btn_background" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮背景色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_my_buy_vip_btn_background"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="c_my_buy_vip_btn_text" label-width="0px">
+									<el-input  v-model="form.c_my_buy_vip_btn_text" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">按钮文字色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_my_buy_vip_btn_text"></el-color-picker>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="开通会员提示" prop="c_my_vip_tips_color" label-width="150px">
+									<el-input  v-model="form.c_my_vip_tips_color" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">文字颜色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_my_vip_tips_color"></el-color-picker>
+							</div>
+						</div>
+						<div class="flex-center">
+							<div>
+								<el-form-item label="" prop="txt_my_vip_tips_text" label-width="0px">
+									<el-input  v-model="form.txt_my_vip_tips_text" autoComplete="off" clearable  placeholder="" class="combine-input" style="width: 350px!important;">
+										<template slot="prepend">文字内容</template>
+									</el-input>
+								</el-form-item>
+							</div>
+						</div>
+					</div>
+					<div style="display: flex;align-items: center;justify-content: flex-start;">
+						<div class="flex-center">
+							<div>
+								<el-form-item label="设置图标颜色" prop="c_my_setting" label-width="150px">
+									<el-input  v-model="form.c_my_setting" autoComplete="off" clearable  placeholder="" class="combine-input">
+										<template slot="prepend">图标颜色</template>
+									</el-input>
+								</el-form-item>
+							</div>
+							<div style="margin-bottom: 15px;">
+								<el-color-picker size="small" v-model="form.c_my_setting"></el-color-picker>
+							</div>
+						</div>
+					</div>
+				</el-tab-pane>
+			</el-tabs>
+			<el-form-item>
+				<el-button size="small" type="primary" @click="saveStyle">保存设置</el-button>
+				<el-button size="small" type="warning" @click="goBack">返回</el-button>
+			</el-form-item>
+		</el-form>
+	</el-card>
+	<div class="preview-block">
+		<div v-if="activeName=='index'" class="iphone-wrap">
+			<div class="iphone"></div>
+			<div class="circle"></div>
+			<div class="camera"></div>
+			<div class="speaker"></div>
+			<div class="screen">
+				<div class="index-page">
+					<div class="back2top flex-center" :style="'background:'+form.c_back2top_background">
+						<i class="el-icon-top" :style="'font-size:20px;color:'+form.c_back2top_text"></i>
+					</div>
+					<div class="customer-service flex-center" :style="'background:'+form.c_back2top_background">
+						<i class="el-icon-headset" :style="'font-size:20px;color:'+form.c_back2top_text"></i>
+					</div>
+					<div class="top-block" :style="'background:url('+ form.top_backimg +') no-repeat;'">
+						<div class="search-block">
+							<div class="headimg">
+								<img src="__PUBLIC__/static/pc/images/default_headimg.png" style="width: 30px;height: 30px;border-radius: 50%;" />
+							</div>
+							<div class="search-bar">
+								<div class="search-bar-icon">
+									<i class="el-icon-search"></i>
+								</div>
+								<div class="search-bar-text">请输入搜索关键词</div>
+							</div>
+						</div>
+						<div class="swiper-block">
+							<img src="__PUBLIC__/static/pc/images/bg.jpg" style="width: 95%;height: 120px;border-radius: 10px;">
+						</div>
+						<div class="cat-block">
+							<div :style="index==0?'background-color:'+form.c_cat_background_color+';color:'+form.c_cat_text_color:''" class="cat-item" v-for="item,index in catList" :key="index">
+								{{item.name}}
+							</div>
+						</div>
+					</div>
+					<div class="sort-block">
+						<div class="sort-text">
+							内容排序
+						</div>
+						<div class="sort-btn-block">
+							<div class="sort-btn" :style="'color: ' + form.c_sort_btn_text_color + ';border:1px solid ' + form.c_sort_btn_border_color">最新</div>
+							<div class="sort-btn" style="margin-left:.2em;color:#b5b5b5;border:1px solid #b5b5b5">最热</div>
+						</div>
+					</div>
+					<div class="sucai-block">
+						<div class="sucai-item">
+							<div class="sucai-cover">
+								<img src="__PUBLIC__/static/pc/images/sucai_cover.png" style="width: 100%;height: 100%;border-radius: 10px 0px 0px 10px;">
+								<div class="suggest-icon" :style="'background:'+form.c_suggest_background_color+';color:'+form.c_suggest_text_color">
+									{{form.txt_suggest_text}}</div>
+							</div>
+							<div class="sucai-info">
+								<div class="user-block">
+									<div class="sucai-type-btn">
+										文档
+									</div>
+									<div class="user-nickname">
+										<div>
+											变现宝
+										</div>
+										<img src="__PUBLIC__/static/pc/images/default_headimg.png" style="width: 20px;height: 20px;border-radius: 50%;" />
+									</div>
+								</div>
+								<div class="sucai-title">
+									变现宝-全领域资源素材变现神器
+								</div>
+								<div class="sucai-price">
+									<div :style="'color:'+form.c_price_text_color">￥ 9.9</div>
+									<div>
+										<i class="el-icon-view"></i>
+										<span>219</span>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="sucai-item">
+							<div class="sucai-cover">
+								<img src="__PUBLIC__/static/pc/images/sucai_cover.png" style="width: 100%;height: 100%;border-radius: 10px 0px 0px 10px;">
+							</div>
+							<div class="sucai-info">
+								<div class="user-block">
+									<div class="sucai-type-btn">
+										文档
+									</div>
+									<div class="user-nickname">
+										<div>
+											变现宝
+										</div>
+										<img src="__PUBLIC__/static/pc/images/default_headimg.png" style="width: 20px;height: 20px;border-radius: 50%;" />
+									</div>
+								</div>
+								<div class="sucai-title">
+									变现宝-全领域资源素材变现神器
+								</div>
+								<div class="sucai-price">
+									<div class="vip-sucai-tag flex-center" :style="'background:'+form.c_vip_sucai_tag_background+';color:'+form.c_vip_sucai_tag_text">
+										{{form.txt_vip_sucai_tag}}
+									</div>
+									<div>
+										<i class="el-icon-view"></i>
+										<span>219</span>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="sucai-item">
+							<div class="sucai-cover">
+								<img src="__PUBLIC__/static/pc/images/sucai_cover.png" style="width: 100%;height: 100%;border-radius: 10px 0px 0px 10px;">
+							</div>
+							<div class="sucai-info">
+								<div class="user-block">
+									<div class="sucai-type-btn">
+										文档
+									</div>
+									<div class="user-nickname">
+										<div>
+											变现宝
+										</div>
+										<img src="__PUBLIC__/static/pc/images/default_headimg.png" style="width: 20px;height: 20px;border-radius: 50%;" />
+									</div>
+								</div>
+								<div class="sucai-title">
+									变现宝-全领域资源素材变现神器
+								</div>
+								<div class="sucai-price">
+									<div :style="'color:'+form.c_price_text_color">￥ 9.9</div>
+									<div>
+										<i class="el-icon-view"></i>
+										<span>219</span>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="bottom-nav">
+						<div class="nav-item" @click="navChange('index')">
+							<div>
+								<img :src="activeName=='index'?form.ic_index_active:form.ic_index_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='index'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_index_text}}
+							</div>
+						</div>
+						<div class="nav-item" >
+							<div>
+								<img :src="activeName=='topic'?form.ic_topic_active:form.ic_topic_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='topic'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_topic_text}}
+							</div>
+						</div>
+						<div class="nav-item" @click="navChange('sign')">
+							<div>
+								<img :src="activeName=='sign'?form.ic_sign_active:form.ic_sign_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='sign'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_sign_text}}
+							</div>
+						</div>
+						<div class="nav-item" @click="navChange('my')">
+							<div>
+								<img :src="activeName=='my'?form.ic_my_active:form.ic_my_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='my'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_my_text}}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="home1"></div>
+			<div class="home2"></div>
+			<div class="highlight"></div>
+			<div class="line"></div>
+		</div>
+		<div v-if="activeName=='sign'" class="iphone-wrap">
+			<div class="iphone"></div>
+			<div class="circle"></div>
+			<div class="camera"></div>
+			<div class="speaker"></div>
+			<div class="screen">
+				<div class="sign-page">
+					<div class="sign-top-block flex-center-between" :style="'background:url('+ form.sign_top_backimg +') no-repeat;'">
+						<div class="user-score flex-center-column">
+							<div :style="'font-size: 32px;font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Open Sans,Helvetica Neue, sans-serif;font-weight: 900;color:'+form.c_score_text_color">
+								888
+							</div>
+							<div :style="'color:'+form.c_score_text_color">
+								您的当前积分
+							</div>
+						</div>
+						<div class="score-record">
+							<div class="score-record__btn flex-center" :style="'background:url('+`${form.sign_btn_background}`+') no-repeat;color:'+form.c_record_btn_text_color">
+								积分获取记录
+							</div>
+						</div>
+					</div>
+					<div class="list-block flex-center-start-column">
+						<div class="list-block-title flex-center-between">
+							<div class="flex-center">
+								<img style="height: 25px;width: 25px;" :src="form.sign_icon" />
+								<span :style="'font-size: 16px;color: '+ form.c_sign_highlight">每日任务</span>
+							</div>
+							<div class="flex-center" style="font-size: 12px;">
+								<span style="color: #a0a0a0;">今日累计获取</span><span :style="'color: '+ form.c_sign_highlight +';margin-left:.5em;margin-right:.5em;'">99</span><span style="color:#a0a0a0">积分</span>
+							</div>
+						</div>
+						<div class="list-block-body flex-center-column">
+							<div class="sign-item flex-center-between">
+								<div class="flex-start-column" style="margin-left: 10px;">
+									<div>
+										<span style="font-size: 16px;color: #333;">
+											每日签到
+										</span>
+										<span :style="'color:'+form.c_sign_highlight+';font-size: 12px;margin-left: .5em;'">
+											+30积分
+										</span>
+									</div>
+									<div style="font-size: 12px;color: #a0a0a0;margin-top: 1em;">
+										每日签到完成奖励30积分。
+									</div>
+								</div>
+								<div style="margin-right: 10px;">
+									<div class="sign-btn" :style="'background:'+form.c_sign_btn_background_color+';color:'+form.c_sign_btn_text_color">
+										签到
+									</div>
+								</div>
+							</div>
+							<div class="sign-item flex-center-between">
+								<div class="flex-start-column" style="margin-left: 10px;">
+									<div>
+										<span style="font-size: 16px;color: #333;">
+											开通会员
+										</span>
+										<span :style="'color:'+form.c_sign_highlight+';font-size: 12px;margin-left: .5em;'">
+											+100积分
+										</span>
+									</div>
+									<div style="font-size: 12px;color: #a0a0a0;margin-top: 1em;">
+										每次开通会员奖励100积分。
+									</div>
+								</div>
+								<div style="margin-right: 10px;">
+									<div class="sign-btn" style="border:solid 1px #b5b5b5;color:#b5b5b5;">
+										已开通
+									</div>
+								</div>
+							</div>
+							<div class="sign-item flex-center-between">
+								<div class="flex-start-column" style="margin-left: 10px;">
+									<div>
+										<span style="font-size: 16px;color: #333;">
+											邀请奖励
+										</span>
+										<span :style="'color:'+form.c_sign_highlight+';font-size: 12px;margin-left: .5em;'">
+											+30积分
+										</span>
+									</div>
+									<div style="font-size: 12px;color: #a0a0a0;margin-top: 1em;">
+										邀请新用户奖励30积分。
+									</div>
+								</div>
+								<div style="margin-right: 10px;">
+									<div class="sign-btn" :style="'background:'+form.c_sign_btn_background_color+';color:'+form.c_sign_btn_text_color">
+										去邀请
+									</div>
+								</div>
+							</div>
+							<div class="sign-item flex-center-between">
+								<div class="flex-start-column" style="margin-left: 10px;">
+									<div>
+										<span style="font-size: 16px;color: #333;">
+											解锁素材
+										</span>
+									</div>
+									<div style="font-size: 12px;color: #a0a0a0;margin-top: 1em;">
+										支付解锁素材奖励积分(每日限3次)。
+									</div>
+								</div>
+								<div style="margin-right: 10px;">
+									<div class="sign-btn" :style="'background:'+form.c_sign_btn_background_color+';color:'+form.c_sign_btn_text_color">
+										0/3
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="bottom-nav">
+						<div class="nav-item" @click="navChange('index')">
+							<div>
+								<img :src="activeName=='index'?form.ic_index_active:form.ic_index_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='index'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_index_text}}
+							</div>
+						</div>
+						<div class="nav-item" >
+							<div>
+								<img :src="activeName=='topic'?form.ic_topic_active:form.ic_topic_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='topic'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_topic_text}}
+							</div>
+						</div>
+						<div class="nav-item" @click="navChange('sign')">
+							<div>
+								<img :src="activeName=='sign'?form.ic_sign_active:form.ic_sign_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='sign'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_sign_text}}
+							</div>
+						</div>
+						<div class="nav-item" @click="navChange('my')">
+							<div>
+								<img :src="activeName=='my'?form.ic_my_active:form.ic_my_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='my'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_my_text}}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="home1"></div>
+			<div class="home2"></div>
+			<div class="highlight"></div>
+			<div class="line"></div>
+		</div>
+		<div v-if="activeName=='detail'" class="iphone-wrap">
+			<div class="iphone"></div>
+			<div class="circle"></div>
+			<div class="camera"></div>
+			<div class="speaker"></div>
+			<div class="screen">
+				<div class="detail-page">
+					<div class="top-subscribe">
+						<div class="ml-1">
+							<i class="el-icon-arrow-left" style="color: #333;"></i>
+						</div>
+						<div class="ml-05">
+							<img src="__PUBLIC__/static/pc/images/default_headimg.png" style="width: 25px;height: 25px;border-radius: 50%;" />
+						</div>
+						<div class="ml-05">
+							<span class="xs-font">我是创作者007</span>
+						</div>
+						<div class="subscribe-btn ml-1" :style="'background:'+form.c_detail_subscribe_btn_background + ';color:'+form.c_detail_subscribe_btn_text">
+							<i class="el-icon-user"></i>
+							<span class="ml-05">关注</span>
+						</div>
+					</div>
+					<div class="detail-swiper">
+						<img src="__PUBLIC__/static/pc/images/swiper001.jpg" style="width: 100%;height: 200px;"/>
+						<div class="swiper-num">
+							1/15
+						</div>
+						<div class="detai-sucai-attachment" v-if="sucaiType==1">
+							<div class="ml-05 flex-center-start">
+								<div class="doc-icon flex-center">PDF</div>
+								<div>测试文档.pdf</div>
+							</div>
+							<div class="doc-preview-btn flex-center" :style="'background:'+form.c_detail_doc_preview_btn_background + ';color:'+form.c_detail_doc_preview_btn_text">
+								在线预览
+							</div>
+						</div>
+						<div class="detai-sucai-attachment-pan" v-if="sucaiType==2">
+							<div class="pan-input">
+								<div class="flex-center">
+									<span>网盘链接</span>
+									<span class="ml-05">*******</span>
+								</div>
+								<div class="pan-btn" :style="'background:'+form.c_pan_btn_background + ';color:'+form.c_pan_btn_text">
+									复制链接
+								</div>
+							</div>
+							<div class="pan-input mt-05">
+								<div class="flex-center">
+									<span>网盘密码</span>
+									<span class="ml-05">*******</span>
+								</div>
+								<div class="pan-btn" :style="'background:'+form.c_pan_btn_background + ';color:'+form.c_pan_btn_text">
+									复制密码
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="detail-title">
+						<div class="sucai-content-title">
+							我曾经也是那个少年，不知你还在吗？
+						</div>
+						<div class="sucai-content-info">
+							<div>22-11-05 10:00</div>
+							<div class="ml-1">
+								<i class="el-icon-view"></i>
+								<span>2k</span>
+							</div>
+						</div>
+					</div>
+					<div class="social-group" @click="closeShowPay">
+						<div class="social-group__pic">
+							<image src="__PUBLIC__/static/pc/images/social_group.jpg" mode="widthFix" style="width: 50px;height: 50px;border-radius: 5px;"></image>
+						</div>
+						<div class="social-group__info">
+							<div class="social-group-name">
+								大龄青年交友恋爱群
+							</div>
+							<div class="social-group-keyword">
+								<div class="social-group-keyword-item">
+									#青年
+								</div>
+								<div class="social-group-keyword-item">
+									#大龄
+								</div>
+								<div class="social-group-keyword-item">
+									#恋爱
+								</div>
+							</div>
+						</div>
+						<div class="social-group__btn" :style="'background:'+form.c_social_group_btn_background + ';color:'+form.c_social_group_btn_text">
+							{{form.txt_social_group_btn_text}}
+						</div>
+					</div>
+					<div class="disclaimers" :style="'background:'+form.c_disclaimers_background" @click="closeShowPay">
+						<p style="width: 100%;text-align: left;">
+							免责声明：本站所有文章、图片、网盘、文档、文件等各种资源内容，均来自于网络用户整理发布于本平台。
+						</p>
+					</div>
+					<div class="detail-bottom">
+						<div class="bottom-btn-block flex-center">
+							<div class="bottom-btn">
+								<div>
+									<i class="el-icon-arrow-left"></i>
+								</div>
+								<div>
+									返回
+								</div>
+							</div>
+							<div class="bottom-btn">
+								<div>
+									<i class="fa fa-heart-o"></i>
+								</div>
+								<div>
+									收藏
+								</div>
+							</div>
+							<div class="bottom-btn">
+								<div>
+									<i class="fa fa-share-alt"></i>
+								</div>
+								<div>
+									分享
+								</div>
+							</div>
+							<div class="bottom-btn">
+								<div>
+									<i class="fa fa-info-circle"></i>
+								</div>
+								<div>
+									举报
+								</div>
+							</div>
+							<div class="download-btn flex-center" v-if="sucaiType==1" :style="'background:'+form.c_download_btn_background + ';color:'+form.c_download_btn_text" @click="showPay = true">
+								{{form.txt_download}}
+							</div>
+							<div class="download-btn flex-center" v-if="sucaiType==2" :style="'background:'+form.c_copy_btn_background + ';color:'+form.c_copy_btn_text" @click="showPay = true">
+								{{form.txt_copy_pan}}
+							</div>
+						</div>
+					</div>
+					<div class="pay-block" v-if="showPay" @click="closeShowPay">
+						<div class="pay-title">
+							<span>请选择一种解锁方式</span>
+							<div class="pay-title-close" @click="closeShowPay">
+								<i class="el-icon-close"></i>
+							</div>
+						</div>
+						<div class="pay-item">
+							<div class="pay-item-badge" :style="'background:'+form.c_unlock_tag_background + ';color:'+form.c_unlock_tag_text">
+								支付方式
+							</div>
+							<div class="flex-center mt-05">
+								<div>
+									<img src="__PUBLIC__/static/images/icon/wechatpay.png" style="width: 25px;height: 25px;">
+								</div>
+								<div>
+									支付￥10元解锁
+								</div>
+							</div>
+							<div class="unlock-btn flex-center mt-05" :style="'background:'+form.c_unlock_btn_background + ';color:'+form.c_unlock_btn_text">
+								解锁
+							</div>
+						</div>
+						<div class="pay-item">
+							<div class="pay-item-badge" :style="'background:'+form.c_unlock_tag_background + ';color:'+form.c_unlock_tag_text">
+								会员方式
+							</div>
+							<div class="flex-center mt-05">
+								<div>
+									<img src="__PUBLIC__/static/images/icon/vip.png" style="width: 25px;height: 25px;">
+								</div>
+								<div>
+									开通会员免费解锁
+								</div>
+							</div>
+							<div class="unlock-btn flex-center mt-05" :style="'background:'+form.c_unlock_btn_background + ';color:'+form.c_unlock_btn_text">
+								开通
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="home1"></div>
+			<div class="home2"></div>
+			<div class="highlight"></div>
+			<div class="line"></div>
+		</div>
+		<div v-if="activeName=='my'" class="iphone-wrap">
+			<div class="iphone"></div>
+			<div class="circle"></div>
+			<div class="camera"></div>
+			<div class="speaker"></div>
+			<div class="screen">
+				<div class="sign-page">
+					<div class="my-top-block flex-center-column" :style="'background:url('+ form.my_top_backimg +') no-repeat;background-size: 100% 100%;background-position-x: center;background-position-y: center;'">
+						<div class="flex-center-between" style="width: 100%;margin-bottom: 2em;">
+							<div class="user-info flex-center ml-1">
+								<div>
+									<img src="__PUBLIC__/static/pc/images/default_headimg.png" style="width: 50px;height: 50px;border-radius: 50%;" />
+								</div>
+								<div class="flex-start-column ml-1">
+									<div :style="'color: '+form.c_my_nickname">测试用户</div>
+									<div class="user-btn flex-center mt-05" :style="'background:'+form.c_my_vip_level_btn_background + ';color:'+form.c_my_vip_level_btn_text">
+										<i class="el-icon-user"></i>
+										<span class="ml-05">普通会员</span>
+									</div>
+								</div>
+							</div>
+							<div class="mr-1">
+								<i class="el-icon-setting" style="font-size: 24px;" :style="'color:'+form.c_my_setting"></i>
+							</div>
+						</div>
+						<div class="vip-block" :style="'background:url('+ form.my_vip_backimg +') no-repeat;background-size: 100% 100%;background-position-x: center;background-position-y: center;'">
+							<div class="ml-1" :style="'font-size: 12px;color: '+form.c_my_vip_tips_color">
+								{{form.txt_my_vip_tips_text}}
+							</div>
+							<div class="mr-1 user-btn flex-center" :style="'height:30px;background:'+form.c_my_buy_vip_btn_background + ';color:'+form.c_my_buy_vip_btn_text">
+								<i class="el-icon-user"></i>
+								<span class="ml-05">立即开通</span>
+							</div>
+						</div>
+					</div>
+					<div class="flex-center-between" style="width: 100%;height: 50px;margin-top:1em;padding:0em 1em;">
+						<div class="flex-center my-resource">
+							<img src="__PUBLIC__/static/images/icon/unlock.png" style="width: 25px;height: 25px;"/>
+							<span class="ml-05">我解锁的</span>
+						</div>
+						<div class="flex-center my-subscribe">
+							<img src="__PUBLIC__/static/images/icon/subscribe.png" style="width: 25px;height: 25px;"/>
+							<span class="ml-05">我关注的</span>
+						</div>
+					</div>
+					<div class="my-menu-list flex-center-column mt-1">
+						<div class="my-menu-item flex-center-between">
+							<div>
+								<i class="fa fa-edit"></i>
+								<span>进入创作中心</span>
+							</div>
+							<div>
+								<i class="el-icon-arrow-right"></i>
+							</div>
+						</div>
+						<div class="my-menu-item flex-center-between">
+							<div>
+								<i class="fa fa-send"></i>
+								<span>申请成为推广员</span>
+							</div>
+							<div>
+								<i class="el-icon-arrow-right"></i>
+							</div>
+						</div>
+						<div class="my-menu-item flex-center-between">
+							<div>
+								<i class="fa fa-heart-o"></i>
+								<span>我的收藏</span>
+							</div>
+							<div>
+								<i class="el-icon-arrow-right"></i>
+							</div>
+						</div>
+						<div class="my-menu-item flex-center-between">
+							<div>
+								<i class="fa fa-info-circle"></i>
+								<span>平台简介</span>
+							</div>
+							<div>
+								<i class="el-icon-arrow-right"></i>
+							</div>
+						</div>
+					</div>
+					<div class="bottom-nav">
+						<div class="nav-item" @click="navChange('index')">
+							<div>
+								<img :src="activeName=='index'?form.ic_index_active:form.ic_index_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='index'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_index_text}}
+							</div>
+						</div>
+						<div class="nav-item" >
+							<div>
+								<img :src="activeName=='topic'?form.ic_topic_active:form.ic_topic_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='topic'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_topic_text}}
+							</div>
+						</div>
+						<div class="nav-item" @click="navChange('sign')">
+							<div>
+								<img :src="activeName=='sign'?form.ic_sign_active:form.ic_sign_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='sign'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_sign_text}}
+							</div>
+						</div>
+						<div class="nav-item" @click="navChange('my')">
+							<div>
+								<img :src="activeName=='my'?form.ic_my_active:form.ic_my_inactive" class="nav-item-icon">
+							</div>
+							<div class="nav-item-text" :style="activeName=='my'?'color:'+form.c_nav_selected_color:'color:' + form.c_nav_text_color">
+								{{form.txt_my_text}}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="home1"></div>
+			<div class="home2"></div>
+			<div class="highlight"></div>
+			<div class="line"></div>
+		</div>
+	</div>
+	<el-dialog title="保存样式" :visible.sync="showStyleSave" width="700px">
+		<el-form>
+			<el-form-item label="样式名称" label-width="100px">
+				<el-input v-model="my_style_name" autocomplete="off"></el-input>
+			</el-form-item>
+			<el-form-item label="样式展示图" label-width="100px">
+				<Upload size="small" file_type="image" :image.sync="my_style_img"></Upload>
+			</el-form-item>
+		</el-form>
+		<div slot="footer" class="dialog-footer">
+			<el-button @click="showStyleSave = false">取 消</el-button>
+			<el-button type="primary" @click="submit">确 定</el-button>
+		</div>
+	</el-dialog>
+</div>
+{/block}
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script>
+new Vue({
+	el: '#app',
+	components:{
+	},
+	data(){
+		return {
+			showStyleSave:false,
+			showPay:false,
+			sucaiType:"1",
+			activeName:"index",
+			my_style_id:null,
+			my_style_name:null,
+			my_style_img:null,
+			form: {
+				my_top_backimg:'/static/images/top_back.png',
+				my_vip_backimg:"/static/images/vip_card.png",
+				top_backimg:'/static/images/top_back.png',
+				sign_btn_background:"/static/images/vip_card.png",
+				sign_top_backimg:"/static/images/top_back.png",
+				sign_icon:"/static/images/icon/sign.png",
+				ic_index_inactive:'/static/images/icon/home-inactive.png',
+				ic_index_active:'/static/images/icon/home-active.png',
+				ic_topic_inactive:'/static/images/icon/topic-inactive.png',
+				ic_topic_active:'/static/images/icon/topic-active.png',
+				ic_sign_inactive:'/static/images/icon/sign-inactive.png',
+				ic_sign_active:'/static/images/icon/sign-active.png',
+				ic_my_inactive:'/static/images/icon/my-inactive.png',
+				ic_my_active:'/static/images/icon/my-active.png',
+				c_index_subscribe_background_color:"#FFC200",
+				c_index_subscribe_text_color:"#333",
+				c_nav_selected_color:"#FFC200",
+				c_nav_text_color:"#D6D6D6",
+				c_score_text_color:'#333',
+				c_sign_highlight:"#ff9449",
+				c_cat_background_color:"#FFC200",
+				c_cat_text_color:"#333",
+				c_price_text_color:"#333",
+				c_sort_btn_border_color:"#FFC200",
+				c_sort_btn_text_color:"#FFC200",
+				c_suggest_background_color:"#FFC200",
+				c_suggest_text_color:"#333",
+				c_record_btn_text_color:"#FFF",
+				c_sign_btn_background_color:"#ff9449",
+				c_sign_btn_text_color:'#FFF',
+				c_detail_subscribe_btn_text:"#333",
+				c_detail_subscribe_btn_background:"#FFC200",
+				c_detail_doc_preview_btn_text:"#FFF",
+				c_detail_doc_preview_btn_background:"#ff8800",
+				c_social_group_btn_background:"#4ec9b4",
+				c_social_group_btn_text:"#FFF",
+				c_disclaimers_background:"#f7ebdc",
+				c_pan_btn_text:"#333",
+				c_pan_btn_background:"#FFC200",
+				c_copy_btn_text:"#333",
+				c_copy_btn_background:"#FFC200",
+				c_download_btn_background:"#333",
+				c_download_btn_text:"#FFC200",
+				c_unlock_btn_text:"#FFF",
+				c_unlock_btn_background:"#f9ae3d",
+				c_unlock_tag_text:"#FFF",
+				c_unlock_tag_background:"#333",
+				c_my_nickname:"#333",
+				c_my_buy_vip_btn_background:"#FFC200",
+				c_my_buy_vip_btn_text:"#333",
+				c_my_vip_level_btn_background:"#333",
+				c_my_vip_level_btn_text:"#f4cf8b",
+				c_my_vip_tips_color:"#FFF",
+				c_my_setting:"#263238",
+				c_back2top_background:"#FFC200",
+				c_back2top_text:"#333",
+				c_vip_sucai_tag_background:"#333",
+				c_vip_sucai_tag_text:"#FFC200",
+				txt_vip_sucai_tag:"会员专属",
+				txt_social_group_btn_text:"进群",
+				txt_my_vip_tips_text:"开通会员，获得更多惊喜权益",
+				txt_copy_pan:"复制网盘",
+				txt_copy_url:"复制链接",
+				txt_download:"下载附件",
+				txt_images:"一键图文",
+				txt_index_text:"首页",
+				txt_topic_text:"专题",
+				txt_sign_text:"打卡",
+				txt_my_text:"我的",
+				txt_suggest_text:"推荐"
+			},
+			catList:[
+				{name:"全部"},
+				{name:"常用资料"},
+				{name:"教育学习"},
+				{name:"音频资源"},
+				{name:"视频资源"},
+				{name:"网盘资源"}
+			],
+			loading:false,
+			rules: {
+			}
+		}
+	},
+	created(){
+		if({$my_style_id}!=0){
+			this.my_style_id = {$my_style_id};
+		}else{
+			this.my_style_id = null;
+		}
+	},
+	mounted(){
+		if(this.my_style_id){
+			axios.post(base_url + '/MyStyle/find',{my_style_id:this.my_style_id}).then(res => {
+				if(res.data.status == 200){
+					if(res.data.data.my_style_content!=null){
+						this.form = JSON.parse(res.data.data.my_style_content);
+						this.my_style_img = res.data.data.my_style_img;
+						this.my_style_name = res.data.data.my_style_name;
+					}
+				}
+			})
+		}
+	},
+	methods: {
+		saveStyle(){
+			this.showStyleSave = true;
+		},
+		goBack(){
+			window.history.back();
+		},
+		closeShowPay(){
+			if(this.showPay){
+				this.showPay = false;
+			}
+		},
+		handleClose(){
+			this.showPay = true;
+		},
+		navChange(e){
+			console.log(e)
+			this.activeName = e;
+		},
+		tabChange(e){
+			console.log("tabChange",e)
+		},
+		submit(){
+			this.$refs['form'].validate(valid => {
+				if(valid) {
+					this.loading = true
+					if(this.my_style_id){
+						axios.post(base_url + '/MyStyle/update', {
+							my_style_id:this.my_style_id,
+							my_style_img: this.my_style_img,
+							my_style_name:this.my_style_name,
+							my_style_content:JSON.stringify(this.form)
+						}).then(res => {
+							if(res.data.status == 200){
+								this.$message({message: res.data.msg, type: 'success'})
+							}else{
+								this.loading = false
+								this.$message.error(res.data.msg)
+							}
+
+						}).catch(()=>{
+							this.loading = false
+						})
+					}else{
+						if(!this.my_style_name){
+							this.$message.error("请输入样式名称");
+							return;
+						}else{
+							axios.post(base_url + '/MyStyle/add', {
+								my_style_name:this.my_style_name,
+								my_style_img: this.my_style_img,
+								my_style_content:JSON.stringify(this.form)
+							}).then(res => {
+								if(res.data.status == 200){
+									this.$message({message: res.data.msg, type: 'success'});
+									window.history.back();
+								}else{
+									this.loading = false
+									this.$message.error(res.data.msg)
+								}
+							}).catch(()=>{
+								this.loading = false
+							})
+						}
+					}
+					this.showStyleSave = false;
+				}
+			})
+		},
+	}
+})
+</script>
+<style>
+	.preview-block {
+		min-height: 650px;
+		width: 28%;
+		position: fixed;
+		top: 110px;
+		right: 10px;
+	}
+	.iphone-wrap {
+		width: 100%;
+		text-align: center;
+	}
+	.iphone {
+		width: 360px;
+		height: 756px;
+		background: #f9f7f9;
+		border: 5px solid #c1bfc1;
+		border-radius: 45px;
+		opacity: 0.8;
+	}
+
+	.highlight {
+		width: 352px;
+		height: 748px;
+		border: 3px solid #fff;
+		border-radius: 45px;
+		position: relative;
+		z-index: 10;
+		top: -1470px;
+		left: 6px;
+	}
+
+	.circle {
+		width: 11px;
+		height: 11px;
+		background: #333;
+		border-radius: 50%;
+		position: relative;
+		top: -745px;
+		left: 175px;
+	}
+
+	.camera {
+		width: 14px;
+		height: 14px;
+		background: #333;
+		border-radius: 50%;
+		position: relative;
+		top: -735px;
+		left: 116px;
+	}
+
+	.speaker {
+		width: 61px;
+		height: 6px;
+		background: #333;
+		border-radius: 5px;
+		position: relative;
+		top: -745px;
+		left: 151px;
+	}
+
+	.screen {
+		width: 326px;
+		height: 580px;
+		border: 3px solid #333;
+		border-radius: 5px;
+		position: relative;
+		left: 18px;
+		top: -710px;
+		background: #7f8282;
+		background: -webkit-linear-gradient(#e2e3e4, #7f8282);
+		background: -o-linear-gradient(#e2e3e4, #7f8282);
+		background: -moz-linear-gradient(#e2e3e4, #7f8282);
+		background: linear-gradient(#e2e3e4, #7f8282);
+		overflow: hidden;
+	}
+	.detail-page {
+		height: 100%;
+		width: 100%;
+		background-color: #f3f3f3;
+		position:relative;
+	}
+	.top-subscribe {
+		height: 40px;
+		background-color: #FFF;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+	}
+	.detail-swiper {
+		width: 100%;
+		height: 200px;
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.detai-sucai-attachment {
+		height: 70px;
+		background-color: rgba(51, 51, 51, .7);
+		color:#FFF;
+		width: 95%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		position: absolute;
+		bottom: 20px;
+		border-radius: 10px;
+	}
+	.detai-sucai-attachment-pan {
+		height: 70px;
+		background-color: rgba(51, 51, 51, .7);
+		color:#FFF;
+		width: 95%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		position: absolute;
+		bottom: 20px;
+		border-radius: 10px;
+	}
+	.pan-input {
+		width: 100%;
+		height: 25px;
+		background-color: #f5f7fa;
+		border-radius: 15px;
+		color: #333;
+		font-size: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding:0em .5em;
+	}
+	.pan-btn {
+		border-radius: 15px;
+		width: 60px;
+		height: 20px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.doc-icon {
+		height: 50px;
+		width: 50px;
+		background-color: #b60000;
+		color: #FFF;
+		border-radius: 5px;
+		margin-right: .5em;
+	}
+	.doc-preview-btn {
+		height: 25px;
+		width: 70px;
+		border-radius: 15px;
+		font-size: 12px;
+	}
+	.swiper-num {
+		position: absolute;
+		top: 1em;
+		right: 1em;
+		width: 60px;
+		height: 25px;
+		background-color: rgba(57, 57, 57, 0.4);
+		border-radius: 15px;
+		color: #FFF;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.subscribe-btn {
+		width: 60px;
+		height: 25px;
+		border-radius: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 12px;
+	}
+	.detail-title {
+		width: 100%;
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-start;
+		flex-direction: column;
+		margin:.5em;
+	}
+	.sucai-content-title {
+		line-height: 25px;
+		height: 25px;
+		color: #333;
+		font-size: 16px;
+	}
+	.sucai-content-info {
+		color:#b5b5b5;
+		font-size: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+	}
+	.social-group {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 80px;
+		border-radius: 10px;
+		background-color: #FFF;
+		margin: .5em;
+	}
+	.disclaimers {
+		margin: .5em;
+		padding: 1em;
+		min-height: 40px;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		font-size: 12px;
+		border-radius: 10px;
+	}
+	.pay-block {
+		background: #dfdfdf;
+		z-index: 9999999999999;
+		height: 230px;
+		position:absolute;
+		bottom: 0em;
+		width: 100%;
+		border-radius: 10px 10px 0px 0px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+	}
+	.pay-title {
+		width: 95%;
+		height: 40px;
+		line-height: 40px;
+		position: relative;
+	}
+	.pay-title-close {
+		position: absolute;
+		right: 5px;
+		top: 0px;
+		cursor: pointer;
+	}
+
+	.pay-item {
+		height: 90px;
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 95%;
+		background-color: #FFF;
+		border-radius: 10px;
+		margin:5px 0px;
+		padding:0em 1em;
+	}
+	.unlock-btn {
+		width: 70px;
+		height: 25px;
+		border-radius: 15px;
+	}
+	.pay-item-badge {
+		position: absolute;
+		top: 0px;
+		left: 0px;
+		width: 80px;
+		height: 20px;
+		background-color: #333;
+		color: #FFF;
+		border-radius: 10px 0px 10px 0px;
+		font-size: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-bottom {
+		background: #FFF;
+		z-index: 999999999999;
+		height: 50px;
+		position:absolute;
+		bottom: 0em;
+		width: 100%;
+		border-top: 1px solid #e4e4e4;
+	}
+
+	.vip-block {
+		width: 90%;
+		background-color: #333;
+		height: 80px;
+		margin-top: 1em;
+		border-radius: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		position: absolute;
+		bottom: 0px;
+	}
+	.my-resource {
+		width: 49%;
+		height: 100%;
+		background: rgba(0,255,125,.12);
+		border-radius: 10px 0 0 10px;
+	}
+	.my-subscribe {
+		width: 49%;
+		height: 100%;
+		background: #ffeae0;
+		border-radius: 0 10px 10px 0;
+	}
+	.bottom-btn-block {
+		height: 50px;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+	}
+	.bottom-btn {
+		width: 25%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		font-size: 12px;
+	}
+	.download-btn {
+		width: 180px;
+		height: 100%;
+		background: #333;
+		color: #FFC200;
+		cursor: pointer;
+	}
+	.social-group__pic {
+		 margin-left: 1em;
+	 }
+	.social-group.social-group__info {
+		 display:flex;
+		 align-items: flex-start;
+		 justify-content:center;
+		 flex-direction: column;
+		 flex:1;
+		 margin-left: .5em;
+	 }
+	.social-group__btn {
+		 display: flex;
+		 justify-content: center;
+		 align-items: center;
+		 margin-right:1em;
+		 height:30px;
+		 width:70px;
+		 border-radius: 15px;
+		 font-size: 14px;
+	 }
+	.social-group-name {
+		font-size:14px;
+	}
+	.social-group-keyword {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		margin-top: 10px;
+	}
+	.social-group-keyword-item {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background-color: #F3F4F4;
+		border-radius: 5px;
+		height: 20px;
+		padding:2px 5px 2px 5px;
+		font-size: 12px;
+		color:#333;
+		margin-right: 3px;
+	}
+	.index-page {
+		height: 100%;
+		width: 100%;
+		background-color: #f3f3f3;
+		position:relative;
+	}
+	.back2top {
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		position: absolute;
+		bottom: 6.3em;
+		right: 1em;
+	}
+	.customer-service {
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		position: absolute;
+		bottom: 4em;
+		right: 1em;
+	}
+	.my-menu-list {
+		background-color: #FFF;
+		padding:1em;
+		margin:1em;
+		border-radius: 10px;
+	}
+	.my-menu-item {
+		width: 100%;
+		height: 40px;
+		line-height: 40px;
+	}
+	.sign-page {
+		height: 100%;
+		width: 100%;
+		background-color: #f3f3f3;
+		position:relative;
+	}
+	.user-score {
+		margin-left: 2em;
+	}
+	.score-record {
+		margin-right: 2em;
+	}
+	.score-record__btn {
+		width: 120px;
+		height: 40px;
+		border-radius: 10px;
+		font-size: 12px;
+		background-size: 100% 100%!important;
+		background-position-x: center!important;
+		background-position-y: center!important;
+	}
+	.sign-top-block {
+		height: 230px;
+		width: 100%;
+		background-size: 100% 100%!important;
+		background-position-x: center!important;
+		background-position-y: center!important;
+	}
+	.my-top-block {
+		height: 230px;
+		width: 100%;
+		background-size: 100% 100%!important;
+		background-position-x: center!important;
+		background-position-y: center!important;
+		position: relative;
+	}
+	.top-block {
+		min-height: 210px;
+		width: 100%;
+		background-size:100% 80%!important;
+		background-position-x:center!important;
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-start;
+		flex-direction: column;
+		background-color: #FFF!important;
+	}
+	.search-block {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		height: 30px;
+		padding-top:1.5em;
+		padding-left:.5em;
+		width: 100%;
+	}
+	.swiper-block {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-top:1.5em;
+	}
+	.headimg {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.search-bar {
+		height: 30px;
+		border-radius: 15px;
+		background-color: #f3f3f3;
+		width: 50%;
+		margin-left: .5em;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+	}
+	.search-bar-icon {
+		font-size: 14px;
+		margin-left: 1em;
+		color: #9d9d9d;
+	}
+	.search-bar-text {
+		margin-left: .5em;
+		font-size: 12px;
+		color: #9d9d9d;
+	}
+	.cat-block {
+		width: 100%;
+		overflow:hidden;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		padding-top:.3em;
+		padding-left: .5em;
+	}
+	.user-btn {
+		border-radius: 10px;
+		width: 80px;
+		height: 20px;
+		background-color: #333;
+		color: #f4cf8b;
+		font-size: 12px;
+	}
+	.cat-item {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 25px;
+		min-width: 80px;
+		padding:0em .1em;
+		margin-right: .5em;
+		color: #333;
+		font-size: 12px;
+		background-color: #efefef;
+		border-radius: 15px;
+		padding:0em 1em;
+	}
+	.sort-block {
+		height: 30px;
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-left:.5em;
+		margin-top: .2em;
+	}
+	.sort-text {
+		color: #b5b5b5;
+		font-size: 14px;
+	}
+	.sort-btn-block {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		padding-right: .5em;
+		margin-right: .5em;
+	}
+	.sort-btn {
+		border-radius: 15px;
+		height: 25px;
+		font-size: 12px;
+		padding: 0em 1em;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+	}
+	.sucai-block {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		margin-top: .5em;
+	}
+	.sucai-item {
+		width: 95%;
+		height: 110px;
+		background-color: #fff;
+		border-radius: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 1em;
+	}
+	.sucai-cover {
+		width: 40%;
+		height: 110px;
+		position: relative;
+	}
+	.suggest-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: absolute;
+		left: 0;
+		top: 0;
+		border-radius: 10px 0px 10px 0px;
+		width: 40px;
+		height: 20px;
+		font-size: 12px;
+	}
+	.sucai-info {
+		width: 56%;
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-start;
+		flex-direction: column;
+		height: 110px;
+	}
+	.user-block {
+		width: 95%;
+		height: 30px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size:12px;color:#b5b5b5;
+	}
+	.user-nickname {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.sucai-type-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 10px;
+		width: 40px;
+		height: 20px;
+		background-color: #f1f1f1;
+		color: #606266;
+	}
+	.sucai-title {
+		font-size: 14px;
+		height: 50px;
+		line-height: 25px;
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-start;
+		width: 100%;
+		color: #333;
+		text-align: left;
+	}
+	.sucai-price {
+		width: 95%;
+		height: 30px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: 12px;
+		color: #b5b5b5;
+	}
+	.vip-sucai-tag {
+		width: 60px;
+		height: 20px;
+		border-radius: 15px;
+		font-size: 12px;
+	}
+	.bottom-nav {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		z-index: 999999999;
+		height: 50px;
+		width: 100%;
+		background-color: #FFF;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.nav-item {
+		height: 50px;
+		width: 25%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		cursor:pointer;
+	}
+	.nav-item-icon {
+		width: 20px;
+		height: 20px;
+	}
+	.nav-item-text {
+		font-size: 12px;
+	}
+	.home1 {
+		width: 50px;
+		height: 50px;
+		background: #fff;
+		border-radius: 50%;
+		position: relative;
+		top: -692px;
+		left: 154px;
+		z-index: 2;
+	}
+
+	.home2 {
+		width: 58px;
+		height: 58px;
+		border-radius: 50%;
+		position: relative;
+		top: -746px;
+		left: 150px;
+		background: #7f8282;
+		background: -webkit-linear-gradient(#e2e3e4, #7f8282);
+		background: -o-linear-gradient(#e2e3e4, #7f8282);
+		background: -moz-linear-gradient(#e2e3e4, #7f8282);
+		background: linear-gradient(#e2e3e4, #7f8282);
+	}
+	.flex-center-column {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+	}
+	.flex-center-start-column {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		flex-direction: column;
+	}
+	.flex-start-column {
+		display: flex;
+		align-items: flex-start;
+		justify-content: flex-start;
+		flex-direction: column;
+	}
+	.flex-center-between {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.flex-center {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.list-block {
+		margin-top: -3em;
+		min-height: 500px;
+		border-radius: 15px 15px 0px 0px;
+		background: #f3f3f3;
+	}
+	.list-block-title {
+		 height: 60px;
+		 width: 90%;
+	 }
+	.list-block-body {
+		width: 90%;
+	}
+	.sign-item {
+		width: 100%;
+		height: 70px;
+		background: #FFF;
+		border-radius: 10px;
+		margin-bottom: .8em;
+	}
+	.sign-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height:30px;
+		width:70px;
+		border-radius: 15px;
+	}
+	.combine-input {
+		width: 280px;
+	}
+	.flex-start-column {
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		flex-direction: column;
+	}
+	.ml-1 {
+		margin-left: 1em;
+	}
+	.ml-05 {
+		margin-left: .5em;
+	}
+	.mr-1 {
+		margin-right: 1em;
+	}
+	.mr-05 {
+		margin-right: .5em;
+	}
+	.mt-05 {
+		margin-top:.5em;
+	}
+	.xs-font {
+		font-size: 12px;
+	}
+	.normal-font {
+		font-size: 14px;
+	}
+	.flex-center-start {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+	}
+	.tip-text {
+		font-size: 12px;
+		color: #666666;
+	}
+</style>
+{/block}
