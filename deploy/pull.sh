@@ -22,7 +22,7 @@ RUN_USER="www"
 LOG_FILE="/www/wwwlogs/wk-deploy.log"
 LOCK_FILE="/tmp/wk-deploy.lock"
 
-PHP_BIN="${PHP_BIN:-$(command -v php 2>/dev/null || echo /www/server/php/80/bin/php)}"
+PHP_BIN="${PHP_BIN:-$(command -v php 2>/dev/null || echo /www/server/php/81/bin/php)}"
 COMPOSER_BIN="${COMPOSER_BIN:-$(command -v composer 2>/dev/null || echo /usr/bin/composer)}"
 
 # ===== 日志与并发锁 =====
@@ -122,7 +122,7 @@ log "更新 $BRANCH: ${OLD_REV:0:8} -> ${NEW_REV:0:8} $(git log -1 --pretty='%s'
 # ===== 依赖：仅 lock 变化或 vendor 缺失时安装 =====
 LOCK_AFTER="$(md5sum "$APP_DIR/composer.lock" 2>/dev/null | awk '{print $1}')"
 if [ "$LOCK_BEFORE" != "$LOCK_AFTER" ] || [ ! -d "$APP_DIR/vendor" ]; then
-    log "composer install 开始（composer.lock 变化或 vendor 缺失）"
+    log "composer install 开始（composer.lock 变化或 vendor 缺失），PHP $("$PHP_BIN" -r 'echo PHP_VERSION;' 2>/dev/null)"
     if ! (cd "$APP_DIR" && "$PHP_BIN" "$COMPOSER_BIN" install \
             --no-dev --optimize-autoloader --no-interaction --prefer-dist >>"$LOG_FILE" 2>&1); then
         log "composer install 失败，更新已中止（代码已切到新版本，请尽快处理）"

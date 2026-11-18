@@ -12,10 +12,10 @@
  */
 
 namespace app\api\controller;
-use Lcobucci\JWT\Builder;
-use Lcobucci\JWT\Signer\Hmac\Sha256;
-use Lcobucci\JWT\Parser;
-use Lcobucci\JWT\ValidationData;
+
+use Firebase\JWT\JWT as FirebaseJWT;
+use Firebase\JWT\Key;
+use utils\JwtPayload;
 
 class Jwt{
 	
@@ -82,14 +82,14 @@ class Jwt{
 	
 	public function encode(){
 		$time = time();
-		$this->token = (new Builder())->setHeader('alg','HS256')
-			->setIssuer($this->iss)
-			->setAudience($this->aud)
-			->setIssuedAt($time)
-			->setExpiration($time+$this->expTime)
-			->set('uid',$this->uid)
-			->sign(new Sha256(),$this->secrect)
-			->getToken();
+		$payload = [
+			'iss' => $this->iss,
+			'aud' => $this->aud,
+			'iat' => $time,
+			'exp' => $time + $this->expTime,
+			'uid' => $this->uid,
+		];
+		$this->token = FirebaseJWT::encode($payload, $this->secrect, 'HS256');
 		
 		return $this;
 	}
@@ -98,28 +98,41 @@ class Jwt{
 	public function decode(){
 		
 		try{
-			$this->decodeToken = (new Parser())->parse((string) $this->token); // Parses from a string
+			$payload = FirebaseJWT::decode((string) $this->token, new Key($this->secrect, 'HS256'));
+			$this->decodeToken = new JwtPayload($payload);
 			$this->uid = $this->decodeToken->getClaim('uid');
 			return $this->decodeToken;
-		}catch (RuntimeException $e){
+		}catch (\Exception $e){
 			throw new \Exception($e->getMessage());
 		}
 		
 	}
 		
 	public function validate(){
-		$data = new ValidationData(); // It will use the current time to validate (iat, nbf and exp)
-		$data->setIssuer($this->iss);
-		$data->setAudience($this->aud);
-		$data->setId($this->uid);
-		
-		return $this->decode()->validate($data);
+		try{
+			$decoded = $this->decode();
+		}catch (\Exception $e){
+			return false;
+		}
+
+		if(!empty($this->iss) && $decoded->getClaim('iss') !== $this->iss){
+			return false;
+		}
+		if(!empty($this->aud) && $decoded->getClaim('aud') !== $this->aud){
+			return false;
+		}
+
+		return true;
 	}
 	
 	
 	public function verify(){
-		return $this->decode()->verify(new Sha256(),$this->secrect);
+		try{
+			$this->decode();
+			return true;
+		}catch (\Exception $e){
+			return false;
+		}
 	}
 
 }
-

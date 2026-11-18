@@ -42,6 +42,8 @@ class JwtAuth
                 $request->tenantId = $decoded->hasClaim('tenant_id') ? (int) $decoded->getClaim('tenant_id') : 1;
                 return $next($request);
             }
+        } catch (\Firebase\JWT\ExpiredException $e) {
+            return json(['status' => (int) config('my.jwtExpireCode'), 'msg' => '登录过期，请重新打开小程序']);
         } catch (\Exception $e) {
             return json(['status' => (int) config('my.jwtErrorCode'), 'msg' => 'token失效']);
         }

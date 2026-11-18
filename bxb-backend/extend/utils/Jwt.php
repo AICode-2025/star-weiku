@@ -2,14 +2,12 @@
 
 namespace utils;
 
-use Lcobucci\JWT\Builder;
-use Lcobucci\JWT\Parser;
-use Lcobucci\JWT\Signer\Hmac\Sha256;
-use Lcobucci\JWT\ValidationData;
+use Firebase\JWT\JWT as FirebaseJWT;
+use Firebase\JWT\Key;
 
 /**
  * JWT 工具（与前端契约一致：claim 含 uid）
- * 兼容 lcobucci/jwt 3.3.x
+ * PHP 8 兼容：由 lcobucci/jwt 3.x 迁移到 firebase/php-jwt 6.x
  */
 class Jwt
 {
@@ -105,18 +103,18 @@ class Jwt
     public function encode()
     {
         $time = time();
-        $this->token = (new Builder())
-            ->setHeader('alg', 'HS256')
-            ->setIssuer($this->iss)
-            ->setAudience($this->aud)
-            ->setIssuedAt($time)
-            ->setExpiration($time + $this->expTime)
-            ->set('uid', $this->uid)
-            ->set('app_id', $this->appId ?: 1)
-            ->set('app_code', $this->appCode ?: 'kb')
-            ->set('tenant_id', $this->tenantId ?: 1)
-            ->sign(new Sha256(), $this->secrect)
-            ->getToken();
+        $payload = [
+            'iss' => $this->iss,
+            'aud' => $this->aud,
+            'iat' => $time,
+            'exp' => $time + $this->expTime,
+            'uid' => $this->uid,
+            'app_id' => $this->appId ?: 1,
+            'app_code' => $this->appCode ?: 'kb',
+            'tenant_id' => $this->tenantId ?: 1,
+        ];
+
+        $this->token = FirebaseJWT::encode($payload, $this->secrect, 'HS256');
 
         return $this;
     }
@@ -124,7 +122,8 @@ class Jwt
     public function decode()
     {
         try {
-            $this->decodeToken = (new Parser())->parse((string) $this->token);
+            $payload = FirebaseJWT::decode((string) $this->token, new Key($this->secrect, 'HS256'));
+            $this->decodeToken = new JwtPayload($payload);
             $this->uid = $this->decodeToken->getClaim('uid');
             return $this->decodeToken;
         } catch (\Exception $e) {
@@ -134,16 +133,29 @@ class Jwt
 
     public function validate()
     {
-        $data = new ValidationData();
-        $data->setIssuer($this->iss);
-        $data->setAudience($this->aud);
-        $data->setId($this->uid);
+        try {
+            $decoded = $this->decode();
+        } catch (\Exception $e) {
+            return false;
+        }
 
-        return $this->decode()->validate($data);
+        if (!empty($this->iss) && $decoded->getClaim('iss') !== $this->iss) {
+            return false;
+        }
+        if (!empty($this->aud) && $decoded->getClaim('aud') !== $this->aud) {
+            return false;
+        }
+
+        return true;
     }
 
     public function verify()
     {
-        return $this->decode()->verify(new Sha256(), $this->secrect);
+        try {
+            $this->decode();
+            return true;
+        } catch (\Exception $e) {
+            return false;
+        }
     }
 }
