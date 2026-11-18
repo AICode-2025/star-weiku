@@ -29,6 +29,29 @@ COMPOSER_BIN="${COMPOSER_BIN:-$(command -v composer 2>/dev/null || echo /usr/bin
 mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || LOG_FILE="/var/log/wk-deploy.log"
 log() { echo "[$(date '+%F %T')] $*" >>"$LOG_FILE"; }
 
+# ===== 稀疏检出 =====
+# 服务器只保留 bxb-backend/（站点代码与 composer）和 deploy/（本脚本）。
+# 原因：
+#   1) ZWXC-Star 前端工程在服务器上不参与编译，全量拉取每次要多传几十 MB；
+#   2) 文档、规则、分析报告对运行没有作用，留在服务器反而容易被误改；
+#   3) 站点根就在 bxb-backend/public，其余目录本来也用不到。
+# 必须用非 cone 模式：cone 模式会连带检出仓库根目录的所有文件，
+# 达不到「只要两个目录」的效果。
+setup_sparse_checkout() {
+    git config core.sparseCheckout true
+    git config core.sparseCheckoutCone false
+    printf '%s\n' '/bxb-backend/' '/deploy/' >.git/info/sparse-checkout
+}
+
+apply_sparse_checkout() {
+    # 旧完整 clone 第一次执行时，这一步会把模式外的已跟踪文件从工作区移除；
+    # 未跟踪文件（.env、cert/*.pem）不受 read-tree 影响，且它们位于保留目录 bxb-backend/ 内。
+    if ! git read-tree -mu HEAD >>"$LOG_FILE" 2>&1; then
+        log "sparse-checkout 应用失败，请检查 .git/info/sparse-checkout"
+        exit 1
+    fi
+}
+
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
     log "已有部署任务在执行，本次跳过"
@@ -54,6 +77,9 @@ fi
 LOCK_BEFORE="$(md5sum "$APP_DIR/composer.lock" 2>/dev/null | awk '{print $1}')"
 
 # ===== 拉取 =====
+# 稀疏规则先落盘：这样即使是旧的完整 clone，本次 reset 后也只检出两个目录
+setup_sparse_checkout
+
 export GIT_TERMINAL_PROMPT=0
 if ! git fetch --prune origin "$BRANCH" >>"$LOG_FILE" 2>&1; then
     log "git fetch 失败（分支 $BRANCH），请检查部署公钥与网络"
@@ -63,14 +89,22 @@ fi
 NEW_REV="$(git rev-parse "origin/$BRANCH" 2>/dev/null || true)"
 [ -n "$NEW_REV" ] || { log "远程分支不存在：origin/$BRANCH"; exit 1; }
 
-if [ "$OLD_REV" = "$NEW_REV" ]; then
+CHANGED=0
+if [ "$OLD_REV" != "$NEW_REV" ]; then
+    if ! git reset --hard "origin/$BRANCH" >>"$LOG_FILE" 2>&1; then
+        log "git reset --hard 失败，当前 HEAD=${OLD_REV:0:8}"
+        exit 1
+    fi
+    CHANGED=1
+fi
+
+# 即使没有新提交也要应用一次：旧完整 clone 首次运行靠它清掉模式外的文件
+apply_sparse_checkout
+
+if [ "$CHANGED" = "0" ]; then
     exit 0   # 无更新，不写日志，避免每 5 分钟刷一条
 fi
 
-if ! git reset --hard "origin/$BRANCH" >>"$LOG_FILE" 2>&1; then
-    log "git reset --hard 失败，当前 HEAD=${OLD_REV:0:8}"
-    exit 1
-fi
 log "更新 $BRANCH: ${OLD_REV:0:8} -> ${NEW_REV:0:8} $(git log -1 --pretty='%s')"
 
 # ===== 依赖：仅 lock 变化或 vendor 缺失时安装 =====
