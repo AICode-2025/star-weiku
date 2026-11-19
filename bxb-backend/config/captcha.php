@@ -12,6 +12,24 @@
 // +----------------------------------------------------------------------
 // | 验证码配置
 // +----------------------------------------------------------------------
+// 字体解析：依次尝试 Windows 开发环境、Linux 服务器常见路径，最后回落 think-captcha 自带 ttf
+$captchaFonts = [
+    'C:/Windows/Fonts/arial.ttf',
+    'C:/Windows/Fonts/arialbd.ttf',
+    '/usr/share/fonts/dejavu/DejaVuLGCSans-Bold.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+];
+$captchaFont = '';
+foreach ($captchaFonts as $captchaFontFile) {
+    if (is_file($captchaFontFile)) {
+        $captchaFont = $captchaFontFile;
+        break;
+    }
+}
+if ($captchaFont === '') {
+    $captchaFont = dirname(__DIR__) . '/vendor/topthink/think-captcha/assets/ttfs/1.ttf';
+}
+
 return [
 
 	'codeSet'	=> '2345678abcdefhijkmnpqrstuvwxyzABCDEFGHJKLMNPQRTUVWXY',	//字符码集合（已排除 0/1/l/o 等易混字符）
@@ -26,7 +44,7 @@ return [
 	'imageW'	=> 280,		// 固定图片宽度
 	'imageH'	=> 72,		// 固定图片高度
 	// 字体必须用英文路径：项目路径含中文时 FreeType 无法读取自带的 ttf
-	'fontttf'	=> 'C:/Windows/Fonts/arial.ttf',
+	'fontttf'	=> $captchaFont,
 	'bg'		=> [243, 251, 254],
 	'math'		=> false,
 ];
