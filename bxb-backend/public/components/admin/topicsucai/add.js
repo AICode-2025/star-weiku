@@ -33,7 +33,7 @@ Vue.component('Add', {
 				            </el-table-column>
 				            <el-table-column align="center"  property="sucai_cat_id"  label="素材分类" show-overflow-tooltip width="100px">
 								<template slot-scope="scope">
-									<div v-if="scope.row.sucai_cat_id" style="display: flex;align-items: center;justify-content: center;flex-wrap: wrap;" v-html="formatTabStr(scope.row.sucai_cat_id,catList)">
+									<div v-if="scope.row.sucai_cat_id" style="display: flex;align-items: center;justify-content: center;flex-wrap: wrap;" v-html="formatTabStr(String(scope.row.sucai_cat_id),catList)">
 						
 									</div>
 								</template>
