@@ -31,7 +31,13 @@ if [ -z "${PHP_BIN:-}" ]; then
         PHP_BIN="$(command -v php 2>/dev/null || echo /www/server/php/81/bin/php)"
     fi
 fi
-COMPOSER_BIN="${COMPOSER_BIN:-$(command -v composer 2>/dev/null || echo /usr/bin/composer)}"
+if [ -z "${COMPOSER_BIN:-}" ]; then
+    if [ -f /usr/local/bin/composer.phar ]; then
+        COMPOSER_BIN=/usr/local/bin/composer.phar
+    else
+        COMPOSER_BIN="$(command -v composer 2>/dev/null || echo /usr/bin/composer)"
+    fi
+fi
 
 # ===== 日志与并发锁 =====
 mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || LOG_FILE="/var/log/wk-deploy.log"
