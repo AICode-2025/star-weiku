@@ -27,7 +27,8 @@ foreach ($captchaFonts as $captchaFontFile) {
     }
 }
 if ($captchaFont === '') {
-    $captchaFont = dirname(__DIR__) . '/vendor/topthink/think-captcha/assets/ttfs/1.ttf';
+    // think-captcha 会在 fontttf 前拼接自带 ttfs 目录，这里只给相对文件名
+    $captchaFont = '1.ttf';
 }
 
 return [

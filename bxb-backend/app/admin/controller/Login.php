@@ -28,9 +28,11 @@ class Login extends Admin
 			if(config('my.login_captcha', true)){
 				// 优先用前端回传的 key（captcha 的缓存名），老页面则回退到 session
 				$ckey = $data['key'] ?: session('captcha_key');
-				if(!$ckey || !captcha_check($ckey, $data['verify'] ?? '')){
+				$ccode = $ckey ? Cache::get($ckey) : null;
+				if(!$ckey || !$ccode || strtolower(trim($data['verify'] ?? '')) !== strtolower((string)$ccode)){
 					throw new ValidateException('验证码错误');
 				}
+				Cache::delete($ckey);
 			}
             if($this->checkLogin($data)){
 				// 登录页用 axios 提交，按 {status,msg,success_url} 返回 JSON 才能触发前端跳转
@@ -124,7 +126,7 @@ class Login extends Admin
 		}
 
 		$font = '';
-		foreach (['C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/arial.ttf', '/usr/share/fonts/dejavu/DejaVuLGCSans-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'] as $f) {
+		foreach (['C:/Windows/Fonts/arialbd.ttf', 'C:/Windows/Fonts/arial.ttf', '/usr/share/fonts/dejavu/DejaVuLGCSans-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', root_path() . 'vendor/topthink/think-captcha/assets/ttfs/1.ttf'] as $f) {
 			if (is_file($f)) {
 				$font = $f;
 				break;
