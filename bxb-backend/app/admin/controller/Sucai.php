@@ -31,6 +31,21 @@ class Sucai extends AdminCrud
         'create_time'   => '发布时间',
     ];
 
+    /**
+     * 列表页需要在脚本里读到详情页模板编号（1 普通 / 2 文档），
+     * 未配置时按普通模板处理，避免模板输出空值导致脚本语法错误
+     */
+    public function index()
+    {
+        if (!$this->request->isPost()) {
+            $tpl = json_decode((string) Db::name('miniprogram')->where('name', 'detail_template')->value('data'), true);
+
+            return view('index', ['detail_template' => (int) $tpl ?: 1]);
+        }
+
+        return json($this->indexData());
+    }
+
     protected function baseQuery()
     {
         return Db::name('sucai')->alias('t')

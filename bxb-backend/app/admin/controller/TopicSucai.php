@@ -41,10 +41,18 @@ class TopicSucai extends AdminCrud
         }
         unset($row);
 
+        // 列表里的分类编号需要前端用 catList 映射成名称
+        $catList = Db::name('sucai_cat')
+            ->field('sucai_cat_id,name as sucai_cat_name')
+            ->order('sort asc,sucai_cat_id asc')
+            ->select()
+            ->toArray();
+
         return [
-            'status' => 200,
-            'msg'    => 'ok',
-            'data'   => ['data' => $rows, 'total' => $total, 'page' => $page, 'limit' => $limit],
+            'status'  => 200,
+            'msg'     => 'ok',
+            'data'    => ['data' => $rows, 'total' => $total, 'page' => $page, 'limit' => $limit],
+            'catList' => $catList,
         ];
     }
 

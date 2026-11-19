@@ -79,7 +79,7 @@ new Vue({
 			list: [],
 		}
 	},
-<!-- 	methods:{
+methods:{
 		index(){
 			let param = {limit:this.page_data.limit,page:this.page_data.page,order:this.order,sort:this.sort}
 			Object.assign(param, this.searchData,this.urlobj)
@@ -105,7 +105,7 @@ new Vue({
 				})
 			}
 		},
-		del(row){ -->
+		del(row){
 			this.$confirm('确定操作吗?', '提示', {
 				confirmButtonText: '确定',
 				cancelButtonText: '取消',
