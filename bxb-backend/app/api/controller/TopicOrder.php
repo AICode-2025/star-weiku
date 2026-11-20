@@ -4,6 +4,7 @@ namespace app\api\controller;
 
 use app\api\model\SucaiOrder as SucaiOrderModel;
 use app\api\model\User as UserModel;
+use app\api\service\AppWechatConfig;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -17,6 +18,8 @@ class TopicOrder extends Common
     /** 微信支付下单 */
     public function wechatPay()
     {
+        $this->denyIOSPurchase();
+
         $uid     = (int) $this->request->userInfo;
         $topicId = (int) $this->request->param('sucai_topic_id', 0);
 
@@ -66,6 +69,8 @@ class TopicOrder extends Common
     /** 积分兑换专题 */
     public function createTopicScoreOrder()
     {
+        $this->denyIOSPurchase();
+
         $uid     = (int) $this->request->userInfo;
         $topicId = (int) $this->request->param('sucai_topic_id', 0);
 
@@ -110,7 +115,7 @@ class TopicOrder extends Common
     /** 开发期：模拟专题支付成功（与 SucaiOrder::mockPay / VipOrder::mockPayVip 对齐） */
     public function mockPay()
     {
-        if (!config('my.pay_mock', false)) {
+        if (!AppWechatConfig::payMock((int) $this->appId)) {
             throw new ValidateException('模拟支付未开启');
         }
 

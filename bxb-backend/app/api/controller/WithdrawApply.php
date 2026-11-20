@@ -3,6 +3,7 @@
 namespace app\api\controller;
 
 use app\api\model\User as UserModel;
+use app\api\service\AppWechatConfig;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -32,6 +33,11 @@ class WithdrawApply extends Common
         $uid     = (int) $this->request->userInfo;
         $money   = round((float) $this->request->param('apply_money', 0), 2);
         $payType = (int) $this->request->param('pay_type', 1);
+
+        // 按应用的功能开关拒绝（后台关闭提现后，接口层同样拒绝）
+        if (!AppWechatConfig::withdrawEnabled((int) $this->appId)) {
+            throw new ValidateException('该应用未开通提现');
+        }
 
         $cfg = config('my.distri');
 

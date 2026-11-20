@@ -4,6 +4,7 @@ namespace app\api\controller;
 
 use app\api\model\SucaiOrder as SucaiOrderModel;
 use app\api\service\AccessService;
+use app\api\service\AppWechatConfig;
 use app\api\service\MiniConfig;
 use app\api\service\WechatPayService;
 use think\facade\Db;
@@ -22,6 +23,9 @@ class SucaiOrder extends Common
      */
     public function wechatPay()
     {
+        // iOS 禁售虚拟内容：下单入口直接 403，不创建订单
+        $this->denyIOSPurchase();
+
         $uid     = (int) $this->request->userInfo;
         $sucaiId = (int) $this->request->param('sucai_id', 0);
         if ($sucaiId <= 0) {
@@ -284,31 +288,65 @@ class SucaiOrder extends Common
     {
         $raw = file_get_contents('php://input');
 
+        // 1) 先解析 out_trade_no（不验签、不写业务表）
         try {
-            $pay  = new WechatPayService();
-            $data = $pay->verifyNotify($raw);
-        } catch (\Exception $e) {
-            Log::error('支付回调验签失败：' . $e->getMessage());
-            return response('<xml><return_code><![CDATA[FAIL]]></return_code><return_msg><![CDATA[sign error]]></return_msg></xml>');
+            $parsed = WechatPayService::parseNotify($raw);
+        } catch (\Throwable $e) {
+            Log::error('支付回调 XML 解析失败：' . $e->getMessage());
+            return $this->notifyFail('xml error');
+        }
+        if (($parsed['return_code'] ?? '') !== 'SUCCESS') {
+            return $this->notifyFail('return code');
         }
 
+        $orderNo = (string) ($parsed['out_trade_no'] ?? '');
+        if ($orderNo === '') {
+            return $this->notifyFail('missing order');
+        }
+
+        // 2) 查订单，确定应用归属
+        $order = null;
+        if (strpos($orderNo, 'V') === 0) {
+            $order = Db::name('vip_order')->where('vip_order_no', $orderNo)->find();
+        } elseif (strpos($orderNo, 'T') === 0) {
+            $order = Db::name('topic_order')->where('topic_order_no', $orderNo)->find();
+        } else {
+            $order = Db::name('sucai_order')->where('sucai_order_no', $orderNo)->find();
+        }
+        if (!$order) {
+            Log::error('支付回调订单不存在：' . $orderNo);
+            return $this->notifyFail('order not found');
+        }
+
+        $appId = (int) ($order['app_id'] ?? 0);
+        if ($appId <= 0) {
+            Log::error('支付回调订单缺少 app_id：' . $orderNo);
+            return $this->notifyFail('order app missing');
+        }
+
+        // 3) 用订单所属应用的凭据验签（24h 内轮换用旧密钥兜底）
+        try {
+            $pay  = new WechatPayService($appId);
+            $data = $pay->verifyNotify($raw);
+        } catch (\Throwable $e) {
+            Log::error('支付回调验签失败：' . $e->getMessage() . ' order=' . $orderNo . ' app=' . $appId);
+            return $this->notifyFail('sign error');
+        }
+        if ((string) ($data['out_trade_no'] ?? '') !== $orderNo) {
+            Log::error('支付回调订单号不一致：' . $orderNo);
+            return $this->notifyFail('order mismatch');
+        }
         if (($data['result_code'] ?? '') !== 'SUCCESS') {
             return response($pay->notifySuccess());
         }
 
-        $orderNo = $data['out_trade_no'] ?? '';
-        $txn     = $data['transaction_id'] ?? '';
+        $txn = (string) ($data['transaction_id'] ?? '');
 
+        // 4) 验签通过后才更新业务数据（各 markPaid 内部幂等）
         if (strpos($orderNo, 'V') === 0) {
-            // 会员订单
-            $order = Db::name('vip_order')->where('vip_order_no', $orderNo)->find();
-            if ($order) {
-                app(\app\api\controller\VipOrder::class)->markPaidVip($order, $txn);
-            }
+            app(\app\api\controller\VipOrder::class)->markPaidVip($order, $txn);
         } elseif (strpos($orderNo, 'T') === 0) {
-            // 专题订单
-            $order = Db::name('topic_order')->where('topic_order_no', $orderNo)->find();
-            if ($order && (int) $order['pay_status'] === 0) {
+            if ((int) $order['pay_status'] === 0) {
                 Db::name('topic_order')->where('topic_order_id', $order['topic_order_id'])->update([
                     'pay_status'     => 1,
                     'transaction_id' => $txn,
@@ -316,14 +354,17 @@ class SucaiOrder extends Common
                 ]);
             }
         } else {
-            // 素材订单
-            $order = Db::name('sucai_order')->where('sucai_order_no', $orderNo)->find();
-            if ($order) {
-                $this->markPaid($order, $txn);
-            }
+            $this->markPaid($order, $txn);
         }
 
         return response($pay->notifySuccess());
+    }
+
+    /** 回调失败响应（微信会按策略重试） */
+    private function notifyFail(string $msg)
+    {
+        return response('<xml><return_code><![CDATA[FAIL]]></return_code><return_msg><![CDATA['
+            . $msg . ']]></return_msg></xml>');
     }
 
     /**
@@ -332,7 +373,7 @@ class SucaiOrder extends Common
      */
     public function mockPay()
     {
-        if (!config('my.pay_mock', false)) {
+        if (!AppWechatConfig::payMock($this->appId)) {
             throw new ValidateException('模拟支付未开启');
         }
 

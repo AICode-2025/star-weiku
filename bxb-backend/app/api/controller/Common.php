@@ -344,11 +344,42 @@ class Common
 	
 	/**
 	 * 虚拟内容交易前的端校验（AGENTS.md 4.6-24）：iOS 来源一律拒绝下单/兑换。
-	 * 未上报端标识（空串）视为老客户端，放行，避免历史包直接不可用。
+	 * 不只信任 X-Client-Platform：UA 出现 iPhone/iPad/iPod 时即使谎报 android/h5 也拒绝。
+	 * 未上报端标识且非 iOS UA 时放行，兼容历史客户端。
 	 */
 	protected function denyIOSPurchase(){
-		if ($this->clientPlatform === 'ios') {
+		$ua = strtolower((string) $this->request->header('user-agent', ''));
+		$isIosUa = strpos($ua, 'iphone') !== false
+			|| strpos($ua, 'ipad') !== false
+			|| strpos($ua, 'ipod') !== false
+			|| strpos($ua, 'cpu os') !== false;
+
+		if ($this->clientPlatform === 'ios' || $isIosUa) {
+			$this->logIosDeny($isIosUa);
 			throw new ValidateException('iOS 不支持虚拟内容购买');
+		}
+	}
+
+	/** 记录 iOS 拒绝（不阻断主流程） */
+	private function logIosDeny(bool $byUa): void
+	{
+		try {
+			Db::name('log')->insert([
+				'application_name' => 'ios_deny',
+				'username'         => (string) ($this->request->userInfo ?? ''),
+				'url'              => mb_substr((string) $this->request->url(), 0, 500),
+				'ip'               => (string) $this->request->ip(),
+				'useragent'        => mb_substr((string) $this->request->header('user-agent', ''), 0, 500),
+				'content'          => json_encode([
+					'platform' => $this->clientPlatform,
+					'by_ua'    => $byUa,
+					'app_id'   => $this->appId,
+				], JSON_UNESCAPED_UNICODE),
+				'type'             => 3,
+				'create_time'      => time(),
+			]);
+		} catch (\Throwable $e) {
+			Log::warning('ios_deny 记录失败：' . $e->getMessage());
 		}
 	}
 
@@ -362,7 +393,7 @@ class Common
 	 */
 	protected function buildPayParams(string $orderNo, int $totalFee, string $body, string $openid = ''){
 		$this->denyIOSPurchase();
-		$pay = new WechatPayService();
+		$pay = new WechatPayService($this->appId);
 
 		if ($this->clientPlatform === 'android' || $this->clientPlatform === 'harmony') {
 			return $pay->app($orderNo, $totalFee, $body);

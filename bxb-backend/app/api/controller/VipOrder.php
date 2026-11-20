@@ -4,6 +4,7 @@ namespace app\api\controller;
 
 use app\api\model\SucaiOrder as SucaiOrderModel;
 use app\api\model\User as UserModel;
+use app\api\service\AppWechatConfig;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -16,6 +17,8 @@ class VipOrder extends Common
 {
     public function createVipOrder()
     {
+        $this->denyIOSPurchase();
+
         $uid   = (int) $this->request->userInfo;
         $vipId = (int) $this->request->param('vip_id', 0);
 
@@ -45,6 +48,8 @@ class VipOrder extends Common
 
     public function wechatPayVip()
     {
+        $this->denyIOSPurchase();
+
         $uid     = (int) $this->request->userInfo;
         $orderNo = (string) $this->request->param('vip_order_no', '');
 
@@ -81,7 +86,7 @@ class VipOrder extends Common
     /** 开发期：模拟会员支付成功 */
     public function mockPayVip()
     {
-        if (!config('my.pay_mock', false)) {
+        if (!AppWechatConfig::payMock((int) $this->appId)) {
             throw new ValidateException('模拟支付未开启');
         }
 

@@ -1,0 +1,314 @@
+{extend name='common/container'}
+{block name="content"}
+<div style="margin:0 15px 15px 15px;">
+	<el-card shadow="never" class="card" style="min-height:650px;">
+		<div style="margin-bottom:14px;">
+			<el-alert type="info" :closable="false"
+				:title="'当前应用：' + appName + '（app_id=' + appId + '）。凭据按应用独立生效，保存后立即清缓存。'">
+			</el-alert>
+		</div>
+
+		<el-form size="small" ref="form" :model="form" label-width="170px">
+			<el-divider content-position="left">基础凭据</el-divider>
+			<el-row>
+				<el-col :span="12">
+					<el-form-item label="小程序 AppID">
+						<el-input v-model="form.wechat_appid" clearable placeholder="wx 开头，18 位"></el-input>
+					</el-form-item>
+				</el-col>
+				<el-col :span="12">
+					<el-form-item label="商户号">
+						<el-input v-model="form.mch_id" clearable placeholder="10 位数字"></el-input>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<el-row>
+				<el-col :span="12">
+					<el-form-item label="小程序 AppSecret">
+						<el-input v-model="form.appsecret" show-password autocomplete="new-password"
+							:placeholder="secretPlaceholder('appsecret')"></el-input>
+						<el-checkbox v-model="clearFlags.appsecret">清除此项</el-checkbox>
+					</el-form-item>
+				</el-col>
+				<el-col :span="12">
+					<el-form-item label="APIv2 密钥">
+						<el-input v-model="form.api_key" show-password autocomplete="new-password"
+							:placeholder="secretPlaceholder('api_key')"></el-input>
+						<el-checkbox v-model="clearFlags.api_key">清除此项</el-checkbox>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<el-row>
+				<el-col :span="12">
+					<el-form-item label="APIv3 密钥">
+						<el-input v-model="form.api_v3_key" show-password autocomplete="new-password"
+							:placeholder="secretPlaceholder('api_v3_key')"></el-input>
+						<el-checkbox v-model="clearFlags.api_v3_key">清除此项</el-checkbox>
+					</el-form-item>
+				</el-col>
+				<el-col :span="12">
+					<el-form-item label="凭据开关">
+						<el-switch v-model="form.enabled" :active-value="1" :inactive-value="0"
+							active-text="启用" inactive-text="停用"></el-switch>
+					</el-form-item>
+				</el-col>
+			</el-row>
+
+			<el-divider content-position="left">H5 / APP 支付</el-divider>
+			<el-row>
+				<el-col :span="12">
+					<el-form-item label="公众号 AppID（H5）">
+						<el-input v-model="form.h5_app_id" clearable placeholder="用于 H5 JSAPI / 网页授权"></el-input>
+					</el-form-item>
+				</el-col>
+				<el-col :span="12">
+					<el-form-item label="公众号 AppSecret">
+						<el-input v-model="form.h5_appsecret" show-password autocomplete="new-password"
+							:placeholder="secretPlaceholder('h5_appsecret')"></el-input>
+						<el-checkbox v-model="clearFlags.h5_appsecret">清除此项</el-checkbox>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<el-row>
+				<el-col :span="12">
+					<el-form-item label="开放平台 AppID（APP）">
+						<el-input v-model="form.app_app_id" clearable placeholder="Android APP 支付用，留空回落小程序"></el-input>
+					</el-form-item>
+				</el-col>
+				<el-col :span="12">
+					<el-form-item label="提现开关">
+						<el-switch v-model="form.withdraw_enabled" :active-value="1" :inactive-value="0"
+							active-text="开启" inactive-text="关闭"></el-switch>
+						<span class="tip-text" style="margin-left:8px;">关闭后接口与后台打款双层拒绝</span>
+					</el-form-item>
+				</el-col>
+			</el-row>
+
+			<el-divider content-position="left">回调与转账</el-divider>
+			<el-row>
+				<el-col :span="12">
+					<el-form-item label="支付回调地址">
+						<el-input v-model="form.notify_url" clearable placeholder="https://.../api/SucaiOrder/notify"></el-input>
+					</el-form-item>
+				</el-col>
+				<el-col :span="12">
+					<el-form-item label="转账回调地址">
+						<el-input v-model="form.transfer_notify_url" clearable placeholder="https://.../api/WithdrawApply/notify"></el-input>
+					</el-form-item>
+				</el-col>
+			</el-row>
+			<el-row>
+				<el-col :span="12">
+					<el-form-item label="转账场景 ID">
+						<el-input v-model="form.transfer_scene_id" clearable placeholder="如 1000"></el-input>
+					</el-form-item>
+				</el-col>
+			</el-row>
+
+			<el-form-item>
+				<el-button type="primary" :loading="loading" @click="submit">保存配置</el-button>
+				<el-button :loading="checking" @click="selfCheck">立即自检</el-button>
+				<el-button type="warning" plain :disabled="!info.prev_available" :loading="rolling" @click="rollback">回滚上一版密钥</el-button>
+			</el-form-item>
+		</el-form>
+
+		<el-divider content-position="left">商户证书</el-divider>
+		<el-alert v-if="info.cert && info.cert.error" type="error" :closable="false" :title="info.cert.error" style="margin-bottom:10px;"></el-alert>
+		<el-descriptions :column="3" border size="small" style="margin-bottom:12px;" v-if="info.cert && info.cert.name">
+			<el-descriptions-item label="证书文件">{{ info.cert.name }}</el-descriptions-item>
+			<el-descriptions-item label="序列号">{{ info.cert.serial }}</el-descriptions-item>
+			<el-descriptions-item label="到期日">{{ info.cert.expire }}</el-descriptions-item>
+		</el-descriptions>
+		<el-row :gutter="12">
+			<el-col :span="8">
+				<el-card shadow="never">
+					<div slot="header">证书 cert（.pem）</div>
+					<input type="file" accept=".pem,.crt" @change="pickFile('cert', $event)">
+					<el-button size="mini" type="primary" plain style="margin-top:8px;" @click="upload('cert')">上传证书</el-button>
+				</el-card>
+			</el-col>
+			<el-col :span="8">
+				<el-card shadow="never">
+					<div slot="header">私钥 key（.pem/.key）</div>
+					<input type="file" accept=".pem,.key" @change="pickFile('key', $event)">
+					<el-button size="mini" type="primary" plain style="margin-top:8px;" @click="upload('key')">上传私钥</el-button>
+				</el-card>
+			</el-col>
+			<el-col :span="8">
+				<el-card shadow="never">
+					<div slot="header">p12（密码=商户号）</div>
+					<input type="file" accept=".p12" @change="pickFile('p12', $event)">
+					<el-button size="mini" type="primary" plain style="margin-top:8px;" @click="upload('p12')">上传并转换</el-button>
+				</el-card>
+			</el-col>
+		</el-row>
+
+		<el-divider content-position="left">最近自检</el-divider>
+		<div v-if="check.items && check.items.length">
+			<el-tag v-for="(it, i) in check.items" :key="i" :type="it.ok ? 'success' : 'danger'" style="margin:0 8px 8px 0;">
+				{{ it.name }}：{{ it.msg }}
+			</el-tag>
+		</div>
+		<div v-else class="tip-text">尚未自检。最近一次：{{ info.last_check_result || '无' }}</div>
+
+		<el-divider content-position="left">最近变更记录</el-divider>
+		<el-table :data="info.logs" size="mini" border style="width:100%">
+			<el-table-column prop="create_time_text" label="时间" width="160"></el-table-column>
+			<el-table-column prop="admin_username" label="操作人" width="120"></el-table-column>
+			<el-table-column prop="action" label="动作" width="110"></el-table-column>
+			<el-table-column prop="result" label="结果" width="80"></el-table-column>
+			<el-table-column prop="changed_text" label="变更字段（掩码）"></el-table-column>
+		</el-table>
+	</el-card>
+</div>
+{/block}
+
+{block name="script"}
+<script src="__PUBLIC__/assets/js/app.js"></script>
+<script>
+	new Vue({
+		el: '#app',
+		data(){
+			return {
+				admin: {:json_encode(session('admin'))},
+				appId: {:json_encode($appId)},
+				appName: {:json_encode($appName)},
+				loading: false,
+				checking: false,
+				rolling: false,
+				clearFields: [],
+				clearFlags: { appsecret: false, h5_appsecret: false, api_key: false, api_v3_key: false },
+				files: { cert: null, key: null, p12: null },
+				check: {},
+				info: { mask: {}, cert: {}, logs: [] },
+				form: {
+					wechat_appid: '', h5_app_id: '', app_app_id: '', mch_id: '',
+					appsecret: '', h5_appsecret: '', api_key: '', api_v3_key: '',
+					transfer_scene_id: '', notify_url: '', transfer_notify_url: '',
+					enabled: 1, withdraw_enabled: 1
+				}
+			}
+		},
+		mounted(){
+			this.load();
+		},
+		methods: {
+			secretPlaceholder(key){
+				const m = (this.info.mask && this.info.mask[key]) || '';
+				return m ? ('当前：' + m + '（留空表示不修改）') : '未设置，留空表示不修改';
+			},
+			load(){
+				axios.post(base_url + '/AppWechat/getInfo').then(res => {
+					if (res.data.status == 200) {
+						const d = res.data.data;
+						this.info = d;
+						['wechat_appid','h5_app_id','app_app_id','mch_id','transfer_scene_id','notify_url','transfer_notify_url'].forEach(k => {
+							this.form[k] = d[k] || '';
+						});
+						this.form.enabled = d.enabled;
+						this.form.withdraw_enabled = d.withdraw_enabled;
+						this.form.appsecret = '';
+						this.form.h5_appsecret = '';
+						this.form.api_key = '';
+						this.form.api_v3_key = '';
+						this.clearFlags = { appsecret: false, h5_appsecret: false, api_key: false, api_v3_key: false };
+						this.info.logs = (d.logs || []).map(it => {
+							it.create_time_text = it.create_time ? this.formatTime(it.create_time) : '';
+							let txt = it.changed_fields || '';
+							try {
+								const obj = JSON.parse(txt);
+								txt = Object.keys(obj).map(k => {
+									const v = obj[k];
+									if (typeof v === 'string') return k + '=' + v;
+									return k + '：' + (v.from || '') + ' → ' + (v.to || '');
+								}).join('；');
+							} catch (e) {}
+							it.changed_text = txt;
+							return it;
+						});
+					} else {
+						this.$message.error(res.data.msg || '读取失败');
+					}
+				});
+			},
+			formatTime(ts){
+				const d = new Date(ts * 1000);
+				const p = n => (n < 10 ? '0' + n : n);
+				return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+			},
+			submit(){
+				this.clearFields = Object.keys(this.clearFlags).filter(k => this.clearFlags[k]);
+				if (this.clearFields.length) {
+					this.$confirm('勾选的密钥将被清空，该应用支付会立即不可用，确认继续？', '清除密钥', {type: 'warning'})
+						.then(() => this.doSubmit()).catch(() => {});
+				} else {
+					this.doSubmit();
+				}
+			},
+			doSubmit(){
+				const payload = Object.assign({}, this.form);
+				payload.clear_fields = this.clearFields;
+				this.loading = true;
+				axios.post(base_url + '/AppWechat/save', payload).then(res => {
+					this.loading = false;
+					if (res.data.status == 200) {
+						this.$message({message: res.data.msg, type: 'success'});
+						this.check = (res.data.data && res.data.data.check) || {};
+						this.load();
+					} else {
+						this.$message.error(res.data.msg || '保存失败');
+					}
+				}).catch(() => { this.loading = false; });
+			},
+			selfCheck(){
+				this.checking = true;
+				axios.post(base_url + '/AppWechat/selfCheck').then(res => {
+					this.checking = false;
+					if (res.data.status == 200) {
+						this.check = res.data.data;
+						this.$message({message: res.data.data.ok ? '自检通过' : '自检存在失败项', type: res.data.data.ok ? 'success' : 'warning'});
+						this.load();
+					} else {
+						this.$message.error(res.data.msg || '自检失败');
+					}
+				}).catch(() => { this.checking = false; });
+			},
+			rollback(){
+				this.$confirm('将把 APIv2 / APIv3 密钥回滚到上一版（24 小时内有效），确认继续？', '回滚密钥', {type: 'warning'})
+					.then(() => {
+						this.rolling = true;
+						axios.post(base_url + '/AppWechat/rollback').then(res => {
+							this.rolling = false;
+							if (res.data.status == 200) {
+								this.$message({message: res.data.msg, type: 'success'});
+								this.load();
+							} else {
+								this.$message.error(res.data.msg || '回滚失败');
+							}
+						}).catch(() => { this.rolling = false; });
+					}).catch(() => {});
+			},
+			pickFile(type, e){
+				this.files[type] = (e.target.files && e.target.files[0]) || null;
+			},
+			upload(type){
+				const f = this.files[type];
+				if (!f) { this.$message.error('请先选择文件'); return; }
+				const fd = new FormData();
+				fd.append('cert_type', type);
+				fd.append('file', f);
+				axios.post(base_url + '/AppWechat/certUpload', fd, {headers: {'Content-Type': 'multipart/form-data'}}).then(res => {
+					if (res.data.status == 200) {
+						this.$message({message: res.data.msg, type: 'success'});
+						this.check = (res.data.data && res.data.data.check) || {};
+						this.files[type] = null;
+						this.load();
+					} else {
+						this.$message.error(res.data.msg || '上传失败');
+					}
+				});
+			}
+		}
+	});
+</script>
+{/block}

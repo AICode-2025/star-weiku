@@ -39,6 +39,8 @@ return [
     // 请求未携带 X-App-Code / app_code，且老 token 无 app_id 时的兜底应用
     'default_app_code'  => 'kb',
     'default_tenant_id' => 1,
+    // 各应用自定义域名（前后端无感分流）；未配置时使用入口域名
+    'api_base_domain'   => env('APP.API_BASE_DOMAIN', ''),
 
     // ---------------- 短信（按需填写） ----------------
     'juhe_sms_key'      => '',
@@ -111,9 +113,9 @@ return [
         'transfer_scene_report_infos' => [], // 场景报备信息 [['info_type'=>..,'info_content'=>..]]
     ],
     'pay_display' => true,
-    // 开发期支付模拟：true 时不校验真实支付配置，返回假支付参数；
-    // 并提供 /SucaiOrder/mockPay 模拟支付成功。★上线前务必改为 false
-    'pay_mock'    => true,
+    // 开发期支付模拟：已迁至 cd_config（name=pay_mock，按 app_id 区分），生产环境强制关闭。
+    // 本项仅作旧数据兼容，真实来源见 app\api\service\AppWechatConfig::payMock()
+    'pay_mock'    => false,
 
     // ---------------- 分销 / 提现 默认规则（可在 cd_config 覆盖） ----------------
     'distri' => [

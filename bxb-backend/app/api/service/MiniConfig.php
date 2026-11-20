@@ -23,14 +23,25 @@ class MiniConfig
      * 所以字符串会带引号（例如 data 里存的是 "wx1234567890"），
      * 这里统一还原成裸值，否则后续 is_numeric / (int) 判断全部失效。
      */
-    public static function raw(string $name)
+    public static function raw(string $name, int $appId = 0)
     {
-        if (!array_key_exists($name, self::$cache)) {
-            $value = Db::name('miniprogram')->where('name', $name)->order('id asc')->value('data');
-            self::$cache[$name] = self::normalize($value);
+        $key = $appId . ':' . $name;
+        if (!array_key_exists($key, self::$cache)) {
+            $query = Db::name('miniprogram')->where('name', $name);
+            if ($appId > 0) {
+                try {
+                    if (in_array('app_id', Db::name('miniprogram')->getTableFields(), true)) {
+                        $query->where('app_id', $appId);
+                    }
+                } catch (\Throwable $e) {
+                    // 补丁未执行时保持旧行为
+                }
+            }
+            $value = $query->order('id asc')->value('data');
+            self::$cache[$key] = self::normalize($value);
         }
 
-        return self::$cache[$name];
+        return self::$cache[$key];
     }
 
     /** 把 db 里的 data 归一成裸字符串；空值返回 null */
@@ -102,9 +113,17 @@ class MiniConfig
      * 未配置时回落到 config/my.php 的 mini_program.app_id（.env 的 WECHAT.APP_ID）。
      * 改造前 api 侧只认 config/my.php，导致后台填了 appid/secret 也不生效。
      */
-    public static function miniAppId(): string
+    public static function miniAppId(int $appId = 0): string
     {
-        $value = self::raw('mini_appid');
+        // 支付凭据表优先（按应用）
+        if ($appId > 0) {
+            $appid = (string) (AppWechatConfig::get($appId)['wechat_appid'] ?? '');
+            if ($appid !== '') {
+                return $appid;
+            }
+        }
+
+        $value = self::raw('mini_appid', $appId);
         if ($value !== null) {
             return $value;
         }
@@ -113,9 +132,16 @@ class MiniConfig
     }
 
     /** 小程序 secret，读取顺序同 miniAppId() */
-    public static function miniAppSecret(): string
+    public static function miniAppSecret(int $appId = 0): string
     {
-        $value = self::raw('mini_appsecret');
+        if ($appId > 0) {
+            $secret = (string) (AppWechatConfig::get($appId)['appsecret'] ?? '');
+            if ($secret !== '') {
+                return $secret;
+            }
+        }
+
+        $value = self::raw('mini_appsecret', $appId);
         if ($value !== null) {
             return $value;
         }

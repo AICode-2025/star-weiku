@@ -13,7 +13,7 @@ namespace app\api\service;
  *  - 支付回调验签                             V2
  *  - 商家转账到零钱（提现）                   V3（需证书）
  *
- * 配置来源：config('my.wechart_pay')
+ * 配置来源：AppWechatConfig（cd_app_wechat，按应用解密）→ 默认应用回落 config('my.wechart_pay')
  */
 class WechatPayService
 {
@@ -23,10 +23,14 @@ class WechatPayService
     /** @var bool 模拟模式（开发期） */
     private $mock;
 
-    public function __construct()
+    /** @var int 当前应用 */
+    private $appId;
+
+    public function __construct(int $appId = 0)
     {
-        $this->cfg  = config('my.wechart_pay');
-        $this->mock = (bool) config('my.pay_mock', false);
+        $this->appId = $appId > 0 ? $appId : AppWechatConfig::defaultAppId();
+        $this->cfg   = AppWechatConfig::get($this->appId);
+        $this->mock  = AppWechatConfig::payMock($this->appId);
     }
 
     /** 非 mock 时才校验真实配置 */
@@ -35,8 +39,11 @@ class WechatPayService
         if ($this->mock) {
             return;
         }
+        if (empty($this->cfg['enabled'])) {
+            throw new \Exception('该应用支付凭据已停用');
+        }
         if (empty($this->cfg['app_id']) || empty($this->cfg['mch_id']) || empty($this->cfg['key'])) {
-            throw new \Exception('微信支付未配置，请填写 config/my.php 的 wechart_pay');
+            throw new \Exception('微信支付未配置：请在后台『应用支付配置』中填写当前应用的小程序 AppID、商户号与 APIv2 密钥');
         }
     }
 
@@ -44,6 +51,11 @@ class WechatPayService
     public function isMock(): bool
     {
         return $this->mock;
+    }
+
+    public function appId(): int
+    {
+        return $this->appId;
     }
 
     // =========================================================
@@ -181,7 +193,19 @@ class WechatPayService
     // =========================================================
 
     /**
+     * 仅解析回调 XML（不验签）
+     * 回调必须先解析 out_trade_no 查订单所属应用，再用该应用凭据验签。
+     */
+    public static function parseNotify(string $xml): array
+    {
+        $obj = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NOCDATA);
+
+        return $obj ? json_decode(json_encode($obj), true) : [];
+    }
+
+    /**
      * 解析并校验回调 XML，返回数组（校验失败抛异常）
+     * 先用当前密钥验签；失败且 24h 内轮换过，则用上一版密钥重试。
      */
     public function verifyNotify(string $xml): array
     {
@@ -192,8 +216,16 @@ class WechatPayService
         }
 
         $sign = $data['sign'] ?? '';
-        unset($data['sign']);
-        if ($this->sign($data) !== $sign) {
+        $check = $data;
+        unset($check['sign']);
+
+        $valid = $this->sign($check) === $sign;
+        if (!$valid && !empty($this->cfg['api_key_prev'])
+            && (int) $this->cfg['key_rotated_at'] > 0
+            && time() - (int) $this->cfg['key_rotated_at'] <= 86400) {
+            $valid = $this->signWithKey($check, (string) $this->cfg['api_key_prev']) === $sign;
+        }
+        if (!$valid) {
             throw new \Exception('回调签名校验失败');
         }
 
@@ -223,6 +255,12 @@ class WechatPayService
      */
     public function transfer(string $openid, int $amount, string $outBillNo, string $desc = '佣金提现'): array
     {
+        if (empty($this->cfg['enabled'])) {
+            throw new \Exception('该应用支付凭据已停用，不能发起提现转账');
+        }
+        if ($openid === '' || $amount <= 0 || $outBillNo === '') {
+            throw new \Exception('转账参数不完整');
+        }
         $missing = [];
         foreach ([
             'app_id'             => '小程序 appid',
@@ -284,6 +322,123 @@ class WechatPayService
         }
 
         return $data;
+    }
+
+    /** 查询单笔转账（GET），用于提现状态同步 */
+    public function queryTransfer(string $outBillNo): array
+    {
+        $this->ensureV3Configured();
+        $url  = 'https://api.mch.weixin.qq.com/v3/fund-app/mch-transfer/transfer-bills/out-bill-no/' . rawurlencode($outBillNo);
+        $res  = $this->requestGet($url, [
+            'Authorization: ' . $this->v3Authorization('GET', $url, ''),
+            'Accept: application/json',
+            'User-Agent: bxb-backend',
+        ], true);
+        $data = json_decode($res, true);
+        if (!is_array($data)) {
+            throw new \Exception('转账查询响应异常');
+        }
+        if (isset($data['code'])) {
+            throw new \Exception('转账查询失败：' . ($data['message'] ?? $data['code']));
+        }
+
+        return $data;
+    }
+
+    /** V3 依赖检查 */
+    private function ensureV3Configured(): void
+    {
+        foreach ([
+            'mch_id'     => '商户号',
+            'api_v3_key' => 'APIv3 密钥',
+            'cert_path'  => '商户证书',
+            'key_path'   => '商户私钥',
+        ] as $key => $label) {
+            if (empty($this->cfg[$key])) {
+                throw new \Exception('未配置：' . $label);
+            }
+        }
+        if (!is_file((string) $this->cfg['cert_path']) || !is_file((string) $this->cfg['key_path'])) {
+            throw new \Exception('商户证书或私钥文件不存在');
+        }
+    }
+
+    /** 自检：APIv2 签名（查单，不产生订单） */
+    public function checkV2(): array
+    {
+        try {
+            if (empty($this->cfg['app_id']) || empty($this->cfg['mch_id']) || empty($this->cfg['key'])) {
+                return ['ok' => false, 'msg' => '凭据不完整'];
+            }
+            $params = [
+                'appid'        => $this->cfg['app_id'],
+                'mch_id'       => $this->cfg['mch_id'],
+                'out_trade_no' => 'BXBCHECK' . date('YmdHis') . mt_rand(1000, 9999),
+                'nonce_str'    => $this->nonce(),
+            ];
+            $params['sign'] = $this->sign($params);
+
+            $res  = $this->post('https://api.mch.weixin.qq.com/pay/orderquery', $this->toXml($params));
+            $data = $this->fromXml($res);
+            if (($data['return_code'] ?? '') !== 'SUCCESS') {
+                return ['ok' => false, 'msg' => '通信失败：' . ($data['return_msg'] ?? 'unknown')];
+            }
+            if (($data['err_code'] ?? '') === 'ORDERNOTEXIST') {
+                return ['ok' => true, 'msg' => '签名正确（查单返回 ORDERNOTEXIST）'];
+            }
+            if (($data['result_code'] ?? '') === 'SUCCESS') {
+                return ['ok' => true, 'msg' => '查单成功'];
+            }
+
+            return ['ok' => false, 'msg' => '验签失败：' . ($data['err_code_des'] ?? $data['err_code'] ?? 'unknown')];
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'msg' => mb_substr($e->getMessage(), 0, 120)];
+        }
+    }
+
+    /** 自检：APIv3 密钥 + 证书序列号（GET /v3/certificates，不发起支付） */
+    public function checkV3(): array
+    {
+        try {
+            $this->ensureV3Configured();
+            $url = 'https://api.mch.weixin.qq.com/v3/certificates';
+            $res = $this->requestGet($url, [
+                'Authorization: ' . $this->v3Authorization('GET', $url, ''),
+                'Accept: application/json',
+                'User-Agent: bxb-backend',
+            ], true);
+            $data = json_decode($res, true);
+            if (!isset($data['data'][0]['encrypt_certificate'])) {
+                return ['ok' => false, 'msg' => '证书接口响应异常'];
+            }
+
+            $enc  = $data['data'][0]['encrypt_certificate'];
+            $raw  = base64_decode((string) ($enc['ciphertext'] ?? ''));
+            $tag  = substr($raw, -16);
+            $ct   = substr($raw, 0, -16);
+            $plain = openssl_decrypt(
+                $ct,
+                'aes-256-gcm',
+                (string) $this->cfg['api_v3_key'],
+                OPENSSL_RAW_DATA,
+                (string) ($enc['nonce'] ?? ''),
+                $tag,
+                (string) ($enc['associated_data'] ?? '')
+            );
+            if ($plain === false) {
+                return ['ok' => false, 'msg' => 'APIv3 密钥解密失败'];
+            }
+
+            $serial = strtoupper((string) ($data['data'][0]['serial_no'] ?? ''));
+            $local  = $this->certSerialNo();
+            if ($serial !== '' && $local !== '' && $serial !== $local) {
+                return ['ok' => false, 'msg' => '解密成功但证书序列号不一致（本地 ' . $local . '）'];
+            }
+
+            return ['ok' => true, 'msg' => '解密成功，证书序列号一致'];
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'msg' => mb_substr($e->getMessage(), 0, 120)];
+        }
     }
 
     /** 生成模拟支付参数（开发期，结构真实、值假） */
@@ -348,6 +503,12 @@ class WechatPayService
     /** V2 签名：字典序拼接 + MD5 大写 */
     private function sign(array $params): string
     {
+        return $this->signWithKey($params, (string) $this->cfg['key']);
+    }
+
+    /** 指定密钥签名（轮换兜底用） */
+    private function signWithKey(array $params, string $key): string
+    {
         unset($params['sign']);
         ksort($params);
         $pairs = [];
@@ -357,7 +518,7 @@ class WechatPayService
             }
             $pairs[] = $k . '=' . $v;
         }
-        $string = implode('&', $pairs) . '&key=' . $this->cfg['key'];
+        $string = implode('&', $pairs) . '&key=' . $key;
         return strtoupper(md5($string));
     }
 
@@ -417,7 +578,9 @@ class WechatPayService
 
     private function fromXml(string $xml): array
     {
-        libxml_disable_entity_loader(true);
+        if (PHP_VERSION_ID < 80000) {
+            libxml_disable_entity_loader(true);
+        }
         $obj = simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NOCDATA);
         return $obj ? json_decode(json_encode($obj), true) : [];
     }
@@ -449,6 +612,32 @@ class WechatPayService
         if ($res === false) {
             throw new \Exception('请求微信失败：' . $err);
         }
+        return $res;
+    }
+
+    /** V3 GET 请求（带商户证书） */
+    private function requestGet(string $url, array $headers, bool $withCert = false): string
+    {
+        $ch = curl_init();
+        curl_setopt_array($ch, [
+            CURLOPT_URL            => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPGET        => true,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_HTTPHEADER     => $headers,
+        ]);
+        if ($withCert) {
+            curl_setopt($ch, CURLOPT_SSLCERT, $this->cfg['cert_path']);
+            curl_setopt($ch, CURLOPT_SSLKEY, $this->cfg['key_path']);
+        }
+        $res = curl_exec($ch);
+        $err = curl_error($ch);
+        curl_close($ch);
+
+        if ($res === false) {
+            throw new \Exception('请求微信失败：' . $err);
+        }
+
         return $res;
     }
 }

@@ -66,6 +66,14 @@ class WithdrawService
             throw new \Exception('提现申请不存在');
         }
 
+        $appId = (int) ($apply['app_id'] ?? 0);
+        if ($appId <= 0) {
+            throw new \Exception('提现申请缺少应用归属，不能打款');
+        }
+        if (!AppWechatConfig::withdrawEnabled($appId)) {
+            throw new \Exception('该应用未开通提现');
+        }
+
         $payStatus = (int) $apply['pay_status'];
         if ($payStatus === self::PAY_PAID) {
             return '已打款，无需重复操作';
@@ -86,6 +94,11 @@ class WithdrawService
         $user = Db::name('user')->where('user_id', (int) $apply['user_id'])->find();
         if (!$user || empty($user['openid'])) {
             $msg = '用户缺少微信 openid，无法打款';
+            $this->markWaitTransfer($id, $msg);
+            throw new \Exception($msg);
+        }
+        if (isset($user['app_id']) && (int) $user['app_id'] !== $appId) {
+            $msg = '提现用户与申请所属应用不一致，已拒绝打款';
             $this->markWaitTransfer($id, $msg);
             throw new \Exception($msg);
         }
@@ -126,7 +139,7 @@ class WithdrawService
         $outBillNo = (string) $apply['withdraw_apply_no'];
 
         try {
-            $res = (new WechatPayService())->transfer(
+            $res = (new WechatPayService($appId))->transfer(
                 (string) $user['openid'],
                 $amount,
                 $outBillNo,
@@ -192,6 +205,42 @@ class WithdrawService
         ]);
 
         return $msg;
+    }
+
+    /**
+     * 查询同步单笔转账状态（后台手动 / 懒同步）
+     * 处理中（WAIT_USER_CONFIRM 等）保持 transfer_status=1，不写成功
+     */
+    public function syncStatus(int $id): string
+    {
+        $apply = Db::name('withdraw_apply')->where('withdraw_apply_id', $id)->find();
+        if (!$apply) {
+            throw new \Exception('提现申请不存在');
+        }
+        if ((int) $apply['pay_status'] === self::PAY_PAID) {
+            return '已打款，无需同步';
+        }
+        if ((int) $apply['transfer_status'] === self::TRANSFER_NONE) {
+            throw new \Exception('尚未发起转账，无法同步');
+        }
+
+        $appId = (int) ($apply['app_id'] ?? 0);
+        if ($appId <= 0) {
+            throw new \Exception('提现申请缺少应用归属');
+        }
+
+        try {
+            $res = (new WechatPayService($appId))->queryTransfer((string) $apply['withdraw_apply_no']);
+        } catch (\Throwable $e) {
+            $msg = mb_substr('同步失败：' . $e->getMessage(), 0, 250);
+            Db::name('withdraw_apply')->where('withdraw_apply_id', $id)->update([
+                'transfer_error' => $msg,
+                'update_time'    => time(),
+            ]);
+            throw new \Exception($msg);
+        }
+
+        return $this->applyTransferResult($id, $apply, $res);
     }
 
     /** 记录待打款原因（未发起微信时） */

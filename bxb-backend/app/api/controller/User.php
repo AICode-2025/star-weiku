@@ -3,6 +3,7 @@
 namespace app\api\controller;
 
 use app\api\model\User as UserModel;
+use app\api\service\AppWechatConfig;
 use app\api\service\MiniConfig;
 use think\facade\Cache;
 use think\facade\Db;
@@ -463,7 +464,7 @@ class User extends Common
      */
     public function mockLogin()
     {
-        if (!config('my.pay_mock', false)) {
+        if (!AppWechatConfig::payMock((int) $this->appId)) {
             throw new ValidateException('模拟登录未开启');
         }
 
@@ -567,6 +568,9 @@ class User extends Common
      */
     public function upgradeUser()
     {
+        // 积分兑换会员属虚拟内容，iOS 一律拒绝
+        $this->denyIOSPurchase();
+
         $uid  = (int) $this->request->userInfo;
         $user = UserModel::find($uid);
         if (!$user) {
@@ -672,7 +676,7 @@ class User extends Common
 
         if ($openid === '') {
             // 开发期兜底
-            if (!config('my.pay_mock', false)) {
+            if (!AppWechatConfig::payMock((int) $this->appId)) {
                 throw new ValidateException('小程序 appid/secret 未配置，无法登录');
             }
             $openid = 'mock_openid_1';
