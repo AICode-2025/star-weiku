@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -59,6 +60,25 @@ class AdminCrud extends Admin
     /** 导出表头：视图字段 => 中文标题（顺序即导出行顺序） */
     protected $exportTitles = [];
 
+    /**
+     * 全局表白名单：跨应用共用的系统表，不做 app_id 注入
+     * 业务表只需存在 app_id 列，默认自动隔离
+     *
+     * @var array
+     */
+    protected static $globalTables = [
+        'admin_user',
+        'role',
+        'node',
+        'sys_update',
+        'tenant',
+        'template',
+        'custom_style',
+        'file_cat',
+        'upload_config',
+        'log',
+    ];
+
     // ---------------- 标准动作 ----------------
 
     public function index()
@@ -105,7 +125,7 @@ class AdminCrud extends Admin
             throw new ValidateException('缺少 ' . $this->pk);
         }
 
-        $row = Db::name($this->table)->where($this->pk, $id)->find();
+        $row = $this->appScope(Db::name($this->table))->where($this->pk, $id)->find();
         if (!$row) {
             throw new ValidateException('数据不存在');
         }
@@ -145,6 +165,11 @@ class AdminCrud extends Admin
             $data['create_time'] = time();
         }
 
+        // 应用归属由服务端写入，不接受前端提交
+        if ($this->isAppScoped()) {
+            $data['app_id'] = $this->currentAppId();
+        }
+
         $id = Db::name($this->table)->insertGetId($data);
 
         return json(['status' => 200, 'msg' => '添加成功', 'data' => [$this->pk => $id]]);
@@ -168,7 +193,10 @@ class AdminCrud extends Admin
             throw new ValidateException('没有可更新字段');
         }
 
-        Db::name($this->table)->where($this->pk, $id)->update($data);
+        $affected = $this->appScope(Db::name($this->table))->where($this->pk, $id)->update($data);
+        if ($affected === 0 && !$this->appScope(Db::name($this->table))->where($this->pk, $id)->count()) {
+            return $this->notFound();
+        }
 
         return json(['status' => 200, 'msg' => '修改成功']);
     }
@@ -180,7 +208,10 @@ class AdminCrud extends Admin
             throw new ValidateException('缺少 ' . $this->pk);
         }
 
-        Db::name($this->table)->whereIn($this->pk, explode(',', $id))->delete();
+        $affected = $this->appScope(Db::name($this->table))->whereIn($this->pk, explode(',', $id))->delete();
+        if ($affected === 0) {
+            return $this->notFound();
+        }
 
         return json(['status' => 200, 'msg' => '删除成功']);
     }
@@ -200,7 +231,10 @@ class AdminCrud extends Admin
             throw new ValidateException('没有可更新字段');
         }
 
-        Db::name($this->table)->whereIn($this->pk, explode(',', $id))->update($data);
+        $affected = $this->appScope(Db::name($this->table))->whereIn($this->pk, explode(',', $id))->update($data);
+        if ($affected === 0 && !$this->appScope(Db::name($this->table))->whereIn($this->pk, explode(',', $id))->count()) {
+            return $this->notFound();
+        }
 
         return json(['status' => 200, 'msg' => '更新成功']);
     }
@@ -216,9 +250,18 @@ class AdminCrud extends Admin
             throw new ValidateException('参数不完整');
         }
 
-        Db::name($this->table)->whereIn($this->pk, explode(',', $ids))->update($data);
+        $affected = $this->appScope(Db::name($this->table))->whereIn($this->pk, explode(',', $ids))->update($data);
+        if ($affected === 0 && !$this->appScope(Db::name($this->table))->whereIn($this->pk, explode(',', $ids))->count()) {
+            return $this->notFound();
+        }
 
         return json(['status' => 200, 'msg' => '操作成功']);
+    }
+
+    /** 跨应用 / 不存在的主键统一 404，避免返回「成功」误导操作日志与前端 */
+    protected function notFound(string $msg = '数据不存在或不属于当前应用')
+    {
+        return json(['status' => 404, 'msg' => $msg], 404);
     }
 
     /**
@@ -290,7 +333,52 @@ class AdminCrud extends Admin
             $query->field($this->listFields);
         }
 
-        return $query;
+        return $this->appScope($query, $this->alias);
+    }
+
+    /**
+     * 追加当前应用条件（共享契约，签名固定）
+     * 白名单表或表无 app_id 列时原样返回
+     *
+     * @param mixed  $query 查询对象
+     * @param string $alias 主表别名，如 't'
+     * @return mixed
+     */
+    protected function appScope($query, string $alias = '')
+    {
+        if (!$this->isAppScoped()) {
+            return $query;
+        }
+
+        $field = $alias !== '' ? $alias . '.app_id' : 'app_id';
+
+        return $query->where($field, $this->currentAppId());
+    }
+
+    /** 当前应用ID（无上下文直接拒绝，fail closed） */
+    protected function currentAppId(): int
+    {
+        $appId = AppContext::id();
+        if ($appId <= 0) {
+            throw new ValidateException('缺少应用上下文');
+        }
+
+        return $appId;
+    }
+
+    /** 当前表是否按应用隔离（白名单表 / 无 app_id 列 => false） */
+    protected function isAppScoped(): bool
+    {
+        if ($this->table === '') {
+            return false;
+        }
+
+        $table = preg_replace('/^cd_/', '', $this->table);
+        if (in_array($table, static::$globalTables, true)) {
+            return false;
+        }
+
+        return $this->hasColumn('app_id');
     }
 
     protected function postData(): array
@@ -299,6 +387,8 @@ class AdminCrud extends Admin
         foreach (['order', 'sort', 'page', 'limit', 's', '_pjax', 'keyword', 'dialogstate'] as $k) {
             unset($data[$k]);
         }
+        // 应用归属由服务端决定，请求参数里的 app_id 一律不认
+        unset($data['app_id']);
         // 数组字段（多选）转逗号分隔
         foreach ($data as $k => $v) {
             if (is_array($v)) {
@@ -342,6 +432,11 @@ class AdminCrud extends Admin
                 continue;
             }
             $where[] = [$column, 'like', '%' . $v . '%'];
+        }
+
+        // 子类重写 baseQuery 不调用 parent 时，也保证应用条件生效
+        if ($this->isAppScoped()) {
+            $where[] = [$this->qualify('app_id'), '=', $this->currentAppId()];
         }
 
         return $where;

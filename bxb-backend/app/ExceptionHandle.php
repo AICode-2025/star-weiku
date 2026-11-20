@@ -75,6 +75,11 @@ class ExceptionHandle extends Handle
             return json(['status'=>411,'msg'=>$e->getError()]);
         }
 		
+		//手动构造的响应异常优先返回（框架默认行为），否则会被下面的 Runtime 分支误判为 500
+        if ($e instanceof HttpResponseException) {
+            return $e->getResponse();
+        }
+		
 		//runtime异常
         if ($e instanceof RuntimeException) {
 			if($request->isGet()){
