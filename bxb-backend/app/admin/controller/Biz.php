@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -51,11 +52,11 @@ class Biz extends Admin
         $limit   = min(100, max(1, (int) $this->request->param('limit', 20)));
         $keyword = trim((string) $this->request->param('keyword', ''));
 
-        $query = Db::name($table);
+        $query = Db::name($table)->where('app_id', AppContext::id());
         $this->applySearch($query, $table, $keyword);
 
         $total = $query->count();
-        $list  = Db::name($table);
+        $list  = Db::name($table)->where('app_id', AppContext::id());
         $this->applySearch($list, $table, $keyword);
         $rows  = $list->page($page, $limit)->order($this->idField($table) . ' desc')->select()->toArray();
 
@@ -78,7 +79,7 @@ class Biz extends Admin
             throw new ValidateException('缺少 id');
         }
 
-        $row = Db::name($table)->where($idField, $id)->find();
+        $row = Db::name($table)->where('app_id', AppContext::id())->where($idField, $id)->find();
         if (!$row) {
             throw new ValidateException('数据不存在');
         }
@@ -105,7 +106,7 @@ class Biz extends Admin
         }
 
         $idField = $this->idField($table);
-        Db::name($table)->where($idField, $id)->update([$field => $value]);
+        Db::name($table)->where('app_id', AppContext::id())->where($idField, $id)->update([$field => $value]);
 
         return json(['status' => 200, 'msg' => '更新成功']);
     }

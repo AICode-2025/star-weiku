@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -35,16 +36,18 @@ class SucaiReport extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('sucai_report')->alias('t')
+        $query = Db::name('sucai_report')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('sucai s', 's.sucai_id = t.sucai_id')
             ->leftJoin('sucai_report_type rt', 'rt.sucai_report_type_id = t.sucai_report_type_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     public function getFieldList()
     {
-        $types = Db::name('sucai_report_type')->field('sucai_report_type_id as val,sucai_report_type_name as `key`')->select()->toArray();
+        $types = Db::name('sucai_report_type')->where('app_id', AppContext::id())->field('sucai_report_type_id as val,sucai_report_type_name as `key`')->select()->toArray();
 
         return json(['status' => 200, 'msg' => 'ok', 'data' => ['sucai_report_type_ids' => $types]]);
     }

@@ -32,8 +32,10 @@ class ScoreRecord extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('score_record')->alias('t')
+        $query = Db::name('score_record')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 }

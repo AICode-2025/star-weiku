@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -34,9 +35,11 @@ class SpreadApply extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('spread_apply')->alias('t')
+        $query = Db::name('spread_apply')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     /** 单个审核 */
@@ -60,15 +63,16 @@ class SpreadApply extends AdminCrud
             throw new ValidateException('请选择数据');
         }
 
-        $rows = Db::name('spread_apply')->whereIn('spread_apply_id', explode(',', $ids))->select()->toArray();
+        $appId = AppContext::id();
+        $rows = Db::name('spread_apply')->where('app_id', $appId)->whereIn('spread_apply_id', explode(',', $ids))->select()->toArray();
 
-        Db::name('spread_apply')->whereIn('spread_apply_id', explode(',', $ids))->update(['status' => $status]);
+        Db::name('spread_apply')->where('app_id', $appId)->whereIn('spread_apply_id', explode(',', $ids))->update(['status' => $status]);
 
         // 审核通过后标记用户为推广员
         if ($status === 1) {
             $userIds = array_column($rows, 'user_id');
             if ($userIds) {
-                Db::name('user')->whereIn('user_id', $userIds)->update(['is_spread' => 1]);
+                Db::name('user')->where('app_id', $appId)->whereIn('user_id', $userIds)->update(['is_spread' => 1]);
             }
         }
 

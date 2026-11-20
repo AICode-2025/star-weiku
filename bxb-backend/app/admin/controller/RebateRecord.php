@@ -35,10 +35,12 @@ class RebateRecord extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('rebate_record')->alias('t')
+        $query = Db::name('rebate_record')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('user ru', 'ru.user_id = t.rebate_user_id')
             ->leftJoin('sucai s', 's.sucai_id = t.sucai_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 }

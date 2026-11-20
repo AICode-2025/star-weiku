@@ -29,9 +29,11 @@ class Subscribe extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('subscribe')->alias('t')
+        $query = Db::name('subscribe')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('user su', 'su.user_id = t.subscribe_user_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 }

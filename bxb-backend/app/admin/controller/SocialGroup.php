@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -37,7 +38,7 @@ class SocialGroup extends AdminCrud
             throw new ValidateException('缺少 social_group_id');
         }
 
-        $row = Db::name('social_group')->where('social_group_id', $id)->find();
+        $row = Db::name('social_group')->where('app_id', AppContext::id())->where('social_group_id', $id)->find();
         if (!$row) {
             throw new ValidateException('数据不存在');
         }

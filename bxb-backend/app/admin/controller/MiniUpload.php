@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use app\api\service\MiniConfig;
 use think\facade\Db;
 use think\exception\ValidateException;
@@ -48,6 +49,7 @@ class MiniUpload extends AdminCrud
             'miniuploadkey' => $this->escapeForJsTemplate($key),
             'admin_entry'   => $this->adminEntry(),
             'version'       => (string) Db::name('mini_upload')
+                ->where('app_id', AppContext::id())
                 ->order('mini_upload_id desc')->value('version_id'),
         ]);
     }
@@ -66,12 +68,14 @@ class MiniUpload extends AdminCrud
         }
 
         $data = json_encode($key, JSON_UNESCAPED_UNICODE);
-        $exists = Db::name('miniprogram')->where('name', self::KEY_NAME)->find();
+        $appId = AppContext::id();
+        $exists = Db::name('miniprogram')->where('app_id', $appId)->where('name', self::KEY_NAME)->find();
 
         if ($exists) {
             Db::name('miniprogram')->where('id', $exists['id'])->update(['data' => $data]);
         } else {
             Db::name('miniprogram')->insert([
+                'app_id'    => $appId,
                 'name'      => self::KEY_NAME,
                 'data'      => $data,
                 'tenant_id' => 1,
@@ -105,7 +109,7 @@ class MiniUpload extends AdminCrud
             return $this->ciResult(201, '请先填写并保存上传密钥');
         }
 
-        $appid = MiniConfig::miniAppId();
+        $appid = MiniConfig::miniAppId(AppContext::id());
         if ($appid === '') {
             return $this->ciResult(201, '请先在【小程序配置】里填写小程序 AppID');
         }
@@ -161,6 +165,7 @@ class MiniUpload extends AdminCrud
         }
 
         Db::name('mini_upload')->insert([
+            'app_id'       => AppContext::id(),
             'version_id'   => $version,
             'version_desc' => $description,
             'createtime'   => time(),
@@ -180,7 +185,7 @@ class MiniUpload extends AdminCrud
 
     private function savedKey(): string
     {
-        $value = MiniConfig::raw(self::KEY_NAME);
+        $value = MiniConfig::raw(self::KEY_NAME, AppContext::id());
 
         return $value === null ? '' : trim($value);
     }

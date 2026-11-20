@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -32,15 +33,16 @@ class Baseconfig extends AdminCrud
             return json(['status' => 200, 'msg' => '没有需要保存的配置']);
         }
 
+        $appId = AppContext::id();
         foreach ($post as $name => $val) {
             if (is_array($val)) {
                 $val = implode(',', $val);
             }
-            $exist = Db::name('config')->where('name', $name)->find();
+            $exist = Db::name('config')->where('app_id', $appId)->where('name', $name)->find();
             if ($exist) {
                 Db::name('config')->where('id', $exist['id'])->update(['data' => (string) $val]);
             } else {
-                Db::name('config')->insert(['name' => $name, 'data' => (string) $val, 'tenant_id' => 1]);
+                Db::name('config')->insert(['app_id' => $appId, 'name' => $name, 'data' => (string) $val, 'tenant_id' => 1]);
             }
         }
 
@@ -50,7 +52,7 @@ class Baseconfig extends AdminCrud
     /** 读取全部配置 */
     public function getInfo()
     {
-        $data = Db::name('config')->column('data', 'name');
+        $data = Db::name('config')->where('app_id', AppContext::id())->column('data', 'name');
 
         return json(['status' => 200, 'msg' => 'ok', 'data' => $data ?: new \stdClass()]);
     }

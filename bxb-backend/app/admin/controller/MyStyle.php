@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -30,7 +31,7 @@ class MyStyle extends AdminCrud
             throw new ValidateException('缺少 my_style_id');
         }
 
-        $row = Db::name('my_style')->where('my_style_id', $id)->find();
+        $row = Db::name('my_style')->where('app_id', AppContext::id())->where('my_style_id', $id)->find();
         if (!$row) {
             throw new ValidateException('数据不存在');
         }

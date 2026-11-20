@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -38,10 +39,12 @@ class SucaiOrder extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('sucai_order')->alias('t')
+        $query = Db::name('sucai_order')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('sucai s', 's.sucai_id = t.sucai_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     protected function indexData(): array
@@ -81,7 +84,7 @@ class SucaiOrder extends AdminCrud
 
     private function userOptions(): array
     {
-        $rows = Db::name('user')->field('user_id as val,nickname as `key`')->order('user_id desc')->limit(500)->select()->toArray();
+        $rows = Db::name('user')->where('app_id', AppContext::id())->field('user_id as val,nickname as `key`')->order('user_id desc')->limit(500)->select()->toArray();
 
         return $rows;
     }

@@ -30,10 +30,12 @@ class InviteRecord extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('invite_record')->alias('t')
+        $query = Db::name('invite_record')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('user hu', 'hu.user_id = t.help_user_id')
             ->leftJoin('sucai s', 's.sucai_id = t.sucai_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 }

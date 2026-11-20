@@ -33,10 +33,12 @@ class ViewLog extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('view_log')->alias('t')
+        $query = Db::name('view_log')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('sucai s', 's.sucai_id = t.sucai_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     protected function indexData(): array

@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -35,15 +36,17 @@ class VipCard extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('vip_card')->alias('t')
+        $query = Db::name('vip_card')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('vip v', 'v.vip_id = t.vip_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     public function getFieldList()
     {
-        $vips = Db::name('vip')->field('vip_id as val,name as `key`')->select()->toArray();
+        $vips = Db::name('vip')->where('app_id', AppContext::id())->field('vip_id as val,name as `key`')->select()->toArray();
 
         return json(['status' => 200, 'msg' => 'ok', 'data' => ['vip_ids' => $vips]]);
     }
@@ -59,9 +62,15 @@ class VipCard extends AdminCrud
             throw new ValidateException('请选择会员套餐');
         }
 
+        $appId = AppContext::id();
+        if (!Db::name('vip')->where('app_id', $appId)->where('vip_id', $vipId)->find()) {
+            throw new ValidateException('会员套餐不存在或不属于当前应用');
+        }
+
         $insert = [];
         for ($i = 0; $i < $count; $i++) {
             $insert[] = [
+                'app_id'      => $appId,
                 'card_no'     => strtoupper(substr(md5(uniqid((string) mt_rand(), true)), 0, 16)),
                 'vip_id'      => $vipId,
                 'days'        => $days,

@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -38,7 +39,7 @@ class Sucai extends AdminCrud
     public function index()
     {
         if (!$this->request->isPost()) {
-            $tpl = json_decode((string) Db::name('miniprogram')->where('name', 'detail_template')->value('data'), true);
+            $tpl = json_decode((string) Db::name('miniprogram')->where('app_id', AppContext::id())->where('name', 'detail_template')->value('data'), true);
 
             return view('index', ['detail_template' => (int) $tpl ?: 1]);
         }
@@ -48,9 +49,11 @@ class Sucai extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('sucai')->alias('t')
+        $query = Db::name('sucai')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     protected function indexData(): array
@@ -58,7 +61,7 @@ class Sucai extends AdminCrud
         $res = parent::indexData();
 
         $catList = $this->catTree();
-        $vipList = Db::name('vip')->field('vip_id,name as vip_name')->select()->toArray();
+        $vipList = Db::name('vip')->where('app_id', AppContext::id())->field('vip_id,name as vip_name')->select()->toArray();
 
         $res['catList'] = $catList;
         $res['vipList'] = $vipList;
@@ -68,7 +71,7 @@ class Sucai extends AdminCrud
             'vip_ids'           => $this->optionPairs('vip', 'vip_id', 'name'),
             'social_group_ids'  => $this->optionPairs('social_group', 'social_group_id', 'name'),
             'user_ids'          => $this->optionPairs('user', 'user_id', 'nickname'),
-            'sucai_score'       => (int) (Db::name('config')->where('name', 'sucai_score')->value('data') ?: 0),
+            'sucai_score'       => (int) (Db::name('config')->where('app_id', AppContext::id())->where('name', 'sucai_score')->value('data') ?: 0),
         ];
 
         return $res;
@@ -86,7 +89,7 @@ class Sucai extends AdminCrud
                 'vip_ids'          => $this->optionPairs('vip', 'vip_id', 'name'),
                 'social_group_ids' => $this->optionPairs('social_group', 'social_group_id', 'name'),
                 'user_ids'         => $this->optionPairs('user', 'user_id', 'nickname'),
-                'sucai_score'      => (int) (Db::name('config')->where('name', 'sucai_score')->value('data') ?: 0),
+                'sucai_score'      => (int) (Db::name('config')->where('app_id', AppContext::id())->where('name', 'sucai_score')->value('data') ?: 0),
             ],
         ]);
     }
@@ -126,7 +129,7 @@ class Sucai extends AdminCrud
             return json(['status' => 400, 'msg' => '请选择数据']);
         }
 
-        Db::name('sucai')->whereIn('sucai_id', explode(',', $ids))->update(['view_count' => $count]);
+        Db::name('sucai')->where('app_id', AppContext::id())->whereIn('sucai_id', explode(',', $ids))->update(['view_count' => $count]);
 
         return json(['status' => 200, 'msg' => '操作成功']);
     }
@@ -146,6 +149,7 @@ class Sucai extends AdminCrud
                 continue;
             }
             $insert[] = [
+                'app_id'        => AppContext::id(),
                 'user_id'       => (int) session('admin.user_id'),
                 'sucai_cat_id'  => $catId,
                 'sucai_type_id' => $type,
@@ -167,7 +171,7 @@ class Sucai extends AdminCrud
     public function copySucai()
     {
         $id = (int) $this->request->param('sucai_id', 0);
-        $row = Db::name('sucai')->where('sucai_id', $id)->find();
+        $row = Db::name('sucai')->where('app_id', AppContext::id())->where('sucai_id', $id)->find();
         if (!$row) {
             return json(['status' => 400, 'msg' => '素材不存在']);
         }
@@ -183,13 +187,15 @@ class Sucai extends AdminCrud
     /** 数据统计（卡片） */
     public function countData()
     {
+        $appId = AppContext::id();
+
         return json([
             'status' => 200,
             'msg'    => 'ok',
             'data'   => [
-                'total'  => Db::name('sucai')->count(),
-                'online' => Db::name('sucai')->where('sucai_status', 1)->count(),
-                'today'  => Db::name('sucai')->whereBetween('create_time', [strtotime('today'), strtotime('tomorrow')])->count(),
+                'total'  => Db::name('sucai')->where('app_id', $appId)->count(),
+                'online' => Db::name('sucai')->where('app_id', $appId)->where('sucai_status', 1)->count(),
+                'today'  => Db::name('sucai')->where('app_id', $appId)->whereBetween('create_time', [strtotime('today'), strtotime('tomorrow')])->count(),
             ],
         ]);
     }
@@ -214,7 +220,7 @@ class Sucai extends AdminCrud
             return json(['status' => 400, 'msg' => '请选择数据']);
         }
 
-        Db::name('sucai')->whereIn('sucai_id', explode(',', $ids))->update(['sucai_status' => $status]);
+        Db::name('sucai')->where('app_id', AppContext::id())->whereIn('sucai_id', explode(',', $ids))->update(['sucai_status' => $status]);
 
         return json(['status' => 200, 'msg' => '操作成功']);
     }
@@ -235,7 +241,7 @@ class Sucai extends AdminCrud
             return json(['status' => 400, 'msg' => '参数不完整']);
         }
 
-        Db::name('sucai')->whereIn('sucai_id', explode(',', $ids))->update($data);
+        Db::name('sucai')->where('app_id', AppContext::id())->whereIn('sucai_id', explode(',', $ids))->update($data);
 
         return json(['status' => 200, 'msg' => '操作成功']);
     }
@@ -243,7 +249,7 @@ class Sucai extends AdminCrud
     /** val/key 选项 */
     private function optionPairs(string $table, string $idField, string $nameField): array
     {
-        $rows = Db::name($table)->field('`' . $idField . '` as val,`' . $nameField . '` as `key`')->select()->toArray();
+        $rows = Db::name($table)->where('app_id', AppContext::id())->field('`' . $idField . '` as val,`' . $nameField . '` as `key`')->select()->toArray();
 
         return $rows;
     }
@@ -251,7 +257,7 @@ class Sucai extends AdminCrud
     /** 分类树（treeselect 组件格式） */
     private function catTree(int $pid = 0): array
     {
-        $rows = Db::name('sucai_cat')->order('sort asc,sucai_cat_id asc')->select()->toArray();
+        $rows = Db::name('sucai_cat')->where('app_id', AppContext::id())->order('sort asc,sucai_cat_id asc')->select()->toArray();
 
         return $this->buildCatTree($rows, $pid);
     }

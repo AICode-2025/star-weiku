@@ -13,6 +13,7 @@
  
  
 namespace app\admin\controller;
+use app\admin\service\AppContext;
 use think\facade\Log;
 use think\facade\Validate;
 use think\facade\Filesystem;
@@ -32,7 +33,7 @@ class Upload extends Admin{
 		}
 		//检测图片路径已存在  true 检测 读取已有的图片路径 false不检测 每次都重新上传新的
 		$upload_hash_status = !is_null(config('my.upload_hash_status')) ? config('my.upload_hash_status') : true;
-		$fileinfo = $upload_hash_status ? db("file")->where('hash',$file->hash('md5'))->find() : false;
+		$fileinfo = $upload_hash_status ? db("file")->where('app_id',AppContext::id())->where('hash',$file->hash('md5'))->find() : false;
 		if($upload_hash_status && $fileinfo && $this->checkFileExists($fileinfo['filepath'])){
 			$url =  $fileinfo['filepath'];
 		}else{
@@ -54,7 +55,7 @@ class Upload extends Admin{
 		}
 		
 		$upload_hash_status = !is_null(config('my.upload_hash_status')) ? config('my.upload_hash_status') : true; 
-		$upload_hash_status && db('file')->insert(['filepath'=>$url,'hash'=>$file->hash('md5'),'create_time'=>time()]);
+		$upload_hash_status && db('file')->insert(['app_id'=>AppContext::id(),'filepath'=>$url,'hash'=>$file->hash('md5'),'create_time'=>time()]);
 		
 		return $url;
 	}

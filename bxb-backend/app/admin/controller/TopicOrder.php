@@ -37,9 +37,11 @@ class TopicOrder extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('topic_order')->alias('t')
+        $query = Db::name('topic_order')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('sucai_topic st', 'st.sucai_topic_id = t.sucai_topic_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 }

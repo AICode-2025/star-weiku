@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use app\api\service\WithdrawService;
 use think\facade\Db;
 use think\exception\ValidateException;
@@ -73,6 +74,15 @@ class WithdrawApply extends AdminCrud
             throw new ValidateException('缺少 ' . $this->pk);
         }
 
+        // 只允许操作当前应用的提现单，跨应用 ID 直接视为无权限
+        $ids = Db::name('withdraw_apply')
+            ->where('app_id', AppContext::id())
+            ->whereIn('withdraw_apply_id', $ids)
+            ->column('withdraw_apply_id');
+        if (!$ids) {
+            throw new ValidateException('数据不存在或不属于当前应用');
+        }
+
         $res = (new WithdrawService())->approve($ids);
 
         $msg = '打款成功 ' . count($res['success']) . ' 笔';
@@ -95,8 +105,10 @@ class WithdrawApply extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('withdraw_apply')->alias('t')
+        $query = Db::name('withdraw_apply')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 }

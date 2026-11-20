@@ -13,6 +13,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 class Index extends Admin
@@ -62,16 +63,17 @@ class Index extends Admin
     private function mainData(): array
     {
         $today = strtotime(date('Y-m-d'));
+        $appId = AppContext::id();
 
-        $userTotal  = Db::name('user')->count();
-        $userToday  = Db::name('user')->where('create_time', '>=', $today)->count();
-        $sucaiTotal = Db::name('sucai')->count();
-        $sucaiToday = Db::name('sucai')->where('create_time', '>=', $today)->count();
-        $orderMoney = (float) Db::name('sucai_order')->where('pay_status', 1)->sum('price');
-        $orderToday = (float) Db::name('sucai_order')->where('pay_status', 1)->where('pay_time', '>=', $today)->sum('price');
-        $applyTotal = Db::name('spread_apply')->where('status', 0)->count()
-            + Db::name('author_apply')->where('status', 0)->count();
-        $withdrawTotal = Db::name('withdraw_apply')->where('pay_status', 0)->count();
+        $userTotal  = Db::name('user')->where('app_id', $appId)->count();
+        $userToday  = Db::name('user')->where('app_id', $appId)->where('create_time', '>=', $today)->count();
+        $sucaiTotal = Db::name('sucai')->where('app_id', $appId)->count();
+        $sucaiToday = Db::name('sucai')->where('app_id', $appId)->where('create_time', '>=', $today)->count();
+        $orderMoney = (float) Db::name('sucai_order')->where('app_id', $appId)->where('pay_status', 1)->sum('price');
+        $orderToday = (float) Db::name('sucai_order')->where('app_id', $appId)->where('pay_status', 1)->where('pay_time', '>=', $today)->sum('price');
+        $applyTotal = Db::name('spread_apply')->where('app_id', $appId)->where('status', 0)->count()
+            + Db::name('author_apply')->where('app_id', $appId)->where('status', 0)->count();
+        $withdrawTotal = Db::name('withdraw_apply')->where('app_id', $appId)->where('pay_status', 0)->count();
 
         $card = [
             [
@@ -130,6 +132,7 @@ class Index extends Admin
             $start  = strtotime(date('Y-m-d', strtotime("-{$i} day")));
             $days[] = date('m-d', $start);
             $data[] = (float) Db::name($table)
+                ->where('app_id', AppContext::id())
                 ->where('pay_status', 1)
                 ->whereBetween('pay_time', [$start, $start + 86400])
                 ->sum($column);

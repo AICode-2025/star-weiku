@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -33,15 +34,17 @@ class VipOrder extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('vip_order')->alias('t')
+        $query = Db::name('vip_order')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('vip v', 'v.vip_id = t.vip_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     public function getFieldList()
     {
-        $vips = Db::name('vip')->field('vip_id as val,name as `key`')->select()->toArray();
+        $vips = Db::name('vip')->where('app_id', AppContext::id())->field('vip_id as val,name as `key`')->select()->toArray();
 
         return json(['status' => 200, 'msg' => 'ok', 'data' => ['vip_ids' => $vips]]);
     }

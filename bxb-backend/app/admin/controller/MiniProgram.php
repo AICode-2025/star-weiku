@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -59,7 +60,7 @@ class MiniProgram extends AdminCrud
 
     private function readConfig(): array
     {
-        $rows = Db::name('miniprogram')->select()->toArray();
+        $rows = Db::name('miniprogram')->where('app_id', AppContext::id())->select()->toArray();
         $data = [];
         foreach ($rows as $row) {
             $val = json_decode((string) $row['data'], true);
@@ -71,13 +72,14 @@ class MiniProgram extends AdminCrud
 
     private function writeConfig(array $data): void
     {
+        $appId = AppContext::id();
         foreach ($data as $name => $val) {
             $json  = json_encode($val, JSON_UNESCAPED_UNICODE);
-            $exist = Db::name('miniprogram')->where('name', $name)->find();
+            $exist = Db::name('miniprogram')->where('app_id', $appId)->where('name', $name)->find();
             if ($exist) {
                 Db::name('miniprogram')->where('id', $exist['id'])->update(['data' => $json]);
             } else {
-                Db::name('miniprogram')->insert(['name' => $name, 'data' => $json, 'tenant_id' => 1]);
+                Db::name('miniprogram')->insert(['app_id' => $appId, 'name' => $name, 'data' => $json, 'tenant_id' => 1]);
             }
         }
     }

@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -20,7 +21,7 @@ class CustomStyle extends AdminCrud
     {
         if (!$this->request->isPost()) {
             // 视图里的 {$my_style_id} 用于回填当前样式
-            $styleId = Db::name('my_style')->where('is_current_style', 1)->value('my_style_id') ?: 0;
+            $styleId = Db::name('my_style')->where('app_id', AppContext::id())->where('is_current_style', 1)->value('my_style_id') ?: 0;
             return view('index', ['my_style_id' => $styleId]);
         }
 

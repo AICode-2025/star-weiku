@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -29,10 +30,11 @@ class TopicSucai extends AdminCrud
             ->leftJoin('sucai_type st', 'st.sucai_type_id = s.sucai_type_id')
             ->leftJoin('user u', 'u.user_id = s.user_id')
             ->where('ts.sucai_topic_id', $topic)
+            ->where('ts.app_id', AppContext::id())
             ->field('ts.id as topic_sucai_id,ts.sucai_id,s.sucai_content,s.sucai_price,s.sucai_cat_id,'
                 . 's.sucai_status,s.is_top,st.sucai_type_name,u.nickname as user_nickname');
 
-        $total = Db::name('topic_sucai')->where('sucai_topic_id', $topic)->count();
+        $total = Db::name('topic_sucai')->where('app_id', AppContext::id())->where('sucai_topic_id', $topic)->count();
         $rows  = $query->order('ts.id desc')->page($page, $limit)->select()->toArray();
 
         foreach ($rows as &$row) {
@@ -43,6 +45,7 @@ class TopicSucai extends AdminCrud
 
         // 列表里的分类编号需要前端用 catList 映射成名称
         $catList = Db::name('sucai_cat')
+            ->where('app_id', AppContext::id())
             ->field('sucai_cat_id,name as sucai_cat_name')
             ->order('sort asc,sucai_cat_id asc')
             ->select()
@@ -65,15 +68,21 @@ class TopicSucai extends AdminCrud
             throw new ValidateException('参数不完整');
         }
 
+        $appId = AppContext::id();
+        if (!Db::name('sucai_topic')->where('app_id', $appId)->where('sucai_topic_id', $topic)->find()) {
+            throw new ValidateException('专题不存在或不属于当前应用');
+        }
+
         $ids = is_array($ids) ? $ids : explode(',', (string) $ids);
-        $exist = Db::name('topic_sucai')->where('sucai_topic_id', $topic)
+        $ids = Db::name('sucai')->where('app_id', $appId)->whereIn('sucai_id', $ids)->column('sucai_id');
+        $exist = Db::name('topic_sucai')->where('app_id', $appId)->where('sucai_topic_id', $topic)
             ->whereIn('sucai_id', $ids)->column('sucai_id');
 
         $insert = [];
         foreach ($ids as $sid) {
             $sid = (int) $sid;
             if ($sid > 0 && !in_array($sid, $exist)) {
-                $insert[] = ['sucai_topic_id' => $topic, 'sucai_id' => $sid];
+                $insert[] = ['app_id' => $appId, 'sucai_topic_id' => $topic, 'sucai_id' => $sid];
             }
         }
 
@@ -95,11 +104,11 @@ class TopicSucai extends AdminCrud
             if ($ids === '') {
                 throw new ValidateException('请选择数据');
             }
-            Db::name('topic_sucai')->whereIn('topic_sucai_id', explode(',', $ids))->delete();
+            Db::name('topic_sucai')->where('app_id', AppContext::id())->whereIn('topic_sucai_id', explode(',', $ids))->delete();
             return json(['status' => 200, 'msg' => '删除成功']);
         }
 
-        Db::name('topic_sucai')->where('sucai_topic_id', $topic)
+        Db::name('topic_sucai')->where('app_id', AppContext::id())->where('sucai_topic_id', $topic)
             ->whereIn('sucai_id', explode(',', $ids))->delete();
 
         return json(['status' => 200, 'msg' => '删除成功']);
@@ -120,7 +129,7 @@ class TopicSucai extends AdminCrud
     /** 素材下拉（select-page 组件） */
     public function getSucaiId()
     {
-        $rows = Db::name('sucai')->field('sucai_id as val,sucai_content as `key`')
+        $rows = Db::name('sucai')->where('app_id', AppContext::id())->field('sucai_id as val,sucai_content as `key`')
             ->order('sucai_id desc')->limit(500)->select()->toArray();
 
         return json(['status' => 200, 'msg' => 'ok', 'data' => $rows]);

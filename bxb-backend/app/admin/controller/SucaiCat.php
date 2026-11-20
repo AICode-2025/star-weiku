@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -33,7 +34,7 @@ class SucaiCat extends AdminCrud
     /** 分类树（供素材表单选择） */
     public function getFieldList()
     {
-        $rows = Db::name('sucai_cat')->order('sort asc,sucai_cat_id asc')->select()->toArray();
+        $rows = Db::name('sucai_cat')->where('app_id', AppContext::id())->order('sort asc,sucai_cat_id asc')->select()->toArray();
 
         return json(['status' => 200, 'msg' => 'ok', 'data' => ['sucai_cat_ids' => $this->tree($rows, 0)]]);
     }

@@ -34,10 +34,12 @@ class TaskRecord extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('task_record')->alias('t')
+        $query = Db::name('task_record')->alias('t')
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->leftJoin('sucai s', 's.sucai_id = t.sucai_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     /** 任务类型 1=激励视频 2=邀请助力 */

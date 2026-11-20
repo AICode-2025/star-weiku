@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 
 /**
@@ -33,15 +34,17 @@ class User extends AdminCrud
 
     protected function baseQuery()
     {
-        return Db::name('user')->alias('t')
+        $query = Db::name('user')->alias('t')
             ->leftJoin('user p', 'p.user_id = t.pid')
             ->leftJoin('vip v', 'v.vip_id = t.vip_id')
             ->field($this->listFields);
+
+        return $this->appScope($query, 't');
     }
 
     public function getFieldList()
     {
-        $vips = Db::name('vip')->field('vip_id as val,name as `key`')->select()->toArray();
+        $vips = Db::name('vip')->where('app_id', AppContext::id())->field('vip_id as val,name as `key`')->select()->toArray();
 
         return json(['status' => 200, 'msg' => 'ok', 'data' => ['vip_ids' => $vips]]);
     }
@@ -55,7 +58,7 @@ class User extends AdminCrud
             return json(['status' => 400, 'msg' => '参数不完整']);
         }
 
-        Db::name('user')->where('user_id', $id)
+        Db::name('user')->where('app_id', AppContext::id())->where('user_id', $id)
             ->update(['password' => md5($pwd . config('my.password_secrect'))]);
 
         return json(['status' => 200, 'msg' => '密码已重置']);

@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -33,8 +34,8 @@ class File extends AdminCrud
         $page  = max(1, (int) $this->request->param('page', 1));
         $limit = min(200, max(1, (int) $this->request->param('limit', 20)));
 
-        $total = Db::name('file')->count();
-        $rows  = Db::name('file')->order('file_id desc')->page($page, $limit)->select()->toArray();
+        $total = Db::name('file')->where('app_id', AppContext::id())->count();
+        $rows  = Db::name('file')->where('app_id', AppContext::id())->order('file_id desc')->page($page, $limit)->select()->toArray();
 
         foreach ($rows as &$row) {
             $row['filepath'] = $row['filepath'] ?? '';
@@ -59,6 +60,7 @@ class File extends AdminCrud
         }
 
         $id = Db::name('file')->insertGetId([
+            'app_id'      => AppContext::id(),
             'filepath'    => $filepath,
             'hash'        => md5($filepath),
             'create_time' => time(),

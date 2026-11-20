@@ -2,6 +2,7 @@
 
 namespace app\admin\controller;
 
+use app\admin\service\AppContext;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -43,7 +44,7 @@ class SucaiTopic extends AdminCrud
 
         $status = (int) $this->request->param('sucai_topic_status', 1);
 
-        Db::name('sucai_topic')->whereIn('sucai_topic_id', explode(',', $ids))
+        Db::name('sucai_topic')->where('app_id', AppContext::id())->whereIn('sucai_topic_id', explode(',', $ids))
             ->update(['status' => $status]);
 
         return json(['status' => 200, 'msg' => '操作成功']);
