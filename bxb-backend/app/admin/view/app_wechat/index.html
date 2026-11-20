@@ -84,6 +84,16 @@
 				</el-col>
 			</el-row>
 
+			<el-row>
+				<el-col :span="12">
+					<el-form-item label="模拟支付（仅开发环境）">
+						<el-switch v-model="form.pay_mock" :active-value="1" :inactive-value="0"
+							:disabled="!isDebug" active-text="开启" inactive-text="关闭"></el-switch>
+						<span class="tip-text" style="margin-left:8px;">{{ isDebug ? '开启后支付走模拟链路，上线前请关闭' : '当前为生产环境，禁止修改' }}</span>
+					</el-form-item>
+				</el-col>
+			</el-row>
+
 			<el-divider content-position="left">回调与转账</el-divider>
 			<el-row>
 				<el-col :span="12">
@@ -176,6 +186,7 @@
 				loading: false,
 				checking: false,
 				rolling: false,
+				isDebug: false,
 				clearFields: [],
 				clearFlags: { appsecret: false, h5_appsecret: false, api_key: false, api_v3_key: false },
 				files: { cert: null, key: null, p12: null },
@@ -185,7 +196,7 @@
 					wechat_appid: '', h5_app_id: '', app_app_id: '', mch_id: '',
 					appsecret: '', h5_appsecret: '', api_key: '', api_v3_key: '',
 					transfer_scene_id: '', notify_url: '', transfer_notify_url: '',
-					enabled: 1, withdraw_enabled: 1
+					enabled: 1, withdraw_enabled: 1, pay_mock: 0
 				}
 			}
 		},
@@ -207,6 +218,8 @@
 						});
 						this.form.enabled = d.enabled;
 						this.form.withdraw_enabled = d.withdraw_enabled;
+						this.isDebug = !!d.is_debug;
+						this.form.pay_mock = d.pay_mock ? 1 : 0;
 						this.form.appsecret = '';
 						this.form.h5_appsecret = '';
 						this.form.api_key = '';

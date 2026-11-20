@@ -93,6 +93,7 @@ class AppWechat extends Admin
                 'enabled'             => (int) ($row['enabled'] ?? 1),
                 'withdraw_enabled'    => AppWechatConfig::withdrawEnabled($appId) ? 1 : 0,
                 'pay_mock'            => AppWechatConfig::payMock($appId) ? 1 : 0,
+                'is_debug'            => app()->isDebug() ? 1 : 0,
                 'mask'                => [
                     'appsecret'    => AppWechatConfig::mask($cfg['appsecret']),
                     'h5_appsecret' => AppWechatConfig::mask($cfg['h5_appsecret']),
@@ -179,6 +180,15 @@ class AppWechat extends Admin
 
         $withdraw = array_key_exists('withdraw_enabled', $post) ? ((int) $post['withdraw_enabled'] === 1 ? 1 : 0) : null;
 
+        // 模拟支付开关：写 cd_config；生产环境强制关闭，不允许开启
+        $mock = null;
+        if (array_key_exists('pay_mock', $post)) {
+            $mock = (int) $post['pay_mock'] === 1 ? 1 : 0;
+            if (!app()->isDebug() && $mock === 1) {
+                throw new ValidateException('生产环境禁止开启模拟支付（pay_mock 强制关闭）');
+            }
+        }
+
         Db::startTrans();
         try {
             $exists = Db::name('app_wechat')->where('app_id', $appId)->find();
@@ -191,6 +201,11 @@ class AppWechat extends Admin
             if ($withdraw !== null) {
                 $this->saveFeature($appId, 'withdraw', $withdraw);
                 $changed['withdraw'] = ['from' => '', 'to' => $withdraw ? '开启' : '关闭'];
+            }
+
+            if ($mock !== null && app()->isDebug()) {
+                $this->saveConfig($appId, 'pay_mock', (string) $mock);
+                $changed['pay_mock'] = ['from' => '', 'to' => $mock ? '开启' : '关闭'];
             }
 
             $this->audit($appId, 'save', $changed, 'ok');
@@ -417,6 +432,22 @@ class AppWechat extends Admin
                 'feature_key' => $key,
                 'enabled'     => $enabled,
                 'update_time' => time(),
+            ]);
+        }
+    }
+
+    /** 保存业务配置（同事务） */
+    private function saveConfig(int $appId, string $name, string $value): void
+    {
+        $exist = Db::name('config')->where('app_id', $appId)->where('name', $name)->find();
+        if ($exist) {
+            Db::name('config')->where('id', $exist['id'])->update(['data' => $value]);
+        } else {
+            Db::name('config')->insert([
+                'app_id'    => $appId,
+                'name'      => $name,
+                'data'      => $value,
+                'tenant_id' => 1,
             ]);
         }
     }

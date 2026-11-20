@@ -42,6 +42,8 @@
 	</div>
 	<div><table-tool :search_visible.sync="search_visible"  @refesh_list="index"></table-tool></div>
 </div>
+<el-alert type="info" :closable="false" style="margin-bottom:10px;"
+	title="转账结果需手工同步：仅「打款中」记录可点「同步状态」查询微信结果；系统暂不自动轮询（自动同步归二期）。"></el-alert>
 <el-table :row-class-name="rowClass" @selection-change="selection"  @row-click="handleRowClick"  row-key="withdraw_apply_id"  :header-cell-style="{ background: '#eef1f6', color: '#606266' }" @sort-change='sortChange' v-loading="loading"  ref="multipleTable" border class="eltable" :data="list"  style="width: 100%">
 	<el-table-column align="center" type="selection" width="42"></el-table-column>
 	<el-table-column align="center" type = '' property="withdraw_apply_id"  label="编号"  width="70">
@@ -84,10 +86,11 @@
 			{{parseTime(scope.row.updatetime)}}
 		</template>
 	</el-table-column>
-	<el-table-column :fixed="ismobile()?false:'right'" label="操作" align="center" width="170">
+	<el-table-column :fixed="ismobile()?false:'right'" label="操作" align="center" width="250">
 		<template slot-scope="scope">
 			<div v-if="scope.row.withdraw_apply_id">
 				<el-button v-if="scope.row.pay_status == '3' && checkPermission('/admin/WithdrawApply/updateExt.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-refresh" type="warning" @click.stop="retryTransfer(scope.row)">重试打款</el-button>
+				<el-button v-if="scope.row.pay_status == '3' && scope.row.transfer_status == '1' && checkPermission('/admin/WithdrawApply/updateExt.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-refresh-right" type="primary" @click.stop="syncStatus(scope.row)">同步状态</el-button>
 				<el-button v-if="checkPermission('/admin/WithdrawApply/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" @click="del(scope.row)" >删除</el-button>
 			</div>
 		</template>
@@ -130,6 +133,7 @@ new Vue({
 			button_group:[
 				{name:'删除',color:'danger',access:'/admin/WithdrawApply/delete.html',icon:'el-icon-delete',disabled:'multiple',clickname:'del'},
 				{name:'批量审核',color:'primary',access:'/admin/WithdrawApply/batupdate.html',icon:'el-icon-edit',disabled:'multiple',clickname:'batupdate'},
+				{name:'同步状态',color:'warning',access:'/admin/WithdrawApply/batupdate.html',icon:'el-icon-refresh',disabled:'multiple',clickname:'syncStatus'},
 			],
 			loading: false,
 			page_data: {
@@ -187,6 +191,29 @@ new Vue({
 					this.$message.error(res.data.msg)
 					this.index()
 				}
+			})
+		},
+		syncStatus(row){
+			let ids = ''
+			let url = base_url + '/WithdrawApply/batupdate'
+			if(row && row.withdraw_apply_id){
+				ids = row.withdraw_apply_id
+				url = base_url + '/WithdrawApply/updateExt'
+			}else{
+				let arr = Array.isArray(row) ? row : this.ids
+				ids = (arr || []).join(',')
+			}
+			if(!ids){
+				this.$message.error('请先选择要同步的提现记录')
+				return
+			}
+			axios.post(url,{withdraw_apply_id:ids,sync_status:1}).then(res => {
+				if(res.data.status == 200){
+					this.$message({message: res.data.msg, type: 'success'})
+				}else{
+					this.$message.error(res.data.msg)
+				}
+				this.index()
 			})
 		},
 		update(row){

@@ -45,16 +45,30 @@ class WithdrawApply extends AdminCrud
         return $this->isApproveRequest() ? $this->approveRequest() : parent::update();
     }
 
-    /** 单字段更新（含重试打款，复用 updateExt 免新增权限节点） */
+    /** 单字段更新（含重试打款/同步状态，复用 updateExt 免新增权限节点） */
     public function updateExt()
     {
+        if ($this->isSyncRequest()) {
+            return $this->syncRequest();
+        }
+
         return $this->isApproveRequest() ? $this->approveRequest() : parent::updateExt();
     }
 
-    /** 批量审核 */
+    /** 批量审核 / 批量同步状态 */
     public function batupdate()
     {
+        if ($this->isSyncRequest()) {
+            return $this->syncRequest();
+        }
+
         return $this->isApproveRequest() ? $this->approveRequest() : parent::batupdate();
+    }
+
+    /** 是否提交了「同步转账状态」 */
+    private function isSyncRequest(): bool
+    {
+        return (int) $this->request->param('sync_status', 0) === 1;
     }
 
     /** 是否提交了「审核通过」 */
@@ -101,6 +115,69 @@ class WithdrawApply extends AdminCrud
         }
 
         return json(['status' => 200, 'msg' => $msg, 'data' => $res]);
+    }
+
+    /**
+     * 同步转账状态：仅「打款中」记录可同步，逐笔返回可读原因
+     *
+     * 复用 updateExt / batupdate 权限节点，跨应用 ID 一律视为无权限。
+     */
+    private function syncRequest()
+    {
+        $raw = (string) $this->request->param($this->pk, '');
+        $ids = array_values(array_filter(array_map('intval', explode(',', $raw))));
+        if (!$ids) {
+            throw new ValidateException('缺少 ' . $this->pk);
+        }
+
+        // 只允许操作当前应用的提现单，跨应用 ID 直接视为无权限
+        $ids = Db::name('withdraw_apply')
+            ->where('app_id', AppContext::id())
+            ->whereIn('withdraw_apply_id', $ids)
+            ->column('withdraw_apply_id');
+        if (!$ids) {
+            throw new ValidateException('数据不存在或不属于当前应用');
+        }
+
+        $service = new WithdrawService();
+        $success = [];
+        $failed  = [];
+
+        foreach ($ids as $id) {
+            $row = Db::name('withdraw_apply')->where('withdraw_apply_id', $id)->find();
+            if (!$row
+                || (int) $row['pay_status'] !== WithdrawService::PAY_WAIT_TRANSFER
+                || (int) $row['transfer_status'] !== WithdrawService::TRANSFER_PROCESSING) {
+                $failed[] = ['id' => (int) $id, 'msg' => '当前不是「打款中」，无需同步'];
+                continue;
+            }
+
+            try {
+                $success[] = ['id' => (int) $id, 'msg' => $service->syncStatus((int) $id)];
+            } catch (\Throwable $e) {
+                $failed[] = ['id' => (int) $id, 'msg' => $e->getMessage()];
+            }
+        }
+
+        $msg = (!$failed && count($success) === 1)
+            ? (string) $success[0]['msg']
+            : ('同步完成 ' . count($success) . ' 笔');
+
+        if ($failed) {
+            $details = [];
+            foreach ($failed as $item) {
+                $details[] = '#' . $item['id'] . ' ' . $item['msg'];
+            }
+            $msg .= '，失败 ' . count($failed) . ' 笔：' . implode('；', $details);
+
+            return json([
+                'status' => (int) config('my.errorCode'),
+                'msg'    => $msg,
+                'data'   => ['success' => $success, 'failed' => $failed],
+            ]);
+        }
+
+        return json(['status' => 200, 'msg' => $msg, 'data' => ['success' => $success, 'failed' => $failed]]);
     }
 
     protected function baseQuery()
