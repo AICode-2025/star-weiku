@@ -260,7 +260,10 @@ INSERT INTO `cd_node` (`id`,`title`,`val`,`pid`,`sortid`,`status`,`is_menu`,`ico
 (10197,'租户数据修改','admin/TenantDataPanel/update',610,0,1,0,''),
 (10198,'租户数据删除','admin/TenantDataPanel/delete',610,0,1,0,''),
 (10199,'租户数据详情','admin/TenantDataPanel/detail',610,0,1,0,''),
-(10200,'租户数据导出','admin/TenantDataPanel/dumpdata',610,0,1,0,'');
+(10200,'租户数据导出','admin/TenantDataPanel/dumpdata',610,0,1,0,''),
+(10201,'小程序版本上传','admin/MiniUpload/upload',607,0,1,0,''),
+(10202,'小程序版本保存密钥','admin/MiniUpload/saveKey',607,0,1,0,''),
+(10203,'小程序版本上传代码','admin/MiniUpload/uploadCode',607,0,1,0,'');
 
 -- 超级管理员（role_id=1）不走 cd_access 校验，无需初始化；
 -- 其他角色请在「角色管理」中勾选授权。

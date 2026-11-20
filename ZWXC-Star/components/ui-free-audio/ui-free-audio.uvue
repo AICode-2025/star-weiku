@@ -1,0 +1,223 @@
+<template>
+	<view class="audio" :style="rootStyle">
+		<view class="audio-row">
+			<view class="audio-cover">
+				<image class="audio-cover__img" :src="coverUrl" mode="aspectFill"></image>
+				<view class="operate-btn" @click="toggle">
+					<ui-icon :name="playing ? 'pause' : 'play-right-fill'" :size="iconSize" color="#FFFFFF"></ui-icon>
+				</view>
+			</view>
+			<view class="audio-info">
+				<text class="audio-title" :style="titleStyle">{{ title }}</text>
+				<view class="audio-tool">
+					<slider
+						class="audio-slider"
+						:value="currentTime"
+						:min="0"
+						:max="durationMax"
+						:step="0.1"
+						:activeColor="activeColor"
+						:blockSize="14"
+						@change="onSliderChange"
+					></slider>
+					<text class="audio-time" :style="titleStyle">{{ timeText }}</text>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	/** 参考源 components/free-audio（mode1/2/3 三形态），详情页只用 mode=3。
+	 * 规格：starwk/临时文件/分析草稿/规格-详情页组件.md §3
+	 * 试听限制：未解锁且 audio_free_second>0，到点 stop + toast「试听结束」+ 通知父级开解锁面板。
+	 */
+	import { ref, computed, onUnmounted } from 'vue'
+	import UiIcon from '../ui-icon/ui-icon.uvue'
+
+	const props = defineProps<{
+		url?: string
+		audioCover?: string
+		audioTitle?: string
+		activeColor?: string
+		/** 1 列表小条 / 2 大封面 / 3 详情页条（默认 3） */
+		mode?: number
+		/** 详情页文档模板用浅色底 */
+		isDocDetail?: boolean
+		/** 未解锁时的试听秒数，0 表示不能试听 */
+		freeSecond?: number
+		isUnlock?: boolean
+	}>()
+
+	const emit = defineEmits<{
+		(e: 'unlock'): void
+		(e: 'stop'): void
+	}>()
+
+	const playing = ref<boolean>(false)
+	const currentTime = ref<number>(0)
+	const duration = ref<number>(100)
+	let ctx: UniApp.InnerAudioContext | null = null
+
+	const coverUrl = computed<string>(() => props.audioCover || '')
+	const title = computed<string>(() => props.audioTitle || '音频素材')
+	const activeColor = computed<string>(() => props.activeColor || '#FFC200')
+	const durationMax = computed<number>(() => (duration.value > 0 ? duration.value : 100))
+	const timeText = computed<string>(() => formatTime(currentTime.value) + '/' + formatTime(duration.value))
+	const iconSize = computed<number>(() => (props.mode === 2 ? 40 : 32))
+
+	const rootStyle = computed<string>(() => {
+		if (props.mode === 3) {
+			return props.isDocDetail
+				? 'background-color:#FFFFFF;color:#333333;'
+				: 'background-color:rgba(51,51,51,.7);color:#FFFFFF;'
+		}
+		return 'background-color:#F3F4F4;'
+	})
+	const titleStyle = computed<string>(() => {
+		if (props.mode === 3 && !props.isDocDetail) return 'color:#FFFFFF;'
+		return 'color:#333333;'
+	})
+
+	function formatTime(sec: number): string {
+		const s = Math.max(0, Math.floor(sec || 0))
+		const m = Math.floor(s / 60)
+		const r = s % 60
+		return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r
+	}
+
+	function ensureCtx(): UniApp.InnerAudioContext | null {
+		if (ctx) return ctx
+		try {
+			ctx = uni.createInnerAudioContext()
+			ctx.onTimeUpdate(() => {
+				if (!ctx) return
+				const t = Number(ctx.currentTime) || 0
+				currentTime.value = t
+				const d = Number(ctx.duration) || 0
+				if (Number.isFinite(d) && d > 0) duration.value = d
+				const free = Number(props.freeSecond || 0)
+				if (!props.isUnlock && free > 0 && t >= free) {
+					ctx.stop()
+					playing.value = false
+					uni.showToast({ title: '试听结束', icon: 'none' })
+					emit('unlock')
+				}
+			})
+			ctx.onEnded(() => { playing.value = false; currentTime.value = 0 })
+			ctx.onError(() => {
+				playing.value = false
+				uni.showToast({ title: '音频播放失败', icon: 'none' })
+			})
+		} catch (e) {
+			ctx = null
+		}
+		return ctx
+	}
+
+	function toggle(): void {
+		if (!props.url) {
+			uni.showToast({ title: '音频地址为空', icon: 'none' })
+			return
+		}
+		const c = ensureCtx()
+		if (!c) {
+			uni.showToast({ title: '当前环境不支持音频播放', icon: 'none' })
+			return
+		}
+		if (playing.value) {
+			c.pause()
+			playing.value = false
+			return
+		}
+		if (!c.src) c.src = String(props.url)
+		c.play()
+		playing.value = true
+	}
+
+	function onSliderChange(e: UniApp.SliderChangeEvent): void {
+		const c = ensureCtx()
+		const v = Number(e.detail.value) || 0
+		currentTime.value = v
+		if (c) {
+			c.seek(v)
+			if (!playing.value) { c.play(); playing.value = true }
+		}
+	}
+
+	function stop(): void {
+		if (ctx) { ctx.stop(); playing.value = false; currentTime.value = 0 }
+	}
+
+	onUnmounted(() => {
+		stop()
+		if (ctx) { ctx.destroy(); ctx = null }
+	})
+
+	defineExpose({ stop, toggle })
+</script>
+
+<style>
+	.audio {
+		padding: 10px 15px;
+		border-radius: 10px;
+	}
+	.audio-row {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+	}
+	.audio-cover {
+		position: relative;
+		width: 80px;
+		height: 80px;
+	}
+	.audio-cover__img {
+		width: 80px;
+		height: 80px;
+		border-radius: 50%;
+		background-color: #dddddd;
+	}
+	.operate-btn {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 80px;
+		height: 80px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.audio-info {
+		flex: 1;
+		margin-left: 6px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+	}
+	.audio-title {
+		font-size: 14px;
+		width: 100%;
+		overflow: hidden;
+		height: 20px;
+		line-height: 20px;
+	}
+	.audio-tool {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		width: 100%;
+		margin-top: 3px;
+	}
+	.audio-slider {
+		flex: 1;
+		margin: 0 6px 0 0;
+	}
+	.audio-time {
+		font-size: 12px;
+	}
+</style>

@@ -63,8 +63,9 @@ return [
     'qny_oss_domain'          => '',
     'tencent_oss_secretId'    => '',
     'tencent_oss_secretKey'   => '',
-    'tencent_oss_bucket'      => '',
-    'tencent_oss_region'      => '',
+    'tencent_oss_bucket'      => '',            // 存储桶名，含 appid 后缀，如 bxb-1250000000
+    'tencent_oss_region'      => '',            // 地域，如 ap-guangzhou
+    'tencent_oss_domain'      => '',            // 可选：自定义 CDN 域名，留空用 COS 源站地址
 
     // ---------------- 上传 ----------------
     'api_upload_domain' => '',
@@ -75,10 +76,17 @@ return [
     'reset_button_status'=> false,
     'api_upload_auth'    => true,    // api 上传是否校验 token
 
+    // 文档类素材（sucai_type_id=4）标题后缀白名单，留空不限制。
+    // 原版规则：文档素材标题必须带后缀名，前端靠后缀判断图标与预览方式。
+    'doc_ext' => 'pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip,rar',
+
     // ---------------- 小程序 / 公众号 ----------------
     'mini_program' => [
         'app_id' => env('WECHAT.APP_ID', ''),      // 小程序 appid（支付用这个）
         'secret' => env('WECHAT.SECRET', ''),
+        // 后台「小程序上传」要上传的编译产物目录（HBuilderX 发行到微信小程序的产物）
+        // 留空自动取 <项目根>/ZWXC-Star/unpackage/dist/build/mp-weixin
+        'project_path' => env('WECHAT.PROJECT_PATH', ''),
     ],
     'official_accounts' => [
         'app_id' => '',      // 服务号 appid（H5 JSAPI 支付用）
@@ -90,6 +98,8 @@ return [
     // 说明：小程序支付用 mini_program.app_id + mch_id；H5 用 official_accounts.app_id
     'wechart_pay' => [
         'app_id'       => env('WXPAY.APP_ID', ''),   // 默认使用小程序 appid
+        'app_app_id'   => env('WXPAY.APP_APP_ID', ''),   // 开放平台移动应用 appid（APP 支付必填；留空回落 app_id）
+        'h5_app_id'    => env('WXPAY.H5_APP_ID', ''),   // H5(MWEB) 用 appid（留空回落 app_id）
         'mch_id'       => env('WXPAY.MCH_ID', ''),   // 商户号
         'key'          => env('WXPAY.API_V2_KEY', ''),   // APIv2 密钥
         'api_v3_key'   => env('WXPAY.API_V3_KEY', ''),   // APIv3 密钥（转账到零钱必须）

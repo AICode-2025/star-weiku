@@ -15,8 +15,8 @@
 			</view>
 		</view>
 		<text class="content" @click="goDetail">{{ contentText }}</text>
-		<view v-if="images.length > 0" class="images" :class="images.length === 1 ? 'images-1' : ''">
-			<image class="img" v-for="(img, i) in images" :key="i" :src="img" mode="aspectFill" @click="goDetail"></image>
+		<view v-if="images.length > 0" class="images">
+			<image :class="images.length === 1 ? 'img img--single' : 'img'" v-for="(img, i) in images" :key="i" :src="img" mode="aspectFill" @click="goDetail"></image>
 		</view>
 		<view v-if="mediaType === 'video'" class="video" @click="goDetail">
 			<view class="video-play"><text class="video-play-txt">▶</text></view>
@@ -138,8 +138,8 @@
 	.meta { font-size: var(--font-xs); color: var(--color-text-tips); margin-right: var(--gap-md); }
 	.content { font-size: var(--font-base); color: var(--color-text-main); margin-top: var(--gap-md); }
 	.images { flex-direction: row; flex-wrap: wrap; margin-top: var(--gap-md); }
-	.images-1 .img { width: 60%; }
 	.img { width: 32%; height: 88px; background-color: var(--color-bg-hover); border-radius: var(--radius-sm); margin: 0 1% 4px 0; }
+	.img--single { width: 60%; }
 	.video { flex-direction: column; align-items: center; justify-content: center; height: 180px; background-color: #1A1A1A; border-radius: var(--radius-md); margin-top: var(--gap-md); }
 	.video-play { width: 48px; height: 48px; border-radius: var(--radius-pill); background-color: rgba(255,255,255,0.2); align-items: center; justify-content: center; }
 	.video-play-txt { font-size: var(--font-lg); color: var(--color-text-inverse); }

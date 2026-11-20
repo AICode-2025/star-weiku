@@ -48,8 +48,10 @@ $auth = [
     'SucaiOrder/wechatPay', 'SucaiOrder/getSucaiStatus', 'SucaiOrder/getAuthorOrderCount',
     'SucaiOrder/mockPay', 'SucaiOrder/findList', 'SucaiOrder/findPurchasedList',
     // 专题订单
-    'TopicOrder/wechatPay', 'TopicOrder/createTopicScoreOrder',
+    'TopicOrder/wechatPay', 'TopicOrder/createTopicScoreOrder', 'TopicOrder/mockPay',
     'TopicOrder/find', 'TopicOrder/getTopicOrderStatus',
+    // 统一订单状态（支付结果页轮询，按订单号前缀分派三类订单）
+    'Order/queryStatus',
     // 会员订单 / 额度
     'VipOrder/createVipOrder', 'VipOrder/wechatPayVip', 'VipOrder/mockPayVip',
     'VipUnlock/add', 'VipUnlock/getTotalUnlock', 'VipUnlock/getTodayUnlock', 'VipUnlock/getVipUnlock',

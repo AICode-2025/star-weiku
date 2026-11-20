@@ -4,7 +4,6 @@ namespace app\api\controller;
 
 use app\api\model\SucaiOrder as SucaiOrderModel;
 use app\api\model\User as UserModel;
-use app\api\service\WechatPayService;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -32,7 +31,7 @@ class TopicOrder extends Common
         }
 
         $user = Db::name('user')->where('user_id', $uid)->find();
-        if (!$user || empty($user['openid'])) {
+        if (!$user) {
             throw new ValidateException('用户信息异常');
         }
 
@@ -48,8 +47,13 @@ class TopicOrder extends Common
             'create_time'    => time(),
         ]);
 
-        $pay    = new WechatPayService();
-        $params = $pay->jsapi($user['openid'], $orderNo, (int) round($price * 100), mb_substr($topic['title'], 0, 40));
+        // 按 X-Client-Platform 分端下单：小程序 JSAPI / Android·鸿蒙 APP / H5 MWEB
+        $params = $this->buildPayParams(
+            $orderNo,
+            (int) round($price * 100),
+            mb_substr($topic['title'], 0, 40),
+            (string) ($user['openid'] ?? '')
+        );
 
         return $this->ok(array_merge([
             'order_no' => $orderNo,
@@ -100,6 +104,37 @@ class TopicOrder extends Common
 
         return $this->ajaxReturn(config('my.successCode'), '兑换成功', [
             'order_no' => $orderNo, 'is_unlock' => 1,
+        ]);
+    }
+
+    /** 开发期：模拟专题支付成功（与 SucaiOrder::mockPay / VipOrder::mockPayVip 对齐） */
+    public function mockPay()
+    {
+        if (!config('my.pay_mock', false)) {
+            throw new ValidateException('模拟支付未开启');
+        }
+
+        $uid     = (int) $this->request->userInfo;
+        $orderNo = (string) $this->request->param('order_no', '');
+
+        $order = Db::name('topic_order')
+            ->where('topic_order_no', $orderNo)->where('user_id', $uid)->find();
+        if (!$order) {
+            throw new ValidateException('订单不存在');
+        }
+        if ((int) $order['pay_status'] === 1) {
+            return $this->ajaxReturn(config('my.successCode'), '订单已支付', ['is_unlock' => 1]);
+        }
+
+        Db::name('topic_order')->where('topic_order_id', $order['topic_order_id'])->update([
+            'pay_status'     => 1,
+            'transaction_id' => 'MOCK_' . $orderNo,
+            'pay_time'       => time(),
+        ]);
+
+        return $this->ajaxReturn(config('my.successCode'), '模拟支付成功', [
+            'order_no'  => $orderNo,
+            'is_unlock' => 1,
         ]);
     }
 

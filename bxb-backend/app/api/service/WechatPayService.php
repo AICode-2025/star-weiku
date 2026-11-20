@@ -7,6 +7,8 @@ namespace app\api\service;
  *
  * 支持：
  *  - JSAPI 下单（小程序 / 微信内 H5）        V2
+ *  - APP 下单（Android / 鸿蒙 App）           V2
+ *  - MWEB 下单（H5 浏览器）                   V2
  *  - Native 扫码下单（PC）                    V2
  *  - 支付回调验签                             V2
  *  - 商家转账到零钱（提现）                   V3（需证书）
@@ -93,10 +95,57 @@ class WechatPayService
         return $data['code_url'];
     }
 
-    private function unifiedOrder(string $tradeType, string $outTradeNo, int $totalFee, string $body, string $notifyUrl, string $openid): array
+    /**
+     * APP 下单（Android / 鸿蒙），返回 uni.requestPayment 的 orderInfo 字段集
+     * 二次签名规则：appid/partnerid/prepayid/package/noncestr/timestamp 字典序 + key，MD5 大写
+     */
+    public function app(string $outTradeNo, int $totalFee, string $body, string $notifyUrl = ''): array
+    {
+        if ($this->mock) {
+            return $this->mockAppPayParams($outTradeNo);
+        }
+        $this->ensureConfigured();
+
+        $appId = $this->appPayAppId();
+        $data  = $this->unifiedOrder('APP', $outTradeNo, $totalFee, $body, $notifyUrl, '', $appId);
+        $params = [
+            'appid'     => $appId,
+            'partnerid' => (string) $this->cfg['mch_id'],
+            'prepayid'  => (string) $data['prepay_id'],
+            'package'   => 'Sign=WXPay',
+            'noncestr'  => $this->nonce(),
+            'timestamp' => (string) time(),
+        ];
+        $params['sign'] = $this->sign($params);
+        $params['orderInfo'] = json_encode($params, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        return $params;
+    }
+
+    /**
+     * MWEB 下单（H5 浏览器），返回 mweb_url（前端整页跳转）
+     * @param string $sceneInfo 场景信息 JSON（如 {"h5_info":{"type":"Wap","wap_url":"...","wap_name":"..."}}）
+     */
+    public function mweb(string $outTradeNo, int $totalFee, string $body, string $notifyUrl = '', string $sceneInfo = ''): array
+    {
+        if ($this->mock) {
+            return $this->mockMwebPayParams($outTradeNo);
+        }
+        $this->ensureConfigured();
+
+        $data = $this->unifiedOrder('MWEB', $outTradeNo, $totalFee, $body, $notifyUrl, '', $this->h5PayAppId(), $sceneInfo);
+
+        return [
+            'mweb_url'  => (string) ($data['mweb_url'] ?? ''),
+            'prepay_id' => (string) ($data['prepay_id'] ?? ''),
+            'timestamp' => (string) time(),
+        ];
+    }
+
+    private function unifiedOrder(string $tradeType, string $outTradeNo, int $totalFee, string $body, string $notifyUrl, string $openid, string $appId = '', string $sceneInfo = ''): array
     {
         $params = [
-            'appid'            => $this->cfg['app_id'],
+            'appid'            => $appId !== '' ? $appId : $this->cfg['app_id'],
             'mch_id'           => $this->cfg['mch_id'],
             'nonce_str'        => $this->nonce(),
             'body'             => $body,
@@ -108,6 +157,9 @@ class WechatPayService
         ];
         if ($tradeType === 'JSAPI') {
             $params['openid'] = $openid;
+        }
+        if ($tradeType === 'MWEB' && $sceneInfo !== '') {
+            $params['scene_info'] = $sceneInfo;
         }
         $params['sign'] = $this->sign($params);
 
@@ -245,6 +297,48 @@ class WechatPayService
             'paySign'   => 'MOCK_SIGN',
             'mock'      => true,
         ];
+    }
+
+    /** 模拟 APP 支付参数（结构真实、值假） */
+    private function mockAppPayParams(string $outTradeNo): array
+    {
+        $params = [
+            'appid'     => $this->appPayAppId(),
+            'partnerid' => (string) ($this->cfg['mch_id'] ?: 'mock_mch'),
+            'prepayid'  => 'mock_' . $outTradeNo,
+            'package'   => 'Sign=WXPay',
+            'noncestr'  => $this->nonce(),
+            'timestamp' => (string) time(),
+        ];
+        $params['sign'] = 'MOCK_SIGN';
+        $params['orderInfo'] = json_encode($params, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $params['mock'] = true;
+        return $params;
+    }
+
+    /** 模拟 MWEB 支付参数（结构真实、值假） */
+    private function mockMwebPayParams(string $outTradeNo): array
+    {
+        return [
+            'mweb_url'  => 'https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=mock_' . $outTradeNo,
+            'prepay_id' => 'mock_' . $outTradeNo,
+            'timestamp' => (string) time(),
+            'mock'      => true,
+        ];
+    }
+
+    /** APP 支付 appid：优先 app_app_id，缺省回落 app_id */
+    private function appPayAppId(): string
+    {
+        $appId = (string) ($this->cfg['app_app_id'] ?? '');
+        return $appId !== '' ? $appId : (string) $this->cfg['app_id'];
+    }
+
+    /** H5(MWEB) 支付 appid：优先公众号 appid，缺省回落 app_id */
+    private function h5PayAppId(): string
+    {
+        $appId = (string) ($this->cfg['h5_app_id'] ?? '');
+        return $appId !== '' ? $appId : (string) $this->cfg['app_id'];
     }
 
     // =========================================================

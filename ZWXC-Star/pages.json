@@ -1,31 +1,34 @@
 {
 	"pages": [
-		{ "path": "pages/index/index", "style": { "navigationBarTitleText": "首页", "enablePullDownRefresh": true } },
-		{ "path": "pages/sign/index", "style": { "navigationBarTitleText": "打卡", "enablePullDownRefresh": true } },
-		{ "path": "pages/mine/index", "style": { "navigationBarTitleText": "我的" } },
-		{ "path": "pages/resource/index", "style": { "navigationBarTitleText": "资源" } },
-		{ "path": "pages/vip/index", "style": { "navigationBarTitleText": "开通会员" } },
-		{ "path": "pages/sucai/detail", "style": { "navigationBarTitleText": "详情" } },
-		{ "path": "pages/topic/detail", "style": { "navigationBarTitleText": "专题" } },
+		{ "path": "pages/index/index", "style": { "navigationBarBackgroundColor": "#FFFFFF", "navigationBarTitleText": "首页", "enablePullDownRefresh": true, "navigationStyle": "custom" } },
+		{ "path": "pages/topic/index", "style": { "navigationBarTitleText": "专题", "enablePullDownRefresh": false } },
+		{ "path": "pages/sign/index", "style": { "navigationBarTitleText": "", "enablePullDownRefresh": false, "navigationStyle": "custom" } },
+		{ "path": "pages/mine/index", "style": { "navigationBarBackgroundColor": "#FFC200", "navigationBarTitleText": "我的", "navigationStyle": "custom" } },
+		{ "path": "pages/resource/index", "style": { "navigationBarTitleText": "我解锁的", "enablePullDownRefresh": false } },
+		{ "path": "pages/vip/index", "style": { "navigationBarTitleText": "会员", "navigationStyle": "custom" } },
+		{ "path": "pages/sucai/detail", "style": { "navigationBarTitleText": "", "navigationStyle": "custom", "enablePullDownRefresh": false } },
+		{ "path": "pages/topic/detail", "style": { "navigationBarTitleText": "", "navigationStyle": "custom", "enablePullDownRefresh": false } },
 		{ "path": "pages/search/index", "style": { "navigationBarTitleText": "搜索" } },
 		{ "path": "pages/login/index", "style": { "navigationBarTitleText": "登录" } },
+		{ "path": "pages/bind/index", "style": { "navigationBarTitleText": "", "enablePullDownRefresh": false } },
 		{ "path": "pages/pay/result", "style": { "navigationBarTitleText": "支付结果" } },
+		{ "path": "pages/intro/index", "style": { "navigationBarTitleText": "", "enablePullDownRefresh": false } },
 		{ "path": "pages/webview/index", "style": { "navigationBarTitleText": "" } },
 		{ "path": "pages/unlock/index", "style": { "navigationBarTitleText": "解锁方式" } },
-		{ "path": "pages/author/home", "style": { "navigationBarTitleText": "创作者主页" } }
+		{ "path": "pages/author/home", "style": { "navigationBarTitleText": "", "enablePullDownRefresh": true, "navigationStyle": "custom" } }
 	],
 	"subPackages": [
 		{
 			"root": "pagesSub/user",
 			"pages": [
-				{ "path": "profile", "style": { "navigationBarTitleText": "个人资料" } },
-				{ "path": "fav", "style": { "navigationBarTitleText": "我的收藏" } },
-				{ "path": "subscribe", "style": { "navigationBarTitleText": "我的关注" } },
+				{ "path": "profile", "style": { "navigationBarTitleText": "个人资料", "enablePullDownRefresh": false } },
+				{ "path": "fav", "style": { "navigationBarTitleText": "收藏", "enablePullDownRefresh": false } },
+				{ "path": "subscribe", "style": { "navigationBarTitleText": "", "enablePullDownRefresh": true, "navigationStyle": "custom" } },
 				{ "path": "sign-detail", "style": { "navigationBarTitleText": "积分明细记录" } },
 				{ "path": "spread-apply", "style": { "navigationBarTitleText": "推广申请" } },
-				{ "path": "spread-user", "style": { "navigationBarTitleText": "推广记录" } },
-				{ "path": "spread-rebate", "style": { "navigationBarTitleText": "推广收益" } },
-				{ "path": "withdraw", "style": { "navigationBarTitleText": "提现" } },
+				{ "path": "spread-user", "style": { "navigationBarTitleText": "我的用户", "enablePullDownRefresh": false } },
+				{ "path": "spread-rebate", "style": { "navigationBarTitleText": "推广收入", "enablePullDownRefresh": false } },
+				{ "path": "withdraw", "style": { "navigationBarTitleText": "申请提现", "enablePullDownRefresh": false } },
 				{ "path": "withdraw-record", "style": { "navigationBarTitleText": "提现记录" } },
 				{ "path": "author-apply", "style": { "navigationBarTitleText": "创作者申请" } },
 				{ "path": "report", "style": { "navigationBarTitleText": "举报" } }
@@ -34,9 +37,9 @@
 		{
 			"root": "pagesSub/author",
 			"pages": [
-				{ "path": "center", "style": { "navigationBarTitleText": "创作中心" } },
-				{ "path": "write", "style": { "navigationBarTitleText": "开始创作" } },
-				{ "path": "content", "style": { "navigationBarTitleText": "内容管理" } },
+				{ "path": "center", "style": { "navigationBarTitleText": "创作中心", "enablePullDownRefresh": false } },
+				{ "path": "write", "style": { "navigationBarTitleText": "开始创作", "enablePullDownRefresh": false, "navigationBarBackgroundColor": "#FFC200" } },
+				{ "path": "content", "style": { "navigationBarTitleText": "内容管理", "enablePullDownRefresh": false, "navigationBarBackgroundColor": "#FFC200" } },
 				{ "path": "order", "style": { "navigationBarTitleText": "创作订单" } }
 			]
 		},
@@ -55,6 +58,7 @@
 		"borderStyle": "white",
 		"list": [
 			{ "pagePath": "pages/index/index", "text": "首页" },
+			{ "pagePath": "pages/topic/index", "text": "专题" },
 			{ "pagePath": "pages/sign/index", "text": "打卡" },
 			{ "pagePath": "pages/mine/index", "text": "我的" }
 		]
@@ -62,7 +66,8 @@
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "变现宝",
-		"navigationBarBackgroundColor": "#FFFFFF",
-		"backgroundColor": "#F3F3F3"
+		"navigationBarBackgroundColor": "#F8F8F8",
+		"backgroundColor": "#F8F8F8",
+		"backgroundColorContent": "#F3F3F3"
 	}
 }

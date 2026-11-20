@@ -1,0 +1,118 @@
+<template>
+	<!-- 等价 uview-ui u-search（vendor.js:14258 默认 props）：
+	     bgColor #f2f2f2 / shape round 100px / height 32 / 图标 search 22px #909399 /
+	     placeholder #909399 / 文字 #606266 -->
+	<view class="ui-search" :class="customClass">
+		<view class="ui-search-content" :class="shape === 'round' ? 'is-round' : ''" :style="contentStyle">
+			<view class="ui-search-icon-box" @click="onIcon">
+				<ui-icon name="search" :size="22" color="#909399" />
+			</view>
+			<input
+				class="ui-search-input"
+				type="text"
+				:value="modelValue"
+				:placeholder="placeholder"
+				:confirm-type="'search'"
+				placeholder-style="color:#909399"
+				@input="onInput"
+				@confirm="onConfirm"
+			/>
+			<view v-if="modelValue !== '' && clearabled" class="ui-search-clear" @click="onClear">
+				<ui-icon name="close" :size="11" color="#ffffff" />
+			</view>
+		</view>
+		<text v-if="showAction" class="ui-search-action" @click="onAction">{{ actionText }}</text>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { computed } from 'vue'
+	import UiIcon from '../ui-icon/ui-icon.uvue'
+
+	const props = defineProps<{
+		modelValue?: string
+		placeholder?: string
+		bgColor?: string
+		shape?: 'round' | 'square'
+		clearabled?: boolean
+		showAction?: boolean
+		actionText?: string
+		customClass?: string
+	}>()
+	const emit = defineEmits<{
+		(e: 'update:modelValue', v: string): void
+		(e: 'input', v: string): void
+		(e: 'search', v: string): void
+		(e: 'clear'): void
+	}>()
+
+	const shape = computed(() => props.shape || 'round')
+	const clearabled = computed(() => props.clearabled !== false)
+	const showAction = computed(() => props.showAction === true)
+	const actionText = computed(() => props.actionText || '搜索')
+	const placeholder = computed(() => props.placeholder || '请输入关键字')
+	const contentStyle = computed(() => 'background-color:' + (props.bgColor || '#f2f2f2') + ';')
+
+	function onInput(e: UniInputEvent): void {
+		const v = e.detail.value
+		emit('update:modelValue', v)
+		emit('input', v)
+	}
+	function onConfirm(e: UniInputEvent): void {
+		emit('search', e.detail.value)
+	}
+	function onClear(): void {
+		emit('update:modelValue', '')
+		emit('clear')
+	}
+	function onIcon(): void {
+		emit('search', props.modelValue || '')
+	}
+	function onAction(): void {
+		emit('search', props.modelValue || '')
+	}
+</script>
+
+<style>
+	.ui-search {
+		flex-direction: row;
+		align-items: center;
+		flex: 1;
+	}
+	.ui-search-content {
+		flex-direction: row;
+		align-items: center;
+		flex: 1;
+		height: 32px;
+		padding: 0 10px;
+		border-radius: 4px;
+	}
+	.ui-search-content.is-round {
+		border-radius: 100px;
+	}
+	.ui-search-icon-box {
+		flex-direction: row;
+		align-items: center;
+	}
+	.ui-search-input {
+		flex: 1;
+		font-size: 14px;
+		line-height: 14px;
+		color: var(--color-text-content);
+		margin: 0 5px;
+	}
+	.ui-search-clear {
+		width: 20px;
+		height: 20px;
+		border-radius: 100px;
+		background-color: #c6c7cb;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.ui-search-action {
+		font-size: 14px;
+		color: var(--color-text-333);
+		padding-left: 10px;
+	}
+</style>

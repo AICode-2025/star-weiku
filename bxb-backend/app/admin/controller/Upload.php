@@ -43,7 +43,7 @@ class Upload extends Admin{
 	
 	protected function up($file){
 		try{
-			if(config('my.oss_status')){
+			if(\utils\oss\OssService::enabled()){
 				$url = \utils\oss\OssService::OssUpload(['tmp_name'=>$file->getPathname(),'extension'=>$file->extension()]);
 			}else{
 				$info = Filesystem::disk('public')->putFile(\utils\oss\OssService::setFilepath(),$file,'uniqid');

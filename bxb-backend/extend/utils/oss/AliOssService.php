@@ -27,9 +27,19 @@ class AliOssService
 	 */
 	public static function upload($tmpInfo){
 		try {
-			$isCName = strpos(config('my.ali_oss_endpoint'),'aliyuncs.com') > 0 ? false : true;
-			$ossClient = new OssClient(config('my.ali_oss_accessKeyId'), config('my.ali_oss_accessKeySecret'),config('my.ali_oss_endpoint'),$isCName);
-			$result = $ossClient->uploadFile(config('my.ali_oss_bucket'),\utils\oss\OssService::setKey('01',$tmpInfo),$tmpInfo['tmp_name']);
+			$endpoint = (string) \utils\oss\OssService::cfg('ali_oss_endpoint');
+			$isCName = strpos($endpoint,'aliyuncs.com') > 0 ? false : true;
+			$ossClient = new OssClient(
+				\utils\oss\OssService::cfg('ali_oss_accessKeyId'),
+				\utils\oss\OssService::cfg('ali_oss_accessKeySecret'),
+				$endpoint,
+				$isCName
+			);
+			$result = $ossClient->uploadFile(
+				\utils\oss\OssService::cfg('ali_oss_bucket'),
+				\utils\oss\OssService::setKey('01',$tmpInfo),
+				$tmpInfo['tmp_name']
+			);
 		} catch (OssException $e) {
 			log::error('阿里oss错误：'.print_r($e->getMessage(),true));
 			throw new \Exception('上传失败');

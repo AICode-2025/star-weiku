@@ -6,7 +6,11 @@ use app\api\model\User as UserModel;
 use app\api\service\MiniConfig;
 use think\facade\Cache;
 use think\facade\Db;
+use think\facade\Log;
 use think\exception\ValidateException;
+use utils\sms\AliSmsService;
+use utils\sms\JisuSmsService;
+use utils\sms\JuheSmsService;
 
 /**
  * 用户接口
@@ -190,15 +194,19 @@ class User extends Common
     }
 
     /**
-     * 发送短信验证码（骨架）
-     * 服务商与凭据尚未确定：只做手机号校验、频控、验证码生成缓存，
-     * 发送环节明确返回「短信服务未配置」，不伪造发送成功。
+     * 发送短信验证码
+     * 服务商由后台配置决定（聚合 / 极速 / 阿里，任一齐全即可）；
+     * 未配置时明确报错，不伪造发送成功，也不占用频控与验证码缓存。
      */
     public function sendSmsCode()
     {
         $mobile = trim((string) $this->request->param('mobile', $this->request->param('mobilephone', '')));
         if (!preg_match('/^1\d{10}$/', $mobile)) {
             throw new ValidateException('请输入正确的手机号');
+        }
+
+        if (!$this->smsServiceConfigured()) {
+            throw new ValidateException('短信服务未配置');
         }
 
         // 同一手机号 60 秒一次
@@ -214,9 +222,11 @@ class User extends Common
             throw new ValidateException('该手机号今日发送次数已达上限');
         }
 
-        // 生成并缓存验证码（smsLogin 读取 sms_code_{mobile}）
+        // 生成验证码（smsLogin 读取 sms_code_{mobile}），先发送成功再落缓存与频控
         $code     = (string) random_int(100000, 999999);
         $expireIn = 300;
+        $this->sendSmsByService($mobile, $code);
+
         cache('sms_code_' . $mobile, [
             'code'        => $code,
             'mobile'      => $mobile,
@@ -225,16 +235,58 @@ class User extends Common
         cache($freqKey, 1, 60);
         cache($dayKey, $sentToday + 1, max(1, strtotime('tomorrow') - time()));
 
-        // 发送通道待接入
-        $this->sendSmsByService($mobile, $code);
-
         return $this->ok(['expire_in' => $expireIn], '验证码已发送');
     }
 
-    /** 短信发送通道骨架：服务商与凭据未确定，明确报错 */
+    /**
+     * 短信发送通道：按后台已配置的服务商依次尝试。
+     * 三家配置项见 config/my.php（juhe_* / jisu_* / ali_*），配了哪家就走哪家。
+     * 阿里通道依赖 vendor/aliyunsms（当前仓库未内置），缺依赖时跳过并记日志，不阻断其它通道。
+     */
     private function sendSmsByService(string $mobile, string $code): void
     {
-        throw new ValidateException('短信服务未配置');
+        if (!$this->smsServiceConfigured()) {
+            throw new ValidateException('短信服务未配置');
+        }
+
+        $payload = ['mobile' => $mobile, 'code' => $code];
+        $errors  = [];
+
+        if (config('my.jisu_sms_key') && config('my.jisu_sms_tempCode')) {
+            try {
+                JisuSmsService::sendSms($payload);
+                return;
+            } catch (\Throwable $e) {
+                $errors[] = '极速:' . $e->getMessage();
+            }
+        }
+
+        if (config('my.juhe_sms_key') && config('my.juhe_sms_tempCode')) {
+            try {
+                JuheSmsService::sendSms($payload);
+                return;
+            } catch (\Throwable $e) {
+                $errors[] = '聚合:' . $e->getMessage();
+            }
+        }
+
+        if (config('my.ali_sms_accessKeyId') && config('my.ali_sms_accessKeySecret')
+            && config('my.ali_sms_signname') && config('my.ali_sms_tempCode')) {
+            if (!is_dir(app()->getRootPath() . 'vendor/aliyunsms')) {
+                Log::warning('阿里短信通道已配置但缺少 vendor/aliyunsms 依赖，已跳过');
+                $errors[] = '阿里:缺少依赖';
+            } else {
+                try {
+                    (new AliSmsService())->sendSms($payload);
+                    return;
+                } catch (\Throwable $e) {
+                    $errors[] = '阿里:' . $e->getMessage();
+                }
+            }
+        }
+
+        Log::error('短信发送失败 mobile=' . $mobile . ' ' . implode(' | ', $errors));
+        throw new ValidateException('短信发送失败，请稍后重试');
     }
 
     /**
@@ -455,8 +507,9 @@ class User extends Common
             throw new ValidateException('缺少 code');
         }
 
-        $appid  = config('my.mini_program.app_id');
-        $secret = config('my.mini_program.secret');
+        // 双轨：后台【小程序配置】优先，未配置回落 config/my.php
+        $appid  = MiniConfig::miniAppId();
+        $secret = MiniConfig::miniAppSecret();
         if (!$appid || !$secret) {
             throw new ValidateException('小程序 appid/secret 未配置');
         }
@@ -663,8 +716,9 @@ class User extends Common
         if ($code === '') {
             return '';
         }
-        $appid  = config('my.mini_program.app_id');
-        $secret = config('my.mini_program.secret');
+        // 双轨：后台【小程序配置】优先，未配置回落 config/my.php
+        $appid  = MiniConfig::miniAppId();
+        $secret = MiniConfig::miniAppSecret();
         if (!$appid || !$secret) {
             return '';
         }

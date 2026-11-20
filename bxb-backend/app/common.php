@@ -337,3 +337,25 @@ if (!function_exists('db')) {
     }
 }
 
+
+/**
+ * 生成上传文件名（不含扩展名）
+ *
+ * 说明：extend/utils/oss/OssService::setKey() 依赖本函数。
+ * 原 xhadmin 框架把它放在框架 helper 里，本项目未随框架一起提供，
+ * 导致 oss_status=true 时上传会报 “Call to undefined function doOrderSn()”。
+ *
+ * @param string $type 业务号（01 后台 / 02 api / 03 腾讯云COS ...）
+ * @return string 形如 01_20261120143012_3721_a1b2c3
+ */
+if (!function_exists('doOrderSn')) {
+    function doOrderSn($type = '01')
+    {
+        $type = preg_replace('/[^0-9a-zA-Z]/', '', (string) $type);
+        return ($type === '' ? '01' : $type)
+            . '_' . date('YmdHis')
+            . '_' . str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT)
+            . '_' . substr(bin2hex(random_bytes(3)), 0, 6);
+    }
+}
+

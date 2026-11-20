@@ -1,0 +1,77 @@
+<template>
+	<!-- 等价 uview-ui u-loadmore（vendor.js:15432 默认 props）：
+	     status=loadmore/loading/nomore；两侧 70px 细线 #E6E8EB；文字 14px #606266 -->
+	<view class="ui-loadmore">
+		<view v-if="line" class="ui-loadmore-line"></view>
+		<view class="ui-loadmore-content">
+			<view v-if="status === 'loading' && icon" class="ui-loadmore-icon-wrap">
+				<view class="ui-loadmore-spinner"></view>
+			</view>
+			<text class="ui-loadmore-text" :class="status === 'nomore' && isDot ? 'is-dot' : ''">{{ showText }}</text>
+		</view>
+		<view v-if="line" class="ui-loadmore-line"></view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { computed } from 'vue'
+
+	const props = defineProps<{
+		status?: 'loadmore' | 'loading' | 'nomore'
+		line?: boolean
+		icon?: boolean
+		isDot?: boolean
+		loadmoreText?: string
+		loadingText?: string
+		nomoreText?: string
+		dotText?: string
+	}>()
+
+	const status = computed(() => props.status || 'loadmore')
+	const isDot = computed(() => props.isDot === true)
+	const showText = computed(() => {
+		if (status.value === 'loadmore') return props.loadmoreText || '加载更多'
+		if (status.value === 'loading') return props.loadingText || '正在加载...'
+		if (status.value === 'nomore' && isDot.value) return props.dotText || '●'
+		return props.nomoreText || '没有更多了'
+	})
+</script>
+
+<style>
+	.ui-loadmore {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+	}
+	.ui-loadmore-line {
+		width: 70px;
+		height: 1px;
+		background-color: #e6e8eb;
+	}
+	.ui-loadmore-content {
+		margin: 0 15px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.ui-loadmore-icon-wrap {
+		margin-right: 8px;
+	}
+	.ui-loadmore-spinner {
+		width: 14px;
+		height: 14px;
+		border-radius: 7px;
+		border-width: 2px;
+		border-style: solid;
+		border-color: #b7b7b7 #b7b7b7 #b7b7b7 transparent;
+	}
+	.ui-loadmore-text {
+		font-size: 14px;
+		color: var(--color-text-content);
+	}
+	.ui-loadmore-text.is-dot {
+		font-size: 15px;
+		color: var(--color-text-tips);
+	}
+</style>

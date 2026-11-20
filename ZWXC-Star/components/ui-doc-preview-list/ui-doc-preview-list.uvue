@@ -1,0 +1,110 @@
+<template>
+	<view class="doc-preview">
+		<image
+			v-for="(img, i) in images"
+			:key="i"
+			class="doc-preview__img"
+			:src="img"
+			mode="widthFix"
+		></image>
+		<!-- 未解锁：底部三段渐隐遮罩 + 「免费预览已结束」 -->
+		<view v-if="!isUnlock" class="doc-end">
+			<view class="doc-end__inner">
+				<text class="doc-end__title">免费预览已结束</text>
+				<text class="doc-end__desc">解锁后可查看完整文档</text>
+			</view>
+		</view>
+		<!-- 已解锁：底部小遮罩 + 「立即下载文档」 -->
+		<view v-else class="doc-unlock" @click="onDownload">
+			<view class="doc-unlock__inner">
+				<text class="doc-unlock__txt">立即下载文档</text>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	/** 参考源详情页文档预览长列表（规格 starwk/临时文件/分析草稿/规格-详情页-simple.md §5.2）。
+	 * 文档按 sucai_doc 去掉扩展名 + /{n}.jpg（xls/xlsx 为 /{n}-1.jpg）循环 trial_doc_page 次生成。
+	 * 未解锁时 .doc-end{margin-top:-400px;height:400px} 三段渐变；已解锁 .doc-unlock{margin-top:-100px;height:100px}。
+	 */
+	import { computed } from 'vue'
+
+	const props = defineProps<{
+		/** 预览图地址数组，父页按 sucai_doc 现算 */
+		list?: string[]
+		isUnlock?: boolean
+	}>()
+
+	const emit = defineEmits<{
+		(e: 'download'): void
+	}>()
+
+	const images = computed<string[]>(() => props.list || [])
+
+	function onDownload(): void { emit('download') }
+</script>
+
+<style>
+	.doc-preview {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		position: relative;
+	}
+	.doc-preview__img {
+		width: 100%;
+	}
+	.doc-end {
+		margin-top: -400px;
+		height: 400px;
+		width: 100%;
+		background-image: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 40%, #ffffff 100%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		padding-bottom: 60px;
+	}
+	.doc-end__inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.doc-end__title {
+		font-size: 16px;
+		color: #333333;
+		font-weight: 600;
+	}
+	.doc-end__desc {
+		font-size: 12px;
+		color: #999999;
+		margin-top: 6px;
+	}
+	.doc-unlock {
+		margin-top: -100px;
+		height: 100px;
+		width: 100%;
+		background-image: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.9) 50%, #ffffff 100%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		padding-bottom: 20px;
+	}
+	.doc-unlock__inner {
+		width: 90%;
+		height: 40px;
+		border-radius: 15px;
+		background-color: #ffc200;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.doc-unlock__txt {
+		font-size: 14px;
+		color: #333333;
+	}
+</style>

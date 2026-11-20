@@ -25,21 +25,24 @@ class JisuSmsService
 	 * @return  Bool
 	 */
 	public static function sendSms($data){
-		
 		$appkey = config('my.jisu_sms_key');
 		$mobile = $data['mobile'];
-		try{
-			$content = self::getContent($data);
-			$url = "https://api.jisuapi.com/sms/send?appkey=$appkey&content=$content&mobile=$mobile";
-			$result = self::curlOpen($url, ['ssl'=>true]);
-			$jsonarr = json_decode($result, true);
-		}catch(\Exception $e){
-			log::error('极速短信发送失败:'.print_r($jsonarr['msg'],true));
-			throw new \Exception('发送失败');
+
+		// 失败一律抛异常，交由调用方（User::sendSmsByService）按通道顺序降级；
+		// 原实现失败时静默 return null，调用方无法区分成功与失败。
+		$content = self::getContent($data);
+		$url = "https://api.jisuapi.com/sms/send?appkey=$appkey&content=" . urlencode($content) . "&mobile=$mobile";
+		$result = self::curlOpen($url, ['ssl'=>true]);
+		$jsonarr = json_decode((string) $result, true);
+		if (!is_array($jsonarr)) {
+			Log::error('极速短信发送失败:响应非 JSON | mobile=' . $mobile . ' | raw=' . mb_substr((string) $result, 0, 200));
+			throw new \Exception('极速短信响应异常');
 		}
-		if($jsonarr['msg'] == 'ok'){
+		if (($jsonarr['msg'] ?? '') === 'ok' && (int) ($jsonarr['status'] ?? -1) === 0) {
 			return true;
 		}
+		Log::error('极速短信发送失败: ' . ($jsonarr['msg'] ?? '未知错误') . ' | mobile=' . $mobile);
+		throw new \Exception('极速短信发送失败：' . ($jsonarr['msg'] ?? '未知错误'));
 	}
 	
 	/**

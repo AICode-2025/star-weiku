@@ -1,0 +1,100 @@
+<template>
+	<!-- 等价参考源 components/userlogin：u-modal 无标题、双按钮「随便逛逛 / 立即登录」 -->
+	<view v-if="visible" class="userlogin">
+		<view class="ul-mask" @click="onCancel">
+			<view class="ul-box" @click="stop">
+				<view class="ul-content">
+					<text class="ul-content-txt">{{ content }}</text>
+				</view>
+				<view class="ul-actions">
+					<view class="ul-btn ul-btn--cancel" @click="onCancel">
+						<text class="ul-btn-txt">随便逛逛</text>
+					</view>
+					<view class="ul-btn ul-btn--confirm" @click="onConfirm">
+						<text class="ul-btn-txt ul-btn-txt--confirm">立即登录</text>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { computed } from 'vue'
+	const props = defineProps<{ show?: boolean; tips?: string }>()
+	const emit = defineEmits<{ (e: 'update:show', v: boolean): void }>()
+
+	/** 参考源各页 data.showLoginTips 默认文案（wxapp/pages/index/index.js:40） */
+	const content = computed<string>(() => props.tips || '您尚未登录，无法使用该功能，是否去登录？')
+	/** uni-app x VDOM 下 props 解构直接读（props.show 在模板里可直接用，这里显式命名避免误读未定义变量） */
+	const visible = computed<boolean>(() => props.show === true)
+
+	function stop(): void {}
+	function onCancel(): void { emit('update:show', false) }
+	function onConfirm(): void {
+		emit('update:show', false)
+		uni.navigateTo({ url: '/pages/login/index' })
+	}
+</script>
+
+<style>
+	.userlogin {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		z-index: 100;
+	}
+	.ul-mask {
+		flex: 1;
+		background-color: rgba(0, 0, 0, 0.7);
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.ul-box {
+		width: 325px;
+		border-radius: 6px;
+		background-color: #ffffff;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.ul-content {
+		padding: 25px 25px 25px 25px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.ul-content-txt {
+		font-size: 16px;
+		color: var(--color-text-content);
+		text-align: center;
+		line-height: 24px;
+	}
+	.ul-actions {
+		flex-direction: row;
+		height: 48px;
+		border-top-width: 1px;
+		border-top-style: solid;
+		border-top-color: #e6e6e6;
+	}
+	.ul-btn {
+		flex: 1;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.ul-btn--cancel {
+		border-right-width: 1px;
+		border-right-style: solid;
+		border-right-color: #e6e6e6;
+	}
+	.ul-btn-txt {
+		font-size: 16px;
+		color: var(--color-text-main);
+	}
+	.ul-btn-txt--confirm {
+		color: var(--color-primary);
+	}
+</style>

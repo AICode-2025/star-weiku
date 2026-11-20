@@ -1,10 +1,10 @@
-/** 登录适配：微信小程序 code；其余端短信（后端 smsLogin 未就绪，保留签名占位） */
-import { qrcodeLogin, smsLogin } from '../api/user'
+/** 登录适配：微信小程序 code；其余端短信（后端 sendSmsCode 存在但通道未配置，保留开关占位） */
+import { qrcodeLogin, smsLogin, sendSmsCode as apiSendSmsCode } from '../api/user'
 import type { UserInfo } from '../types/models'
 
 export function canSmsLogin(): boolean {
-	// 后端 User/smsLogin 已在 route.php:12 注册；但发送验证码接口仍缺失，
-	// 验证码需由 SmsAuth/其它通道获取，故首版默认关闭，待发送码接口就绪后开启。
+	// 后端 User/sendSmsCode 已存在（route.php:12），但 User.php:235 sendSmsByService
+	// 在短信通道未配置时抛「短信服务未配置」，故首版默认关闭，通道配置后开启。
 	return false
 }
 
@@ -26,9 +26,8 @@ export async function loginByWechat(): Promise<{ info: UserInfo | null; token: s
 	throw new Error('当前平台不支持微信登录')
 }
 
-export function sendSmsCode(_mobile: string): Promise<void> {
-	// 后端尚无发送验证码接口（route.php 无 sendSms/smsCode），不伪造
-	return Promise.reject(new Error('发送验证码接口后端未提供'))
+export function sendSmsCode(mobile: string): Promise<void> {
+	return apiSendSmsCode(mobile).then(() => {})
 }
 
 export function loginBySms(mobile: string, code: string, pid?: number): Promise<{ info: UserInfo | null; token: string }> {

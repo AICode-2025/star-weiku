@@ -3,6 +3,8 @@
 namespace app\api\controller;
 
 use app\api\model\User as UserModel;
+use app\api\service\MiniConfig;
+use app\api\service\SubscribeMessageService;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -42,7 +44,7 @@ class InviteRecord extends Common
 
         $start = strtotime('today');
         $end   = strtotime('tomorrow');
-        $dayLimit = (int) Db::name('miniprogram')->where('name', 'day_help_limit')->value('data') ?: 20;
+        $dayLimit = MiniConfig::num('day_help_limit', 20);
         $todayHelped = Db::name('invite_record')->where('help_user_id', $helper)
             ->whereBetween('create_time', [$start, $end])->count();
         if ($todayHelped >= $dayLimit) {
@@ -60,6 +62,9 @@ class InviteRecord extends Common
         $helped   = Db::name('invite_record')->where('user_id', $target)->where('sucai_id', $sid)->count();
         $need     = (int) $sucai['invite_num'];
         $isUnlock = ($need > 0 && $helped >= $need) ? 1 : 0;
+
+        // 助力提醒（订阅消息）：发给被助力者，失败不影响助力结果
+        SubscribeMessageService::helpNotice($target, (string) $sucai['title'], (int) $helped, $need, $sid);
 
         // 原版按真假判断是否成功，返回标量 1
         return $this->ok(1, '助力成功');

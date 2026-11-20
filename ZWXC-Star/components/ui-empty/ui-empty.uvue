@@ -1,19 +1,33 @@
 <template>
-	<view class="ui-empty uni-app-x-tokens">
+	<!-- 等价 uview-ui u-empty（wxapp/uni_modules/uview-ui/components/u-empty）：
+	     图标 90px + 文字 14px #c0c4cc margin-top 10px；默认图标为 static/images/data.png -->
+	<view class="ui-empty" :class="customClass">
+		<image v-if="icon" class="ui-empty-icon" :src="icon" mode="aspectFit" />
+		<image v-else class="ui-empty-icon" src="/static/images/data.png" mode="aspectFit" />
 		<text class="ui-empty-text">{{ text }}</text>
-		<text v-if="actionText" class="ui-empty-action" @click="onAction">{{ actionText }}</text>
+		<slot></slot>
 	</view>
 </template>
 
 <script setup lang="ts">
-	const props = defineProps<{ text?: string; actionText?: string }>()
-	const emit = defineEmits<{ (e: 'action'): void }>()
-	const text = props.text || '暂无数据'
-	function onAction(): void { emit('action') }
+	const props = defineProps<{ text?: string; icon?: string; customClass?: string }>()
 </script>
 
 <style>
-	.ui-empty { flex-direction: column; align-items: center; justify-content: center; padding: 40px 16px; }
-	.ui-empty-text { font-size: var(--font-base); color: var(--color-text-tips); margin-top: 12px; }
-	.ui-empty-action { font-size: var(--font-base); color: var(--color-brand); margin-top: 16px; padding: 6px 16px; }
+	.ui-empty {
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 40px 16px;
+	}
+	.ui-empty-icon {
+		width: 90px;
+		height: 90px;
+		margin-top: 14px;
+	}
+	.ui-empty-text {
+		margin-top: 10px;
+		font-size: 14px;
+		color: var(--color-text-light);
+	}
 </style>

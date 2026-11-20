@@ -46,3 +46,71 @@
 - 原因：原版 `Form` 控制器用于留言与举报补充信息；当前 `/web/Form/submit` 只校验不落库
 - 建议归属会话：主控裁决
 - 状态：待裁决
+
+---
+
+## 已实施（主控会话，2026-11-20）— 无需裁决，仅备查
+
+对照商业版使用说明（es.yunw2.cn ID2-13）补齐的 5 项能力。改动均在 `bxb-backend` 内，
+未触碰 `ZWXC-Star`（前端由另一会话负责）。
+
+### 1. 小程序 appid/secret「双轨」统一入口
+- `app/api/service/MiniConfig.php`：新增 `miniAppId()` / `miniAppSecret()`，优先读后台
+  【小程序配置】落库的 `mini_appid` / `mini_appsecret`（cd_miniprogram KV），未配置才回落
+  `config/my.php` 的 `mini_program.app_id|secret`。同时修 `raw()`：后台 `save()` 用
+  `json_encode` 落库，字符串带引号会导致 `is_numeric` / `(int)` 全部失效，新增 `normalize()` 还原裸值。
+- 调用点切换：`app/api/controller/User.php`（getUserMobile / codeToOpenid）、
+  `app/api/controller/MiniProgram.php`（generateQrcode）。
+- **约定**：以后凡是取小程序 appid/secret，一律走 `MiniConfig::miniAppId()/miniAppSecret()`，
+  不要再直接 `config('my.mini_program.*')`。
+
+### 2. 订阅消息发送（原来是 0 行发送代码，4 个模板 ID 只是存着）
+- 新建 `app/api/service/SubscribeMessageService.php`。命名刻意避开关注关系控制器 `Subscribe.php`。
+- 4 个模板：助力提醒 / 专栏上新 / 积分变动 / 审核通知；发送失败只写日志返回 false，绝不抛异常。
+- 发送点：`app/api/controller/InviteRecord.php::createInviteRecord()`（助力提醒，发给被助力者）、
+  `app/api/model/User.php::addScore()`（积分变动，在事务外）、
+  `app/admin/controller/AuthorApply.php::setVerify()` 与 `SpreadApply.php::setVerify()`（审核通知）。
+- **⚠ 字段键**：微信 data 的键是 `thing1` / `time2` 这类英文键，中文标签不是键名，且模板键名无法
+  由接口反查。默认按 `thing1..thingN` 顺序传；如需改成别的键，在 cd_miniprogram 里加 KV
+  `msg_fields_help` / `msg_fields_subscribe` / `msg_fields_score` / `msg_fields_verify`
+  （逗号分隔，顺序与模板字段一致）。配错时微信返回 errcode=47003 且 errmsg 带字段名。
+- `topicPublish()` 已实现但**暂无调用点**（专题上新时按需接）。
+
+### 3. 后台「小程序上传」三步向导（原来是 0 个方法的空壳，点上传必 404）
+- `app/admin/controller/MiniUpload.php`：补 `upload()`（渲染向导 + assign `{$admin_entry}` /
+  `{$miniuploadkey}` / `{$version}`）、`saveKey()`、`uploadCode()`。
+  - `saveKey()` 返回 **JSON 对象** `{code,msg}`（视图判断 `res.code==200`）
+  - `uploadCode()` 返回 **JSON 字符串**（视图回调第一行就 `JSON.parse(res)`，返回对象会二次解析报错）
+- 真正的上传走微信官方 `miniprogram-ci`：新建 `bxb-backend/tools/miniprogram-ci/{upload.js,package.json,README.md}`。
+  **部署时需在服务器执行 `cd bxb-backend/tools/miniprogram-ci && npm i --omit=dev`**，
+  并把服务器出口 IP 加入微信后台的 IP 白名单。
+- `config/my.php` 新增 `mini_program.project_path`（留空自动取
+  `<项目根>/ZWXC-Star/unpackage/dist/build/mp-weixin`）。
+- `database/menu_p4.sql` 补 3 个权限节点（10201/10202/10203），否则非超管子账号点上传报「你没操作权限」。
+
+### 4. 文档类素材标题后缀校验
+- `app/api/controller/Sucai.php::publishSucai()`：`sucai_type_id=4`（文档）时校验标题必须带后缀名，
+  新增私有 `resolveDocTitleExt()`；白名单 `config/my.php` 的 `doc_ext`（留空不限制）。
+- **注意**：后台发布走 `AdminCrud::add/update`，**未加此校验**（后台是运营自己发，不做强制）。
+
+### 5. 腾讯云 COS + OSS 配置「双轨」
+- 新建 `extend/utils/oss/TencentCosService.php`：原生 cURL 实现 COS V5 签名（`q-sign-algorithm=sha1`），
+  不引 cos SDK（composer.json 里没有，也不新增依赖）。
+- `extend/utils/oss/OssService.php`：新增 `cfg()`（后台 cd_config 优先，回落 my.php）与 `enabled()`；
+  `OssUpload()` 补 `case 'tencent'` 与未知类型的兜底异常；修正写反的注释；
+  `setKey()` 修 `$ext` 未定义（默认 `other`）并修 `'MP3'` 大写永不命中的 bug。
+- `AliOssService` / `QnyOssService` 全部改走 `OssService::cfg()`（后台填的密钥原本不生效）；
+  七牛返回地址补缺失的 `/`。
+- `app/api/controller/Base.php::up()` 与 `app/admin/controller/Upload.php::up()` 的开关
+  从 `config('my.oss_status')` 改为 `\utils\oss\OssService::enabled()`。
+- `app/common.php` 补 `doOrderSn()`：`OssService::setKey()` 一直在调它，但本项目里**从来没有定义**
+  （原 xhadmin 框架 helper），`oss_status=true` 时上传必报 `Call to undefined function doOrderSn()`。
+- `config/my.php` 新增 `tencent_oss_domain`（可选自定义 CDN 域名）。
+
+### 仍未做（留待后续）
+- `app/web/controller/View.php` 接真实 `cd_content` / `cd_catagory` 数据（两表已由
+  `database/patch_cms_tables.sql` 建好，见 WEB-03）。
+- 主站出厂 7 类默认分类种子数据。
+- 文档在线预览（腾讯数据万象 CI，后台已有 `doc_preview` / `doc_process_id` / `doc_default_page`
+  三个配置项但无实现，见 WEB-04）。
+

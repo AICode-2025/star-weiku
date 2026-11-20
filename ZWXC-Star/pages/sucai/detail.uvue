@@ -1,117 +1,1430 @@
 <template>
-	<view class="page uni-app-x-tokens">
-		<scroll-view class="body" scroll-y>
-			<view v-if="loading" class="state"><text class="state-txt">加载中...</text></view>
-			<view v-else-if="!item" class="state"><text class="state-txt">资源不存在</text></view>
-			<view v-else class="detail">
-				<view class="author">
-					<image class="avatar" :src="avatarUrl" mode="aspectFill"></image>
-					<text class="nickname">{{ authorName }}</text>
-					<text class="time">{{ timeText }}</text>
+	<view class="page">
+		<!-- 自定义导航：左「首页 / 返回」，中作者信息 + 关注 -->
+		<view class="nav" :style="'padding-top:' + statusBarHeight + 'px;'">
+			<view class="nav__left">
+				<view class="nav__icon" @click="goHome">
+					<ui-icon name="home" :size="22" color="#333333"></ui-icon>
 				</view>
-				<text class="content">{{ contentText }}</text>
-				<view v-if="images.length > 0" class="images">
-					<image class="img" v-for="(img, i) in images" :key="i" :src="img" mode="aspectFill"></image>
+				<view class="nav__icon" @click="goBack">
+					<ui-icon name="arrow-left" :size="22" color="#333333"></ui-icon>
 				</view>
-				<view v-if="isVideo" class="video" @click="onUnlock">
-					<text class="video-play">▶</text>
-					<text class="video-tip">{{ videoFreeSec > 0 ? '试听 ' + videoFreeSec + ' 秒' : '视频素材' }}</text>
-				</view>
-				<view v-if="isDoc" class="doc" @click="onUnlock">
-					<text class="doc-icon">DOC</text>
-					<view class="doc-info"><text class="doc-name">{{ docName }}</text><text class="doc-tip">文档直接在线阅读</text></view>
-				</view>
-				<view v-if="panLink || panCode" class="pan">
-					<view class="pan-row" v-if="panLink"><text class="pan-label">网盘链接</text><text class="pan-value">{{ panLink }}</text><text class="pan-copy" @click="copy(panLink)">复制</text></view>
-					<view class="pan-row" v-if="panCode"><text class="pan-label">网盘密码</text><text class="pan-value">{{ panCode }}</text><text class="pan-copy" @click="copy(panCode)">复制</text></view>
-				</view>
-				<view v-if="!panLink && !isVideo && !isDoc" class="locked"><text class="locked-tip">解锁后可查看完整内容</text></view>
 			</view>
-		</scroll-view>
-		<view class="bottom">
-			<view class="act" @click="onFav"><text class="act-txt">收藏</text></view>
-			<view class="act" @click="onUnlock"><text class="act-txt">解锁</text></view>
-			<view class="act" @click="onOneClick"><text class="act-txt">一键图文</text></view>
+			<view class="nav__center">
+				<image class="nav__avatar" :src="authorAvatar" mode="aspectFill" @click="gotoUserpage"></image>
+				<text class="nav__nickname" @click="gotoUserpage">{{ authorName }}</text>
+				<view v-if="showSubscribeBtn" class="subscribe__btn" :class="isSubscribed ? 'subscribe__btn--on' : ''" @click="toggleSubscribe">
+					<ui-icon :name="isSubscribed ? 'man-add-fill' : 'man-add'" :size="16" :color="isSubscribed ? '#999999' : '#333333'"></ui-icon>
+					<text class="subscribe__btn-txt" :class="isSubscribed ? 'subscribe__btn-txt--on' : ''">{{ isSubscribed ? '已关注' : '关注' }}</text>
+				</view>
+			</view>
+			<view class="nav__right"></view>
 		</view>
+		<view class="nav-holder" :style="'height:' + (44 + statusBarHeight) + 'px;'"></view>
+
+		<!-- 加载骨架 -->
+		<view v-if="loading" class="skeleton">
+			<view class="skeleton__block"></view>
+			<view class="skeleton__line" v-for="i in 6" :key="i"></view>
+		</view>
+
+		<view v-else-if="!item" class="empty-wrap">
+			<ui-empty text="素材不存在或已下架"></ui-empty>
+		</view>
+
+		<view v-else class="body">
+			<!-- 文档模板：标题在 swiper 之前 -->
+			<view v-if="isDocTemplate" class="content-title content-title--top">
+				<view v-if="hasDoc" class="doc-icon-block" :style="'background-color:' + docIconColor + ';'">
+					<text class="doc-icon-block__txt" :style="'color:' + docIconTextColor + ';font-size:' + (docIconText.length > 2 ? 16 : 22) + 'px;'">{{ docIconText }}</text>
+				</view>
+				<view class="content-title__right">
+					<text class="content-title__txt">{{ titleText }}</text>
+					<text class="content-title__sub">{{ catName }} · {{ typeName }}</text>
+				</view>
+			</view>
+
+			<!-- 图文 / 视频 / 文档 / 网盘 主视觉 swiper -->
+			<view v-if="showSwiper" class="sucai-swiper">
+				<ui-swiper
+					:list="swiperList"
+					keyName="url"
+					:height="300"
+					:radius="0"
+					:indicator="images.length > 1"
+					indicatorMode="line"
+				></ui-swiper>
+				<view v-if="sucaiType !== 1 && images.length > 1" class="image-count-wrap">
+					<view class="images-count">
+						<text class="images-count__txt">{{ currentIndex + 1 }}/{{ images.length }}</text>
+					</view>
+				</view>
+				<!-- 图集缩略条 -->
+				<view v-if="images.length > 1" class="sucai-attachment-swiper">
+					<view class="arrow-left-block" @click="moveThumb(-1)">
+						<ui-icon name="arrow-left" :size="16" color="#FFFFFF"></ui-icon>
+					</view>
+					<scroll-view class="thumb-scroll" scroll-x>
+						<view class="thumb-row">
+							<view v-for="(img, i) in images" :key="i" class="image-list-item" @click="currentIndex = i">
+								<image class="thumb-img" :src="img" mode="aspectFill"></image>
+							</view>
+						</view>
+					</scroll-view>
+					<view class="arrow-right-block" @click="moveThumb(1)">
+						<ui-icon name="arrow-right" :size="16" color="#FFFFFF"></ui-icon>
+					</view>
+				</view>
+				<!-- 音频浮层 -->
+				<view v-if="sucaiType === 3 && hasAudio" class="audio-float">
+					<ui-free-audio
+						:url="audioUrl"
+						:audioCover="images.length > 0 ? images[0] : ''"
+						:audioTitle="titleText"
+						:activeColor="brandColor"
+						:mode="3"
+						:freeSecond="audioFreeSecond"
+						:isUnlock="unlocked"
+						@unlock="openPay"
+					></ui-free-audio>
+				</view>
+			</view>
+
+			<!-- 文档条（在线预览） -->
+			<view v-if="hasDoc && showDocBar" class="sucai-attachment">
+				<view class="doc-icon-block" :style="'background-color:' + docIconColor + ';'">
+					<text class="doc-icon-block__txt" :style="'color:' + docIconTextColor + ';font-size:' + (docIconText.length > 2 ? 16 : 22) + 'px;'">{{ docIconText }}</text>
+				</view>
+				<text class="sucai-attachment__title">{{ docTitle }}</text>
+				<view class="preview-btn" @click="onPreviewDoc">
+					<text class="preview-btn__txt">在线预览</text>
+				</view>
+			</view>
+
+			<!-- 网盘 -->
+			<view v-if="sucaiType === 5" class="pan-block">
+				<view v-if="panLink" class="pan-url">
+					<ui-icon name="pushpin" :size="18" color="#606266"></ui-icon>
+					<text class="pan-url__txt">{{ panLink }}</text>
+					<view class="pan-copy-btn" @click="copyPanLink">
+						<text class="pan-copy-btn__txt">复制链接</text>
+					</view>
+				</view>
+				<view v-if="panCode" class="pan-pass">
+					<ui-icon name="eye" :size="18" color="#606266"></ui-icon>
+					<text class="pan-pass__txt">{{ panCode }}</text>
+					<view class="pan-copy-btn" @click="copyPanCode">
+						<text class="pan-copy-btn__txt">复制密码</text>
+					</view>
+				</view>
+				<view v-if="!panLink && !panCode" class="pan-locked" @click="openPay">
+					<ui-icon name="lock" :size="18" color="#FFC200"></ui-icon>
+					<text class="pan-locked__txt">解锁后查看网盘链接与密码</text>
+				</view>
+			</view>
+
+			<!-- 视频 -->
+			<view v-if="sucaiType === 2 && hasVideo" class="video-block">
+				<video
+					class="video"
+					:src="videoUrl"
+					:poster="images.length > 0 ? images[0] : ''"
+					controls
+					:show-center-play-btn="true"
+					:show-mute-btn="true"
+					@play="onVideoPlay"
+					@timeupdate="onVideoTimeUpdate"
+				></video>
+			</view>
+
+			<!-- 文档预览长列表 -->
+			<view v-if="showDocPreview" class="doc-preview-wrap">
+				<ui-doc-preview-list :list="docPreviewImages" :isUnlock="unlocked" @download="onDownloadDoc"></ui-doc-preview-list>
+			</view>
+
+			<!-- 标题（非文档模板） -->
+			<view v-if="!isDocTemplate" class="content-block">
+				<text class="content-block__title">{{ titleText }}</text>
+			</view>
+
+			<!-- 元信息 -->
+			<view class="sucai-info">
+				<text class="sucai-info__txt">{{ timeText }}</text>
+				<view class="sucai-info__view">
+					<ui-icon name="eye" :size="14" color="#b5b5b5"></ui-icon>
+					<text class="sucai-info__txt suca-info__gap">{{ viewText }}</text>
+				</view>
+			</view>
+
+			<!-- 社群 -->
+			<view v-if="socialGroupName" class="social-group">
+				<image
+					v-if="socialGroupCover"
+					class="social-group__cover"
+					:src="socialGroupCover"
+					mode="aspectFill"
+				></image>
+				<view v-else class="social-group__cover social-group__cover--empty">
+					<ui-icon name="account" :size="24" color="#cccccc"></ui-icon>
+				</view>
+				<view class="social-group__info">
+					<text class="social-group__name">{{ socialGroupName }}</text>
+					<view v-if="socialGroupKeyword" class="social-group__kw">
+						<text class="social-group__kw-txt">{{ socialGroupKeyword }}</text>
+					</view>
+				</view>
+				<view class="social-group__btn" @click="joinGroup">
+					<text class="social-group__btn-txt">加群</text>
+				</view>
+			</view>
+
+			<!-- 视频缩略图 -->
+			<view v-if="sucaiType === 2 && images.length > 1" class="image-list">
+				<image
+					v-for="(img, i) in images"
+					:key="i"
+					class="image-list__item"
+					:src="img"
+					mode="aspectFill"
+					@click="previewAt(i)"
+				></image>
+			</view>
+
+			<!-- 内容详情 -->
+			<view v-if="detailContent" class="detail-block">
+				<view class="detail-block__title">
+					<ui-icon name="file-text" :size="18" color="#8a8a8a"></ui-icon>
+					<text class="detail-block__title-txt">内容详情</text>
+				</view>
+				<text class="detail-block__content">{{ detailContent }}</text>
+			</view>
+
+			<!-- 未解锁遮罩条 -->
+			<view v-if="!unlocked && hasPayContent" class="lock" @click="openPay">
+				<ui-icon name="lock" :size="24" color="#FFC200"></ui-icon>
+				<text class="lock__txt">解锁后查看更多精彩内容</text>
+				<ui-icon name="arrow-down" :size="18" color="#FFC200"></ui-icon>
+			</view>
+
+			<!-- 免责声明 -->
+			<view v-if="disclaimers" class="disclaimers">
+				<text class="disclaimers__txt">{{ disclaimers }}</text>
+			</view>
+
+			<view class="bottom-holder"></view>
+		</view>
+
+		<!-- 底部固定栏 -->
+		<ui-detail-bottom-bar
+			v-if="item && !showVipPay"
+			:show="true"
+			:isFav="isFav"
+			:shareInvite="shareInvite"
+			:cta="ctaList"
+			:btnBg="brandColor"
+			@home="goHome"
+			@back="goBack"
+			@fav="toggleFav"
+			@share="onShare"
+			@report="openReport"
+			@action="onCta"
+		></ui-detail-bottom-bar>
+
+		<!-- 解锁面板 -->
+		<ui-unlock-panel
+			:show="showPay"
+			:sucai="item"
+			:methods="unlockMethods"
+			:vipUsed="vipUsed"
+			:vipTotal="vipTotal"
+			:isVip="isVip"
+			:isOpenVip="isOpenVip === 1"
+			:videoUsed="videoUsed"
+			:videoLimit="videoLimit"
+			:inviteHelped="inviteHelped"
+			:platform="platform"
+			:tagBg="brandColor"
+			:priceColor="brandColor"
+			:btnBg="brandColor"
+			:btnColor="'#333333'"
+			@close="showPay = false"
+			@pick="onPickMethod"
+		></ui-unlock-panel>
+
+		<!-- 会员面板 -->
+		<ui-vip-panel
+			:show="showVipPanel"
+			:vipList="vipList"
+			:platform="platform"
+			@close="showVipPanel = false"
+			@pay="onVipPay"
+			@card="onVipCard"
+		></ui-vip-panel>
+
+		<!-- 举报 -->
+		<view v-if="showReport" class="sheet-mask" @click="showReport = false">
+			<view class="action-sheet" @click.stop>
+				<view class="action-sheet__title">
+					<text class="action-sheet__title-txt">请选择举报原因</text>
+				</view>
+				<view v-for="(r, i) in reportTypes" :key="i" class="action-sheet__item" @click="submitReport(r)">
+					<text class="action-sheet__item-txt">{{ reportTypeName(r) }}</text>
+				</view>
+				<view class="action-sheet__cancel" @click="showReport = false">
+					<text class="action-sheet__cancel-txt">取消</text>
+				</view>
+			</view>
+		</view>
+
+		<userlogin :show="showLoginModal" @update:show="showLoginModal = $event"></userlogin>
 	</view>
 </template>
 
 <script setup lang="ts">
+	/** 素材详情页：按 detail_template 分 simple / doc 两套信息流。
+	 * 规格依据：starwk/临时文件/分析草稿/规格-详情页-simple.md（布局树 / §5.1 swiper 条件 / §5.2 文档预览 /
+	 * §5.3 解锁面板 / §5.6 判定链 / §6.2 openPay type 语义）与 规格-详情页-doc.md（5 处硬差异）。
+	 */
 	import { ref, computed } from 'vue'
-	import { find } from '../../api/sucai'
-	import { post } from '../../common/request'
-	import { formatDate } from '../../common/format'
+	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
+	import UiSwiper from '../../components/ui-swiper/ui-swiper.uvue'
+	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
+	import UiFreeAudio from '../../components/ui-free-audio/ui-free-audio.uvue'
+	import UiDocPreviewList from '../../components/ui-doc-preview-list/ui-doc-preview-list.uvue'
+	import UiUnlockPanel from '../../components/ui-unlock-panel/ui-unlock-panel.uvue'
+	import UiVipPanel from '../../components/ui-vip-panel/ui-vip-panel.uvue'
+	import UiDetailBottomBar from '../../components/ui-detail-bottom-bar/ui-detail-bottom-bar.uvue'
+	import Userlogin from '../../components/userlogin/userlogin.uvue'
 
-	const item = ref<Record<string, unknown> | null>(null)
+	import { find, fieldCountInc, type SucaiDetail, type UnlockMethod } from '../../api/sucai'
+	import { addViewLog } from '../../api/sucai'
+	import {
+		addFav as apiAddFav,
+		deleteFav as apiDeleteFav,
+		subscribeUser,
+		cancelSubscribe,
+		getVipList,
+		getTotalUnlock,
+		getTodayUnlock,
+		addVipUnlock,
+		createScoreOrder,
+		getTaskRecord,
+		finishVideoTask,
+		getDayVideoFinishCount,
+		findAllReportType,
+		addSucaiReport,
+		createSucaiOrder,
+		type ReportTypeItem
+	} from '../../api/member'
+	import { useUserStore } from '../../stores/user'
+	import { useThemeStore, assetUrl } from '../../stores/theme'
+	import { pay, toPayParams } from '../../platform/pay'
+	import { clientPlatform } from '../../platform/env'
+	import { formatDate, formatNumber } from '../../common/format'
+	import { parseImages } from '../../common/sucaiView'
+	import type { VipItem, SucaiImage } from '../../types/models'
+
+	interface BottomCta { key: string; text: string; primary?: boolean }
+
+	const userStore = useUserStore()
+	const theme = useThemeStore()
+
+	const item = ref<SucaiDetail | null>(null)
 	const loading = ref<boolean>(true)
 	const sucaiId = ref<number>(0)
+	const currentIndex = ref<number>(0)
+	const showLoginModal = ref<boolean>(false)
+	/** onShow 首帧由 onLoad 承担，避免重复拉详情 */
+	let firstShow = true
+	const showPay = ref<boolean>(false)
+	const showVipPay = ref<boolean>(false)
+	const showVipPanel = ref<boolean>(false)
+	const showReport = ref<boolean>(false)
+	const isFav = ref<boolean>(false)
+	const isSubscribed = ref<boolean>(false)
+	const vipUsed = ref<number>(0)
+	const vipTotal = ref<number>(0)
+	const videoUsed = ref<number>(0)
+	const inviteHelped = ref<number>(0)
+	const vipList = ref<VipItem[]>([])
+	const reportTypes = ref<ReportTypeItem[]>([])
+	let taskRecordId = 0
 
-	function str(...keys: string[]): string {
-		for (const k of keys) { const v = item.value && item.value[k]; if (v !== undefined && v !== null && v !== '') return String(v) }
+	const statusBarHeight = ref<number>(0)
+	/** 端标识统一走编译期 clientPlatform()（AGENTS.md 4.7），不读运行时设备信息 */
+	const platform = computed<string>(() => clientPlatform())
+	const brandColor = computed<string>(() => theme.color('c_my_buy_vip_btn_background', '#FFC200'))
+	const isIOS = computed<boolean>(() => platform.value === 'ios')
+
+	/* ------------------------------- 基础取值 ------------------------------- */
+	function pickNum(...keys: string[]): number {
+		const it = item.value as Record<string, unknown> | null
+		if (!it) return 0
+		for (const k of keys) {
+			const v = it[k]
+			if (v !== undefined && v !== null && v !== '') {
+				const n = Number(v)
+				if (!isNaN(n)) return n
+			}
+		}
+		return 0
+	}
+	function pickStr(...keys: string[]): string {
+		const it = item.value as Record<string, unknown> | null
+		if (!it) return ''
+		for (const k of keys) {
+			const v = it[k]
+			if (v !== undefined && v !== null && v !== '') return String(v)
+		}
 		return ''
 	}
-	const author = computed(() => (item.value && (item.value.user || item.value.author) || {}) as Record<string, unknown>)
-	const authorName = computed(() => String(author.value.nickname || '用户'))
-	const avatarUrl = computed(() => { const a = String(author.value.headimg || ''); return a ? (a.indexOf('http') === 0 ? a : 'http://127.0.0.1:8899' + a) : '' })
-	const timeText = computed(() => { const t = Number(item.value && item.value.create_time || 0); return t ? formatDate(t) : '' })
-	const contentText = computed(() => str('content', 'sucai_content', 'title').replace(/<[^>]+>/g, ''))
-	const images = computed(() => {
-		const raw = item.value && item.value.sucai_images
-		let arr: Array<{ url?: string } | string> = []
-		if (Array.isArray(raw)) arr = raw
-		else if (typeof raw === 'string' && raw) { try { arr = JSON.parse(raw) } catch (e) { arr = [] } }
-		return arr.map(x => { const u = typeof x === 'string' ? x : String((x && x.url) || ''); return u ? (u.indexOf('http') === 0 ? u : 'http://127.0.0.1:8899' + u) : '' }).filter(u => u !== '')
+
+	const sucaiType = computed<number>(() => pickNum('sucai_type_id'))
+	const titleText = computed<string>(() => pickStr('title', 'sucai_content').replace(/<[^>]+>/g, ''))
+	const catName = computed<string>(() => pickStr('sucai_cat_name'))
+	const typeName = computed<string>(() => pickStr('sucai_type_name'))
+	const timeText = computed<string>(() => {
+		const t = pickNum('create_time', 'createtime')
+		return t > 0 ? formatDate(t) : ''
 	})
-	const isVideo = computed(() => str('sucai_type_name').indexOf('视频') >= 0 || !!str('sucai_video'))
-	const isDoc = computed(() => str('sucai_type_name').indexOf('文档') >= 0 || !!str('sucai_doc'))
-	const videoFreeSec = computed(() => Number(item.value && item.value.video_free_second || 0))
-	const docName = computed(() => { const d = str('sucai_doc'); return d ? d.split('/').pop() || '文档' : str('title') + '.docx' })
-	const panLink = computed(() => str('sucai_pan'))
-	const panCode = computed(() => str('sucai_pan_code'))
+	const viewText = computed<string>(() => formatNumber(pickNum('view_count')))
+	const contentText = computed<string>(() => pickStr('sucai_content'))
+
+	const images = computed<string[]>(() => {
+		const it = item.value
+		if (!it) return []
+		const arr: SucaiImage[] = parseImages(it.sucai_images)
+		return arr.map((x) => assetUrl(String(x.url || ''))).filter((u) => u !== '')
+	})
+	const swiperList = computed(() => {
+		const list = images.value.map((u) => ({ url: u }))
+		if (list.length > 0) return list
+		const cover = assetUrl(pickStr('sucai_cover'))
+		return cover ? [{ url: cover }] : []
+	})
+
+	const hasDoc = computed<boolean>(() => pickStr('sucai_doc') !== '')
+	const hasAudio = computed<boolean>(() => pickStr('sucai_audio') !== '')
+	const hasVideo = computed<boolean>(() => pickStr('sucai_video') !== '')
+	/** 参考源 detail-simple.wxml:160 的条件是 `pay_content!=''`，但本后端在未解锁时会把
+	 *  pay_content 置空（Sucai.php:90-97），照抄该条件将永不显示遮罩条。
+	 *  等价还原：未解锁且该素材为付费素材（有价格或需积分）即显示。 */
+	const hasPayContent = computed<boolean>(() => pickNum('sucai_price') > 0 || pickNum('sucai_score') > 0)
+	const unlocked = computed<boolean>(() => pickNum('is_access') === 1)
+
+	const audioUrl = computed<string>(() => assetUrl(pickStr('sucai_audio')))
+	const videoUrl = computed<string>(() => assetUrl(pickStr('sucai_video')))
+	const audioFreeSecond = computed<number>(() => pickNum('audio_free_second'))
+	const videoFreeSecond = computed<number>(() => pickNum('video_free_second'))
+
+	const docTitle = computed<string>(() => {
+		const t = pickStr('sucai_doc_title')
+		if (t) return t
+		const d = pickStr('sucai_doc')
+		if (!d) return '文档素材'
+		return d.split('/').pop() || '文档素材'
+	})
+	const docIconText = computed<string>(() => {
+		const t = theme.s('doc_icon_text', 'DOC')
+		return t || 'DOC'
+	})
+	const docIconColor = computed<string>(() => theme.s('doc_icon_color', '#3C9CFF'))
+	const docIconTextColor = computed<string>(() => theme.s('doc_icon_text_color', '#FFFFFF'))
+
+	const panLink = computed<string>(() => pickStr('sucai_pan'))
+	const panCode = computed<string>(() => pickStr('sucai_pan_code'))
+
+	const author = computed<Record<string, unknown>>(() => {
+		const it = item.value as Record<string, unknown> | null
+		if (!it) return {}
+		const u = it.user || it.author
+		return (u as Record<string, unknown>) || {}
+	})
+	const authorName = computed<string>(() => String(author.value.nickname || '官方'))
+	const authorAvatar = computed<string>(() => assetUrl(String(author.value.headimg || '')))
+	const authorId = computed<number>(() => Number(author.value.user_id || 0))
+	const myUserId = computed<number>(() => Number(userStore.userinfo?.user_id || 0))
+	const showSubscribeBtn = computed<boolean>(() => authorId.value > 0 && authorId.value !== myUserId.value)
+
+	const socialGroup = computed<Record<string, unknown>>(() => {
+		const it = item.value as Record<string, unknown> | null
+		if (!it) return {}
+		return (it.socialgroup as Record<string, unknown>) || {}
+	})
+	const socialGroupName = computed<string>(() => String(socialGroup.value.social_group_name || socialGroup.value.group_name || ''))
+	const socialGroupKeyword = computed<string>(() => String(socialGroup.value.keyword || socialGroup.value.group_keyword || ''))
+	const socialGroupCover = computed<string>(() => assetUrl(String(socialGroup.value.qrcode || socialGroup.value.cover || '')))
+
+	const isOpenVip = computed<number>(() => theme.mpNum('is_open_vip', 1))
+	const isVip = computed<boolean>(() => Number(userStore.userinfo?.vip_id || 0) > 0)
+	const shareInvite = computed<number>(() => theme.mpNum('share_invite', 0))
+	const disclaimers = computed<string>(() => theme.mp('disclaimers', ''))
+	const detailTemplate = computed<number>(() => theme.mpNum('detail_template', 1))
+	const isDocTemplate = computed<boolean>(() => detailTemplate.value !== 1)
+	const docPreview = computed<number>(() => theme.mpNum('doc_preview', 0))
+
+	/** 参考源 detail-simple.js:374 —— 已解锁取 pay_content，未解锁取 free_content；
+	 *  两者都为空时不渲染 .detail-block（对应 wxml:146 的 detailContent!='' 条件）。
+	 *  后端在未解锁时会把 pay_content 置空（Sucai.php:90-97），所以此处必须回落到 free_content。
+	 */
+	const detailContent = computed<string>(() => {
+		const paidText = pickStr('pay_content')
+		const free = pickStr('free_content')
+		const raw = unlocked.value ? (paidText || free) : free
+		return raw.replace(/<[^>]+>/g, '').trim()
+	})
+
+	/* ------------------------------ swiper 条件 ------------------------------ */
+	const showSwiper = computed<boolean>(() => {
+		const t = sucaiType.value
+		if (!item.value) return false
+		if (t === 1) return images.value.length > 1
+		/* 参考源 detail-simple.wxml:32 的 swiper 条件显式排除 sucai_type_id==2：
+		 * 视频类型由 wxml:88-90 的 .sucai-cover-img > <video> 独占首屏，
+		 * 额外图集走 wxml:137 的 .image-list（80px 缩略图），不再叠加 300px swiper。 */
+		if (t === 2) return false
+		if (t === 4) {
+			if (docPreview.value === 0) return images.value.length > 0
+			if (pickNum('is_from_excel') === 1) return images.value.length > 0
+			return images.value.length > 0 && images.value[0] !== assetUrl(pickStr('sucai_cover'))
+		}
+		return images.value.length > 0
+	})
+
+	const showDocBar = computed<boolean>(() => sucaiType.value === 4 && hasDoc.value)
+
+	/** 文档预览图：sucai_doc 去扩展名 + /{n}.jpg（xls/xlsx 为 {n}-1.jpg），循环 trial_doc_page 次 */
+	const docPreviewImages = computed<string[]>(() => {
+		if (sucaiType.value !== 4) return []
+		if (docPreview.value !== 1) return []
+		if (pickNum('is_from_excel') === 1) return []
+		const pages = pickNum('trial_doc_page')
+		if (pages <= 0) return []
+		const doc = pickStr('sucai_doc')
+		if (!doc) return []
+		const dot = doc.lastIndexOf('.')
+		const base = dot > 0 ? doc.substring(0, dot) : doc
+		const ext = dot > 0 ? doc.substring(dot + 1).toLowerCase() : ''
+		const excel = ext === 'xls' || ext === 'xlsx'
+		const out: string[] = []
+		for (let n = 1; n <= pages; n++) {
+			out.push(assetUrl(base + '/' + n + (excel ? '-1' : '') + '.jpg'))
+		}
+		return out
+	})
+	const showDocPreview = computed<boolean>(() => docPreviewImages.value.length > 0)
+
+	/* ------------------------------ 底部 CTA ------------------------------ */
+	const ctaList = computed<BottomCta[]>(() => {
+		const out: BottomCta[] = []
+		const t = sucaiType.value
+		if (t === 1 && images.value.length > 1 && contentText.value !== '') {
+			out.push({ key: 'oneClick', text: '一键存图', primary: true })
+		} else if (t === 5 && panCode.value !== '') {
+			out.push({ key: 'panAll', text: '复制链接+密码', primary: true })
+		} else if (t === 5) {
+			out.push({ key: 'panLink', text: '复制链接', primary: true })
+		} else if (t === 2 && pickNum('video_download') === 1) {
+			out.push({ key: 'download', text: '下载视频', primary: true })
+		} else if (t === 3 && pickNum('audio_download') === 1) {
+			out.push({ key: 'download', text: '下载音频', primary: true })
+		} else if (t === 4) {
+			out.push({ key: 'download', text: '下载文档', primary: true })
+		}
+		return out
+	})
+
+	/* ------------------------------ 解锁方式 ------------------------------ */
+	const unlockMethods = computed<UnlockMethod[]>(() => {
+		const it = item.value
+		if (!it) return []
+		const raw = (it.unlock_list || []) as Array<Record<string, unknown>>
+		return raw.map((m) => {
+			const method = String(m.method || m.type || '')
+			return {
+				// 后端 AccessService::methods() 的键名是 method；ui-unlock-panel 也按 method 分派，
+				// 这里额外补一份 method，避免只有 type 时面板判不出卡片类型而显示空态。
+				method: method,
+				type: method,
+				title: String(m.label || m.title || ''),
+				price: (m.price as string | number) || 0,
+				score: (m.score as string | number) || 0,
+				invite_num: Number(m.invite_num || 0)
+			} as UnlockMethod & { method: string }
+		})
+	})
+
+	const videoLimit = computed<number>(() => theme.mpNum('day_unlock_limit', theme.mpNum('day_video_limit', 2)))
+
+	/* ------------------------------ 数据加载 ------------------------------ */
+	function loadDetail(): void {
+		loading.value = true
+		find(sucaiId.value).then((res) => {
+			item.value = res
+			isFav.value = Number((res as Record<string, unknown>).is_fav || 0) === 1
+			isSubscribed.value = Number((res as Record<string, unknown>).is_subscribe || 0) === 1
+			currentIndex.value = 0
+			loading.value = false
+			refreshTaskRecord()
+		}).catch(() => {
+			loading.value = false
+		})
+	}
+
+	function refreshTaskRecord(): void {
+		if (!userStore.isLogin) return
+		getTaskRecord(sucaiId.value).then((r) => {
+			const rec = (r.record as Record<string, unknown>) || (r as unknown as Record<string, unknown>)
+			taskRecordId = Number(rec.task_record_id || 0)
+		}).catch(() => {})
+		getDayVideoFinishCount().then((n) => { videoUsed.value = Number(n) || 0 }).catch(() => {})
+		// 参考源 detail-simple.js:18431 用 getTodayUnlock 回填 vipAlreadyExchangeNum（今日已用），
+		// 总额度取当前会员等级的 free_times（detail-simple.js:24443 userinfo.vip.free_times）。
+		getTodayUnlock().then((n) => { vipUsed.value = Number(n) || 0 }).catch(() => {})
+	}
+
+	function loadVipList(): void {
+		getVipList().then((r) => {
+			vipList.value = r.data || []
+			// 会员额度总额取当前等级 free_times，列表到位后再刷一次
+			const vid = Number(userStore.userinfo?.vip_id || 0)
+			const cur = vipList.value.find((v) => Number(v.vip_id) === vid)
+			if (cur) vipTotal.value = Number(cur.free_times || cur.vip_free_times || 0)
+		}).catch(() => {})
+	}
+
+	function loadReportTypes(): void {
+		findAllReportType().then((r) => { reportTypes.value = r || [] }).catch(() => {})
+	}
 
 	onLoad((opts) => {
-		sucaiId.value = Number(opts && opts.id ? opts.id : 0)
+		const o = (opts || {}) as Record<string, string>
+		sucaiId.value = Number(o.id || o.sucai_id || 0)
+		try {
+			const info = uni.getWindowInfo()
+			statusBarHeight.value = Number(info.statusBarHeight || 0)
+		} catch (e) {
+			statusBarHeight.value = 0
+		}
+		userStore.hydrate()
+		theme.load()
 		if (!sucaiId.value) { loading.value = false; return }
-		find(sucaiId.value).then(res => { item.value = res as Record<string, unknown>; loading.value = false })
-			.catch(() => { loading.value = false })
-		post('ViewLog/add', { data: { sucai_id: sucaiId.value } }).catch(() => {})
+		loadDetail()
+		loadVipList()
+		loadReportTypes()
+		addViewLog({ sucai_id: sucaiId.value }).catch(() => {})
 	})
 
-	function copy(text: string): void { uni.setClipboardData({ data: text, success: () => uni.showToast({ title: '已复制', icon: 'none' }) }) }
-	function onFav(): void { post('UserFav/addFav', { data: { sucai_id: sucaiId.value }, needAuth: true }).then(() => uni.showToast({ title: '已收藏', icon: 'none' })).catch(() => {}) }
-	function onUnlock(): void { uni.navigateTo({ url: '/pages/unlock/index?id=' + sucaiId.value }) }
-	function onOneClick(): void { copy(contentText.value) }
+	onShow(() => {
+		userStore.hydrate()
+		/** H5 MWEB 支付在 pages/webview/index 完成后返回本页：首次 onShow 由 onLoad 负责，
+		 *  之后每次回到本页都重新拉详情，让后端返回的真实解锁态生效（不伪造成功）。 */
+		if (firstShow) { firstShow = false; return }
+		if (sucaiId.value > 0) loadDetail()
+	})
+
+	/* ------------------------------ 导航 ------------------------------ */
+	function goHome(): void { uni.switchTab({ url: '/pages/index/index' }) }
+	function goBack(): void {
+		const pages = getCurrentPages()
+		if (pages.length > 1) uni.navigateBack({ delta: 1 })
+		else uni.switchTab({ url: '/pages/index/index' })
+	}
+	function gotoUserpage(): void {
+		if (authorId.value <= 0) return
+		uni.navigateTo({ url: '/pages/author/home?user_id=' + authorId.value })
+	}
+
+	/* ------------------------------ 图片 ------------------------------ */
+	function moveThumb(delta: number): void {
+		const next = currentIndex.value + delta
+		if (next < 0 || next >= images.value.length) return
+		currentIndex.value = next
+	}
+	function previewAt(i: number): void {
+		uni.previewImage({ urls: images.value, current: i })
+	}
+
+	/* ------------------------------ 收藏 / 关注 ------------------------------ */
+	function toggleFav(): void {
+		if (!userStore.isLogin) { showLoginModal.value = true; return }
+		if (isFav.value) {
+			apiDeleteFav(sucaiId.value).then(() => {
+				isFav.value = false
+				uni.showToast({ title: '已取消收藏', icon: 'none' })
+			}).catch(() => {})
+		} else {
+			apiAddFav(sucaiId.value).then(() => {
+				isFav.value = true
+				uni.showToast({ title: '收藏成功', icon: 'none' })
+			}).catch(() => {})
+		}
+	}
+
+	function toggleSubscribe(): void {
+		if (!userStore.isLogin) { showLoginModal.value = true; return }
+		if (isSubscribed.value) {
+			cancelSubscribe(authorId.value).then(() => {
+				isSubscribed.value = false
+				uni.showToast({ title: '已取消关注', icon: 'none' })
+			}).catch(() => {})
+		} else {
+			subscribeUser(authorId.value).then(() => {
+				isSubscribed.value = true
+				uni.showToast({ title: '关注成功', icon: 'none' })
+			}).catch(() => {})
+		}
+	}
+
+	/* ------------------------------ 分享 / 举报 ------------------------------ */
+	function onShare(): void {
+		fieldCountInc({ sucai_id: sucaiId.value, field: 'share_count' }).catch(() => {})
+		uni.showToast({ title: '请点击右上角菜单分享', icon: 'none' })
+	}
+
+	function openReport(): void {
+		if (!userStore.isLogin) { showLoginModal.value = true; return }
+		showReport.value = true
+	}
+
+	function reportTypeName(r: ReportTypeItem): string {
+		return String(r.sucai_report_type_name || r.name || '其他')
+	}
+
+	function submitReport(r: ReportTypeItem): void {
+		addSucaiReport({ sucai_id: sucaiId.value, sucai_report_type_id: Number(r.sucai_report_type_id || 0) }).then(() => {
+			showReport.value = false
+			uni.showToast({ title: '举报已提交', icon: 'none' })
+		}).catch(() => {})
+	}
+
+	/* ------------------------------ 解锁判定 ------------------------------ */
+	/** 判定链（§5.6 简化版）：已解锁直接执行；需会员而当前非会员 → 会员面板；否则开面板 */
+	function openPay(): void {
+		const it = item.value
+		if (!it) return
+		if (!userStore.isLogin) { showLoginModal.value = true; return }
+		if (unlocked.value) { showPay.value = true; return }
+		const vipRequired = pickStr('vip_id')
+		if (vipRequired !== '' && vipRequired !== '0' && !isVip.value) {
+			showVipPay.value = true
+			showVipPanel.value = true
+			return
+		}
+		showPay.value = true
+	}
+
+	function onPickMethod(method: string): void {
+		if (method === 'wechat') { doWechatPay(); return }
+		if (method === 'score') { doScoreUnlock(); return }
+		if (method === 'vip') { doVipUnlock(); return }
+		if (method === 'video') { doVideoTask(); return }
+		if (method === 'invite') {
+			uni.showToast({ title: '请分享给好友助力', icon: 'none' })
+			showPay.value = false
+			onShare()
+			return
+		}
+	}
+
+	function doWechatPay(): void {
+		if (isIOS.value) { uni.showToast({ title: 'iOS 不支持虚拟内容购买', icon: 'none' }); return }
+		createSucaiOrder(sucaiId.value).then((r) => {
+			// 后端已解锁：直接刷新，不再发起支付
+			if (Number(r.is_unlock || 0) === 1) {
+				showPay.value = false
+				uni.showToast({ title: '已解锁', icon: 'none' })
+				loadDetail()
+				return
+			}
+			const orderNo = String(r.order_no || '')
+			if (orderNo === '') {
+				uni.showToast({ title: '下单失败', icon: 'none' })
+				return
+			}
+			showPay.value = false
+			return pay(toPayParams(orderNo, r, 'sucai')).then((res) => {
+				if (!res.success) {
+					uni.showToast({ title: res.msg || '支付失败', icon: 'none' })
+					return
+				}
+				// H5 已跳转收银台，结果页再确认；其余端支付成功后刷新解锁态
+				if (res.msg === '已跳转微信支付') return
+				uni.showToast({ title: '支付成功', icon: 'none' })
+				loadDetail()
+			})
+		}).catch(() => {})
+	}
+
+	function doScoreUnlock(): void {
+		createScoreOrder(sucaiId.value).then(() => {
+			showPay.value = false
+			uni.showToast({ title: '兑换成功', icon: 'none' })
+			loadDetail()
+		}).catch(() => {})
+	}
+
+	function doVipUnlock(): void {
+		addVipUnlock(sucaiId.value).then(() => {
+			showPay.value = false
+			uni.showToast({ title: '解锁成功', icon: 'none' })
+			loadDetail()
+		}).catch(() => {})
+	}
+
+	function doVideoTask(): void {
+		// H5 无激励视频，直接创建并完成任务记录
+		const create = taskRecordId > 0
+			? Promise.resolve({ task_record_id: taskRecordId })
+			: createTaskRecord(sucaiId.value)
+		create.then((r) => {
+			const id = Number((r as Record<string, unknown>).task_record_id || taskRecordId)
+			return finishVideoTask({ task_record_id: id, sucai_id: sucaiId.value })
+		}).then(() => {
+			showPay.value = false
+			uni.showToast({ title: '任务完成', icon: 'none' })
+			loadDetail()
+			refreshTaskRecord()
+		}).catch(() => {})
+	}
+
+	/* ------------------------------ 会员面板 ------------------------------ */
+	function onVipPay(vip: VipItem): void {
+		showVipPanel.value = false
+		showVipPay.value = false
+		uni.navigateTo({ url: '/pages/vip/index' })
+	}
+
+	function onVipCard(): void {
+		showVipPanel.value = false
+		showVipPay.value = false
+		uni.navigateTo({ url: '/pages/mine/index' })
+	}
+
+	/* ------------------------------ CTA 动作 ------------------------------ */
+	function onCta(key: string): void {
+		if (!unlocked.value) { openPay(); return }
+		if (key === 'oneClick') { doOneClick(); return }
+		if (key === 'panAll') { copyText(panLink.value + '  网盘密码：' + panCode.value); return }
+		if (key === 'panLink') { copyText(panLink.value); return }
+		if (key === 'download') { onDownload(); return }
+	}
+
+	function doOneClick(): void {
+		copyText(contentText.value)
+		fieldCountInc({ sucai_id: sucaiId.value, field: 'download_count' }).catch(() => {})
+	}
+
+	function onDownload(): void {
+		const t = sucaiType.value
+		if (t === 4) { onDownloadDoc(); return }
+		if (t === 3) {
+			copyText(audioUrl.value)
+			uni.showToast({ title: '已复制音频链接', icon: 'none' })
+			return
+		}
+		if (t === 2) {
+			uni.showToast({ title: '视频下载请使用浏览器打开', icon: 'none' })
+			copyText(videoUrl.value)
+			return
+		}
+		uni.showToast({ title: '暂不支持下载该类型', icon: 'none' })
+	}
+
+	function onDownloadDoc(): void {
+		const doc = pickStr('sucai_doc')
+		if (!doc) { openPay(); return }
+		const url = assetUrl(doc)
+		uni.downloadFile({
+			url,
+			success: (res) => {
+				uni.openDocument({
+					filePath: res.tempFilePath,
+					showMenu: true,
+					fail: () => { uni.showToast({ title: '无法预览该文档', icon: 'none' }) }
+				})
+			},
+			fail: () => { uni.showToast({ title: '下载失败', icon: 'none' }) }
+		})
+	}
+
+	function onPreviewDoc(): void {
+		if (showDocPreview.value) { uni.showToast({ title: '请查看下方预览', icon: 'none' }); return }
+		onDownloadDoc()
+	}
+
+	/* ------------------------------ 网盘 / 社群 ------------------------------ */
+	function copyText(text: string): void {
+		if (!text) return
+		uni.setClipboardData({
+			data: text,
+			success: () => { uni.showToast({ title: '复制成功', icon: 'none' }) }
+		})
+	}
+	function copyPanLink(): void { copyText(panLink.value) }
+	function copyPanCode(): void { copyText(panCode.value) }
+	function joinGroup(): void {
+		if (socialGroupKeyword.value) {
+			copyText(socialGroupKeyword.value)
+			return
+		}
+		uni.showToast({ title: '暂无加群方式', icon: 'none' })
+	}
+
+	/* ------------------------------ 视频试看 ------------------------------ */
+	function onVideoPlay(): void {
+		if (videoFreeSecond.value <= 0 && !unlocked.value) {
+			uni.showToast({ title: '解锁后可观看完整视频', icon: 'none' })
+		}
+	}
+	function onVideoTimeUpdate(e: UniApp.VideoTimeUpdateEvent): void {
+		const t = Number(e.detail.currentTime || 0)
+		const free = videoFreeSecond.value
+		if (unlocked.value || free <= 0) return
+		if (t >= free) {
+			uni.showToast({ title: '试看结束', icon: 'none' })
+			openPay()
+		}
+	}
 </script>
 
 <style>
-	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
-	.body { flex: 1; }
-	.detail { flex-direction: column; padding: var(--gap-md); background-color: var(--color-bg-card); }
-	.author { flex-direction: row; align-items: center; }
-	.avatar { width: 36px; height: 36px; border-radius: var(--radius-pill); background-color: var(--color-bg-hover); }
-	.nickname { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; margin-left: var(--gap-sm); }
-	.time { font-size: var(--font-xs); color: var(--color-text-tips); margin-left: var(--gap-sm); }
-	.content { font-size: var(--font-base); color: var(--color-text-main); margin-top: var(--gap-md); }
-	.images { flex-direction: row; flex-wrap: wrap; margin-top: var(--gap-md); }
-	.img { width: 32%; height: 88px; background-color: var(--color-bg-hover); border-radius: var(--radius-sm); margin: 0 1% 4px 0; }
-	.video { flex-direction: column; align-items: center; justify-content: center; height: 180px; background-color: var(--color-video-bg); border-radius: var(--radius-md); margin-top: var(--gap-md); }
-	.video-play { font-size: 40px; color: var(--color-text-inverse); }
-	.video-tip { font-size: var(--font-xs); color: var(--color-text-light); margin-top: var(--gap-sm); }
-	.doc { flex-direction: row; align-items: center; background-color: var(--color-bg-hover); border-radius: var(--radius-sm); padding: var(--gap-md); margin-top: var(--gap-md); }
-	.doc-icon { width: 36px; height: 42px; background-color: var(--color-primary); color: var(--color-text-inverse); font-size: var(--font-xs); text-align: center; }
-	.doc-info { flex: 1; flex-direction: column; margin-left: var(--gap-md); }
-	.doc-name { font-size: var(--font-sm); color: var(--color-text-main); }
-	.doc-tip { font-size: var(--font-xs); color: var(--color-primary); margin-top: 4px; }
-	.pan { flex-direction: column; background-color: var(--color-bg-hover); border-radius: var(--radius-sm); padding: var(--gap-sm) var(--gap-md); margin-top: var(--gap-md); }
-	.pan-row { flex-direction: row; align-items: center; padding: 6px 0; }
-	.pan-label { font-size: var(--font-xs); color: var(--color-text-tips); width: 56px; }
-	.pan-value { flex: 1; font-size: var(--font-xs); color: var(--color-text-content); }
-	.pan-copy { font-size: var(--font-xs); color: var(--color-text-inverse); background-color: var(--color-warning); border-radius: var(--radius-sm); padding: 4px 8px; }
-	.locked { flex-direction: row; justify-content: center; padding: var(--gap-xl); }
-	.locked-tip { font-size: var(--font-sm); color: var(--color-text-tips); }
-	.bottom { flex-direction: row; justify-content: space-around; padding: var(--gap-md); background-color: var(--color-bg-card); }
-	.act { padding: 6px 12px; }
-	.act-txt { font-size: var(--font-sm); color: var(--color-text-content); }
-	.state { flex-direction: row; justify-content: center; padding: 40px; }
-	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.page {
+		flex-direction: column;
+		min-height: 100vh;
+		background-color: #f3f3f3;
+	}
+	.nav {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		z-index: 99;
+		height: 44px;
+		background-color: #ffffff;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.nav__left {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		width: 80px;
+		height: 44px;
+	}
+	.nav__icon {
+		width: 40px;
+		height: 44px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.nav__center {
+		flex: 1;
+		height: 44px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.nav__avatar {
+		width: 25px;
+		height: 25px;
+		border-radius: 50%;
+		background-color: #f3f3f3;
+	}
+	.nav__nickname {
+		font-size: 14px;
+		color: #333333;
+		margin-left: 6px;
+		max-width: 110px;
+		overflow: hidden;
+	}
+	.subscribe__btn {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		width: 65px;
+		height: 25px;
+		border-radius: 30px;
+		background-color: #ffc200;
+		margin-left: 6px;
+	}
+	.subscribe__btn--on {
+		background-color: #f3f3f3;
+	}
+	.subscribe__btn-txt {
+		font-size: 12px;
+		color: #333333;
+		margin-left: 2px;
+	}
+	.subscribe__btn-txt--on {
+		color: #999999;
+	}
+	.nav__right {
+		width: 80px;
+		height: 44px;
+	}
+	.nav-holder {
+		width: 100%;
+	}
+	.body {
+		display: flex;
+		flex-direction: column;
+	}
+	.skeleton {
+		padding: 12px;
+		display: flex;
+		flex-direction: column;
+	}
+	.skeleton__block {
+		width: 100%;
+		height: 300px;
+		background-color: #eeeeee;
+		border-radius: 8px;
+	}
+	.skeleton__line {
+		height: 16px;
+		background-color: #eeeeee;
+		border-radius: 4px;
+		margin-top: 12px;
+	}
+	.empty-wrap {
+		padding-top: 120px;
+	}
+	.sucai-swiper {
+		position: relative;
+		width: 100%;
+	}
+	.image-count-wrap {
+		position: absolute;
+		top: 10px;
+		left: 0;
+		right: 0;
+		display: flex;
+		flex-direction: row;
+		justify-content: flex-end;
+		padding-right: 12px;
+	}
+	.images-count {
+		width: 70px;
+		height: 30px;
+		border-radius: 15px;
+		background-color: rgba(57, 57, 57, 0.4);
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.images-count__txt {
+		font-size: 12px;
+		color: #ffffff;
+	}
+	.sucai-attachment-swiper {
+		position: absolute;
+		bottom: 20px;
+		left: 5%;
+		width: 90%;
+		height: 70px;
+		background-color: rgba(51, 51, 51, 0.5);
+		border-radius: 10px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+	.arrow-left-block,
+	.arrow-right-block {
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		background-color: rgba(0, 0, 0, 0.3);
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		margin: 0 4px;
+	}
+	.thumb-scroll {
+		flex: 1;
+		height: 70px;
+	}
+	.thumb-row {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		height: 70px;
+	}
+	.image-list-item {
+		width: 77px;
+		height: 70px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		margin-right: 4px;
+	}
+	.thumb-img {
+		width: 70px;
+		height: 70px;
+		border-radius: 5px;
+	}
+	.audio-float {
+		position: absolute;
+		bottom: 20px;
+		left: 0;
+		width: 100%;
+	}
+	.sucai-attachment {
+		width: 95%;
+		height: 70px;
+		margin: 6px auto;
+		background-color: rgba(51, 51, 51, 0.7);
+		border-radius: 10px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		padding: 0 10px;
+	}
+	.doc-icon-block {
+		min-width: 50px;
+		height: 50px;
+		border-radius: 5px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		padding: 0 4px;
+	}
+	.doc-icon-block__txt {
+		font-weight: 600;
+	}
+	.sucai-attachment__title {
+		flex: 1;
+		font-size: 12px;
+		color: #ffffff;
+		margin: 0 10px;
+		overflow: hidden;
+		height: 20px;
+		line-height: 20px;
+	}
+	.preview-btn {
+		width: 75px;
+		height: 30px;
+		border-radius: 15px;
+		background-color: #ffc200;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.preview-btn__txt {
+		font-size: 12px;
+		color: #333333;
+	}
+	.pan-block {
+		display: flex;
+		flex-direction: column;
+		padding: 6px 12px;
+	}
+	.pan-url,
+	.pan-pass {
+		width: 100%;
+		min-height: 44px;
+		background-color: #ffffff;
+		border-radius: 10px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		padding: 0 12px;
+		margin-bottom: 6px;
+	}
+	.pan-url__txt,
+	.pan-pass__txt {
+		flex: 1;
+		font-size: 13px;
+		color: #333333;
+		margin: 0 8px;
+		overflow: hidden;
+	}
+	.pan-copy-btn {
+		height: 30px;
+		padding: 0 12px;
+		border-radius: 15px;
+		background-color: #019541;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.pan-copy-btn__txt {
+		font-size: 12px;
+		color: #ffffff;
+	}
+	.pan-locked {
+		width: 100%;
+		height: 60px;
+		background-color: #ffffff;
+		border-radius: 10px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.pan-locked__txt {
+		font-size: 13px;
+		color: #666666;
+		margin-left: 6px;
+	}
+	.video-block {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+	}
+	.video {
+		width: 100%;
+		height: 220px;
+	}
+	.doc-preview-wrap {
+		width: 100%;
+		background-color: #ffffff;
+	}
+	.content-block {
+		padding: 12px;
+		background-color: #ffffff;
+	}
+	.content-block__title {
+		font-size: 22px;
+		color: #333333;
+	}
+	.content-title {
+		padding: 12px;
+		background-color: #ffffff;
+		display: flex;
+		flex-direction: row;
+		align-items: flex-start;
+	}
+	.content-title--top {
+		margin-bottom: 0;
+	}
+	.content-title__right {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		margin-left: 10px;
+	}
+	.content-title__txt {
+		font-size: 22px;
+		color: #333333;
+	}
+	.content-title__sub {
+		font-size: 12px;
+		color: #b5b5b5;
+		margin-top: 6px;
+	}
+	.sucai-info {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		padding: 6px 12px;
+	}
+	.sucai-info__txt {
+		font-size: 12px;
+		color: #b5b5b5;
+	}
+	.sucai-info__view {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+	.suca-info__gap {
+		margin-left: 3px;
+	}
+	.social-group {
+		height: 80px;
+		border-radius: 10px;
+		background-color: #ffffff;
+		margin: 6px 12px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		padding: 0 10px;
+	}
+	.social-group__cover {
+		width: 50px;
+		height: 50px;
+		border-radius: 5px;
+	}
+	.social-group__cover--empty {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		background-color: #f6f6f6;
+	}
+	.social-group__info {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		margin-left: 10px;
+	}
+	.social-group__name {
+		font-size: 14px;
+		color: #333333;
+	}
+	.social-group__kw {
+		background-color: #f3f4f4;
+		border-radius: 5px;
+		height: 20px;
+		padding: 2px 5px;
+		margin-top: 4px;
+		align-self: flex-start;
+	}
+	.social-group__kw-txt {
+		font-size: 12px;
+		color: #666666;
+	}
+	.social-group__btn {
+		width: 70px;
+		height: 30px;
+		border-radius: 15px;
+		background-color: #ffc200;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.social-group__btn-txt {
+		font-size: 12px;
+		color: #333333;
+	}
+	.image-list {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		padding: 0 12px;
+	}
+	.image-list__item {
+		width: 80px;
+		height: 80px;
+		border-radius: 5px;
+		margin: 0 7px 7px 0;
+		background-color: #eeeeee;
+	}
+	.detail-block {
+		margin-top: 6px;
+		background-color: #ffffff;
+		display: flex;
+		flex-direction: column;
+	}
+	.detail-block__title {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		padding: 12px 0 12px 12px;
+		height: 20px;
+	}
+	.detail-block__title-txt {
+		font-size: 14px;
+		color: #8a8a8a;
+		margin-left: 6px;
+	}
+	.detail-block__content {
+		padding: 6px 12px 12px 12px;
+		font-size: 14px;
+		color: #474747;
+		line-height: 24px;
+	}
+	.lock {
+		height: 30px;
+		margin: 0 12px;
+		padding: 12px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		background-color: #fff8e6;
+		border-radius: 8px;
+	}
+	.lock__txt {
+		font-size: 13px;
+		color: #333333;
+		margin: 0 6px;
+	}
+	.disclaimers {
+		margin: 6px 12px;
+		padding: 18px;
+		min-height: 40px;
+		border-radius: 10px;
+		background-color: #ffffff;
+	}
+	.disclaimers__txt {
+		font-size: 12px;
+		color: #a0a0a0;
+		line-height: 20px;
+	}
+	.bottom-holder {
+		height: 80px;
+	}
+	.sheet-mask {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.5);
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		z-index: 999999999;
+	}
+	.action-sheet {
+		margin-bottom: 70px;
+		background-color: #ffffff;
+		border-radius: 10px 10px 0 0;
+		display: flex;
+		flex-direction: column;
+		padding-bottom: 10px;
+	}
+	.action-sheet__title {
+		height: 50px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		border-bottom: 1px solid #f0f0f0;
+	}
+	.action-sheet__title-txt {
+		font-size: 14px;
+		color: #909399;
+	}
+	.action-sheet__item {
+		height: 50px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		border-bottom: 1px solid #f0f0f0;
+	}
+	.action-sheet__item-txt {
+		font-size: 15px;
+		color: #303133;
+	}
+	.action-sheet__cancel {
+		height: 50px;
+		margin-top: 6px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		background-color: #f7f7f7;
+	}
+	.action-sheet__cancel-txt {
+		font-size: 15px;
+		color: #909399;
+	}
 </style>

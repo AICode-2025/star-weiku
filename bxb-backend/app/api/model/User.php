@@ -43,6 +43,21 @@ class User extends Model
                 'create_time'    => time(),
             ]);
         });
+
+        // 积分变动订阅消息：放在事务外，失败不影响积分入账
+        try {
+            $current = (float) \think\facade\Db::name('user')
+                ->where('user_id', $user->user_id)->value('user_score');
+            \app\api\service\SubscribeMessageService::scoreChange(
+                (int) $user->user_id,
+                $current,
+                (float) $score,
+                $remark
+            );
+        } catch (\Throwable $e) {
+            \think\facade\Log::warning('[积分变动通知] ' . $e->getMessage());
+        }
+
         return true;
     }
 }

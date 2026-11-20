@@ -1,0 +1,238 @@
+<template>
+	<!-- 等价参考源 components/simple-list（index_template == 2）：
+	     一行 1 卡：左图 45%、右内容 55%，卡高 120px、圆角 10px、外距 12px/6px -->
+	<view class="simple-list">
+		<view v-for="(item, index) in rows" :key="item.sucai_id" class="item" @click="goSucai(item)">
+			<view class="cover">
+				<image class="cover-img" :src="item._cover" mode="aspectFill" />
+				<view v-if="item.is_top === 1" class="top" :style="topStyle"><text class="top__txt">{{ theme.s('txt_suggest_text', '推荐') }}</text></view>
+			</view>
+			<view class="content">
+				<view class="row1">
+					<text class="type-icon">{{ item._typeName }}</text>
+					<view class="author">
+						<text class="author-name">{{ item._nickname }}</text>
+						<image class="author-avatar" :src="item._avatar" mode="aspectFill" />
+					</view>
+				</view>
+				<text class="simple-content">{{ item._content }}</text>
+				<view class="row3">
+					<view v-if="item._price.showPrice" class="price-group">
+						<view v-if="item._price.showMoney" class="price-group">
+							<text class="price-symbol">￥</text>
+							<text class="price-num">{{ item._price.priceText }}</text>
+							<text v-if="item._price.scoreText !== ''" class="price-unit">积分</text>
+						</view>
+						<text v-else-if="item._price.scoreText !== ''" class="price-num">{{ item._price.scoreText + '积分' }}</text>
+						<text v-else class="price-num">{{ item._price.priceText }}</text>
+						<text v-if="item._price.virtualPrice !== ''" class="price-origin">￥{{ item._price.virtualPrice }}</text>
+					</view>
+					<text v-if="item._price.isVip" class="vip-sucai-tag">{{ theme.s('txt_vip_sucai_tag', 'VIP专享') }}</text>
+					<view class="view-wrap">
+						<ui-icon name="eye" :size="12" color="#b5b5b5" />
+						<text class="view-num">{{ item._viewText }}</text>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { computed } from 'vue'
+	import UiIcon from '../ui-icon/ui-icon.uvue'
+	import { useThemeStore, assetUrl } from '../../stores/theme'
+	import { formatNumber } from '../../common/format'
+	import { clientPlatform } from '../../platform/env'
+	import { parseImages, subNickname, priceView } from '../../common/sucaiView'
+	import type { PriceView } from '../../common/sucaiView'
+	import type { SucaiItem } from '../../types/models'
+
+	interface Row extends SucaiItem {
+		_cover: string
+		_content: string
+		_nickname: string
+		_avatar: string
+		_typeName: string
+		_viewText: string
+		_price: PriceView
+	}
+
+	const props = defineProps<{ sucaiList?: SucaiItem[] }>()
+	const theme = useThemeStore()
+
+	/** 参考源从 miniprogram KV 取 is_show_price / sucai_cover（simple-list.js getMiniConfig） */
+	const isShowPrice = computed<number>(() => theme.mpNum('is_show_price', 1))
+	const globalCover = computed<string>(() => theme.img('sucai_cover'))
+	/** 端标识统一走编译期 clientPlatform()（AGENTS.md 4.7），不读运行时设备信息 */
+	const platform = computed<string>(() => clientPlatform())
+
+	function toAsset(url: string): string {
+		if (!url) return ''
+		return assetUrl(url)
+	}
+
+	const rows = computed<Row[]>(() => {
+		const list = props.sucaiList || []
+		return list.map((raw) => {
+			const item = raw as Row
+			const imgs = parseImages(raw.sucai_images)
+			item._cover = imgs.length > 0 && imgs[0].url ? toAsset(imgs[0].url) : globalCover.value
+			item._content = (raw.sucai_content || raw.title || '').replace(/<[^>]+>/g, '')
+			const u = raw.user || raw.author
+			item._nickname = subNickname(u ? u.nickname : '')
+			item._avatar = toAsset(u && u.headimg ? u.headimg : '')
+			item._typeName = raw.sucai_type_name || ''
+			item._viewText = formatNumber(Number(raw.view_count || 0))
+			item._price = priceView(raw, isShowPrice.value, platform.value)
+			return item
+		})
+	})
+
+	const topStyle = computed<string>(() => {
+		const bg = theme.s('c_suggest_background_color', '#FFC200')
+		const color = theme.s('c_suggest_text_color', '#333333')
+		return `background-color:${bg};color:${color};`
+	})
+
+	function goSucai(item: SucaiItem): void {
+		uni.navigateTo({ url: '/pages/sucai/detail?id=' + item.sucai_id })
+	}
+</script>
+
+<style>
+	.simple-list {
+		flex-direction: column;
+	}
+	.item {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		margin: 12px 6px;
+		background-color: #ffffff;
+		border-radius: 10px;
+		height: 120px;
+		font-size: 12px;
+	}
+	.cover {
+		position: relative;
+		width: 45%;
+		height: 120px;
+	}
+	.cover-img {
+		width: 100%;
+		height: 120px;
+		border-radius: 10px 0 0 10px;
+		background-color: #f1f1f1;
+	}
+	.top {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 40px;
+		height: 20px;
+		border-radius: 10px 0 10px 0;
+		font-size: 12px;
+		text-align: center;
+		line-height: 20px;
+	}
+	.top__txt {
+		font-size: 12px;
+		line-height: 20px;
+	}
+	.content {
+		width: 55%;
+		height: 120px;
+		padding: 0 12px;
+		flex-direction: column;
+		justify-content: center;
+	}
+	.row1 {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		height: 20px;
+	}
+	.type-icon {
+		width: 40px;
+		height: 20px;
+		border-radius: 10px;
+		background-color: #f1f1f1;
+		color: #606266;
+		font-size: 12px;
+		text-align: center;
+		line-height: 20px;
+	}
+	.author {
+		flex-direction: row;
+		align-items: center;
+	}
+	.author-name {
+		font-size: 12px;
+		color: #b5b5b5;
+	}
+	.author-avatar {
+		width: 25px;
+		height: 25px;
+		border-radius: 50%;
+		margin-left: 6px;
+		background-color: #f1f1f1;
+	}
+	.simple-content {
+		margin-top: 5px;
+		width: 100%;
+		height: 50px;
+		line-height: 25px;
+		overflow: hidden;
+		font-size: 14px;
+		color: #333333;
+	}
+	.row3 {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		height: 20px;
+		margin-top: 5px;
+	}
+	.price-group {
+		flex-direction: row;
+		align-items: flex-end;
+	}
+	.price-symbol {
+		font-size: 12px;
+		color: #e54d42;
+	}
+	.price-num {
+		font-size: 14px;
+		color: #e54d42;
+	}
+	.price-unit {
+		font-size: 12px;
+		color: #e54d42;
+	}
+	.price-origin {
+		font-size: 12px;
+		color: #afafaf;
+		text-decoration: line-through;
+		margin-left: 12px;
+	}
+	.vip-sucai-tag {
+		width: 60px;
+		height: 20px;
+		border-radius: 15px;
+		font-size: 12px;
+		text-align: center;
+		line-height: 20px;
+		color: #e8c89a;
+		background-color: #2b2b2b;
+	}
+	.view-wrap {
+		flex-direction: row;
+		align-items: center;
+	}
+	.view-num {
+		font-size: 12px;
+		color: #b5b5b5;
+		margin-left: 3px;
+	}
+</style>

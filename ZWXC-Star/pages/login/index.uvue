@@ -1,59 +1,99 @@
 <template>
-	<view class="page uni-app-x-tokens">
-		<view class="logo-wrap">
-			<text class="logo-txt">变现宝</text>
-		</view>
-		<view class="form">
-			<!-- 微信小程序：code 一键登录（真实接口 User/qrcodeLogin） -->
-			<button class="btn-wx" v-if="isMpWeixin" @click="onWxLogin">微信一键登录</button>
-			<!-- 其它端：短信登录（smsLogin 后端补充中，开关 canSms 控制） -->
-			<view v-else class="sms-area">
-				<view class="input-wrap"><text class="input-label">手机号</text><input class="input" type="number" v-model="phone" placeholder="请输入手机号" /></view>
-				<view class="input-wrap"><text class="input-label">验证码</text><input class="input" type="number" v-model="code" placeholder="请输入验证码" /></view>
-				<text class="sms-code" @click="onSendCode">获取验证码</text>
-				<button class="btn-wx" @click="onSmsLogin">登录</button>
-				<text v-if="!canSms" class="sms-tip">短信登录接口后端补充中，暂未开放</text>
+	<view class="common-login-main">
+		<view class="mytop-box">
+			<image
+				v-if="headimg"
+				class="mytop-avatar"
+				:src="headimg"
+				mode="aspectFill"
+			></image>
+			<view v-else class="mytop-avatar mytop-avatar--empty">
+				<ui-icon name="account" :size="36" color="#FFFFFF"></ui-icon>
 			</view>
-			<text class="agree">登录即表示同意《用户协议》与《隐私政策》</text>
+			<view class="mytop-username">
+				<text class="mytop-username__txt">{{ nickname }}</text>
+			</view>
+			<view class="desc">
+				<text class="desc__txt">将使用微信登录{{ appName }}平台</text>
+			</view>
+		</view>
+
+		<view class="btn" @click="onConfirm">
+			<text class="btn__txt">确认登录</text>
+		</view>
+		<view class="cancel" @click="onCancel">
+			<text class="cancel__txt">取消</text>
 		</view>
 	</view>
 </template>
 
 <script setup lang="ts">
-	import { ref } from 'vue'
+	/** 登录页：参考源 pages/common/login（wxml 15 行 / wxss）。
+	 * 精确值：容器 padding-top 100px；头像 65×65 圆 + 阴影 3px 3px 10px rgba(0,0,0,.2)；
+	 * 昵称 17.5px #3e3e40 margin-top 20px；说明 14px margin-top 20px；
+	 * 主按钮 260×36 行高 36 底色 #fa7627 白字 圆角 18px margin-top 40px→bottom 20px；
+	 * 取消文字 14px #fa7627 居中。
+	 */
+	import { ref, computed } from 'vue'
+	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import { useUserStore } from '../../stores/user'
+	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { auth } from '../../platform'
 	import type { UserInfo } from '../../types/models'
 
 	const userStore = useUserStore()
+	const theme = useThemeStore()
+
 	const phone = ref<string>('')
 	const code = ref<string>('')
 	const canSms = ref<boolean>(auth.canSmsLogin())
 	const isMpWeixin = ref<boolean>(auth.isMpWeixin())
+	const showSms = ref<boolean>(false)
+
+	const appName = computed<string>(() => theme.mp('app_name', theme.mp('pre_nickname', '变现宝')))
+	const nickname = computed<string>(() => {
+		const u = userStore.userinfo
+		if (u && u.nickname) return String(u.nickname)
+		return '微信用户'
+	})
+	const headimg = computed<string>(() => {
+		const u = userStore.userinfo
+		if (u && u.headimg) return assetUrl(String(u.headimg))
+		return ''
+	})
 
 	function finish(info: UserInfo | null, token: string): void {
-		if (!token) { uni.showToast({ title: '登录失败：未返回 token', icon: 'none' }); return }
+		if (!token) {
+			uni.showToast({ title: '登录失败：未返回 token', icon: 'none' })
+			return
+		}
 		userStore.setLogin(token, info)
 		uni.switchTab({ url: '/pages/mine/index' })
 	}
 
-	async function onWxLogin(): Promise<void> {
-		try {
-			const res = await auth.loginByWechat()
-			finish(res.info, res.token)
-		} catch (e) {
-			uni.showToast({ title: (e as Error).message || '登录失败', icon: 'none' })
+	function onConfirm(): void {
+		if (isMpWeixin.value) {
+			doWechatLogin()
+		} else {
+			showSms.value = true
+			uni.showToast({ title: '当前环境请使用短信登录', icon: 'none' })
 		}
 	}
 
-	async function onSmsLogin(): Promise<void> {
-		if (!canSms.value) { uni.showToast({ title: '短信登录暂未开放', icon: 'none' }); return }
-		try {
-			const res = await auth.loginBySms(phone.value, code.value)
-			finish(res.info, res.token)
-		} catch (e) {
-			uni.showToast({ title: (e as Error).message || '登录失败', icon: 'none' })
+	function doWechatLogin(): void {
+		auth.loginByWechat()
+			.then((res) => finish(res.info, res.token))
+			.catch((e: Error) => uni.showToast({ title: e.message || '登录失败', icon: 'none' }))
+	}
+
+	function onSmsLogin(): void {
+		if (!canSms.value) {
+			uni.showToast({ title: '短信登录暂未开放', icon: 'none' })
+			return
 		}
+		auth.loginBySms(phone.value, code.value)
+			.then((res) => finish(res.info, res.token))
+			.catch((e: Error) => uni.showToast({ title: e.message || '登录失败', icon: 'none' }))
 	}
 
 	function onSendCode(): void {
@@ -61,19 +101,93 @@
 			.then(() => uni.showToast({ title: '验证码已发送', icon: 'none' }))
 			.catch((e: Error) => uni.showToast({ title: e.message || '发送失败', icon: 'none' }))
 	}
+
+	function onCancel(): void {
+		const pages = getCurrentPages()
+		if (pages.length > 1) {
+			uni.navigateBack({ delta: 1 })
+			return
+		}
+		uni.switchTab({ url: '/pages/index/index' })
+	}
+
+	onLoad(() => {
+		userStore.hydrate()
+		theme.load()
+	})
 </script>
 
 <style>
-	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
-	.logo-wrap { flex-direction: row; align-items: center; justify-content: center; padding: 80px 0 40px; }
-	.logo-txt { font-size: var(--font-xxl); color: var(--color-brand); font-weight: bold; }
-	.form { flex-direction: column; padding: 0 var(--gap-xl); }
-	.btn-wx { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); color: var(--color-text-main); font-size: var(--font-md); border-radius: var(--radius-pill); height: 44px; margin-top: var(--gap-lg); }
-	.sms-area { flex-direction: column; }
-	.input-wrap { flex-direction: row; align-items: center; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: 0 var(--gap-md); margin-bottom: var(--gap-md); }
-	.input-label { font-size: var(--font-sm); color: var(--color-text-tips); width: 56px; }
-	.input { flex: 1; height: 44px; font-size: var(--font-base); color: var(--color-text-main); }
-	.sms-code { font-size: var(--font-sm); color: var(--color-brand); align-self: flex-end; padding: var(--gap-sm); }
-	.sms-tip { font-size: var(--font-sm); color: var(--color-text-tips); margin-top: var(--gap-md); }
-	.agree { font-size: var(--font-xs); color: var(--color-text-light); margin-top: var(--gap-xl); text-align: center; }
+	.common-login-main {
+		padding-top: 100px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 100%;
+		min-height: 100vh;
+		background-color: #ffffff;
+	}
+	.mytop-box {
+		display: flex;
+		width: 100%;
+		height: 100%;
+		align-items: center;
+		flex-direction: column;
+		justify-content: center;
+	}
+	.mytop-avatar {
+		overflow: hidden;
+		width: 65px;
+		height: 65px;
+		border-radius: 50%;
+		box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+	}
+	.mytop-avatar--empty {
+		background-color: #c0c4cc;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.mytop-username {
+		margin-top: 20px;
+	}
+	.mytop-username__txt {
+		font-size: 17.5px;
+		color: #3e3e40;
+	}
+	.desc {
+		margin-top: 20px;
+	}
+	.desc__txt {
+		font-size: 14px;
+		color: #8a8a8a;
+	}
+	.btn {
+		margin-top: 40px;
+		margin-bottom: 20px;
+		width: 260px;
+		height: 36px;
+		background-color: #fa7627;
+		border-radius: 18px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.btn__txt {
+		font-size: 14px;
+		color: #ffffff;
+	}
+	.cancel {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		padding-bottom: 20px;
+	}
+	.cancel__txt {
+		font-size: 14px;
+		color: #fa7627;
+	}
 </style>

@@ -69,6 +69,21 @@ class AuthorApply extends AdminCrud
             }
         }
 
+        // 审核结果订阅消息（失败不影响审核结果）
+        $result = $status === 1 ? '已通过' : '未通过';
+        foreach ($rows as $row) {
+            try {
+                \app\api\service\SubscribeMessageService::verifyNotice(
+                    (int) $row['user_id'],
+                    '创作者入驻申请',
+                    $result,
+                    $status === 1 ? '恭喜，您已成为创作者，快去发布素材吧' : '很抱歉，您的创作者申请未通过审核'
+                );
+            } catch (\Throwable $e) {
+                \think\facade\Log::warning('[审核通知] ' . $e->getMessage());
+            }
+        }
+
         return json(['status' => 200, 'msg' => '操作成功']);
     }
 }

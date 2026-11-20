@@ -2,6 +2,7 @@
 
 namespace app\api\controller;
 
+use app\api\service\MiniConfig;
 use think\facade\Cache;
 use think\facade\Db;
 use think\exception\ValidateException;
@@ -21,7 +22,14 @@ class MiniProgram extends Common
     {
         $appId = $this->appId;
 
-        $rows = Db::name('miniprogram')->where('app_id', $appId)->select()->toArray();
+        // cd_miniprogram 的 app_id 列由 database/patch_app_id.sql 补（未执行的库没有该列），
+        // 这里做兼容：带 app_id 过滤失败时退回不带过滤，避免前端拿不到业务配置。
+        try {
+            $rows = Db::name('miniprogram')->where('app_id', $appId)->select()->toArray();
+        } catch (\Throwable $e) {
+            $rows = Db::name('miniprogram')->select()->toArray();
+        }
+
         $cfg  = [];
         $list = [];
         foreach ($rows as $row) {
@@ -55,8 +63,9 @@ class MiniProgram extends Common
 
     private function generateQrcode(string $scene, string $page)
     {
-        $appid  = config('my.mini_program.app_id');
-        $secret = config('my.mini_program.secret');
+        // 双轨：后台【小程序配置】优先，未配置回落 config/my.php
+        $appid  = MiniConfig::miniAppId();
+        $secret = MiniConfig::miniAppSecret();
 
         if (!$appid || !$secret) {
             // 未配置时不阻塞前端（原版直接把 res 当图片地址用）

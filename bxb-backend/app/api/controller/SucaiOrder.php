@@ -45,7 +45,7 @@ class SucaiOrder extends Common
         }
 
         $user = Db::name('user')->where('user_id', $uid)->find();
-        if (!$user || empty($user['openid'])) {
+        if (!$user) {
             throw new ValidateException('用户信息异常');
         }
 
@@ -62,12 +62,12 @@ class SucaiOrder extends Common
         ]);
 
         try {
-            $pay = new WechatPayService();
-            $params = $pay->jsapi(
-                $user['openid'],
+            // 按 X-Client-Platform 分端下单：小程序 JSAPI / Android·鸿蒙 APP / H5 MWEB
+            $params = $this->buildPayParams(
                 $orderNo,
                 (int) round($price * 100),
-                mb_substr($sucai['title'], 0, 40)
+                mb_substr($sucai['title'], 0, 40),
+                (string) ($user['openid'] ?? '')
             );
         } catch (\Exception $e) {
             Log::error('微信下单失败：' . $e->getMessage());

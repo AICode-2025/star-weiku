@@ -72,6 +72,21 @@ class SpreadApply extends AdminCrud
             }
         }
 
+        // 审核结果订阅消息（失败不影响审核结果）
+        $result = $status === 1 ? '已通过' : '未通过';
+        foreach ($rows as $row) {
+            try {
+                \app\api\service\SubscribeMessageService::verifyNotice(
+                    (int) $row['user_id'],
+                    '推广员申请',
+                    $result,
+                    $status === 1 ? '恭喜，您已成为推广员，快去分享赚佣金吧' : '很抱歉，您的推广员申请未通过审核'
+                );
+            } catch (\Throwable $e) {
+                \think\facade\Log::warning('[审核通知] ' . $e->getMessage());
+            }
+        }
+
         return json(['status' => 200, 'msg' => '操作成功']);
     }
 }

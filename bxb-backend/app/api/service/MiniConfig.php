@@ -16,15 +16,49 @@ class MiniConfig
     /** @var array<string,string|null> 单次请求内缓存 */
     protected static $cache = [];
 
-    /** 原始值：缺失或空串返回 null */
+    /**
+     * 原始值：缺失或空串返回 null
+     *
+     * 注意：后台 MiniProgram::save() 落库时统一走 json_encode，
+     * 所以字符串会带引号（例如 data 里存的是 "wx1234567890"），
+     * 这里统一还原成裸值，否则后续 is_numeric / (int) 判断全部失效。
+     */
     public static function raw(string $name)
     {
         if (!array_key_exists($name, self::$cache)) {
             $value = Db::name('miniprogram')->where('name', $name)->order('id asc')->value('data');
-            self::$cache[$name] = ($value === null || trim((string) $value) === '') ? null : (string) $value;
+            self::$cache[$name] = self::normalize($value);
         }
 
         return self::$cache[$name];
+    }
+
+    /** 把 db 里的 data 归一成裸字符串；空值返回 null */
+    private static function normalize($value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $raw = (string) $value;
+        if (trim($raw) === '') {
+            return null;
+        }
+
+        $decoded = json_decode($raw, true);
+
+        if (is_scalar($decoded)) {
+            $raw = (string) $decoded;
+        } elseif (is_array($decoded)) {
+            // 后台多选保存成数组时（save() 已 implode，这里兜底），拼成逗号串
+            $raw = implode(',', array_map(static function ($item) {
+                return is_scalar($item) ? (string) $item : '';
+            }, $decoded));
+        }
+
+        $raw = trim($raw);
+
+        return $raw === '' ? null : $raw;
     }
 
     /** 数值配置：缺失时返回 $default */
@@ -59,6 +93,34 @@ class MiniConfig
         }
 
         return max(0.0, min(1.0, $rate));
+    }
+
+    /**
+     * 小程序 appid
+     *
+     * 「双轨」统一入口：优先后台【小程序配置】里填的 mini_appid（cd_miniprogram），
+     * 未配置时回落到 config/my.php 的 mini_program.app_id（.env 的 WECHAT.APP_ID）。
+     * 改造前 api 侧只认 config/my.php，导致后台填了 appid/secret 也不生效。
+     */
+    public static function miniAppId(): string
+    {
+        $value = self::raw('mini_appid');
+        if ($value !== null) {
+            return $value;
+        }
+
+        return (string) config('my.mini_program.app_id');
+    }
+
+    /** 小程序 secret，读取顺序同 miniAppId() */
+    public static function miniAppSecret(): string
+    {
+        $value = self::raw('mini_appsecret');
+        if ($value !== null) {
+            return $value;
+        }
+
+        return (string) config('my.mini_program.secret');
     }
 
     /** 逗号分隔的整数列表；缺失返回 null */

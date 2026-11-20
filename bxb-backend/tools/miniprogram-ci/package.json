@@ -1,0 +1,9 @@
+{
+  "name": "bxb-miniprogram-ci",
+  "version": "1.0.0",
+  "private": true,
+  "description": "变现宝后台「小程序上传」调用的微信官方 CI 上传脚本依赖",
+  "dependencies": {
+    "miniprogram-ci": "^1.9.11"
+  }
+}

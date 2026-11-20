@@ -1,99 +1,592 @@
 <template>
-	<view class="page uni-app-x-tokens">
-		<view class="nav">
-			<text class="nav-title">首页</text>
-			<view class="nav-right">
-				<view class="capsule-search" @click="goSearch"><text class="capsule-txt">请输入关键词</text></view>
+	<!-- 首页：等价参考源 pages/index/index.wxml（138 行）
+	     结构：背景图 top-block（头像 + 搜索 + 轮播）→ 四级分类树 → 精选推荐 → 排序块 → 5 种列表模板 → loadmore/空态 → 自定义 tabbar -->
+	<view class="index-page uni-app-x-tokens">
+		<view class="top-block" :style="topBlockStyle">
+			<view class="search-row" :style="searchRowStyle">
+				<view class="user-headimg" @click="onAvatarTap">
+					<image v-if="avatarUrl !== ''" class="avatar" :src="avatarUrl" mode="aspectFill" />
+					<view v-else class="avatar avatar--empty"></view>
+				</view>
+				<view class="search-wrap">
+					<ui-search
+						v-model="keyword"
+						placeholder="请输入搜索关键词"
+						:showAction="false"
+						:clearabled="true"
+						@search="onSearch"
+						@clear="refreshSucai"
+					/>
+				</view>
+			</view>
+			<view v-if="swiperList.length > 0" class="swiper">
+				<ui-swiper
+					:list="swiperList"
+					keyName="swiper_image"
+					:circular="true"
+					:indicator="true"
+					indicatorMode="line"
+					:height="130"
+					:radius="10"
+					@click="onSwiperClick"
+				/>
 			</view>
 		</view>
-		<scroll-view class="tabs" scroll-x>
-			<view class="tabs-inner">
-				<text v-for="t in types" :key="t.value" class="tab" :class="currentType === t.value ? 'tab-on' : ''" @click="switchType(t.value)">{{ t.label }}</text>
+
+		<view v-if="sucaiCatList.length > 1" class="cat-block">
+			<view class="cat-level">
+				<scroll-view class="cat-scroll" scroll-x>
+					<view class="cat-scroll-inner">
+						<view
+							v-for="(item, index) in sucaiCatList"
+							:key="item.sucai_cat_id"
+							class="cat-item"
+							:class="currentCatIndex === index ? 'cat-item-select' : 'cat-item-gray'"
+							:style="currentCatIndex === index ? catSelectStyle : ''"
+							@click="catClick(item, index, 1)"
+						>
+							<text class="cat-txt" :class="currentCatIndex === index ? 'cat-txt--on' : ''">{{ item.sucai_cat_name }}</text>
+						</view>
+					</view>
+				</scroll-view>
 			</view>
-		</scroll-view>
-		<view class="creator-banner" @click="goAuthorApply">
-			<view class="creator-main">
-				<text class="creator-title">创作者入驻</text>
-				<text class="creator-sub"># 强势入驻 # 发布资源赚收益</text>
+			<view v-if="currentCatIndex !== 0 && currentChildren.length > 0" class="cat-level">
+				<scroll-view class="cat-scroll" scroll-x>
+					<view class="cat-scroll-inner">
+						<view
+							v-for="(item, index) in secondCatList"
+							:key="item.sucai_cat_id"
+							class="cat-item"
+							:class="secondCatIndex === index ? 'cat-item-select' : 'cat-item'"
+							:style="secondCatIndex === index ? catSelectStyle : ''"
+							@click="catClick(item, index, 2)"
+						>
+							<text class="cat-txt" :class="secondCatIndex === index ? 'cat-txt--on' : ''">{{ item.sucai_cat_name }}</text>
+						</view>
+					</view>
+				</scroll-view>
 			</view>
-			<text class="creator-btn">立即入驻</text>
+			<view v-if="secondCatIndex !== 0 && currentSecondChildren.length > 0 && currentCatIndex !== 0" class="cat-level">
+				<scroll-view class="cat-scroll" scroll-x>
+					<view class="cat-scroll-inner">
+						<view
+							v-for="(item, index) in thirdCatList"
+							:key="item.sucai_cat_id"
+							class="cat-item"
+							:class="thirdCatIndex === index ? 'cat-item-select' : 'cat-item'"
+							:style="thirdCatIndex === index ? catSelectStyle : ''"
+							@click="catClick(item, index, 3)"
+						>
+							<text class="cat-txt" :class="thirdCatIndex === index ? 'cat-txt--on' : ''">{{ item.sucai_cat_name }}</text>
+						</view>
+					</view>
+				</scroll-view>
+			</view>
+			<view v-if="thirdCatIndex !== 0 && currentThirdChildren.length > 0 && currentCatIndex !== 0 && secondCatIndex !== 0" class="cat-level cat-level--last">
+				<scroll-view class="cat-scroll" scroll-x>
+					<view class="cat-scroll-inner">
+						<view
+							v-for="(item, index) in fourthCatList"
+							:key="item.sucai_cat_id"
+							class="cat-item"
+							:class="fourthCatIndex === index ? 'cat-item-select' : 'cat-item'"
+							:style="fourthCatIndex === index ? catSelectStyle : ''"
+							@click="catClick(item, index, 4)"
+						>
+							<text class="cat-txt" :class="fourthCatIndex === index ? 'cat-txt--on' : ''">{{ item.sucai_cat_name }}</text>
+						</view>
+					</view>
+				</scroll-view>
+			</view>
 		</view>
-		<view class="sortbar">
-			<text class="sort">{{ sortLabel }}</text>
-			<text class="sort">下次获取</text>
-			<text class="sort">分享次数</text>
+
+		<view v-if="isOpenIndexSuggest === 1" class="suggest-wrap">
+			<suggest-sucai-three />
 		</view>
-		<scroll-view class="feed" scroll-y @scrolltolower="loadMore">
-			<view v-if="loading && list.length === 0" class="state"><text class="state-txt">加载中...</text></view>
-			<view v-else-if="!loading && list.length === 0" class="state"><text class="state-txt">暂无内容</text></view>
-			<feed-item v-for="item in list" :key="item.sucai_id" :item="item"></feed-item>
-			<view v-if="!loading && finished && list.length > 0" class="state"><text class="state-txt">没有更多了</text></view>
-		</scroll-view>
+
+		<view v-if="sucaiCatList.length > 0" class="sucai-list">
+			<view v-if="currentList.length !== 0" class="filter-block">
+				<view class="filter-title">
+					<view class="filter-line" :style="filterLineStyle"></view>
+					<text class="filter-title-txt">{{ filterType === 'createtime' ? '最近更新' : '热门推荐' }}</text>
+				</view>
+				<view class="sort-type">
+					<view
+						class="sort-btn"
+						:class="filterType === 'createtime' ? 'active' : 'inactive'"
+						:style="filterType === 'createtime' ? sortActiveStyle : ''"
+						@click="sucaiSort('createtime')"
+					>
+						<text class="sort-txt" :class="filterType === 'createtime' ? 'sort-txt--on' : ''">最新</text>
+					</view>
+					<view
+						class="sort-btn sort-btn--hot"
+						:class="filterType === 'view_count' ? 'active' : 'inactive'"
+						:style="filterType === 'view_count' ? sortActiveStyle : ''"
+						@click="sucaiSort('view_count')"
+					>
+						<text class="sort-txt" :class="filterType === 'view_count' ? 'sort-txt--on' : ''">热门</text>
+					</view>
+				</view>
+			</view>
+
+			<timeline-list v-if="indexTemplate === 1" :sucaiList="currentList" />
+			<simple-list v-else-if="indexTemplate === 2" :sucaiList="currentList" />
+			<double-column-list v-else-if="indexTemplate === 3" :sucaiList="currentList" />
+			<waterfall-list v-else-if="indexTemplate === 4" :sucaiList="currentList" />
+			<doc-list v-else-if="indexTemplate === 5" :sucaiList="currentList" />
+			<timeline-list v-else :sucaiList="currentList" />
+
+			<view v-if="currentList.length !== 0" class="loadmore">
+				<ui-loadmore :status="status" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
+			</view>
+			<view v-else class="empty-wrap">
+				<ui-empty :icon="emptyDataImg" text="没有找到您要的素材哦" />
+			</view>
+		</view>
+
+		<view class="tabbar-holder"></view>
+		<app-tabbar :active="0" :placeholder="true" />
+		<ui-back-top :bottom="150" />
+		<customer-service v-if="themeReady" />
+		<userlogin v-model:show="showLoginModal" :tips="showLoginTips" />
 	</view>
 </template>
 
 <script setup lang="ts">
-	import { ref } from 'vue'
-	import { findList, getIndexSuggestSucaiList } from '../../api/sucai'
-	import { SUCAI_TYPES } from '../../common/const'
-	import FeedItem from '../../components/feed-item/feed-item.uvue'
+	import { ref, computed } from 'vue'
+	import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+	import UiSearch from '../../components/ui-search/ui-search.uvue'
+	import UiSwiper from '../../components/ui-swiper/ui-swiper.uvue'
+	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
+	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
+	import UiBackTop from '../../components/ui-back-top/ui-back-top.uvue'
+	import AppTabbar from '../../components/app-tabbar/app-tabbar.uvue'
+	import CustomerService from '../../components/customer-service/customer-service.uvue'
+	import Userlogin from '../../components/userlogin/userlogin.uvue'
+	import TimelineList from '../../components/timeline-list/timeline-list.uvue'
+	import SimpleList from '../../components/simple-list/simple-list.uvue'
+	import DoubleColumnList from '../../components/double-column-list/double-column-list.uvue'
+	import WaterfallList from '../../components/waterfall-list/waterfall-list.uvue'
+	import DocList from '../../components/doc-list/doc-list.uvue'
+	import SuggestSucaiThree from '../../components/suggest-sucai-three/suggest-sucai-three.uvue'
+	import { useThemeStore, assetUrl } from '../../stores/theme'
+	import { useUserStore } from '../../stores/user'
+	import { findList, type SucaiListParams } from '../../api/sucai'
+	import { findSwiperList, getCatTree } from '../../api/config'
+	import { post } from '../../common/request'
 	import type { SucaiItem } from '../../types/models'
 
-	const types = SUCAI_TYPES
-	const currentType = ref<string>('')
+	interface CatNode {
+		sucai_cat_id: number
+		sucai_cat_name: string
+		pid: number
+		child: CatNode[]
+	}
+
+	const theme = useThemeStore()
+	const userStore = useUserStore()
+
+	const keyword = ref<string>('')
+	const swiperList = ref<Array<Record<string, unknown>>>([])
+	const sucaiCatList = ref<CatNode[]>([])
+	const secondCatList = ref<CatNode[]>([])
+	const thirdCatList = ref<CatNode[]>([])
+	const fourthCatList = ref<CatNode[]>([])
+
+	const currentCatIndex = ref<number>(0)
+	const secondCatIndex = ref<number>(0)
+	const thirdCatIndex = ref<number>(0)
+	const fourthCatIndex = ref<number>(0)
+
 	const list = ref<SucaiItem[]>([])
-	const loading = ref<boolean>(false)
-	const finished = ref<boolean>(false)
 	const page = ref<number>(1)
-	const sortLabel = ref<string>('发布时间 ▾')
+	const status = ref<'loadmore' | 'loading' | 'nomore'>('loadmore')
+	const filterType = ref<string>('createtime')
+	const showLoginModal = ref<boolean>(false)
+	const showLoginTips = ref<string>('您尚未登录，无法使用该功能，是否去登录？')
+	const statusBarHeight = ref<number>(0)
+	const loading = ref<boolean>(false)
 
-	function extract(res: { data?: SucaiItem[]; list?: SucaiItem[] }): SucaiItem[] {
-		return res.data || res.list || []
+	const LIMIT = 10
+
+	const themeReady = computed<boolean>(() => theme.loaded)
+	const indexTemplate = computed<number>(() => theme.mpNum('index_template', 1))
+	const isOpenIndexSuggest = computed<number>(() => theme.mpNum('is_open_index_suggest', 0))
+	const emptyDataImg = computed<string>(() => theme.img('empty_data_img', '/static/images/data.png'))
+	const apiBase = computed<string>(() => '')
+
+	const avatarUrl = computed<string>(() => {
+		const u = userStore.userinfo
+		return u && u.headimg ? assetUrl(u.headimg) : ''
+	})
+
+	// ---- 分类树层级（对应参考源 sucaiCatList/secondCatList/... 的扁平化结果）----
+	function catId(): number {
+		if (fourthCatIndex.value !== 0) return fourthCatList.value[fourthCatIndex.value].sucai_cat_id
+		if (thirdCatIndex.value !== 0) return thirdCatList.value[thirdCatIndex.value].sucai_cat_id
+		if (secondCatIndex.value !== 0) return secondCatList.value[secondCatIndex.value].sucai_cat_id
+		if (currentCatIndex.value !== 0) return sucaiCatList.value[currentCatIndex.value].sucai_cat_id
+		return 0
 	}
-	function loadData(reset: boolean): void {
+
+	const currentChildren = computed<CatNode[]>(() => {
+		const c = sucaiCatList.value[currentCatIndex.value]
+		return c && c.child ? c.child : []
+	})
+	const currentSecondChildren = computed<CatNode[]>(() => {
+		const c = secondCatList.value[secondCatIndex.value]
+		return c && c.child ? c.child : []
+	})
+	const currentThirdChildren = computed<CatNode[]>(() => {
+		const c = thirdCatList.value[thirdCatIndex.value]
+		return c && c.child ? c.child : []
+	})
+	const currentList = computed<SucaiItem[]>(() => list.value)
+
+	// ---- 主题样式 ----
+	const topBlockStyle = computed<string>(() => {
+		const bg = theme.img('top_backimg')
+		const size = swiperList.value.length > 0 ? '100% 80%' : '100% 100%'
+		if (!bg) return `background-color:#ffffff;background-size:${size};`
+		return `background-image:url('${bg}');background-repeat:no-repeat;background-position-x:center;background-size:${size};`
+	})
+	const searchRowStyle = computed<string>(() => `padding-top:${statusBarHeight.value}px;`)
+	const catSelectStyle = computed<string>(() => {
+		const bg = theme.s('c_cat_background_color', '#FFC200')
+		const color = theme.s('c_cat_text_color', '#ffffff')
+		return `background-color:${bg};color:${color};`
+	})
+	const filterLineStyle = computed<string>(() => 'background-color:' + theme.s('c_cat_background_color', '#FFC200') + ';')
+	const sortActiveStyle = computed<string>(() => {
+		const border = theme.s('c_sort_btn_border_color', '#FFC200')
+		const color = theme.s('c_sort_btn_text_color', '#FFC200')
+		return `border:1px solid ${border};color:${color};`
+	})
+
+	// ---- 数据加载 ----
+	function buildTree(raw: CatNode[]): void {
+		sucaiCatList.value = [{ sucai_cat_id: 0, sucai_cat_name: '全部', pid: 0, child: [] }].concat(raw)
+		secondCatList.value = []
+		thirdCatList.value = []
+		fourthCatList.value = []
+		raw.forEach((first) => {
+			(first.child || []).forEach((second) => {
+				secondCatList.value.push(second)
+				;(second.child || []).forEach((third) => {
+					thirdCatList.value.push(third)
+					;(third.child || []).forEach((fourth) => { fourthCatList.value.push(fourth) })
+				})
+			})
+		})
+		if (secondCatList.value.length > 0) secondCatList.value = [{ sucai_cat_id: -1, sucai_cat_name: '全部', pid: 0, child: [] }].concat(secondCatList.value)
+		if (thirdCatList.value.length > 0) thirdCatList.value = [{ sucai_cat_id: -1, sucai_cat_name: '全部', pid: 0, child: [] }].concat(thirdCatList.value)
+		if (fourthCatList.value.length > 0) fourthCatList.value = [{ sucai_cat_id: -1, sucai_cat_name: '全部', pid: 0, child: [] }].concat(fourthCatList.value)
+	}
+
+	function loadList(reset: boolean): void {
 		if (loading.value) return
-		if (reset) { page.value = 1; list.value = []; finished.value = false }
-		loading.value = true
-		const done = (res: { data?: SucaiItem[]; list?: SucaiItem[] }) => {
-			const rows = extract(res)
-			if (reset) list.value = rows
-			else list.value = list.value.concat(rows)
-			if (rows.length < 20) finished.value = true
-			page.value += 1
-			loading.value = false
+		if (reset) {
+			page.value = 1
+			list.value = []
+			status.value = 'loadmore'
 		}
-		const fail = () => { loading.value = false }
-		if (reset && !currentType.value) getIndexSuggestSucaiList().then(done).catch(fail)
-		else findList({ page: page.value, limit: 20, type: currentType.value }).then(done).catch(fail)
+		if (status.value === 'nomore') return
+		loading.value = true
+		status.value = 'loading'
+		const params: SucaiListParams = { page: page.value, limit: LIMIT, sucai_cat_id: catId(), order: filterType.value + ' desc' }
+		if (keyword.value !== '') params.keyword = keyword.value
+		findList(params)
+			.then((res) => {
+				const rows = res.data || []
+				list.value = reset ? rows : list.value.concat(rows)
+				const total = Number(res.total || 0)
+				if (rows.length < LIMIT || (total > 0 && list.value.length >= total)) status.value = 'nomore'
+				else { status.value = 'loadmore'; page.value += 1 }
+			})
+			.catch(() => { status.value = 'loadmore' })
+			.finally(() => { loading.value = false })
 	}
-	function switchType(v: string): void { currentType.value = v; loadData(true) }
-	function loadMore(): void { loadData(false) }
-	function goSearch(): void { uni.navigateTo({ url: '/pages/search/index' }) }
-	function goAuthorApply(): void { uni.navigateTo({ url: '/pagesSub/user/author-apply' }) }
 
-	onLoad(() => { loadData(true) })
-	onPullDownRefresh(() => { loadData(true); uni.stopPullDownRefresh() })
+	function refreshSucai(): void { loadList(true) }
+
+	function onSearch(): void {
+		// 参考源 index.js:43246 searchSucai = sucaiSort(filterType, keyword)：
+		// 关键字在当前页内过滤列表（不跳搜索页），并上报热搜词 updateHotKeyword
+		if (keyword.value !== '') {
+			post<unknown>('HotKeyword/updateHotKeyword', { data: { hot_keyword_name: keyword.value }, toastError: false }).catch(() => {})
+		}
+		refreshSucai()
+	}
+
+	function sucaiSort(type: string): void {
+		if (filterType.value === type) return
+		filterType.value = type
+		refreshSucai()
+	}
+
+	function catClick(item: CatNode, index: number, level: number): void {
+		if (level === 1) {
+			currentCatIndex.value = index
+			secondCatIndex.value = 0
+			thirdCatIndex.value = 0
+			fourthCatIndex.value = 0
+		} else if (level === 2) {
+			secondCatIndex.value = index
+			thirdCatIndex.value = 0
+			fourthCatIndex.value = 0
+		} else if (level === 3) {
+			thirdCatIndex.value = index
+			fourthCatIndex.value = 0
+		} else {
+			fourthCatIndex.value = index
+		}
+		refreshSucai()
+	}
+
+	function onSwiperClick(index: number): void {
+		const item = swiperList.value[index]
+		if (!item) return
+		const url = String(item.swiper_url || item.url || '')
+		const type = Number(item.swiper_type || 1)
+		if (url === '') return
+		// 参考源 swiperClickHandle：1=站内页（四个 tab 走 switchTab，其余 navigateTo）/ 2=webview / 3=跳其它小程序
+		if (type === 2) {
+			uni.navigateTo({ url: '/pages/webview/index?url=' + encodeURIComponent(url) })
+			return
+		}
+		if (type === 3) {
+			// 参考源 navigateToMiniProgram(appId, path)；H5/App 无此能力
+			uni.showToast({ title: '请在微信小程序内打开', icon: 'none' })
+			return
+		}
+		const tabs = ['/pages/index/index', '/pages/my/index', '/pages/my/sign', '/pages/index/topic']
+		const selfTabs = ['/pages/index/index', '/pages/mine/index', '/pages/sign/index', '/pages/topic/index']
+		const hit = tabs.indexOf(url)
+		if (hit < 0) {
+			uni.navigateTo({ url })
+			return
+		}
+		// 参考源：跳到打卡页前强制先登录，否则 toast「请先登录」
+		if (hit === 2 && !userStore.isLogin) {
+			uni.showToast({ title: '请先登录', icon: 'none' })
+			return
+		}
+		uni.switchTab({ url: selfTabs[hit] })
+	}
+
+	function onAvatarTap(): void {
+		if (userStore.isLogin) uni.switchTab({ url: '/pages/mine/index' })
+		else showLoginModal.value = true
+	}
+
+	function onReachBottomHandler(): void { loadList(false) }
+
+	onLoad(() => {
+		try {
+			const info = uni.getWindowInfo()
+			statusBarHeight.value = info.statusBarHeight || 0
+		} catch (e) {
+			statusBarHeight.value = 0
+		}
+		userStore.hydrate()
+		theme.load().then(() => {})
+		getCatTree().then((res) => {
+			const raw = (res.data || []) as CatNode[]
+			buildTree(raw)
+			loadList(true)
+		}).catch(() => { loadList(true) })
+		findSwiperList().then((res) => {
+			const rows = (res.data || []) as Array<Record<string, unknown>>
+			swiperList.value = rows.map((r) => {
+				const img = String(r.image || r.swiper_image || '')
+				return { ...r, swiper_image: img ? assetUrl(img) : '' }
+			})
+		}).catch(() => {})
+		if (isOpenIndexSuggest.value === 1) {
+			// 精选推荐区（suggest-sucai-three）后续补齐，此处先保持与参考源开关同构
+		}
+	})
+	onPullDownRefresh(() => {
+		refreshSucai()
+		getCatTree().then((res) => { buildTree((res.data || []) as CatNode[]) }).catch(() => {})
+		uni.stopPullDownRefresh()
+	})
+	onReachBottom(onReachBottomHandler)
 </script>
 
 <style>
-	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
-	.nav { flex-direction: row; align-items: center; justify-content: space-between; padding: 12px var(--gap-md); background-color: var(--color-bg-card); }
-	.nav-title { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; }
-	.nav-right { flex-direction: row; align-items: center; }
-	.capsule-search { flex-direction: row; align-items: center; background-color: var(--color-bg-page); border-radius: var(--radius-pill); padding: 6px 12px; }
-	.capsule-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
-	.tabs { flex-direction: row; height: 40px; background-color: var(--color-bg-card); }
-	.tabs-inner { flex-direction: row; align-items: center; padding: 0 var(--gap-md); }
-	.tab { font-size: var(--font-sm); color: var(--color-text-content); padding: 10px var(--gap-md); white-space: nowrap; }
-	.tab-on { color: var(--color-text-main); font-weight: bold; border-bottom-width: 2px; border-bottom-style: solid; border-bottom-color: var(--color-brand); }
-	.creator-banner { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--gap-md); margin: 6px var(--gap-md); background-color: var(--color-dark-card); border-radius: var(--radius-md); }
-	.creator-main { flex-direction: column; }
-	.creator-title { font-size: var(--font-md); color: var(--color-brand); font-weight: bold; }
-	.creator-sub { font-size: var(--font-xs); color: var(--color-text-inverse); margin-top: 4px; }
-	.creator-btn { font-size: var(--font-xs); color: var(--color-text-main); background-color: var(--color-brand); border-radius: var(--radius-pill); padding: 6px 12px; }
-	.sortbar { flex-direction: row; align-items: center; justify-content: space-around; height: 36px; background-color: var(--color-bg-card); border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: var(--color-divider); }
-	.sort { font-size: var(--font-xs); color: var(--color-text-tips); }
-	.feed { flex: 1; }
-	.state { flex-direction: row; justify-content: center; padding: var(--gap-xl); }
-	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.index-page {
+		flex-direction: column;
+		min-height: 100%;
+		background-color: #f3f3f3;
+	}
+	.top-block {
+		width: 100%;
+		padding: 1px 6px 0 6px;
+	}
+	.search-row {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+		margin: 6px 0;
+	}
+	.user-headimg {
+		flex-direction: row;
+		align-items: center;
+	}
+	.avatar {
+		width: 32px;
+		height: 32px;
+		border-radius: 50%;
+		background-color: #f1f1f1;
+	}
+	.avatar--empty {
+		background-color: #e6e6e6;
+	}
+	.search-wrap {
+		width: 100%;
+		flex: 1;
+		margin-left: 6px;
+	}
+	.swiper {
+		width: 100%;
+		height: 130px;
+	}
+	.cat-block {
+		background-color: #ffffff;
+		padding: 0 6px;
+	}
+	.cat-level {
+		height: 40px;
+		width: 100%;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-start;
+		border-bottom-width: 1px;
+		border-bottom-style: dashed;
+		border-bottom-color: #efefef;
+	}
+	.cat-level--last {
+		border-bottom-width: 0;
+	}
+	.cat-scroll {
+		width: 100%;
+		white-space: nowrap;
+	}
+	.cat-scroll-inner {
+		flex-direction: row;
+		align-items: center;
+	}
+	.cat-item {
+		height: 25px;
+		min-width: 30px;
+		font-size: 12px;
+		color: #333333;
+		padding: 0 12px;
+		margin-right: 6px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.cat-item-gray {
+		height: 25px;
+		min-width: 30px;
+		font-size: 12px;
+		color: #333333;
+		padding: 0 12px;
+		margin-right: 6px;
+		background-color: #efefef;
+		border-radius: 15px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.cat-item-select {
+		height: 25px;
+		min-width: 30px;
+		font-size: 12px;
+		padding: 0 12px;
+		margin-right: 6px;
+		border-radius: 15px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.cat-txt {
+		font-size: 12px;
+		color: #333333;
+	}
+	.cat-txt--on {
+		color: inherit;
+	}
+	.sucai-list {
+		flex-direction: column;
+	}
+	.filter-block {
+		height: 30px;
+		margin: 0 6px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.filter-title {
+		flex-direction: row;
+		align-items: center;
+	}
+	.filter-line {
+		width: 5px;
+		height: 10px;
+		border-radius: 2px;
+	}
+	.filter-title-txt {
+		margin-left: 6px;
+		font-size: 14px;
+		color: #b5b5b5;
+	}
+	.sort-type {
+		flex-direction: row;
+		align-items: center;
+	}
+	.sort-btn {
+		width: 40px;
+		height: 25px;
+		border-radius: 15px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		border-width: 1px;
+		border-style: solid;
+		border-color: transparent;
+	}
+	.sort-btn--hot {
+		margin-left: 6px;
+	}
+	.sort-btn.active {
+		color: #ffc200;
+		border-color: #ffc200;
+	}
+	.sort-btn.inactive {
+		color: #b5b5b5;
+	}
+	.sort-txt {
+		font-size: 12px;
+		color: #b5b5b5;
+	}
+	.sort-txt--on {
+		color: #ffc200;
+	}
+	.loadmore {
+		height: 30px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.empty-wrap {
+		padding: 20px 0;
+	}
+	.tabbar-holder {
+		height: 50px;
+	}
 </style>

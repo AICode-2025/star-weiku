@@ -1,25 +1,204 @@
 <template>
-	<view class="page uni-app-x-tokens">
-		<view class="summary"><text class="num">已解锁 {{ total }}</text></view>
-		<view class="state"><text class="state-txt">已购/已解锁内容列表接口后端未提供，仅展示总数（列入缺失清单）</text></view>
-		<view class="btn" @click="goResource"><text class="btn-txt">去资源页看看</text></view>
+	<!-- 我购买的：参考源无独立页面，按整体设计语言自建
+	     结构：素材白卡列表（左标题两行截断 + 解锁方式标签 / 右金额，下方时间）→ loadmore → 空态
+	     数据口径见 SucaiOrder.php:181-259 findPurchasedList：返回行是「素材行 + unlock_type + unlock_time」，
+	     不是嵌套在 sucai 下，故字段直取行本身。 -->
+	<view class="purchased uni-app-x-tokens">
+		<view class="purchased-block">
+			<view v-for="item in rows" :key="item.sucai_id" class="purchased-item">
+				<view class="purchased-item__top">
+					<view class="purchased-item__left">
+						<text class="purchased-item__title">{{ itemTitle(item) }}</text>
+						<view v-if="unlockText(item) !== ''" class="unlock-tag">
+							<text class="unlock-tag__txt">{{ unlockText(item) }}</text>
+						</view>
+					</view>
+					<view class="purchased-item__right">
+						<text class="purchased-item__price">￥{{ formatMoney(itemPrice(item)) }}</text>
+					</view>
+				</view>
+				<view class="purchased-item__bottom">
+					<text class="purchased-item__time">{{ purchasedTime(item) }}</text>
+				</view>
+			</view>
+		</view>
+
+		<view v-if="rows.length > 0" class="loadmore">
+			<ui-loadmore :status="status" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
+		</view>
+		<view v-if="rows.length === 0 && !loading">
+			<ui-empty text="您暂时没有购买的素材哦" />
+		</view>
 	</view>
 </template>
+
 <script setup lang="ts">
 	import { ref } from 'vue'
-	import { post } from '../../common/request'
+	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
+	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
+	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
+	import { useUserStore } from '../../stores/user'
+	import { findPurchasedList, type PurchasedItem } from '../../api/member'
+	import { formatMoney, formatDateShort } from '../../common/format'
+
+	type PurchasedRow = PurchasedItem
+
+	const LIMIT = 10
+
+	const userStore = useUserStore()
+
+	const rows = ref<PurchasedRow[]>([])
+	const page = ref<number>(1)
 	const total = ref<number>(0)
-	onShow(() => {
-		post<number>('VipUnlock/getTotalUnlock', { needAuth: true }).then(r => { total.value = Number(r) || 0 }).catch(() => {})
+	const status = ref<'loadmore' | 'loading' | 'nomore'>('loadmore')
+	const loading = ref<boolean>(false)
+	const appeared = ref<boolean>(false)
+
+	/** unlock_type: paid 支付 / score 积分 / vip_unlock 会员额度（SucaiOrder.php:248） */
+	function unlockText(item: PurchasedRow): string {
+		const t = String(item.unlock_type ?? '')
+		if (t === 'paid') return '支付'
+		if (t === 'score') return '积分'
+		if (t === 'vip_unlock') return '会员额度'
+		return ''
+	}
+
+	function itemTitle(item: PurchasedRow): string {
+		const title = String(item.title ?? '')
+		return title === '' ? '素材已下架' : title
+	}
+
+	/** 解锁记录行由 sucaiBriefMap 产出，价格字段是 sucai_price（无订单 price） */
+	function itemPrice(item: PurchasedRow): string | number | undefined {
+		return item.sucai_price
+	}
+
+	/** 解锁时间字段优先 unlock_time，缺失时回落 create_time */
+	function purchasedTime(item: PurchasedRow): string {
+		const t = item.unlock_time
+		if (t !== null && t !== undefined && Number(t) > 0) return formatDateShort(t)
+		return formatDateShort(item.create_time)
+	}
+	/** 分页：满 total 转 nomore，未满续页（pages/resource/index.uvue:107-117 同款口径） */
+	function loadRows(): void {
+		if (loading.value) return
+		loading.value = true
+		status.value = 'loading'
+		findPurchasedList({ page: page.value, limit: LIMIT }).then((r) => {
+			const list = r.data || []
+			total.value = Number(r.total ?? 0)
+			list.forEach((row: PurchasedRow) => { rows.value.push(row) })
+			if (rows.value.length >= total.value) {
+				status.value = 'nomore'
+			} else {
+				status.value = 'loadmore'
+				page.value = page.value + 1
+			}
+			loading.value = false
+		}).catch(() => {
+			status.value = 'loadmore'
+			loading.value = false
+		})
+	}
+
+	function loadFirst(): void {
+		if (loading.value) return
+		page.value = 1
+		total.value = 0
+		rows.value = []
+		status.value = 'loadmore'
+		loadRows()
+	}
+
+	onLoad(() => {
+		userStore.hydrate()
+		loadFirst()
 	})
-	function goResource(): void { uni.switchTab({ url: '/pages/resource/index' }) }
+
+	/** 首次 onShow 紧随 onLoad，跳过；解锁后返回本页时刷新列表 */
+	onShow(() => {
+		userStore.hydrate()
+		if (!appeared.value) {
+			appeared.value = true
+			return
+		}
+		loadFirst()
+	})
+
+	onReachBottom(() => {
+		if (status.value === 'loadmore') loadRows()
+	})
 </script>
+
 <style>
-	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
-	.summary { flex-direction: row; justify-content: center; background-color: var(--color-brand); padding: var(--gap-xl); }
-	.num { font-size: var(--font-md); color: var(--color-text-main); font-weight: bold; }
-	.state { flex-direction: row; justify-content: center; padding: var(--gap-xl); }
-	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
-	.btn { flex-direction: row; align-items: center; justify-content: center; background-color: var(--color-brand); border-radius: var(--radius-pill); height: 44px; margin: 0 var(--gap-lg); }
-	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
+	.purchased {
+		background-color: #f3f3f3;
+		flex-direction: column;
+		min-height: 100vh;
+		padding-bottom: 12px;
+	}
+	.purchased-block {
+		flex-direction: column;
+		padding: 10px 12px 0 12px;
+	}
+	.purchased-item {
+		flex-direction: column;
+		padding: 12px;
+		margin-bottom: 10px;
+		border-radius: 10px;
+		background-color: #ffffff;
+	}
+	.purchased-item__top {
+		flex-direction: row;
+		align-items: flex-start;
+		justify-content: space-between;
+	}
+	.purchased-item__left {
+		flex: 1;
+		flex-direction: column;
+	}
+	.purchased-item__title {
+		font-size: 14px;
+		color: #333333;
+		height: 40px;
+		line-height: 20px;
+		overflow: hidden;
+	}
+	.unlock-tag {
+		margin-top: 8px;
+		width: 40px;
+		height: 20px;
+		border-radius: 10px;
+		background-color: #f1f1f1;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.unlock-tag__txt {
+		font-size: 11px;
+		color: #606266;
+	}
+	.purchased-item__right {
+		flex-direction: column;
+		align-items: flex-end;
+		margin-left: 10px;
+	}
+	.purchased-item__price {
+		font-size: 16px;
+		color: #ffc000;
+	}
+	.purchased-item__bottom {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		margin-top: 10px;
+	}
+	.purchased-item__time {
+		font-size: 12px;
+		color: #b5b5b5;
+	}
+	.loadmore {
+		flex-direction: row;
+		padding: 6px 0;
+	}
 </style>

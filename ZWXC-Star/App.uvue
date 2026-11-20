@@ -1,7 +1,8 @@
 <script setup lang="ts">
 	import { useUserStore } from './stores/user'
 	import { useConfigStore } from './stores/config'
-	import { pay } from './platform/pay'
+	import { useThemeStore } from './stores/theme'
+	import { canSellVirtual } from './platform/pay'
 	import { setupRouteGuard } from './common/router'
 
 	let firstBackTime = 0
@@ -10,7 +11,9 @@
 		// 启动水合：token/userinfo 从本地恢复到 Pinia
 		useUserStore().hydrate()
 		// iOS 禁售开关：由适配层判断
-		useConfigStore().setCanSell(pay.canSellVirtual())
+		useConfigStore().setCanSell(canSellVirtual())
+		// 主题：拉取 MyStyle + miniprogram KV（失败不阻塞启动，页面回落 tokens 静态值）
+		useThemeStore().load()
 		// 注册前置路由守卫（uni.onBeforeAppRoute）
 		setupRouteGuard()
 	})
@@ -36,6 +39,13 @@
 <style>
 	/* 全局引入设计令牌（A=PDF 基准，B=参考源码 app.wxss 语义色） */
 	@import './common/styles/tokens.css';
+
+	/* 图标字体：参考源 uview-ui 的 uicon-iconfont（wxapp/uni_modules/uview-ui/components/u-icon/u-icon.wxss:15-17
+	   原本走 at.alicdn.com 外链，这里改成本地文件，离线与小程序端都能加载） */
+	@font-face {
+		font-family: 'uicon-iconfont';
+		src: url('/static/font/uicon.ttf') format('truetype');
+	}
 
 	.uni-row {
 		flex-direction: row;

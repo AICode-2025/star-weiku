@@ -30,6 +30,9 @@ class Sucai extends Common
     /** 允许的排序字段 */
     private const ORDER_FIELD = ['sucai_id', 'create_time', 'update_time', 'view_count', 'download_count', 'share_count', 'sucai_price', 'sort'];
 
+    /** 原版排序字段别名：参考源资源页/作者内容页传的是 createtime（无下划线），不映射会被白名单丢弃 */
+    private const ORDER_ALIAS = ['createtime' => 'create_time', 'updatetime' => 'update_time'];
+
     /**
      * 素材列表
      */
@@ -173,21 +176,41 @@ class Sucai extends Common
     }
 
     /**
-     * 我的作品（需登录）
+     * 我解锁的素材（需登录）
+     *
+     * 参考源 pages/resource/index.js 是「我的解锁页」（init 里埋 view_page='我的解锁页'），
+     * 传的 user_id 是**解锁者**而非作者。原先这里用 `user_id = userId` 当作者过滤，
+     * 结果与 getAuthorSucaiList 完全重复、且永远显示「我发布的」。
+     *
+     * 解锁来源必须覆盖 AccessService::check() 的全部放行分支，否则详情页能看、
+     * 这里却查不到：付费单 / 积分单 / 会员额度 / 激励任务 / 专题单。
+     * 免费素材与「作者本人」「会员直读(vip_only)」不产生解锁记录，不计入本列表。
      */
     public function getMySucaiList()
     {
-        $uid    = (int) $this->request->userInfo;
-        $page   = max(1, (int) $this->request->param('page', 1));
-        $limit  = min(50, max(1, (int) $this->request->param('limit', 10)));
-        $userId = (int) $this->request->param('user_id', 0) ?: $uid;
-        $catId  = (int) $this->request->param('sucai_cat_id', 0);
-        $order  = $this->buildOrder((string) $this->request->param('order', ''));
+        $uid     = (int) $this->request->userInfo;
+        $page    = max(1, (int) $this->request->param('page', 1));
+        $limit   = min(50, max(1, (int) $this->request->param('limit', 10)));
+        // 参考源传了 user_id（取自本地 userinfo），但「我解锁的」只能看自己，
+        // 不采信客户端传入值，避免越权查看他人解锁记录
+        $userId  = $uid;
+        $catId   = (int) $this->request->param('sucai_cat_id', 0);
+        // 原版搜索落到 sucai_content，findList 已兼容两种字段名，这里保持一致
+        $keyword = trim((string) $this->request->param('keyword', $this->request->param('sucai_content', '')));
+        $order   = $this->buildOrder((string) $this->request->param('order', ''));
 
-        $where = [['user_id', '=', $userId]];
+        $sucaiIds = $this->unlockedSucaiIds($userId);
+        if (!$sucaiIds) {
+            return $this->ok(['data' => [], 'total' => 0, 'page' => $page, 'limit' => $limit]);
+        }
+
+        $where = [['sucai_id', 'in', $sucaiIds]];
         if ($catId > 0) {
             $catIds  = array_merge([$catId], array_map('intval', Db::name('sucai_cat')->where('pid', $catId)->column('sucai_cat_id')));
             $where[] = ['sucai_cat_id', 'in', $catIds];
+        }
+        if ($keyword !== '') {
+            $where[] = ['title|sucai_keyword', 'like', '%' . $keyword . '%'];
         }
 
         $total = Db::name('sucai')->where($where)->count();
@@ -201,6 +224,8 @@ class Sucai extends Common
         return $this->ok([
             'data'  => $this->mapSucaiList($this->maskSucaiSecretList($list), true),
             'total' => $total,
+            'page'  => $page,
+            'limit' => $limit,
         ]);
     }
 
@@ -254,6 +279,13 @@ class Sucai extends Common
             throw new ValidateException('该创作类型暂未开放');
         }
 
+        // 文档类（sucai_type_id=4）：标题必须带后缀名。
+        // 原版规则见使用说明「常见问题」：文档素材标题必须填且必须带后缀名，
+        // 前端靠后缀名决定用哪个图标、以及是否走文档预览。
+        if ($typeId === 4) {
+            $this->resolveDocTitleExt($title);
+        }
+
         $data = [
             'user_id'         => $uid,
             'app_id'          => $this->appId,
@@ -287,24 +319,64 @@ class Sucai extends Common
         return $this->ok(['sucai_id' => $id], '发布成功');
     }
 
-    /** 作者素材列表 */
+    /**
+     * 文档类素材：校验标题后缀并返回小写后缀
+     *
+     * 规则（沿用商业版使用说明）：文档素材的标题必须带后缀名，如《运营手册.pdf》。
+     * 后端不帮忙补后缀——前端就是拿标题后缀去匹配图标、判断预览方式的。
+     */
+    private function resolveDocTitleExt(string $title): string
+    {
+        $dot = strrpos($title, '.');
+        if ($dot === false || $dot === 0 || $dot === strlen($title) - 1) {
+            throw new ValidateException('文档类素材标题必须带后缀名，例如：运营手册.pdf');
+        }
+
+        $ext = strtolower(substr($title, $dot + 1));
+        if (!preg_match('/^[a-z0-9]{1,10}$/', $ext)) {
+            throw new ValidateException('文档类素材标题的后缀名不合法，例如：运营手册.pdf');
+        }
+
+        $allow = array_filter(array_map('trim', explode(',', (string) config('my.doc_ext', ''))));
+        if ($allow && !in_array($ext, $allow, true)) {
+            throw new ValidateException('暂不支持该文档格式：.' . $ext
+                . '，支持 ' . implode(' / ', $allow));
+        }
+
+        return $ext;
+    }
+
+    /** 作者素材列表（参考源 authorContent.js 同样带 sucai_cat_id / sucai_content / order） */
     public function getAuthorSucaiList()
     {
-        $uid    = (int) $this->request->userInfo;
-        $userId = (int) $this->request->param('user_id', 0) ?: $uid;
-        $page   = max(1, (int) $this->request->param('page', 1));
-        $limit  = min(50, max(1, (int) $this->request->param('limit', 10)));
+        $uid     = (int) $this->request->userInfo;
+        $userId  = (int) $this->request->param('user_id', 0) ?: $uid;
+        $page    = max(1, (int) $this->request->param('page', 1));
+        $limit   = min(50, max(1, (int) $this->request->param('limit', 10)));
+        $catId   = (int) $this->request->param('sucai_cat_id', 0);
+        $keyword = trim((string) $this->request->param('keyword', $this->request->param('sucai_content', '')));
+        $order   = $this->buildOrder((string) $this->request->param('order', ''));
 
         $where = [['user_id', '=', $userId]];
+        if ($catId > 0) {
+            $catIds  = array_merge([$catId], array_map('intval', Db::name('sucai_cat')->where('pid', $catId)->column('sucai_cat_id')));
+            $where[] = ['sucai_cat_id', 'in', $catIds];
+        }
+        if ($keyword !== '') {
+            $where[] = ['title|sucai_keyword', 'like', '%' . $keyword . '%'];
+        }
+
         $total = Db::name('sucai')->where($where)->count();
         $list  = Db::name('sucai')->where($where)
             ->field(self::LIST_FIELD)
-            ->order('sucai_id desc')
+            ->order($order)
             ->page($page, $limit)->select()->toArray();
 
         return $this->ok([
             'data'  => $this->mapSucaiList($this->maskSucaiSecretList($list)),
             'total' => $total,
+            'page'  => $page,
+            'limit' => $limit,
         ]);
     }
 
@@ -365,6 +437,38 @@ class Sucai extends Common
         return $where;
     }
 
+    /**
+     * 某用户解锁过的素材 id 集合
+     *
+     * 与 AccessService::check() 的放行分支一一对应（免费/作者/会员直读无记录，不在此列）：
+     * 付费单 pay_status=1、积分单 status=1、会员额度解锁、激励任务 status=1、专题单 pay_status=1。
+     */
+    private function unlockedSucaiIds(int $userId): array
+    {
+        if ($userId <= 0) {
+            return [];
+        }
+
+        $ids = array_map('intval', Db::name('sucai_order')
+            ->where('user_id', $userId)->where('pay_status', 1)->column('sucai_id'));
+        $ids = array_merge($ids, array_map('intval', Db::name('score_order')
+            ->where('user_id', $userId)->where('status', 1)->column('sucai_id')));
+        $ids = array_merge($ids, array_map('intval', Db::name('vip_unlock')
+            ->where('user_id', $userId)->column('sucai_id')));
+        $ids = array_merge($ids, array_map('intval', Db::name('task_record')
+            ->where('user_id', $userId)->where('status', 1)->column('sucai_id')));
+
+        // 专题单只记了 sucai_topic_id，要经 cd_topic_sucai 换成素材 id
+        $topicIds = array_map('intval', Db::name('topic_order')
+            ->where('user_id', $userId)->where('pay_status', 1)->column('sucai_topic_id'));
+        if ($topicIds) {
+            $ids = array_merge($ids, array_map('intval', Db::name('topic_sucai')
+                ->whereIn('sucai_topic_id', array_values(array_unique($topicIds)))->column('sucai_id')));
+        }
+
+        return array_values(array_unique(array_filter($ids)));
+    }
+
     /** 原版传 "view_count desc" 这种字符串，做白名单解析，避免注入 */
     private function buildOrder(string $order): string
     {
@@ -375,6 +479,10 @@ class Sucai extends Common
 
         [$field, $dir] = array_pad(preg_split('/\s+/', $order), 2, 'desc');
         $field = strtolower(trim($field));
+        // 原版字段名无下划线（createtime/updatetime），先按别名还原再查白名单
+        if (isset(self::ORDER_ALIAS[$field])) {
+            $field = self::ORDER_ALIAS[$field];
+        }
         if (!in_array($field, self::ORDER_FIELD, true)) {
             return 'is_top desc, sucai_id desc';
         }

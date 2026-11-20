@@ -1,0 +1,200 @@
+<template>
+	<!-- 精选推荐（等价参考源 components/suggest-sucai-three）
+	     左一大图 + 右上下两小图，图下 12px 半透明黑条贴正文 -->
+	<view v-if="items.length >= 3" class="suggest-sucai-three">
+		<view class="suggest-title">
+			<view class="line" :style="lineStyle"></view>
+			<text class="suggest-title-txt">精选推荐</text>
+		</view>
+		<view class="sucai-list">
+			<view class="left-block" @click="goSucai(items[0].sucai_id)">
+				<view class="sucai-img">
+					<image class="img img--left" :src="items[0].cover" mode="aspectFill" />
+				</view>
+				<view class="sucai-content sucai-content--left">
+					<text class="sucai-content-txt">{{ items[0].content }}</text>
+				</view>
+			</view>
+			<view class="right-block">
+				<view class="right-top" @click="goSucai(items[1].sucai_id)">
+					<view class="sucai-img">
+						<image class="img img--right-top" :src="items[1].cover" mode="aspectFill" />
+					</view>
+					<view class="sucai-content">
+						<text class="sucai-content-txt">{{ items[1].content }}</text>
+					</view>
+				</view>
+				<view class="right-bottom" @click="goSucai(items[2].sucai_id)">
+					<view class="sucai-img">
+						<image class="img img--right-bottom" :src="items[2].cover" mode="aspectFill" />
+					</view>
+					<view class="sucai-content sucai-content--bottom">
+						<text class="sucai-content-txt">{{ items[2].content }}</text>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+	import { ref, computed, onMounted } from 'vue'
+	import { getIndexSuggestSucaiList } from '../../api/sucai'
+	import { useThemeStore, assetUrl } from '../../stores/theme'
+	import { coverOf } from '../../common/sucaiView'
+	import { htmlToText } from '../../common/format'
+	import type { SucaiItem } from '../../types/models'
+
+	interface SuggestCard {
+		sucai_id: number
+		cover: string
+		content: string
+	}
+
+	const theme = useThemeStore()
+	const items = ref<SuggestCard[]>([])
+
+	const lineStyle = computed<string>(() => 'background-color:' + theme.s('c_cat_background_color', '#FFC200') + ';')
+
+	function toCard(row: SucaiItem): SuggestCard {
+		const cover = coverOf(row, theme.mp('sucai_cover'))
+		const raw = String(row.sucai_content || row.title || '')
+		const txt = htmlToText(raw)
+		return {
+			sucai_id: Number(row.sucai_id || 0),
+			cover: cover ? assetUrl(cover) : '',
+			content: txt.length > 20 ? txt.substring(0, 20) : txt
+		}
+	}
+
+	function load(): void {
+		getIndexSuggestSucaiList({ type: 1, limit: 3 })
+			.then((res) => {
+				const rows = res.data || []
+				items.value = rows.slice(0, 3).map(toCard)
+			})
+			.catch(() => { items.value = [] })
+	}
+
+	function goSucai(sucaiId: number): void {
+		if (!sucaiId) return
+		uni.navigateTo({ url: '/pages/sucai/detail?id=' + sucaiId })
+	}
+
+	onMounted(() => { load() })
+</script>
+
+<style>
+	.suggest-sucai-three {
+		height: 280px;
+		margin: 16px 0 24px 0;
+		flex-direction: column;
+	}
+	.suggest-title {
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-start;
+		color: #b5b5b5;
+		margin-top: 7px;
+		margin-bottom: 7px;
+		width: 95%;
+		font-size: 14px;
+	}
+	.line {
+		width: 5px;
+		height: 10px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.suggest-title-txt {
+		margin-left: 5px;
+		font-size: 14px;
+		color: #b5b5b5;
+	}
+	.sucai-list {
+		height: 280px;
+		width: 100%;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.left-block {
+		position: relative;
+		margin: 6px 2px 6px 6px;
+		flex: 1;
+		height: 100%;
+		background-color: #ffffff;
+		border-radius: 10px 0 0 10px;
+	}
+	.sucai-img {
+		width: 100%;
+		height: 100%;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.img {
+		width: 100%;
+		height: 100%;
+	}
+	.img--left {
+		border-radius: 10px 0 0 10px;
+	}
+	.img--right-top {
+		border-radius: 0 10px 0 0;
+	}
+	.img--right-bottom {
+		border-radius: 0 0 10px 0;
+	}
+	.sucai-content {
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		height: 25px;
+		line-height: 25px;
+		background-color: rgba(0, 0, 0, 0.3);
+		overflow: hidden;
+		flex-direction: row;
+		align-items: flex-start;
+		justify-content: flex-start;
+	}
+	.sucai-content--left {
+		height: 50px;
+		line-height: 20px;
+		border-radius: 0 0 0 10px;
+	}
+	.sucai-content--bottom {
+		border-radius: 0 0 10px 0;
+	}
+	.sucai-content-txt {
+		padding: 6px;
+		font-size: 12px;
+		color: #ffffff;
+	}
+	.right-block {
+		position: relative;
+		margin: 6px 6px 6px 2px;
+		height: 100%;
+		flex: 1;
+		border-radius: 0 10px 10px 0;
+		flex-direction: column;
+	}
+	.right-top {
+		background-color: #ffffff;
+		width: 100%;
+		height: 49%;
+		margin: 0 0 2px 0;
+		border-radius: 0 10px 0 0;
+		position: relative;
+	}
+	.right-bottom {
+		background-color: #ffffff;
+		width: 100%;
+		height: 49%;
+		margin: 2px 0 0 0;
+		border-radius: 0 0 10px 0;
+		position: relative;
+	}
+</style>

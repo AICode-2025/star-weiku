@@ -4,7 +4,6 @@ namespace app\api\controller;
 
 use app\api\model\SucaiOrder as SucaiOrderModel;
 use app\api\model\User as UserModel;
-use app\api\service\WechatPayService;
 use think\facade\Db;
 use think\exception\ValidateException;
 
@@ -59,16 +58,16 @@ class VipOrder extends Common
         }
 
         $user = Db::name('user')->where('user_id', $uid)->find();
-        if (!$user || empty($user['openid'])) {
+        if (!$user) {
             throw new ValidateException('用户信息异常');
         }
 
-        $pay    = new WechatPayService();
-        $params = $pay->jsapi(
-            $user['openid'],
+        // 按 X-Client-Platform 分端下单：小程序 JSAPI / Android·鸿蒙 APP / H5 MWEB
+        $params = $this->buildPayParams(
             $orderNo,
             (int) round((float) $order['price'] * 100),
-            '会员开通'
+            '会员开通',
+            (string) ($user['openid'] ?? '')
         );
 
         return $this->ok(array_merge([

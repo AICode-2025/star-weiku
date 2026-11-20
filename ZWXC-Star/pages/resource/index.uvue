@@ -1,81 +1,293 @@
 <template>
-	<view class="page uni-app-x-tokens">
-		<view class="searchbar" @click="goSearch">
-			<text class="searchbar-txt">搜索资源</text>
-		</view>
-		<scroll-view class="cats" scroll-x>
-			<view class="cats-inner">
-				<text class="cat" :class="currentCat === 0 ? 'cat-on' : ''" @click="switchCat(0)">全部</text>
-				<text class="cat" v-for="c in cats" :key="c.cat_id" :class="currentCat === c.cat_id ? 'cat-on' : ''" @click="switchCat(c.cat_id)">{{ c.cat_name }}</text>
+	<!-- 资源页（我解锁的）：等价参考源 pages/resource/index.wxml（29 行）+ index.wxss（72 行）
+	     结构：顶部白底搜索块 → 排序条（内容排序 / 最新·热门）→ timeline-list 全量卡片
+	           → u-loadmore → 空态 → 下载进度弹窗 -->
+	<view class="index-page">
+		<view class="top-block">
+			<view class="search">
+				<ui-search
+					v-model="keyword"
+					placeholder="请输入关键词"
+					:showAction="false"
+					:clearabled="true"
+					customClass="search__input"
+					@search="searchSucai"
+					@clear="refreshSucai"
+				/>
 			</view>
-		</scroll-view>
-		<scroll-view class="list" scroll-y @scrolltolower="loadMore">
-			<view v-if="loading && list.length === 0" class="state"><text class="state-txt">加载中...</text></view>
-			<view v-else-if="!loading && list.length === 0" class="state"><text class="state-txt">暂无资源</text></view>
-			<view v-else class="cards">
-				<view class="card" v-for="item in list" :key="item.sucai_id" @click="goDetail(item.sucai_id)">
-					<text class="card-title">{{ item.title }}</text>
-					<text class="card-type">{{ item.type || '资源' }}</text>
+		</view>
+
+		<view v-if="catList.length > 0" class="sucai-list">
+			<view v-if="currentList.length > 0" class="filter-block">
+				<view class="title">
+					<text class="title__txt">内容排序</text>
+				</view>
+				<view class="sort-type">
+					<view :class="filterType === 'createtime' ? 'active' : 'inactive'" :style="filterType === 'createtime' ? activeStyle : ''" @click="sucaiSort('createtime')">
+						<text :class="filterType === 'createtime' ? 'sort-txt--active' : 'sort-txt'">最新</text>
+					</view>
+					<view :class="filterType === 'view_count' ? 'active' : 'inactive'" :style="filterType === 'view_count' ? activeStyle : 'margin-left:6px;'" @click="sucaiSort('view_count')">
+						<text :class="filterType === 'view_count' ? 'sort-txt--active' : 'sort-txt'">热门</text>
+					</view>
 				</view>
 			</view>
-			<view v-if="!loading && finished && list.length > 0" class="state"><text class="state-txt">没有更多了</text></view>
-		</scroll-view>
+
+			<timeline-list :sucaiList="currentList" />
+
+			<view v-if="currentList.length > 0" class="loadmore">
+				<ui-loadmore :status="currentStatus" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
+			</view>
+			<view v-if="currentList.length === 0">
+				<ui-empty text="没有找到您要的素材哦" />
+			</view>
+		</view>
 	</view>
 </template>
 
 <script setup lang="ts">
-	import { ref } from 'vue'
-	import { findList } from '../../api/sucai'
-	import { post } from '../../common/request'
+	import { ref, computed } from 'vue'
+	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
+	import UiSearch from '../../components/ui-search/ui-search.uvue'
+	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
+	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
+	import TimelineList from '../../components/timeline-list/timeline-list.uvue'
+	import { useThemeStore } from '../../stores/theme'
+	import { useUserStore } from '../../stores/user'
+	import { findCatList } from '../../api/config'
+	import { getMySucaiList, addViewLog } from '../../api/sucai'
 	import type { SucaiItem } from '../../types/models'
 
-	interface Cat { cat_id: number; cat_name: string }
-	const cats = ref<Cat[]>([])
-	const currentCat = ref<number>(0)
-	const list = ref<SucaiItem[]>([])
-	const loading = ref<boolean>(false)
-	const finished = ref<boolean>(false)
-	const page = ref<number>(1)
-
-	function loadCats(): void {
-		post<Cat[]>('SucaiCat/findList').then(res => { cats.value = res || [] }).catch(() => {})
+	interface CatBucket {
+		sucai_cat_id: number
+		name: string
+		page: number
+		status: 'loadmore' | 'loading' | 'nomore'
+		sucaiList: SucaiItem[]
 	}
-	function loadData(reset: boolean): void {
-		if (loading.value) return
-		if (reset) { page.value = 1; list.value = []; finished.value = false }
-		loading.value = true
-		findList({ page: page.value, limit: 20, cat_id: currentCat.value || undefined })
-			.then(res => {
-				const rows = res.list || res.data || []
-				if (reset) list.value = rows
-				else list.value = list.value.concat(rows)
-				if (rows.length < 20) finished.value = true
-				page.value += 1
-				loading.value = false
+
+	const theme = useThemeStore()
+	const userStore = useUserStore()
+
+	const LIMIT = 8
+	const keyword = ref<string>('')
+	const filterType = ref<string>('createtime')
+	const catList = ref<CatBucket[]>([])
+	const currentCatIndex = ref<number>(0)
+
+	const currentBucket = computed<CatBucket | null>(() => {
+		const b = catList.value[currentCatIndex.value]
+		return b === undefined ? null : b
+	})
+	const currentList = computed<SucaiItem[]>(() => {
+		const b = currentBucket.value
+		return b === null ? [] : b.sucaiList
+	})
+	const currentStatus = computed<'loadmore' | 'loading' | 'nomore'>(() => {
+		const b = currentBucket.value
+		return b === null ? 'loadmore' : b.status
+	})
+	/** 参考源内联 style：border + color 带 !important，取自 myStyle */
+	const activeStyle = computed<string>(() => {
+		const border = theme.s('c_sort_btn_border_color', '#ffc200')
+		const color = theme.s('c_sort_btn_text_color', '#ffc200')
+		return `border:1px solid ${border};color:${color};`
+	})
+
+	function setList(index: number, rows: SucaiItem[], total: number): void {
+		const b = catList.value[index]
+		if (b === undefined) return
+		b.sucaiList = rows
+		if (rows.length >= total) {
+			b.status = 'nomore'
+		} else {
+			b.page = b.page + 1
+		}
+	}
+
+	function appendList(index: number, rows: SucaiItem[], total: number): void {
+		const b = catList.value[index]
+		if (b === undefined) return
+		rows.forEach((r) => b.sucaiList.push(r))
+		if (b.sucaiList.length >= total) {
+			b.status = 'nomore'
+		} else {
+			b.status = 'loadmore'
+			b.page = b.page + 1
+		}
+	}
+
+	function loadFirst(): void {
+		const uid = Number(userStore.userinfo?.user_id || 0)
+		getMySucaiList({ page: 1, limit: LIMIT, sucai_cat_id: 0, user_id: uid, order: filterType.value + ' desc' }).then((r) => {
+			const rows = r.data || []
+			setList(0, rows, Number(r.total || 0))
+		}).catch(() => {})
+	}
+
+	function refreshSucai(): void {
+		keyword.value = ''
+		currentCatIndex.value = 0
+		const b = catList.value[0]
+		if (b !== undefined) {
+			b.page = 1
+			b.sucaiList = []
+			b.status = 'loadmore'
+		}
+		loadMore()
+	}
+
+	function sucaiSort(type: string): void {
+		filterType.value = type
+		const b = catList.value[currentCatIndex.value]
+		if (b === undefined) return
+		b.page = 1
+		b.status = 'loadmore'
+		const uid = Number(userStore.userinfo?.user_id || 0)
+		getMySucaiList({
+			page: 1,
+			limit: LIMIT,
+			sucai_cat_id: b.sucai_cat_id,
+			user_id: uid,
+			order: filterType.value + ' desc',
+			sucai_content: keyword.value
+		}).then((r) => {
+			setList(currentCatIndex.value, r.data || [], Number(r.total || 0))
+		}).catch(() => {})
+	}
+
+	function searchSucai(): void {
+		sucaiSort(filterType.value)
+	}
+
+	function loadMore(): void {
+		const index = currentCatIndex.value
+		const b = catList.value[index]
+		if (b === undefined || b.status !== 'loadmore') return
+		b.status = 'loading'
+		const uid = Number(userStore.userinfo?.user_id || 0)
+		getMySucaiList({
+			page: b.page,
+			limit: LIMIT,
+			sucai_cat_id: b.sucai_cat_id,
+			user_id: uid,
+			order: filterType.value + ' desc',
+			sucai_content: keyword.value
+		}).then((r) => {
+			appendList(index, r.data || [], Number(r.total || 0))
+		}).catch(() => {
+			b.status = 'loadmore'
+		})
+	}
+
+	onLoad(() => {
+		userStore.hydrate()
+		theme.load()
+		// 参考源资源页 init() 首行即此埋点（wxapp/pages/resource/index.js:164）
+		addViewLog({ view_page: '我的解锁页' }).catch(() => {})
+		findCatList({ limit: 100, sucai_cat_status: 1 }).then((r) => {
+			const raw = r.data || []
+			const buckets: CatBucket[] = raw.map((c) => {
+				return {
+					sucai_cat_id: Number(c.sucai_cat_id || 0),
+					name: String(c.sucai_cat_name || ''),
+					page: 1,
+					status: 'loadmore' as const,
+					sucaiList: [] as SucaiItem[]
+				}
 			})
-			.catch(() => { loading.value = false })
-	}
-	function switchCat(id: number): void { currentCat.value = id; loadData(true) }
-	function loadMore(): void { loadData(false) }
-	function goSearch(): void { uni.navigateTo({ url: '/pages/search/index' }) }
-	function goDetail(id: number): void { uni.navigateTo({ url: '/pages/sucai/detail?id=' + id }) }
+			catList.value = [
+				{ sucai_cat_id: 0, name: '全部', page: 1, status: 'loadmore' as const, sucaiList: [] as SucaiItem[] }
+			].concat(buckets)
+			loadFirst()
+		}).catch(() => {
+			catList.value = [
+				{ sucai_cat_id: 0, name: '全部', page: 1, status: 'loadmore' as const, sucaiList: [] as SucaiItem[] }
+			]
+			loadFirst()
+		})
+	})
 
-	onLoad(() => { loadCats(); loadData(true) })
+	onShow(() => {
+		userStore.hydrate()
+	})
+
+	onReachBottom(() => {
+		loadMore()
+	})
 </script>
 
 <style>
-	.page { flex-direction: column; height: 100%; background-color: var(--color-bg-page); }
-	.searchbar { flex-direction: row; background-color: var(--color-bg-card); margin: var(--gap-md); padding: 10px var(--gap-md); border-radius: var(--radius-pill); }
-	.searchbar-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
-	.cats { flex-direction: row; height: 44px; background-color: var(--color-bg-card); }
-	.cats-inner { flex-direction: row; align-items: center; padding: 0 var(--gap-md); }
-	.cat { font-size: var(--font-base); color: var(--color-text-content); padding: 12px 10px; white-space: nowrap; }
-	.cat-on { color: var(--color-brand); font-weight: bold; }
-	.list { flex: 1; }
-	.cards { flex-direction: column; padding: var(--gap-md); }
-	.card { flex-direction: row; align-items: center; justify-content: space-between; background-color: var(--color-bg-card); border-radius: var(--radius-md); padding: var(--gap-md); margin-bottom: 10px; }
-	.card-title { font-size: var(--font-base); color: var(--color-text-main); }
-	.card-type { font-size: var(--font-sm); color: var(--color-text-tips); }
-	.state { flex-direction: row; justify-content: center; padding: var(--gap-xl); }
-	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+	.index-page {
+		background-color: #f3f3f3;
+		flex-direction: column;
+		min-height: 100vh;
+	}
+	.top-block {
+		padding: 2px 6px;
+		background-color: #ffffff;
+	}
+	.search {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		margin: 6px 0;
+	}
+	.sucai-list {
+		flex-direction: column;
+	}
+	.filter-block {
+		padding: 0 12px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		height: 40px;
+	}
+	.title {
+		flex-direction: row;
+	}
+	.title__txt {
+		color: #d4d4d4;
+		font-size: 14px;
+	}
+	.sort-type {
+		width: 80%;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+	}
+	.active {
+		border-radius: 15px;
+		width: 40px;
+		height: 25px;
+		font-size: 12px;
+		padding: 0 12px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.sort-txt--active {
+		font-size: 12px;
+		color: #ffc200;
+	}
+	.inactive {
+		border-width: 1px;
+		border-style: solid;
+		border-color: #b5b5b5;
+		border-radius: 15px;
+		width: 40px;
+		height: 25px;
+		font-size: 12px;
+		padding: 0 12px;
+		margin-left: 6px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.sort-txt {
+		font-size: 12px;
+		color: #b5b5b5;
+	}
+	.loadmore {
+		flex-direction: row;
+	}
 </style>

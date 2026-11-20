@@ -67,6 +67,8 @@ CREATE TABLE `cd_vip` (
   `pay_rate`     decimal(5,2) NOT NULL DEFAULT 1.00 COMMENT '付费折扣(0.8=8折)',
   `upgrade_condi` int unsigned NOT NULL DEFAULT 0   COMMENT '积分升级门槛',
   `bonus_score`  int unsigned NOT NULL DEFAULT 0    COMMENT '开通赠送积分',
+  `vip_icon`     varchar(255) NOT NULL DEFAULT ''   COMMENT '会员图标',
+  `vip_intro`    text NULL                          COMMENT '会员介绍（富文本，前端会员开通说明）',
   `sort`         int NOT NULL DEFAULT 0,
   `status`       tinyint(1) NOT NULL DEFAULT 1,
   `tenant_id`    int unsigned NOT NULL DEFAULT 1,
@@ -440,9 +442,12 @@ CREATE TABLE `cd_view_log` (
   `view_log_id` int unsigned NOT NULL AUTO_INCREMENT,
   `user_id`     int unsigned NOT NULL DEFAULT 0,
   `sucai_id`    int unsigned NOT NULL DEFAULT 0,
+  `view_page`   varchar(250) NOT NULL DEFAULT '' COMMENT '页面访问埋点（无 sucai_id 时用）',
+  `user_agent`  varchar(500) NOT NULL DEFAULT '' COMMENT '客户端 UA',
   `ip`          varchar(46) NOT NULL DEFAULT '',
   `tenant_id`   int unsigned NOT NULL DEFAULT 1,
   `create_time` int unsigned NOT NULL DEFAULT 0,
+  `app_id`      int unsigned NOT NULL DEFAULT 1,
   PRIMARY KEY (`view_log_id`),
   KEY `idx_user` (`user_id`),
   KEY `idx_sucai` (`sucai_id`),
@@ -647,6 +652,14 @@ INSERT INTO `cd_vip` (`name`,`level`,`days`,`price`,`free_times`,`first_distr_ra
   ('青铜会员',1,30,9.90,1,0.1000,0.0500,0.78,1000,0,1,1,1,UNIX_TIMESTAMP()),
   ('白银会员',2,60,99.00,20,0.3000,0.1000,0.70,2000,0,2,1,1,UNIX_TIMESTAMP()),
   ('黄金会员',3,180,299.00,50,0.5000,0.1500,0.50,5000,0,3,1,1,UNIX_TIMESTAMP());
+
+-- 会员开通说明（前端会员页「会员开通说明」富文本，后台可在「会员管理-扩展信息」改写）
+UPDATE `cd_vip` SET `vip_intro` = '<p>1、会员有效期内可免费查看下载平台素材，每日免费额度见「会员权益」；</p><p>2、会员购买付费素材享专属折扣，折扣力度随会员等级提升；</p><p>3、会员到期后权益自动失效，已解锁的素材仍可继续查看；</p><p>4、虚拟商品一经开通不支持退款，请确认后再支付。</p>'
+  WHERE `level` = 1 AND (`vip_intro` IS NULL OR TRIM(`vip_intro`) = '');
+UPDATE `cd_vip` SET `vip_intro` = '<p>1、会员有效期内可免费查看下载平台素材，每日免费额度见「会员权益」；</p><p>2、会员购买付费素材享专属折扣，折扣力度随会员等级提升；</p><p>3、白银会员额外享有更高的推广分润比例；</p><p>4、虚拟商品一经开通不支持退款，请确认后再支付。</p>'
+  WHERE `level` = 2 AND (`vip_intro` IS NULL OR TRIM(`vip_intro`) = '');
+UPDATE `cd_vip` SET `vip_intro` = '<p>1、会员有效期内可免费查看下载平台素材，每日免费额度见「会员权益」；</p><p>2、会员购买付费素材享专属折扣，折扣力度随会员等级提升；</p><p>3、黄金会员享有最高推广分润比例与最长有效期；</p><p>4、虚拟商品一经开通不支持退款，请确认后再支付。</p>'
+  WHERE `level` = 3 AND (`vip_intro` IS NULL OR TRIM(`vip_intro`) = '');
 
 INSERT INTO `cd_config` (`name`,`data`,`tenant_id`) VALUES
   ('is_open_distri','1',1),

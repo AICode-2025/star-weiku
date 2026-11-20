@@ -3,6 +3,7 @@
  */
 import { env } from './env'
 import { getToken, clearToken, clearUserinfo } from './storage'
+import { clientPlatform } from '../platform/env'
 import type { ApiResponse } from '../types/api'
 import { API_SUCCESS, API_UNAUTHORIZED, API_NO_PERMISSION } from '../types/api'
 
@@ -27,7 +28,8 @@ export function post<T>(path: string, options: RequestOptions = {}): Promise<T> 
 	const { data = {}, needAuth = false, toastError = true } = options
 	const header: Record<string, string> = {
 		'Content-Type': 'application/json',
-		'X-App-Code': env.appCode
+		'X-App-Code': env.appCode,
+		'X-Client-Platform': clientPlatform()
 	}
 	const token = getToken()
 	if (needAuth && token) header['Authorization'] = token
@@ -74,10 +76,11 @@ export function upload(filePath: string, formData: Record<string, string> = {}):
 			filePath,
 			name: 'file',
 			formData,
-			header: { 'X-App-Code': env.appCode, 'Authorization': getToken() },
+			header: { 'X-App-Code': env.appCode, 'X-Client-Platform': clientPlatform(), 'Authorization': getToken() },
 			success: (res) => {
-				const body = JSON.parse(res.data) as ApiResponse<{ url: string }>
-				if (body.status === API_SUCCESS && body.data) resolve(body.data.url)
+				// 后端 Upload/upload 的 data 直接是文件 url 字符串（见 bxb-backend Base.php upload()）
+				const body = JSON.parse(res.data) as ApiResponse<string>
+				if (body.status === API_SUCCESS && typeof body.data === 'string' && body.data !== '') resolve(body.data)
 				else reject(new Error(body.msg || '上传失败'))
 			},
 			fail: reject

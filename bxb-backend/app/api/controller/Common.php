@@ -12,9 +12,12 @@
  */
 namespace app\api\controller;
 use app\api\service\AppService;
+use app\api\service\WechatPayService;
 use think\App;
 use think\facade\Log;
+use think\facade\Db;
 use think\exception\FuncNotFoundException;
+use think\exception\ValidateException;
 use utils\Jwt;
 
 class Common
@@ -30,6 +33,8 @@ class Common
     protected $appId = 1;
     protected $appCode = 'kb';
     protected $tenantId = 1;
+    /** 客户端平台（X-Client-Platform：ios / android / harmony / mp-weixin / h5；空串=未上报） */
+    protected $clientPlatform = '';
 	
     /**
      * 构造方法
@@ -61,6 +66,10 @@ class Common
         $this->request->appId    = $this->appId;
         $this->request->appCode  = $this->appCode;
         $this->request->tenantId = $this->tenantId;
+
+        // 客户端平台标识（AGENTS.md 4.6-24：iOS 禁售虚拟内容，后端二次拒绝）
+        $this->clientPlatform = strtolower(trim((string) $this->request->header('X-Client-Platform', '')));
+        $this->request->clientPlatform = $this->clientPlatform;
 		
 		if(config('my.api_input_log')){
 			Log::info('接口地址：'.request()->pathinfo().',接口输入：'.print_r($this->_data,true));
@@ -111,10 +120,26 @@ class Common
 		return number_format((float) $v, 2, '.', '');
 	}
 
-	/** 用户对象脱敏（不下发密码） */
+	/**
+	 * 用户对象脱敏（不下发密码），并补齐原版小程序的 vip 嵌套对象。
+	 * 原版 wxml 大量使用 userinfo.vip.vip_name / vip_level / free_times / pay_rate，
+	 * 旧接口只下发扁平 vip_id，前端只能反查 vipList，属能力缺口；此处按 vip_id 补挂。
+	 */
 	protected function cleanUser(array $user){
 		unset($user['password']);
+		$user['vip'] = $this->resolveUserVip($user);
 		return $user;
+	}
+
+	/**
+	 * 按用户的 vip_id 取会员信息并映射为原版字段。
+	 * 未开通/已过期仍返回对应套餐信息（原版也照常展示套餐名），vip_id 为 0 时返回空对象。
+	 */
+	protected function resolveUserVip(array $user){
+		$vipId = (int) ($user['vip_id'] ?? 0);
+		if ($vipId <= 0) return [];
+		$row = Db::name('vip')->where('vip_id', $vipId)->where('status', 1)->find();
+		return $row ? $this->mapVip($row) : [];
 	}
 
 	protected function mapVip($row){
@@ -317,6 +342,55 @@ class Common
 		return 0;
 	}
 	
+	/**
+	 * 虚拟内容交易前的端校验（AGENTS.md 4.6-24）：iOS 来源一律拒绝下单/兑换。
+	 * 未上报端标识（空串）视为老客户端，放行，避免历史包直接不可用。
+	 */
+	protected function denyIOSPurchase(){
+		if ($this->clientPlatform === 'ios') {
+			throw new ValidateException('iOS 不支持虚拟内容购买');
+		}
+	}
+
+	/**
+	 * 按客户端平台生成支付参数（AGENTS.md 4.6-25）
+	 *  - mp-weixin：JSAPI（需 openid）
+	 *  - android / harmony：APP 下单（返回 orderInfo）
+	 *  - h5：MWEB 下单（返回 mweb_url）
+	 *  - ios：拒绝
+	 *  - 空 / unknown：回落 JSAPI，兼容未上报端标识的历史包
+	 */
+	protected function buildPayParams(string $orderNo, int $totalFee, string $body, string $openid = ''){
+		$this->denyIOSPurchase();
+		$pay = new WechatPayService();
+
+		if ($this->clientPlatform === 'android' || $this->clientPlatform === 'harmony') {
+			return $pay->app($orderNo, $totalFee, $body);
+		}
+		if ($this->clientPlatform === 'h5') {
+			return $pay->mweb($orderNo, $totalFee, $body, '', $this->h5SceneInfo());
+		}
+		if ($openid === '') {
+			throw new ValidateException('用户信息异常');
+		}
+		return $pay->jsapi($openid, $orderNo, $totalFee, $body);
+	}
+
+	/** MWEB 下单的 scene_info（wap_url / wap_name 必填，取当前站点） */
+	private function h5SceneInfo(): string {
+		$domain = (string) request()->domain();
+		if ($domain === '') {
+			return '';
+		}
+		return json_encode([
+			'h5_info' => [
+				'type'     => 'Wap',
+				'wap_url'  => $domain,
+				'wap_name' => (string) (config('my.site_name') ?: '变现宝'),
+			],
+		], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+	}
+
 	public function __call($method, $args){
         throw new FuncNotFoundException('方法不存在',$method);
     }
