@@ -157,6 +157,11 @@ class AppWechat extends Admin
             $data[$col] = AppWechatConfig::encrypt($value);
             $changed[$field] = $value === '' ? ['from' => AppWechatConfig::mask($oldPlain), 'to' => ''] : 'changed';
 
+            // 主动清空时，同步丢弃该项的回滚备份，避免回滚把已清除的密钥恢复
+            if ($value === '' && in_array($field, ['api_key', 'api_v3_key'], true)) {
+                $data[$field === 'api_key' ? 'api_key_prev_enc' : 'api_v3_key_prev_enc'] = '';
+            }
+
             // 3) v2/v3 密钥轮换：旧值留作 24h 验签/解密兜底（清空不轮换）
             if (in_array($field, ['api_key', 'api_v3_key'], true) && $value !== '' && $oldPlain !== '') {
                 $data[$field === 'api_key' ? 'api_key_prev_enc' : 'api_v3_key_prev_enc'] = (string) ($row[$col] ?? '');

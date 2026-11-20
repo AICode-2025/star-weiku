@@ -136,6 +136,11 @@ class AppWechatConfig
             }
         }
 
+        // 转账场景说明属业务文案，非密钥；未单独配置时沿用全局，保证各应用提现可用
+        if (empty($cfg['transfer_scene_report_infos'])) {
+            $cfg['transfer_scene_report_infos'] = (array) config('my.wechart_pay.transfer_scene_report_infos', []);
+        }
+
         $cfg['source']     = $used === '' ? 'none' : $used;
         $cfg['app_id']     = $cfg['wechat_appid'];
         $cfg['configured'] = $cfg['wechat_appid'] !== '' && $cfg['mch_id'] !== '' && $cfg['key'] !== '';
