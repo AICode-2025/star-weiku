@@ -19,6 +19,9 @@
 Vue.config.productionTip = false
 <?php
 $dialogstate = request()->get('dialogstate');
+$appList        = \app\admin\service\AppContext::allowedApps();
+$currentAppId   = \app\admin\service\AppContext::id();
+$currentAppName = \app\admin\service\AppContext::currentName();
 ?>
 const base_url = '<?php echo getBaseUrl()?>';
 const base_dir = '';//勿要删除
@@ -96,6 +99,24 @@ if (window.top === window.self && '<?php echo $dialogstate ?>' !== '1') {
 				  </el-dropdown>
 			</div>
 			{/if}
+			{if count($appList) > 1}
+			<div class="iconbutton">
+				<el-dropdown trigger="click" placement="bottom" @command="switchApp" style="cursor:pointer;">
+					<span class="el-dropdown-link">
+						<i class="icontool el-icon-menu" style="font-size:130%"></i>
+						<span style="margin-left:4px;">{$currentAppName}</span>
+						<i class="icontool el-icon-arrow-down" style="font-size:80%"></i>
+					</span>
+					<el-dropdown-menu slot="dropdown">
+						{volist name="appList" id="item"}
+						<el-dropdown-item command="{$item.app_id}" {if $item.app_id == $currentAppId}disabled{/if}>
+							{$item.name}{if $item.app_id == $currentAppId}（当前）{/if}
+						</el-dropdown-item>
+						{/volist}
+					</el-dropdown-menu>
+				</el-dropdown>
+			</div>
+			{/if}
 			<div class="iconbutton">
 				<el-avatar src="{:config('base_config.logo')}" style="vertical-align:middle"></el-avatar>
 				<el-dropdown trigger="click" placement="bottom" style="cursor: pointer;margin-right:15px;">
@@ -167,6 +188,9 @@ new Vue({
 			loading:false,
 			size:'small',
 			urlobj:{},//这里是判断如果是弹窗链接的话 不显示头部
+			appList: <?php echo json_encode($appList, JSON_UNESCAPED_UNICODE); ?>,
+			currentAppId: <?php echo (int) $currentAppId; ?>,
+			currentAppName: <?php echo json_encode($currentAppName, JSON_UNESCAPED_UNICODE); ?>,
 			rules: {
                 password: [{ required: true, message: '密码不能为空', trigger: 'blur' }],
 				repassword:[
@@ -278,6 +302,25 @@ new Vue({
 						top.parent.frames.location.href = base_url+'/login/index'
 					}
 				})
+			})
+		},
+		switchApp(appId){
+			appId = parseInt(appId, 10)
+			if(!appId || appId === this.currentAppId){
+				return
+			}
+			axios.post(base_url+'/App/switch', {app_id: appId}).then(res => {
+				if(res.data.status == 200){
+					// 整页重载回首页，同时清掉 tab 与面包屑残留
+					sessionStorage.setItem(base_url+'breadcrumb','')
+					Cookies.set(base_url+'menu','')
+					top.location.href = base_url+'/Index/index'
+				}else{
+					this.$message.error(res.data.msg || '切换失败')
+				}
+			}).catch(err => {
+				var msg = err && err.response && err.response.data && err.response.data.msg ? err.response.data.msg : '切换失败'
+				this.$message.error(msg)
 			})
 		},
 		reload(){

@@ -12,6 +12,7 @@
  */
  
 namespace app\admin\controller;
+use app\admin\service\AppContext;
 use think\exception\ValidateException;
 use think\facade\Cache;
 
@@ -68,7 +69,14 @@ class Login extends Admin
 		
         session('admin', $info);
 		session('admin_sign', data_auth_sign($info));
-		
+
+		// 写入多应用上下文：超管全量启用应用，普通账号仅授权应用；一个都没有则拒绝登录
+		if (!AppContext::load((int) $info['user_id'], (int) $info['role_id'])) {
+			session('admin', null);
+			session('admin_sign', null);
+			throw new ValidateException('该账号未授权任何应用，请联系管理员');
+		}
+
 		event('LoginLog',$info);	//写入登录日志
 		
         return true;
@@ -191,6 +199,7 @@ class Login extends Admin
 	//退出
     public function out(){
         session('admin', null);
+		AppContext::clear();
         return redirect(url('admin/Login/index'));
     }
 
@@ -198,6 +207,7 @@ class Login extends Admin
 	public function logout(){
 		session('admin', null);
 		session('admin_sign', null);
+		AppContext::clear();
 		return json(['status' => 200, 'msg' => '已退出']);
 	}
 	

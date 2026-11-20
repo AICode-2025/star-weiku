@@ -12,6 +12,7 @@
  */
  
 namespace app\admin\controller;
+use app\admin\service\AppContext;
 use app\admin\service\UserService;
 use app\admin\service\RoleService;
 use app\admin\service\Cms\CatagoryService;
@@ -155,6 +156,15 @@ class Base extends Admin
 	{
 		$roleId = (int) session('admin.role_id');
 		$nodes  = Db::name('node')->where('status', 1)->order('sortid asc,id asc')->select()->toArray();
+
+		// 按当前应用功能开关过滤：菜单 feature_key 命中已关闭模块则隐藏（空=通用）
+		$disabled = AppContext::disabledFeatures();
+		if ($disabled) {
+			$nodes = array_values(array_filter($nodes, function ($node) use ($disabled) {
+				$key = trim((string) ($node['feature_key'] ?? ''));
+				return $key === '' || !in_array($key, $disabled, true);
+			}));
+		}
 
 		if ($roleId !== 1) {
 			$access = Db::name('access')->where('role_id', $roleId)->column('purviewval');
