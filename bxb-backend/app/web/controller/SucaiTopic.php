@@ -2,7 +2,6 @@
 
 namespace app\web\controller;
 
-use think\facade\Db;
 use think\facade\View;
 
 /**
@@ -54,10 +53,10 @@ class SucaiTopic extends Base
         $total = 0;
 
         if ($topicId > 0) {
-            $sucaiIds = Db::name('topic_sucai')->where('sucai_topic_id', $topicId)->column('sucai_id');
+            $sucaiIds = $this->db('topic_sucai')->where('sucai_topic_id', $topicId)->column('sucai_id');
 
             if ($sucaiIds) {
-                $rows = Db::name('sucai')
+                $rows = $this->db('sucai')
                     ->whereIn('sucai_id', $sucaiIds)
                     ->where('sucai_status', 1)
                     ->where('tenant_id', $this->tenantId)
@@ -66,7 +65,7 @@ class SucaiTopic extends Base
                     ->select()
                     ->toArray();
 
-                $total = Db::name('sucai')
+                $total = $this->db('sucai')
                     ->whereIn('sucai_id', $sucaiIds)
                     ->where('sucai_status', 1)
                     ->where('tenant_id', $this->tenantId)
@@ -99,14 +98,14 @@ class SucaiTopic extends Base
      */
     protected function topicList()
     {
-        $rows = Db::name('sucai_topic')
+        $rows = $this->db('sucai_topic')
             ->where('status', 1)
             ->where('tenant_id', $this->tenantId)
             ->order('sort asc, sucai_topic_id asc')
             ->select()
             ->toArray();
 
-        $counts = Db::name('topic_sucai')
+        $counts = $this->db('topic_sucai')
             ->group('sucai_topic_id')
             ->column('count(*)', 'sucai_topic_id');
 

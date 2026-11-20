@@ -2,7 +2,6 @@
 
 namespace app\web\controller;
 
-use think\facade\Db;
 use think\facade\View;
 
 /**
@@ -26,7 +25,7 @@ class User extends Base
     public function userpage()
     {
         $userId = (int) $this->request->param('user_id', 0);
-        $user   = $userId > 0 ? Db::name('user')->where('user_id', $userId)->find() : null;
+        $user   = $userId > 0 ? $this->db('user')->where('user_id', $userId)->find() : null;
 
         if (!$user) {
             return response($this->simplePage('用户不存在', $this->webPrefix . '/'), 200);
@@ -83,7 +82,7 @@ class User extends Base
             return $this->jsonFail('请输入账号和密码');
         }
 
-        $user = Db::name('user')
+        $user = $this->db('user')
             ->where('username', $username)
             ->where('tenant_id', $this->tenantId)
             ->find();

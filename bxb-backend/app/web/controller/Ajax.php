@@ -69,9 +69,9 @@ class Ajax extends Base
         $total = 0;
 
         if ($topicId > 0) {
-            $sucaiIds = Db::name('topic_sucai')->where('sucai_topic_id', $topicId)->column('sucai_id');
+            $sucaiIds = $this->db('topic_sucai')->where('sucai_topic_id', $topicId)->column('sucai_id');
             if ($sucaiIds) {
-                $query = Db::name('sucai')
+                $query = $this->db('sucai')
                     ->whereIn('sucai_id', $sucaiIds)
                     ->where('sucai_status', 1)
                     ->where('tenant_id', $this->tenantId);
@@ -102,7 +102,7 @@ class Ajax extends Base
      */
     public function topicList()
     {
-        $rows = Db::name('sucai_topic')
+        $rows = $this->db('sucai_topic')
             ->where('status', 1)
             ->where('tenant_id', $this->tenantId)
             ->order('sort asc, sucai_topic_id asc')
@@ -110,7 +110,7 @@ class Ajax extends Base
             ->select()
             ->toArray();
 
-        $counts = Db::name('topic_sucai')->group('sucai_topic_id')->column('count(*)', 'sucai_topic_id');
+        $counts = $this->db('topic_sucai')->group('sucai_topic_id')->column('count(*)', 'sucai_topic_id');
 
         $list = [];
         foreach ($rows as $row) {
@@ -131,7 +131,7 @@ class Ajax extends Base
      */
     public function swiperList()
     {
-        $rows = Db::name('swiper')
+        $rows = $this->db('swiper')
             ->where('status', 1)
             ->where('tenant_id', $this->tenantId)
             ->order('sort asc, swiper_id asc')
@@ -190,7 +190,7 @@ class Ajax extends Base
             return $this->jsonFail('未解锁', 201, ['is_unlock' => 0]);
         }
 
-        $row = Db::name('sucai')
+        $row = $this->db('sucai')
             ->where('sucai_id', $sucaiId)
             ->field('sucai_pan,sucai_pan_code,sucai_doc,pay_content,free_content')
             ->find();
@@ -224,6 +224,7 @@ class Ajax extends Base
                 'user_id'     => $user['user_id'] ?? 0,
                 'sucai_id'    => (int) $this->request->param('sucai_id', 0),
                 'ip'          => $this->request->ip(),
+                'app_id'      => $this->appId,
                 'tenant_id'   => $this->tenantId,
                 'create_time' => time(),
             ]);

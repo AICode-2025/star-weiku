@@ -5,14 +5,16 @@ namespace app\web\controller;
 use think\App;
 use think\facade\Db;
 use think\facade\View;
+use app\api\service\AppDomainService;
 
 /**
  * Web 端（PC 站）公共控制器
  *
  * 职责：
- *  1. 读取 cd_config 站点配置，注入 template 使用的 base_config
- *  2. 统一分配容器视图（container.html）需要的公共变量
- *  3. 提供原版字段名映射（现库字段 → 视图字段），见 docs/shared/字段映射表.md
+ *  1. 按 Host 解析当前站点所属应用（无上下文直接拒绝，不回落默认应用）
+ *  2. 读取 cd_config 站点配置，注入 template 使用的 base_config
+ *  3. 统一分配容器视图（container.html）需要的公共变量
+ *  4. 提供原版字段名映射（现库字段 → 视图字段），见 docs/shared/字段映射表.md
  *
  * 注意：本目录只读 api 层，不修改 api/admin 任何文件。
  */
@@ -24,7 +26,10 @@ class Base
     /** @var \think\Request */
     protected $request;
 
-    /** 租户 ID（当前单租户） */
+    /** 当前站点应用 ID（由 Host 解析，>0 才允许渲染） */
+    protected $appId = 0;
+
+    /** 租户 ID（当前单租户，保留给视图/旧查询兼容） */
     protected $tenantId = 1;
 
     /** 站点配置（cd_config + 默认值） */
@@ -38,8 +43,58 @@ class Base
         $this->app     = $app;
         $this->request = $app->request;
 
+        $this->appId = $this->resolveAppId();
+        if ($this->appId <= 0) {
+            // 未绑定站点域名：直接返回明确错误页，不渲染任何应用数据
+            response($this->unboundHostPage(), 404)->send();
+            exit;
+        }
+
         $this->loadSiteConfig();
         $this->assignCommon();
+    }
+
+    /** Host → 当前应用；未登记域名返回 0（调用方拒绝渲染） */
+    protected function resolveAppId()
+    {
+        $appId = (int) ($this->request->hostAppId ?? 0);
+        if ($appId > 0) {
+            return $appId;
+        }
+
+        return AppDomainService::resolveByHost((string) $this->request->host());
+    }
+
+    /** 按当前应用取查询构造器（Web 端查询统一入口） */
+    protected function db(string $table)
+    {
+        return Db::name($table)->where('app_id', $this->appId);
+    }
+
+    /** 域名未绑定站点时的提示页（明确报错，避免串到其它应用数据） */
+    protected function unboundHostPage()
+    {
+        $host  = htmlspecialchars((string) $this->request->host(), ENT_QUOTES, 'UTF-8');
+        $title = '站点域名未绑定';
+        $html  = <<<HTML
+<!doctype html>
+<html lang="zh-cn">
+<head>
+<meta charset="utf-8">
+<title>{$title}</title>
+<style>
+body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#efefef;font-family:"Microsoft Yahei",sans-serif;color:#666}
+.box{background:#fff;border-radius:8px;padding:48px 64px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+h1{font-size:20px;margin:0 0 16px;color:#333}
+</style>
+</head>
+<body>
+<div class="box"><h1>{$title}</h1><div>域名 {$host} 尚未绑定任何应用站点，请联系管理员</div></div>
+</body>
+</html>
+HTML;
+
+        return $html;
     }
 
     // ----------------------------------------------------------------
@@ -50,7 +105,7 @@ class Base
     {
         $rows = [];
         try {
-            $rows = Db::name('config')
+            $rows = $this->db('config')
                 ->where('tenant_id', $this->tenantId)
                 ->column('data', 'name') ?: [];
         } catch (\Throwable $e) {
@@ -59,7 +114,7 @@ class Base
 
         $base = [
             'site_title'          => $rows['site_title'] ?? '变现宝',
-            'copyright'           => $rows['copyright'] ?: ('© ' . date('Y') . ' 变现宝'),
+            'copyright'           => ($rows['copyright'] ?? '') ?: ('© ' . date('Y') . ' 变现宝'),
             'logo'                => '/static/pc/images/logo.png',
             'site_intro'          => '知识付费素材变现平台，图文 / 视频 / 音频 / 文档 / 网盘一站式交付',
             'site_qrcode'         => '/static/pc/images/mp-login-qrcode.png',
@@ -94,14 +149,21 @@ class Base
 
     protected function assignCommon()
     {
+        // 接口/资源基域名：优先配置 my.api_base_domain，未配置时保持原行为（当前请求域名）
+        $baseDomain = trim((string) config('my.api_base_domain', ''));
+        if ($baseDomain === '') {
+            $baseDomain = $this->request->domain();
+        }
+
         View::assign([
             'title'              => $this->conf('site_title'),
             'seo_keyword'        => $this->conf('site_title'),
             'seo_desc'           => $this->conf('site_intro'),
             'copyright'          => $this->conf('copyright'),
             'web_prefix'         => $this->webPrefix,
-            'base_domain'        => $this->request->domain(),
-            'web_domain'         => $this->request->domain() . $this->webPrefix,
+            'base_domain'        => $baseDomain,
+            'web_domain'         => $baseDomain . $this->webPrefix,
+            'app_id'             => $this->appId,
             'tenant_id'          => $this->tenantId,
             'catList'            => $this->catTree(),
             // 文章（原版 CMS 的 cd_catagory / cd_content 表本项目未建）→ 空数组占位
@@ -163,14 +225,14 @@ class Base
     /** 全部启用分类（原版字段名） */
     protected function catListFlat()
     {
-        $rows = Db::name('sucai_cat')
+        $rows = $this->db('sucai_cat')
             ->where('status', 1)
             ->where('tenant_id', $this->tenantId)
             ->order('sort asc, sucai_cat_id asc')
             ->select()
             ->toArray();
 
-        $counts = Db::name('sucai')
+        $counts = $this->db('sucai')
             ->where('sucai_status', 1)
             ->where('tenant_id', $this->tenantId)
             ->group('sucai_cat_id')
@@ -278,12 +340,12 @@ class Base
         $catIds  = array_values(array_unique(array_filter(array_column($rows, 'sucai_cat_id'))));
 
         $users = $userIds
-            ? Db::name('user')->whereIn('user_id', $userIds)->field('user_id,nickname,headimg')->select()->toArray()
+            ? $this->db('user')->whereIn('user_id', $userIds)->field('user_id,nickname,headimg')->select()->toArray()
             : [];
         $cats = $catIds
-            ? Db::name('sucai_cat')->whereIn('sucai_cat_id', $catIds)->field('sucai_cat_id,name')->select()->toArray()
+            ? $this->db('sucai_cat')->whereIn('sucai_cat_id', $catIds)->field('sucai_cat_id,name')->select()->toArray()
             : [];
-        $types = Db::name('sucai_type')->select()->toArray();
+        $types = $this->db('sucai_type')->select()->toArray();
 
         $userMap = array_column($users, null, 'user_id');
         $catMap  = array_column($cats, 'name', 'sucai_cat_id');
@@ -308,9 +370,9 @@ class Base
             return [];
         }
 
-        $user = Db::name('user')->where('user_id', $row['user_id'])->field('user_id,nickname,headimg')->find() ?: [];
-        $cat  = Db::name('sucai_cat')->where('sucai_cat_id', $row['sucai_cat_id'])->field('sucai_cat_id,name')->find() ?: [];
-        $type = Db::name('sucai_type')->where('sucai_type_id', $row['sucai_type_id'])->find() ?: [];
+        $user = $this->db('user')->where('user_id', $row['user_id'])->field('user_id,nickname,headimg')->find() ?: [];
+        $cat  = $this->db('sucai_cat')->where('sucai_cat_id', $row['sucai_cat_id'])->field('sucai_cat_id,name')->find() ?: [];
+        $type = $this->db('sucai_type')->where('sucai_type_id', $row['sucai_type_id'])->find() ?: [];
 
         $userMap = $row['user_id'] ? [$row['user_id'] => $user] : [];
         $catMap  = $row['sucai_cat_id'] ? [$row['sucai_cat_id'] => ($cat['name'] ?? '')] : [];
@@ -435,7 +497,7 @@ class Base
         $page  = max(1, (int) $page);
         $limit = min(50, max(1, (int) $limit));
 
-        $query = Db::name('sucai')
+        $query = $this->db('sucai')
             ->where('sucai_status', 1)
             ->where('tenant_id', $this->tenantId);
 
@@ -511,7 +573,7 @@ class Base
     /** 会员套餐（原版字段名） */
     protected function vipList()
     {
-        $rows = Db::name('vip')
+        $rows = $this->db('vip')
             ->where('status', 1)
             ->where('tenant_id', $this->tenantId)
             ->order('sort asc, vip_id asc')
@@ -550,7 +612,7 @@ class Base
             return null;
         }
 
-        $user = Db::name('user')->where('user_id', (int) $userinfo['user_id'])->find();
+        $user = $this->db('user')->where('user_id', (int) $userinfo['user_id'])->find();
         if (!$user || (int) $user['status'] !== 1) {
             session('userinfo', null);
             return null;
@@ -563,7 +625,7 @@ class Base
     {
         $vip = [];
         if ((int) $user['vip_id'] > 0) {
-            $vip = Db::name('vip')->where('vip_id', $user['vip_id'])->find() ?: [];
+            $vip = $this->db('vip')->where('vip_id', $user['vip_id'])->find() ?: [];
         }
 
         return [
@@ -604,7 +666,7 @@ class Base
             return false;
         }
 
-        $sucai = Db::name('sucai')->where('sucai_id', $sucaiId)->find();
+        $sucai = $this->db('sucai')->where('sucai_id', $sucaiId)->find();
         if (!$sucai) {
             return false;
         }
@@ -627,7 +689,7 @@ class Base
         }
 
         // 付费 / 积分订单
-        $paid = Db::name('sucai_order')
+        $paid = $this->db('sucai_order')
             ->where('user_id', $uid)
             ->where('sucai_id', $sucaiId)
             ->where('pay_status', 1)
@@ -636,7 +698,7 @@ class Base
             return true;
         }
 
-        $scorePaid = Db::name('score_order')
+        $scorePaid = $this->db('score_order')
             ->where('user_id', $uid)
             ->where('sucai_id', $sucaiId)
             ->count();
@@ -645,9 +707,9 @@ class Base
         }
 
         // 专题购买
-        $topicIds = Db::name('topic_sucai')->where('sucai_id', $sucaiId)->column('sucai_topic_id');
+        $topicIds = $this->db('topic_sucai')->where('sucai_id', $sucaiId)->column('sucai_topic_id');
         if ($topicIds) {
-            $topicPaid = Db::name('topic_order')
+            $topicPaid = $this->db('topic_order')
                 ->where('user_id', $uid)
                 ->whereIn('sucai_topic_id', $topicIds)
                 ->where('pay_status', 1)
@@ -659,7 +721,7 @@ class Base
 
         // 会员专属
         if ((int) $sucai['vip_id'] > 0) {
-            $user = Db::name('user')->where('user_id', $uid)->field('vip_id,expiretime')->find();
+            $user = $this->db('user')->where('user_id', $uid)->field('vip_id,expiretime')->find();
             if ($user && (int) $user['vip_id'] === (int) $sucai['vip_id']
                 && (int) $user['expiretime'] > time()) {
                 return true;

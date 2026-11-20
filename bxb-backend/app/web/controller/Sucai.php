@@ -15,7 +15,7 @@ class Sucai extends Base
         $sucaiId = (int) $this->request->param('sucai_id', 0);
 
         $row = $sucaiId > 0
-            ? Db::name('sucai')->where('sucai_id', $sucaiId)->where('sucai_status', 1)->find()
+            ? $this->db('sucai')->where('sucai_id', $sucaiId)->where('sucai_status', 1)->find()
             : null;
 
         if (!$row) {
@@ -51,7 +51,7 @@ class Sucai extends Base
         $sucai['pay_content']    = '';
 
         // 浏览量 +1
-        Db::name('sucai')->where('sucai_id', $sucaiId)->inc('view_count')->update();
+        Db::name('sucai')->where('sucai_id', $sucaiId)->where('app_id', $this->appId)->inc('view_count')->update();
 
         // 文档预览截图（原版由转换服务生成，本项目暂无，占位为空数组）
         $docPreviewImages = [];
@@ -99,7 +99,7 @@ class Sucai extends Base
     public function previewTrialDoc()
     {
         $sucaiId = (int) $this->request->param('sucai_id', 0);
-        $row     = $sucaiId > 0 ? Db::name('sucai')->where('sucai_id', $sucaiId)->find() : null;
+        $row     = $sucaiId > 0 ? $this->db('sucai')->where('sucai_id', $sucaiId)->find() : null;
 
         if (!$row) {
             return $this->notFound('素材不存在或已下架');

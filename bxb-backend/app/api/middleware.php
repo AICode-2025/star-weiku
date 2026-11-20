@@ -6,4 +6,6 @@ return [
     [think\middleware\AllowCrossDomain::class, [[
         'Access-Control-Allow-Headers' => 'Authorization, Content-Type, If-Match, If-Modified-Since, If-None-Match, If-Unmodified-Since, X-CSRF-TOKEN, X-Requested-With, X-App-Code, X-Client-Platform',
     ]]],
+    // 多应用：Host → 应用上下文（只解析，供 AppService 做一致性校验）
+    \app\api\middleware\AppHost::class,
 ];

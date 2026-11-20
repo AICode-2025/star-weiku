@@ -2,7 +2,6 @@
 
 namespace app\web\controller;
 
-use think\facade\Db;
 use think\facade\View;
 
 /**
@@ -19,7 +18,7 @@ class Index extends Base
         [$list, $total] = $this->sucaiPage(['order' => 'new'], 1, $limit);
 
         // 现库沿用 xhcms 原始列 hot_keyword_name，兼容 schema_p2 的 keyword
-        $hotRows = Db::name('hot_keyword')
+        $hotRows = $this->db('hot_keyword')
             ->where('status', 1)
             ->where('tenant_id', $this->tenantId)
             ->order('sort asc, hot_keyword_id asc')
@@ -62,7 +61,7 @@ class Index extends Base
      */
     protected function sucaiTypeList()
     {
-        $rows = Db::name('sucai_type')->order('sort asc, sucai_type_id asc')->select()->toArray();
+        $rows = $this->db('sucai_type')->order('sort asc, sucai_type_id asc')->select()->toArray();
 
         $icons = [
             1 => 'image_icon.png',
