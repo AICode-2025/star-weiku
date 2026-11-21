@@ -41,6 +41,7 @@
 <script setup lang="ts">
 	import { computed } from 'vue'
 	import { formatDate } from '../../common/format'
+import { assetUrl } from '../../stores/theme'
 
 	const props = defineProps<{ item: Record<string, unknown> }>()
 
@@ -63,7 +64,7 @@
 	const nickname = computed(() => String(user.value.nickname || '用户'))
 	const avatarUrl = computed(() => {
 		const a = String(user.value.headimg || '')
-		return a ? (a.indexOf('http') === 0 ? a : 'http://127.0.0.1:8899' + a) : ''
+		return a ? (a.indexOf('http') === 0 ? a : assetUrl(a)) : ''
 	})
 	const timeText = computed(() => {
 		const t = num('create_time')
@@ -84,7 +85,7 @@
 		else if (typeof raw === 'string' && raw) { try { arr = JSON.parse(raw) } catch (e) { arr = [] } }
 		return arr.map(x => {
 			const u = typeof x === 'string' ? x : String((x && x.url) || '')
-			return u ? (u.indexOf('http') === 0 ? u : 'http://127.0.0.1:8899' + u) : ''
+			return u ? (u.indexOf('http') === 0 ? u : assetUrl(u)) : ''
 		}).filter(u => u !== '')
 	})
 

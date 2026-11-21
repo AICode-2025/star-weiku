@@ -148,6 +148,74 @@ if [ "$LOCK_BEFORE" != "$LOCK_AFTER" ] || [ ! -d "$APP_DIR/vendor" ]; then
     log "composer install 完成"
 fi
 
+# ===== 数据库迁移（O-01）：按固定顺序执行幂等补丁，失败即回滚代码 =====
+# 只在「本次有新提交」时执行；所有补丁均为幂等（IF NOT EXISTS / 存在性判断），可重复运行。
+# 需要跳过时：DEPLOY_SKIP_MIGRATE=1 bash deploy/pull.sh
+MIGRATE_FILES=(
+    "database/schema.sql"
+    "database/schema_p2.sql"
+    "database/patch_app_id.sql"
+    "database/patch_cms_tables.sql"
+    "database/patch_miniprogram_intro.sql"
+    "database/patch_view_log_page.sql"
+    "database/patch_vip_intro_icon.sql"
+    "database/patch_withdraw_transfer.sql"
+    "database/20261121-patch-app-base.sql"
+    "database/20261121-patch-app-domain.sql"
+    "database/20261121-patch-app-scope.sql"
+    "database/20261121-patch-app-wechat.sql"
+    "database/20261121-seed-node-feature.sql"
+    "database/menu_p2.sql"
+    "database/menu_p3.sql"
+    "database/menu_p4.sql"
+)
+# 从 .env 读取数据库连接（与站点运行时一致，避免另存一份凭据）
+ENV_FILE="$APP_DIR/.env"
+db_migrate() {
+    if [ "${DEPLOY_SKIP_MIGRATE:-0}" = "1" ]; then
+        log "已按 DEPLOY_SKIP_MIGRATE=1 跳过数据库迁移"
+        return 0
+    fi
+    if [ ! -f "$ENV_FILE" ]; then
+        log "迁移中止：未找到 $ENV_FILE，无法连接数据库"
+        return 1
+    fi
+    local db_host db_port db_name db_user db_pass
+    db_host="$(awk -F= '/^HOSTNAME|^HOST/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
+    db_port="$(awk -F= '/^HOSTPORT|^PORT/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
+    db_name="$(awk -F= '/^DATABASE/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
+    db_user="$(awk -F= '/^USERNAME|^USER/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
+    db_pass="$(awk -F= '/^PASSWORD/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
+    db_port="${db_port:-3306}"
+    if [ -z "$db_name" ] || [ -z "$db_user" ]; then
+        log "迁移中止：.env 中数据库配置不完整"
+        return 1
+    fi
+    local f failed=0
+    for f in "${MIGRATE_FILES[@]}"; do
+        [ -f "$APP_DIR/$f" ] || { log "迁移跳过（文件不存在）：$f"; continue; }
+        if MYSQL_PWD="$db_pass" mysql -h"$db_host" -P"$db_port" -u"$db_user" "$db_name" < "$APP_DIR/$f" >>"$LOG_FILE" 2>&1; then
+            log "迁移成功：$f"
+        else
+            log "迁移失败：$f"
+            failed=1
+            break
+        fi
+    done
+    return "$failed"
+}
+
+if ! db_migrate; then
+    log "数据库迁移失败，回滚代码到 ${OLD_REV:0:8}"
+    if git reset --hard "$OLD_REV" >>"$LOG_FILE" 2>&1; then
+        log "已回滚到 ${OLD_REV:0:8}，站点保持旧版本可用"
+    else
+        log "回滚失败！需人工介入（目标 $OLD_REV）"
+    fi
+    chown -R "$RUN_USER:$RUN_USER" "$REPO_DIR"
+    exit 1
+fi
+
 # ===== 清编译缓存：模板改了但 runtime/admin/temp 命中旧编译文件 =====
 rm -rf "$APP_DIR/runtime/admin/temp" "$APP_DIR/runtime/temp" "$APP_DIR/runtime/cache"
 mkdir -p "$APP_DIR/runtime/admin/temp" "$APP_DIR/runtime/temp" "$APP_DIR/runtime/cache"

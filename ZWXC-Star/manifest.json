@@ -10,11 +10,11 @@
 		"vapor-render-target": "bytecode",
 		"vapor-default-script-lang": "ts"
 	},
-	/* 微信小程序：appid 待渠道配置填入 */
+	/* 微信小程序：appid 需渠道配置（见 docs/上线配置清单.md），未填不可提审 */
 	"mp-weixin": {
 		"appid": "",
 		"setting": {
-			"urlCheck": false
+			"urlCheck": true
 		},
 		"usingComponents": true
 	},

@@ -76,7 +76,16 @@ class WithdrawApply extends Common
         $aliName  = (string) $this->request->param('ali_realname', '');
 
         Db::transaction(function () use ($uid, $money, $fee, $real, $payType, $applyNo, $appId, $wxName, $aliAcc, $aliName) {
-            Db::name('user')->where('user_id', $uid)->dec('money', $money)->update();
+            // 并发安全：条件扣款（余额充足才扣），用影响行数判定，未扣到则整体回滚，
+            // 防止并发提交导致余额被扣成负数（双花）。
+            $affected = Db::name('user')
+                ->where('user_id', $uid)
+                ->where('money', '>=', $money)
+                ->dec('money', $money)
+                ->update();
+            if ($affected !== 1) {
+                throw new ValidateException('可提现余额不足');
+            }
 
             Db::name('withdraw_apply')->insert([
                 'withdraw_apply_no' => $applyNo,

@@ -350,7 +350,8 @@ class Sucai extends Common
     public function getAuthorSucaiList()
     {
         $uid     = (int) $this->request->userInfo;
-        $userId  = (int) $this->request->param('user_id', 0) ?: $uid;
+        // 安全：作者数据只认 token 身份，忽略前端传入的 user_id（防越权查看他人素材）
+        $userId  = $uid;
         $page    = max(1, (int) $this->request->param('page', 1));
         $limit   = min(50, max(1, (int) $this->request->param('limit', 10)));
         $catId   = (int) $this->request->param('sucai_cat_id', 0);
@@ -384,7 +385,8 @@ class Sucai extends Common
     public function getAuthorSucaiCount()
     {
         $uid    = (int) $this->request->userInfo;
-        $userId = (int) $this->request->param('user_id', 0) ?: $uid;
+        // 安全：只统计当前登录用户的素材数，忽略前端 user_id
+        $userId = $uid;
 
         return $this->ok(Db::name('sucai')->where('user_id', $userId)->count());
     }

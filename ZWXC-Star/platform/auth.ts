@@ -1,11 +1,17 @@
 /** 登录适配：微信小程序 code；其余端短信（后端 sendSmsCode 存在但通道未配置，保留开关占位） */
 import { qrcodeLogin, smsLogin, sendSmsCode as apiSendSmsCode } from '../api/user'
+import { env } from '../common/env'
 import type { UserInfo } from '../types/models'
 
+/** 短信登录可用性
+ *  后端 sendSmsCode 恒存在，但短信通道（config/my.php 的 juhe/jisu/ali 三选一）
+ *  未配置时会抛「短信服务未配置」。这里按编译期开关控制入口：
+ *  - 配置好通道后，在 common/env.ts 把 smsEnabled 置 true 即可放开；
+ *  - 未配置时保持关闭，避免用户点击后拿到后端报错。
+ *  注意：这不是平台差异，不需要条件编译。
+ */
 export function canSmsLogin(): boolean {
-	// 后端 User/sendSmsCode 已存在（route.php:12），但 User.php:235 sendSmsByService
-	// 在短信通道未配置时抛「短信服务未配置」，故首版默认关闭，通道配置后开启。
-	return false
+	return env.smsEnabled
 }
 
 /** 当前端是否为微信小程序：平台差异收口在此，页面不写条件编译 */

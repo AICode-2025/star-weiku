@@ -14,7 +14,7 @@
 | 目录 / 文件 | 职责 | 写入权限 |
 |---|---|---|
 | `bxb-backend` | 后端主目录（ThinkPHP6 API） | 可写（稳定资产） |
-| `bxb-app` | 前端主目录（uni-app x 多端工程） | 可写（稳定资产） |
+| `ZWXC-Star` | 前端主目录（uni-app x 多端工程；原名 `bxb-app` 为规划名，已统一为此） | 可写（稳定资产） |
 | `.trae/documents` | 已批准的计划、方案文档 | 只读执行；变更先确认 |
 | `CODE_WIKI.md` | 项目架构与运行说明 | 可更新，需与代码同步 |
 | `PROJECT_MAP.md` | 业务入口「路径:行号」指针地图（≤60 行） | 可更新，行号失效时同步 |
@@ -50,7 +50,7 @@
 ## 三、项目技术栈（未经用户明确同意，不得更换）
 
 - **后端**：PHP + ThinkPHP6，接口应用在 `bxb-backend/app/api`，统一 JWT 鉴权。
-- **前端**：uni-app x + 蒸汽模式（vapor）+ uni-ui-x，工程目录 `F:\变现宝\bxb-app`。
+- **前端**：uni-app x + 蒸汽模式（vapor）+ uni-ui-x，工程目录 `F:\变现宝\ZWXC-Star`。
 - **IDE / 编译器**：HBuilderX **5.36+**，团队统一版本。
 - **前端语言**：`.uvue` 视图 + `<script setup lang="ts">` + TypeScript 逻辑。
 - **状态管理**：Pinia（TS），持久化在 store 内手写，不引第三方持久化插件。
@@ -93,7 +93,7 @@
 ### 4.5 页面与路由
 20. 所有页面必须注册到 `pages.json`；新增页面必须同时补：路由、入口、空壳页面、API 方法占位。
 21. 详情页、搜索页、登录页、支付结果页放主包，保证分享/扫码/H5 直达首屏；用户、作者、交易类页面放分包。
-22. tabBar 固定为「首页 / 资源 / 会员 / 我的」；改动 tabBar 需用户确认。
+22. tabBar 现行为「首页 / 专题 / 打卡 / 我的」（`pages.json:54-64`）；规划目标为「首页 / 资源 / 会员 / 我的」，改动 tabBar 需用户确认。
 23. 全量骨架优先：先把所有页面做成可点击空壳，再逐页填业务；禁止只做单端或只做主链路就宣称完成。
 
 ### 4.6 平台能力
@@ -113,7 +113,7 @@
 ## 五、前后端接口契约（固定，不得擅改）
 
 - 全部 **POST**；URL = `{baseURL}/{Controller}/{Method}`。
-- 每次请求自动注入 `tenant_id`；鉴权头 `Authorization: token`。
+- 请求头注入 `X-App-Code`（kb/psy）与 `X-Client-Platform`，**不传 `tenant_id`**；鉴权头 `Authorization: token`（见 `ZWXC-Star/common/request.ts:27`）。
 - 返回 `{status, msg, data, token?}`；`status === 200` 为成功，`101` 为登录过期。
 - 登录过期统一清 token 并跳登录页；其他错误统一 toast `msg`。
 - `data` 原样交给业务层，不在请求层做二次拆包。

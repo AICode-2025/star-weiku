@@ -21,31 +21,31 @@
 - 需求：补 PC 端微信扫码登录链路：`User/getLoginQrcode`（返回二维码 base64 + 轮询 key）、`User/getUserinfoSession`（session 取用户）、`User/updateQrcodeLoginStatus`
 - 原因：原版 PC 站登录组件 `public/components/web/login/login.js` 直接调用这三个接口，api 层缺失导致 PC 端只能账号密码登录（web 侧已用 session 兜底：`/web/user/login`）
 - 建议归属会话：B
-- 状态：待裁决
+- 状态：**已拒绝（2026-11-21 主控裁决）** —— 依据：多端前端主线为 `ZWXC-Star`（App/H5/小程序），登录走 `qrcodeLogin`(微信小程序) + `smsLogin`(手机号)，不依赖 PC 扫码；`web` 侧已有 session 兜底可正常登录。该需求仅服务旧 PC 站扫码体验，优先级低于上线阻断项，不予排期。若后续恢复 PC 扫码运营诉求，重新提申请。
 
 ### [WEB-02] 2026-11-18 | 会话 C | `app/api/controller/User.php`、`app/api/controller/Sucai.php`
 - 需求：补个人中心数据面板接口：`User/getUserData`（作品数/推广数/粉丝数/累计收益）、`Sucai/getAuthorSucaiListWeb`（原版字段名）、`User/refreshUserinfoByUserId`
 - 原因：`app/web/view/index/usercenter.html` 直接调用；当前仅页面可渲染，各数据块为空
 - 建议归属会话：B
-- 状态：待裁决
+- 状态：**已批准（2026-11-21 主控裁决，分配给后续迭代）** —— 说明：`User/getUserData`、`User/refreshUserinfoByUserId`、`Sucai/getAuthorSucaiListWeb` 当前均不存在（已 grep 确认）。该需求仅影响旧 PC 站个人中心数据块，不阻断 App/小程序上线，排入 PC 站专项迭代，不在本次上线范围。
 
 ### [WEB-03] 2026-11-18 | 会话 C | `database/schema_web_p1.sql`（新建，需主控分配归属）
 - 需求：补文章模块两张表 `cd_catagory`（栏目：class_id/class_name/description/content_count）与 `cd_content`（内容：content_id/class_id/title/description/detail/pic/views/create_time/status）
 - 原因：原版 `about` / `view` / `view_list` / `view_search` 四个路由依赖这两张表；本项目库中不存在，当前只能占位渲染（4 条路由均 200，但无正文数据）
 - 建议归属会话：主控裁决（建表脚本可交由 C 写 `database/schema_web_p1.sql`）
-- 状态：待裁决
+- 状态：**已关闭（2026-11-21 主控裁决）** —— 依据：建表已由 `database/patch_cms_tables.sql` 完成，文件内第 8 行建 `cd_content`、第 44 行建 `cd_catagory`（`CREATE TABLE IF NOT EXISTS`，幂等可重复执行）。剩余工作仅为 `app/web/controller/View.php` 接真实数据，属 PC 站迭代，不需要新建 `schema_web_p1.sql`。
 
 ### [WEB-04] 2026-11-18 | 会话 C | `app/api/controller/Sucai.php` 或 web 侧服务
 - 需求：文档在线预览（原版 xdocin 转换）能力，或返回可 iframe 的预览地址
 - 原因：`sucai_detail.html` 的「在线预览」对话框依赖转换服务，当前仅支持下载/试看跳转
 - 建议归属会话：B / 主控
-- 状态：待裁决
+- 状态：**已拒绝（2026-11-21 主控裁决）** —— 依据：文档在线预览依赖第三方转换服务（腾讯数据万象 CI），需额外开通、计费与资质，且后台 `doc_preview`/`doc_process_id` 三项配置虽在但无实现。首版上线以「下载 + 课程页图文预览」满足交付，不引入外部转换依赖。如后续确有需求，另立专项评估成本后再实施。
 
 ### [WEB-05] 2026-11-18 | 会话 C | `database/schema_web_p2.sql`（新建，需主控分配归属）
 - 需求：补留言/表单表 `cd_form`（name/contact/content/tenant_id/create_time）
 - 原因：原版 `Form` 控制器用于留言与举报补充信息；当前 `/web/Form/submit` 只校验不落库
 - 建议归属会话：主控裁决
-- 状态：待裁决
+- 状态：**已批准（2026-11-21 主控裁决，分配给后续迭代）** —— 说明：`cd_form` 表当前不存在（已 grep 确认）；留言/表单属旧 PC 站功能，App/小程序侧走 `SucaiReport/add` 举报链路不受影响，不阻断上线，排入 PC 站专项迭代。
 
 ---
 

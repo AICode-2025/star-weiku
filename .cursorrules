@@ -17,7 +17,7 @@ description: 变现宝项目 AI 开发规则（目录纪律 + 前端技术约束
 - 只用 class 选择器，禁止关系选择器；样式不继承，文字必须在 `<text>`；显式写 flex-direction；单位优先 px
 - 平台差异只能写在 `platform/` 与 `common/`，`pages/` 禁止 `#ifdef`
 - 请求唯一入口 `common/request.ts`，页面禁止直接 `uni.request`
-- 接口契约：全 POST、`{baseURL}/{Controller}/{Method}`、注入 `tenant_id`、`Authorization: token`、`status===200` 成功、`101` 跳登录
+- 接口契约：全 POST、`{baseURL}/{Controller}/{Method}`、请求头注入 `X-App-Code`/`X-Client-Platform`（**不传 `tenant_id`**）、`Authorization: token`、`status===200` 成功、`101` 跳登录
 - 支付仅微信；iOS 禁售虚拟内容（隐藏价格/购买/兑换入口，后端二次拦截）
 - uni-ui-x 不改源码，样式走 externalClass 与 CSS 变量；长列表统一走 `list-wrap`
 - 不使用 nativeplugins，原生能力只走 uts 插件

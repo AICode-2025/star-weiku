@@ -5,7 +5,7 @@
 > **分析方式**：只读静态分析（源码 + SQL + 既有分析报告交叉核对），未改动任何业务文件。
 > **适用读者**：接手本项目的后端 / 全栈 / 运维同学。
 
-> ⚠️ **AI 开工必读**：项目规则以根目录 [`AGENTS.md`](AGENTS.md) 为最高优先级。前端已确定用 **uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia** 在 `F:\变现宝\bxb-app` 全新开发（详见 `.trae/documents/变现宝多端前端实施计划.md`）；本文中的 `bxb-backend/wxapp` 仅为旧版编译产物，只作业务参考，不得在其上继续做深度改造。
+> ⚠️ **AI 开工必读**：项目规则以根目录 [`AGENTS.md`](AGENTS.md) 为最高优先级。前端已确定用 **uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia** 在 `F:\变现宝\ZWXC-Star` 全新开发（详见 `.trae/documents/变现宝多端前端实施计划.md`），工程已建成（主包 16 页 + 3 个分包，请求层不传 `tenant_id`、改注入 `X-App-Code`）；本文中的 `bxb-backend/wxapp` 仅为旧版编译产物，只作业务参考，不得在其上继续做深度改造。
 
 ---
 
@@ -37,7 +37,7 @@
 
 - 业务主工程为 `bxb-backend`（ThinkPHP 6 多应用，明文、无加密、可自由修改）；
 - 其数据结构与接口契约对齐「梦想贩卖机·变现宝（加密商业版）」；
-- 前端为 uni-app 编译产物 `bxb-backend/wxapp`（微信小程序），另有一套 PC/H5 站点 `app/web`。
+- 前端主线为 uni-app x 多端工程 `ZWXC-Star`（微信小程序/App/H5/鸿蒙同代码库）；`bxb-backend/wxapp` 为旧版编译产物（只读参考），另有一套 PC/H5 站点 `app/web`。
 
 系统核心业务：**素材（图文/视频/音频/文档/网盘）发布与付费解锁、会员体系、积分签到、分销分润、提现、专题、任务/邀请解锁、后台运营管理**。
 
@@ -88,7 +88,8 @@
 | 鉴权 | JWT（lcobucci/jwt 3.x） | HS256，claim 含 `uid`；见 `extend/utils/Jwt.php` |
 | 模板 | think-template | 后台 / Web 站点均为服务端模板 |
 | 后台前端 | Vue 2 + Element UI + axios | `public/assets/element`、`public/assets/js/axios.min.js` |
-| 小程序 | uni-app 编译产物 | uView UI + lime-painter，`wxapp/` 403 个文件 |
+| 前端主线 | `ZWXC-Star`：uni-app x 蒸汽模式 | `.uvue` + TS + Pinia，vapor/VDOM 兼容 |
+| 旧小程序（只读参考） | `bxb-backend/wxapp` 编译产物 | uView UI + lime-painter，403 个文件 |
 | 数据库 | MySQL | 本机 8.4.9，兼容 5.7；库名 `bxb`，前缀 `cd_`，utf8mb4 / InnoDB |
 | 支付 | 微信支付 V2（JSAPI/Native）+ V3 转账 | 原生 cURL 实现，无第三方 SDK |
 | 存储 | 阿里云 OSS / 七牛 / 腾讯云 COS / 本地 | `config/my.php` 的 `oss_status` 切换 |
@@ -477,7 +478,7 @@ API 返回结构：`{"status": <int>, "msg": "<string>", "data": <mixed>}`。
 
 ### 5.5 控制器与接口清单
 
-路由来源：`app/api/route/route.php`。**全部 POST**，公共参数 `tenant_id` 由前端自动注入。
+路由来源：`app/api/route/route.php`。**全部 POST**；现前端 `ZWXC-Star/common/request.ts` 注入 `X-App-Code`/`X-Client-Platform`，**不传 `tenant_id`**（旧 `wxapp` 编译产物才注入 `tenant_id`）。
 
 #### 5.5.1 公开接口（无需 token，32 条路由）
 
@@ -777,10 +778,11 @@ wxapp/
 └─ static/
 ```
 
+- 本节描述的是**旧版编译产物**，仅作业务/契约参考；现行前端主线为 `ZWXC-Star`，见第 1 章与 `PROJECT_MAP.md`。
 - 当前 `siteinfo.js` 指向 `http://127.0.0.1:8899/api`、`base_url=http://127.0.0.1:8899`、`tenant_id=1`；
-- 请求封装在 `common/vendor.js`：统一 POST，自动注入 `tenant_id`，携带 `Authorization: token`；
+- 请求封装在 `common/vendor.js`：统一 POST，自动注入 `tenant_id`，携带 `Authorization: token`（旧产物行为，与 `ZWXC-Star` 不同）；
 - 响应约定：`status==200` 成功；`101` 提示登录过期并 3 秒后 `reLaunch` 首页；其余 toast `msg`；
-- **这是编译产物，没有 `.vue` / `manifest.json` / `src/`**。深度改造必须拿 uni-app 源码工程重新编译；小改可改 `siteinfo.js` 与 `pages/**`。
+- **这是编译产物，没有 `.vue` / `manifest.json` / `src/`**。深度改造请用 `ZWXC-Star` 工程；本节文件只读，不做二次开发。
 
 ---
 
@@ -1061,7 +1063,7 @@ default_lang = zh-cn
 | 6 | 文章模块缺表 | `cd_catagory` / `cd_content` 未建，`/web/about|view*` 占位 | 建表或移除入口 |
 | 7 | Web 登录态 | session 临时方案，非扫码登录 | 待 API 补 `getLoginQrcode` 等 |
 | 8 | 微信真实联调 | 支付/小程序码/短信均为空配置 | 上线前必做 |
-| 9 | 前端为编译产物 | 无 uni-app 源码，深度改造困难 | 索取源码工程 |
+| 9 | 前端主线已自研 | `ZWXC-Star`（uni-app x + TS + Pinia）已建成，旧 `wxapp` 仅只读参考 | 以 `ZWXC-Star` 为唯一前端主线 |
 | 10 | 框架遗留死代码 | `api/Member*`、`api/Jwt.php`、旧 CMS `app/index` | 明确不路由即可，勿误用 |
 | 11 | `error_reporting(0)` | `app/common.php` 第 16 行关闭错误显示，排障困难 | 开发期可临时打开 |
 | 12 | 分润比例硬编码 | 创作者 70% 写死在 `settleRebate()` | 后续外置到配置/表 |

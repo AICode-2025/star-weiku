@@ -340,6 +340,14 @@ class SucaiOrder extends Common
             return response($pay->notifySuccess());
         }
 
+        // 3.5) 校验实付金额与订单金额一致（防篡改 total_fee 降额支付）
+        $paidFee  = (int) ($data['total_fee'] ?? 0);
+        $orderFee = (int) round(((float) ($order['price'] ?? 0)) * 100);
+        if ($paidFee !== $orderFee) {
+            Log::error('支付回调金额不一致：' . $orderNo . ' 实付=' . $paidFee . ' 应付=' . $orderFee);
+            return $this->notifyFail('amount mismatch');
+        }
+
         $txn = (string) ($data['transaction_id'] ?? '');
 
         // 4) 验签通过后才更新业务数据（各 markPaid 内部幂等）
@@ -408,11 +416,19 @@ class SucaiOrder extends Common
         }
 
         Db::transaction(function () use ($order, $transactionId) {
-            Db::name('sucai_order')->where('sucai_order_id', $order['sucai_order_id'])->update([
-                'pay_status'     => 1,
-                'transaction_id' => $transactionId,
-                'pay_time'       => time(),
-            ]);
+            // 幂等：仅当仍为未支付时才置为已支付，用影响行数判定是否首次入账，
+            // 避免并发重复回调（notify 重试 / mockPay）重复分润与加分。
+            $affected = Db::name('sucai_order')
+                ->where('sucai_order_id', $order['sucai_order_id'])
+                ->where('pay_status', 0)
+                ->update([
+                    'pay_status'     => 1,
+                    'transaction_id' => $transactionId,
+                    'pay_time'       => time(),
+                ]);
+            if ($affected !== 1) {
+                return; // 已被其它请求处理，跳过分润与积分
+            }
 
             $this->settleRebate($order, $transactionId);
 

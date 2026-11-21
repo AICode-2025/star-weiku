@@ -36,6 +36,11 @@ class InviteRecord extends Common
             throw new ValidateException('素材不存在');
         }
 
+        // 安全：被助力者必须是该素材的作者，防止前端指定任意 user_id 刷助力
+        if ((int) $sucai['user_id'] !== $target) {
+            throw new ValidateException('助力对象与素材作者不一致');
+        }
+
         $exists = Db::name('invite_record')
             ->where('user_id', $target)->where('help_user_id', $helper)->where('sucai_id', $sid)->find();
         if ($exists) {

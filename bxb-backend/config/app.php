@@ -41,5 +41,6 @@ return [
     // 错误显示信息,非调试模式有效
     'error_message'    => '页面错误！请稍后再试～',
     // 显示错误信息
-    'show_error_msg'   => true,
+    // 生产默认关闭错误详情展示，需要排查时在 .env 设 APP_SHOW_ERROR_MSG=true
+    'show_error_msg'   => Env::get('app.show_error_msg', false),
 ];
