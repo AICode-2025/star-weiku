@@ -23,8 +23,8 @@ class SucaiOrder extends Common
      */
     public function wechatPay()
     {
-        // iOS 禁售虚拟内容：下单入口直接 403，不创建订单
-        $this->denyIOSPurchase();
+        // iOS 来源仅记录端标识，不做拦截
+        $this->recordIOSPurchase();
 
         $uid     = (int) $this->request->userInfo;
         $sucaiId = (int) $this->request->param('sucai_id', 0);

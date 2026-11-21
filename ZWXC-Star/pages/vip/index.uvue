@@ -35,7 +35,7 @@
 						<view class="group">
 							<text class="group__name" :style="'color:' + (index === selectIndex ? '#000000' : '#C19149') + ';'">{{ item.vip_name }}</text>
 						</view>
-						<view v-if="!isIOS" class="group">
+						<view class="group">
 							<text class="group__price" :style="'color:' + (index === selectIndex ? '#CE9857' : '#000000') + ';'">￥{{ item.vip_price }}</text>
 						</view>
 						<view class="group">
@@ -61,7 +61,7 @@
 					<view class="dot"></view>
 					<text class="item__txt">推广员直推分润{{ firstRate }}%,被动分润{{ secondRate }}%</text>
 				</view>
-				<view v-if="!isIOS && payRate > 0" class="rule-item">
+				<view v-if="payRate > 0" class="rule-item">
 					<view class="dot"></view>
 					<text class="item__txt">查看和下载素材{{ payDiscount }}折</text>
 				</view>
@@ -83,8 +83,9 @@
 				<ui-icon name="arrow-right" :size="16" color="#8F5D23" />
 			</view>
 			<view class="pay">
-				<view>
-					<text v-if="!isIOS" class="pay__price">¥{{ selectVip !== null ? selectVip.vip_price : '0.00' }}</text>
+				<view class="pay__left">
+					<text class="pay__price">¥{{ selectVip !== null ? selectVip.vip_price : '0.00' }}</text>
+					<text class="pay__card" @click="showCardNo = true">卡密激活</text>
 				</view>
 				<view class="pay__btns">
 					<view v-if="canScoreUpgrade" class="btn" @click="scoreUpgrade">
@@ -167,7 +168,6 @@
 	import { refreshUserInfo, upgradeUser } from '../../api/user'
 	import { getVipList, getVipCardInfo, exchangeByCard, createVipOrder, payVipOrder } from '../../api/member'
 	import { pay, toPayParams } from '../../platform/pay'
-	import { clientPlatform } from '../../platform/env'
 	import type { VipItem } from '../../types/models'
 
 	const theme = useThemeStore()
@@ -193,7 +193,6 @@
 	const navbarStyle = computed<string>(() => 'padding-top:' + statusBarHeight.value + 'px;height:' + (44 + statusBarHeight.value) + 'px;')
 
 	const userinfo = computed(() => userStore.userinfo)
-	const isIOS = computed<boolean>(() => clientPlatform() === 'ios')
 	const miniLogo = computed<string>(() => theme.mp('mini_logo', ''))
 	const nickname = computed<string>(() => {
 		const n = String(userinfo.value?.nickname || '')
@@ -237,7 +236,6 @@
 		return Number(uv.vip_id) === Number(sv.vip_id)
 	})
 	const buyBtnText = computed<string>(() => {
-		if (isIOS.value) return '卡密激活'
 		return isSameVip.value ? '支付续费' : '支付升级'
 	})
 
@@ -325,10 +323,6 @@
 	function buyVip(): void {
 		const sv = selectVip.value
 		if (sv === null) return
-		if (isIOS.value) {
-			showCardNo.value = true
-			return
-		}
 		const uv = userVip.value
 		if (uv !== null && Number(uv.vip_level || 0) > Number(sv.vip_level || 0)) {
 			const expire = Number((userinfo.value as Record<string, unknown> | null)?.['expiretime'] || 0)
@@ -642,9 +636,17 @@
 		justify-content: space-between;
 		align-items: center;
 	}
+	.pay__left {
+		flex-direction: column;
+	}
 	.pay__price {
 		font-size: 40px;
 		color: #CE9857;
+	}
+	.pay__card {
+		font-size: 12px;
+		color: #8F5D23;
+		margin-top: 2px;
 	}
 	.pay__btns {
 		flex-direction: row;

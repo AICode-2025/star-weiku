@@ -58,7 +58,6 @@
 	const props = defineProps<{
 		show: boolean
 		vipList?: VipItem[]
-		platform?: string
 	}>()
 
 	const emit = defineEmits<{
@@ -102,7 +101,7 @@
 		const s = selected.value
 		return s ? num(s.pay_rate) : 0
 	})
-	const showDiscount = computed<boolean>(() => props.platform !== 'ios' && payRate.value > 0)
+	const showDiscount = computed<boolean>(() => payRate.value > 0)
 	const discountText = computed<string>(() => (payRate.value > 0 ? (10 * payRate.value).toFixed(1) : ''))
 
 	function close(): void { emit('close') }

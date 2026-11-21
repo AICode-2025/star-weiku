@@ -38,7 +38,6 @@
 	import UiIcon from '../ui-icon/ui-icon.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { formatNumber } from '../../common/format'
-	import { clientPlatform } from '../../platform/env'
 	import { parseImages, subNickname, priceView } from '../../common/sucaiView'
 	import type { PriceView } from '../../common/sucaiView'
 	import type { SucaiItem } from '../../types/models'
@@ -58,7 +57,6 @@
 
 	const isShowPrice = computed<number>(() => theme.mpNum('is_show_price', 1))
 	const globalCover = computed<string>(() => theme.img('sucai_cover'))
-	const platform = computed<string>(() => clientPlatform())
 
 	const rows = computed<Row[]>(() => {
 		const list = props.sucaiList || []
@@ -72,7 +70,7 @@
 			item._nickname = subNickname(u ? u.nickname : '')
 			item._avatar = u && u.headimg ? assetUrl(u.headimg) : ''
 			item._viewText = formatNumber(Number(raw.view_count || 0))
-			item._price = priceView(raw, isShowPrice.value, platform.value)
+			item._price = priceView(raw, isShowPrice.value)
 			return item
 		})
 	})

@@ -17,7 +17,7 @@ class VipOrder extends Common
 {
     public function createVipOrder()
     {
-        $this->denyIOSPurchase();
+        $this->recordIOSPurchase();
 
         $uid   = (int) $this->request->userInfo;
         $vipId = (int) $this->request->param('vip_id', 0);
@@ -48,7 +48,7 @@ class VipOrder extends Common
 
     public function wechatPayVip()
     {
-        $this->denyIOSPurchase();
+        $this->recordIOSPurchase();
 
         $uid     = (int) $this->request->userInfo;
         $orderNo = (string) $this->request->param('vip_order_no', '');

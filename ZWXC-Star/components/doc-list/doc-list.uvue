@@ -47,7 +47,6 @@
 	import UiIcon from '../ui-icon/ui-icon.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { formatNumber } from '../../common/format'
-	import { clientPlatform } from '../../platform/env'
 	import { parseImages, priceView } from '../../common/sucaiView'
 	import type { PriceView } from '../../common/sucaiView'
 	import type { SucaiItem } from '../../types/models'
@@ -69,7 +68,6 @@
 	const isShowPrice = computed<number>(() => theme.mpNum('is_show_price', 1))
 	const globalCover = computed<string>(() => theme.img('sucai_cover'))
 	const docPreview = computed<number>(() => theme.mpNum('doc_preview', 0))
-	const platform = computed<string>(() => clientPlatform())
 
 	/** 参考源 doc-list.js 的封面推导：文档类型且开启 doc_preview 时用 1.jpg / 1-1.jpg */
 	function docPreviewCover(docUrl: string): string {
@@ -98,7 +96,7 @@
 			item._typeName = raw.sucai_type_name || ''
 			item._viewText = formatNumber(Number(raw.view_count || 0))
 			item._downloadText = formatNumber(Number(raw.download_count || 0))
-			item._price = priceView(raw, isShowPrice.value, platform.value)
+			item._price = priceView(raw, isShowPrice.value)
 			return item
 		})
 	})

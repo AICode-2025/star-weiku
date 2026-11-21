@@ -64,8 +64,6 @@
 		videoLimit?: number
 		/** 邀请助力已完成人数 / 需要人数 */
 		inviteHelped?: number
-		/** ios 平台不出现支付与积分卡 */
-		platform?: string
 		tagBg?: string
 		tagColor?: string
 		btnBg?: string
@@ -93,8 +91,6 @@
 		disabled: boolean
 	}
 
-	const isIOS = computed<boolean>(() => props.platform === 'ios')
-
 	const cards = computed<Card[]>(() => {
 		const out: Card[] = []
 		const list = props.methods || []
@@ -102,7 +98,6 @@
 		for (const m of list) {
 			const key = String(m.method || '')
 			if (key === 'wechat') {
-				if (isIOS.value) continue
 				const price = Number(m.price || (s ? s.sucai_price : 0) || 0)
 				out.push({
 					method: 'wechat',

@@ -141,7 +141,6 @@
 	import { useUserStore } from '../../stores/user'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { pay, toPayParams } from '../../platform/pay'
-	import { clientPlatform } from '../../platform/env'
 	import type { TopicItem, SucaiItem } from '../../types/models'
 
 	const userStore = useUserStore()
@@ -160,8 +159,6 @@
 	const showTopicPay = ref<boolean>(false)
 	const showLoginModal = ref<boolean>(false)
 	const scrollTop = ref<number>(0)
-	/** 端标识统一走编译期 clientPlatform()（AGENTS.md 4.7），不读运行时设备信息 */
-	const platform = computed<string>(() => clientPlatform())
 	const avatarList = ref<string[]>([])
 	/** onShow 首帧由 onLoad 承担，避免重复请求 */
 	let firstShow = true
@@ -206,8 +203,7 @@
 	})
 	/** topic-avatar 整行只在「有价格」时渲染（规格 §5.2） */
 	const hasPrice = computed<boolean>(() => topicPrice.value !== 0 || topicScore.value > 0)
-	const isIOS = computed<boolean>(() => platform.value === 'ios')
-	const showPayCard = computed<boolean>(() => topicPrice.value !== 0 && !isIOS.value)
+	const showPayCard = computed<boolean>(() => topicPrice.value !== 0)
 	const showScoreCard = computed<boolean>(() => topicScore.value > 0)
 	const payPriceText = computed<string>(() => {
 		const rate = Number(userStore.userinfo?.pay_rate || 0)
@@ -343,10 +339,6 @@
 	function closeTopicPay(): void { showTopicPay.value = false }
 
 	function payTopicOrder(): void {
-		if (isIOS.value) {
-			uni.showToast({ title: 'iOS 不支持虚拟内容购买', icon: 'none' })
-			return
-		}
 		wechatPayTopic(topicId.value).then((r) => {
 			// 后端已解锁：直接置为已解锁，不伪造支付成功
 			if (Number(r.is_unlock || 0) === 1) {

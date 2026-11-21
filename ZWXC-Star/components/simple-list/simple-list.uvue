@@ -43,7 +43,6 @@
 	import UiIcon from '../ui-icon/ui-icon.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { formatNumber } from '../../common/format'
-	import { clientPlatform } from '../../platform/env'
 	import { parseImages, subNickname, priceView } from '../../common/sucaiView'
 	import type { PriceView } from '../../common/sucaiView'
 	import type { SucaiItem } from '../../types/models'
@@ -64,8 +63,6 @@
 	/** 参考源从 miniprogram KV 取 is_show_price / sucai_cover（simple-list.js getMiniConfig） */
 	const isShowPrice = computed<number>(() => theme.mpNum('is_show_price', 1))
 	const globalCover = computed<string>(() => theme.img('sucai_cover'))
-	/** 端标识统一走编译期 clientPlatform()（AGENTS.md 4.7），不读运行时设备信息 */
-	const platform = computed<string>(() => clientPlatform())
 
 	function toAsset(url: string): string {
 		if (!url) return ''
@@ -84,7 +81,7 @@
 			item._avatar = toAsset(u && u.headimg ? u.headimg : '')
 			item._typeName = raw.sucai_type_name || ''
 			item._viewText = formatNumber(Number(raw.view_count || 0))
-			item._price = priceView(raw, isShowPrice.value, platform.value)
+			item._price = priceView(raw, isShowPrice.value)
 			return item
 		})
 	})

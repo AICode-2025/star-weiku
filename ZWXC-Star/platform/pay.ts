@@ -1,23 +1,9 @@
-/** 支付适配：仅微信；iOS 禁售虚拟内容（AGENTS.md 4.6-24/25）
+/** 支付适配：仅微信；各端支付方式统一在 pay() 内按编译期分支收敛
  *  契约：后端下单接口返回**顶层摊平**的支付参数（业务开发蓝图-接口契约清单.md:77），
  *  没有 pay_params 包裹层。页面拿到下单返回后用 toPayParams() 转换，再调 pay()。
  */
 import type { PayOrderData, PayParams, PayResult } from '../types/models'
 import { mockPaySucaiOrder, mockPayVipOrder, mockPayTopicOrder } from '../api/member'
-
-/** iOS 端一律 false；其余端 true（具体端判断由编译期 API 提供） */
-export function canSellVirtual(): boolean {
-	// #ifdef APP-IOS
-	return false
-	// #endif
-	// #ifdef MP-WEIXIN
-	return true
-	// #endif
-	// #ifdef APP-ANDROID || H5 || APP-HARMONY
-	return true
-	// #endif
-	return true
-}
 
 /** 下单接口原始返回 → 支付参数（把后端摊平字段搬进 PayParams，字段缺失即视为参数不全）
  *  mockKind：后端 `my.pay_mock=true` 时返回的参数带 mock=true 且签名是占位值，
@@ -47,15 +33,12 @@ export function toPayParams(orderNo: string, data: PayOrderData | null | undefin
 
 /** 支付统一签名：各端实现收敛在此，页面只调 pay() */
 export function pay(params: PayParams): Promise<PayResult> {
-	if (!canSellVirtual()) {
-		return Promise.resolve({ success: false, orderNo: params.orderNo, msg: 'iOS 不支持虚拟内容购买' })
-	}
 	// 开发期模拟支付：后端 pay_mock 开启时返回占位签名，走模拟支付接口而非 requestPayment
 	if (params.mock === true) return mockPay(params)
 	// #ifdef MP-WEIXIN
 	return wxMiniPay(params)
 	// #endif
-	// #ifdef APP-ANDROID
+	// #ifdef APP-ANDROID || APP-IOS
 	return appPay(params)
 	// #endif
 	// #ifdef H5
@@ -123,7 +106,7 @@ function wxMiniPay(params: PayParams): Promise<PayResult> {
 	return requestPayment(params.orderNo, info)
 }
 
-/** Android App 支付：orderInfo = {appid, partnerid, prepayid, package, noncestr, timestamp, sign} */
+/** App 支付（Android / iOS 共用）：orderInfo = {appid, partnerid, prepayid, package, noncestr, timestamp, sign} */
 function appPay(params: PayParams): Promise<PayResult> {
 	let info = String(params.orderInfo || '')
 	if (info === '') {

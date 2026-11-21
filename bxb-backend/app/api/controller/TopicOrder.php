@@ -18,7 +18,7 @@ class TopicOrder extends Common
     /** 微信支付下单 */
     public function wechatPay()
     {
-        $this->denyIOSPurchase();
+        $this->recordIOSPurchase();
 
         $uid     = (int) $this->request->userInfo;
         $topicId = (int) $this->request->param('sucai_topic_id', 0);
@@ -69,7 +69,7 @@ class TopicOrder extends Common
     /** 积分兑换专题 */
     public function createTopicScoreOrder()
     {
-        $this->denyIOSPurchase();
+        $this->recordIOSPurchase();
 
         $uid     = (int) $this->request->userInfo;
         $topicId = (int) $this->request->param('sucai_topic_id', 0);

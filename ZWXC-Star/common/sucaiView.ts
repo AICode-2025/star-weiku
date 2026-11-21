@@ -47,10 +47,10 @@ export interface PriceView {
 /** 参考源列表价格组规则（simple-list.wxml 行3）：
  *  - is_show_price==0 → 整组不渲染
  *  - 有 vip_id → 显示「VIP 专享」标签，不显示价格
- *  - ios 或 价格 0 → 显示积分（sucai_score + 积分）或「限时免费」
+ *  - 价格 0 → 显示积分（sucai_score + 积分）或「限时免费」
  *  - 其他 → 「￥」+ 金额
  */
-export function priceView(item: SucaiItem, isShowPrice: number, platform: string): PriceView {
+export function priceView(item: SucaiItem, isShowPrice: number): PriceView {
 	const vipId = item.vip_id
 	const isVip = vipId !== undefined && vipId !== null && String(vipId) !== '' && String(vipId) !== '0'
 	const price = Number(item.sucai_price || 0)
@@ -61,7 +61,7 @@ export function priceView(item: SucaiItem, isShowPrice: number, platform: string
 	let priceText = ''
 	let scoreText = ''
 	if (showPrice) {
-		if (platform !== 'ios' && price !== 0) {
+		if (price !== 0) {
 			showMoney = true
 			priceText = price.toFixed(2)
 		} else if (score > 0) {

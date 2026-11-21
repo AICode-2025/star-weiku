@@ -271,7 +271,6 @@
 	import { parseImages, subNickname } from '../../common/sucaiView'
 	import { formatNumber, htmlToText } from '../../common/format'
 	import { pay, toPayParams } from '../../platform/pay'
-	import { clientPlatform } from '../../platform/env'
 	import type { SucaiItem } from '../../types/models'
 
 	/** 参考源 myFav.js:data.limit = 10 */
@@ -319,10 +318,6 @@
 	const vipUsed = ref<number>(0)
 	const videoUsed = ref<number>(0)
 	const inviteHelpedCount = ref<number>(0)
-
-	/** 端标识统一走编译期 clientPlatform()（AGENTS.md 4.7），不读运行时设备信息 */
-	const platform = computed<string>(() => clientPlatform())
-	const isIOS = computed<boolean>(() => platform.value === 'ios')
 
 	/** 参考源 miniprogramConfig.is_show_price 决定卡片是否显示价格行与卡片高度 */
 	const isShowPrice = computed<number>(() => theme.mpNum('is_show_price', 1))
@@ -378,12 +373,7 @@
 				: (it.author !== undefined && it.author !== null ? it.author : null)
 			const authorName = u === null ? '' : subNickname(txt(u.nickname))
 			const avatarRaw = u === null || u.headimg === undefined || u.headimg === null ? '' : String(u.headimg)
-			let mainPrice = ''
-			if (!isIOS.value) {
-				mainPrice = price !== 0 ? price.toFixed(2) : (score !== 0 ? String(score) : '限时免费')
-			} else {
-				mainPrice = score !== 0 ? String(score) : '限时免费'
-			}
+			const mainPrice = price !== 0 ? price.toFixed(2) : (score !== 0 ? String(score) : '限时免费')
 			result.push({
 				index: i,
 				id: num(it.sucai_id),
@@ -396,10 +386,10 @@
 				content: htmlToText(txt(it.sucai_content)),
 				heightStyle: showPrice ? '' : 'height:205px;',
 				showPriceRow: showPrice,
-				showYen: !isIOS.value && price !== 0,
+				showYen: price !== 0,
 				mainPrice: mainPrice,
-				showScore: (isIOS.value && score !== 0) || (!isIOS.value && price === 0 && score !== 0),
-				showVirtual: !isIOS.value && price !== 0 && virtual !== 0,
+				showScore: price === 0 && score !== 0,
+				showVirtual: price !== 0 && virtual !== 0,
 				virtualPrice: virtual !== 0 ? virtual.toFixed(2) : ''
 			})
 		}
@@ -425,7 +415,7 @@
 
 	const videoLeft = computed<boolean>(() => videoUsed.value < dayVideoLimit.value)
 
-	const payWechatShow = computed<boolean>(() => payPrice.value !== 0 && !isIOS.value)
+	const payWechatShow = computed<boolean>(() => payPrice.value !== 0)
 	const payWechatText = computed<string>(() => {
 		const usePrice = payVipPrice.value !== 0 ? payVipPrice.value : payPrice.value
 		const discount = payVipPrice.value !== 0 ? '(会员折扣)' : ''
@@ -578,10 +568,6 @@
 
 	/** 现金支付：createSucaiOrder（顶层摊平参数）→ platform/pay.pay() */
 	function doWechatPay(id: number): void {
-		if (isIOS.value) {
-			uni.showToast({ title: 'iOS 不支持虚拟内容购买', icon: 'none' })
-			return
-		}
 		createSucaiOrder(id).then((r) => {
 			// 后端已解锁：直接刷新，不再拉起支付
 			if (Number(r.is_unlock || 0) === 1) {

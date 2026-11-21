@@ -568,8 +568,8 @@ class User extends Common
      */
     public function upgradeUser()
     {
-        // 积分兑换会员属虚拟内容，iOS 一律拒绝
-        $this->denyIOSPurchase();
+        // 积分兑换会员：iOS 来源仅记录端标识，不做拦截
+        $this->recordIOSPurchase();
 
         $uid  = (int) $this->request->userInfo;
         $user = UserModel::find($uid);

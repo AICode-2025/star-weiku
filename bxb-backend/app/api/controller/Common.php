@@ -67,7 +67,7 @@ class Common
         $this->request->appCode  = $this->appCode;
         $this->request->tenantId = $this->tenantId;
 
-        // 客户端平台标识（AGENTS.md 4.6-24：iOS 禁售虚拟内容，后端二次拒绝）
+        // 客户端平台标识（仅用于分端下单与统计，不做禁售拦截）
         $this->clientPlatform = strtolower(trim((string) $this->request->header('X-Client-Platform', '')));
         $this->request->clientPlatform = $this->clientPlatform;
 		
@@ -343,11 +343,10 @@ class Common
 	}
 	
 	/**
-	 * 虚拟内容交易前的端校验（AGENTS.md 4.6-24）：iOS 来源一律拒绝下单/兑换。
-	 * 不只信任 X-Client-Platform：UA 出现 iPhone/iPad/iPod 时即使谎报 android/h5 也拒绝。
-	 * 未上报端标识且非 iOS UA 时放行，兼容历史客户端。
+	 * 虚拟内容交易前的端标识记录：iOS 来源只记日志，不做任何拦截。
+	 * 不信任单一来源：X-Client-Platform 为 ios 或 UA 出现 iPhone/iPad/iPod 都算 iOS 来源。
 	 */
-	protected function denyIOSPurchase(){
+	protected function recordIOSPurchase(){
 		$ua = strtolower((string) $this->request->header('user-agent', ''));
 		$isIosUa = strpos($ua, 'iphone') !== false
 			|| strpos($ua, 'ipad') !== false
@@ -355,17 +354,16 @@ class Common
 			|| strpos($ua, 'cpu os') !== false;
 
 		if ($this->clientPlatform === 'ios' || $isIosUa) {
-			$this->logIosDeny($isIosUa);
-			throw new ValidateException('iOS 不支持虚拟内容购买');
+			$this->logIosPurchase($isIosUa);
 		}
 	}
 
-	/** 记录 iOS 拒绝（不阻断主流程） */
-	private function logIosDeny(bool $byUa): void
+	/** 记录 iOS 来源交易（仅统计，不阻断主流程） */
+	private function logIosPurchase(bool $byUa): void
 	{
 		try {
 			Db::name('log')->insert([
-				'application_name' => 'ios_deny',
+				'application_name' => 'ios_purchase',
 				'username'         => (string) ($this->request->userInfo ?? ''),
 				'url'              => mb_substr((string) $this->request->url(), 0, 500),
 				'ip'               => (string) $this->request->ip(),
@@ -379,23 +377,21 @@ class Common
 				'create_time'      => time(),
 			]);
 		} catch (\Throwable $e) {
-			Log::warning('ios_deny 记录失败：' . $e->getMessage());
+			Log::warning('ios_purchase 记录失败：' . $e->getMessage());
 		}
 	}
 
 	/**
-	 * 按客户端平台生成支付参数（AGENTS.md 4.6-25）
+	 * 按客户端平台生成支付参数
 	 *  - mp-weixin：JSAPI（需 openid）
-	 *  - android / harmony：APP 下单（返回 orderInfo）
+	 *  - android / ios / harmony：APP 下单（返回 orderInfo）
 	 *  - h5：MWEB 下单（返回 mweb_url）
-	 *  - ios：拒绝
 	 *  - 空 / unknown：回落 JSAPI，兼容未上报端标识的历史包
 	 */
 	protected function buildPayParams(string $orderNo, int $totalFee, string $body, string $openid = ''){
-		$this->denyIOSPurchase();
 		$pay = new WechatPayService($this->appId);
 
-		if ($this->clientPlatform === 'android' || $this->clientPlatform === 'harmony') {
+		if ($this->clientPlatform === 'android' || $this->clientPlatform === 'ios' || $this->clientPlatform === 'harmony') {
 			return $pay->app($orderNo, $totalFee, $body);
 		}
 		if ($this->clientPlatform === 'h5') {

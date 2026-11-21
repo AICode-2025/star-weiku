@@ -242,7 +242,6 @@
 			:videoUsed="videoUsed"
 			:videoLimit="videoLimit"
 			:inviteHelped="inviteHelped"
-			:platform="platform"
 			:tagBg="brandColor"
 			:priceColor="brandColor"
 			:btnBg="brandColor"
@@ -255,7 +254,6 @@
 		<ui-vip-panel
 			:show="showVipPanel"
 			:vipList="vipList"
-			:platform="platform"
 			@close="showVipPanel = false"
 			@pay="onVipPay"
 			@card="onVipCard"
@@ -319,7 +317,6 @@
 	import { useUserStore } from '../../stores/user'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { pay, toPayParams } from '../../platform/pay'
-	import { clientPlatform } from '../../platform/env'
 	import { formatDate, formatNumber } from '../../common/format'
 	import { parseImages } from '../../common/sucaiView'
 	import type { VipItem, SucaiImage } from '../../types/models'
@@ -351,10 +348,7 @@
 	let taskRecordId = 0
 
 	const statusBarHeight = ref<number>(0)
-	/** 端标识统一走编译期 clientPlatform()（AGENTS.md 4.7），不读运行时设备信息 */
-	const platform = computed<string>(() => clientPlatform())
 	const brandColor = computed<string>(() => theme.color('c_my_buy_vip_btn_background', '#FFC200'))
-	const isIOS = computed<boolean>(() => platform.value === 'ios')
 
 	/* ------------------------------- 基础取值 ------------------------------- */
 	function pickNum(...keys: string[]): number {
@@ -728,7 +722,6 @@
 	}
 
 	function doWechatPay(): void {
-		if (isIOS.value) { uni.showToast({ title: 'iOS 不支持虚拟内容购买', icon: 'none' }); return }
 		createSucaiOrder(sucaiId.value).then((r) => {
 			// 后端已解锁：直接刷新，不再发起支付
 			if (Number(r.is_unlock || 0) === 1) {

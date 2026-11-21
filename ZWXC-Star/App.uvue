@@ -1,8 +1,6 @@
 <script setup lang="ts">
 	import { useUserStore } from './stores/user'
-	import { useConfigStore } from './stores/config'
 	import { useThemeStore } from './stores/theme'
-	import { canSellVirtual } from './platform/pay'
 	import { setupRouteGuard } from './common/router'
 
 	let firstBackTime = 0
@@ -10,8 +8,6 @@
 	onLaunch(() => {
 		// 启动水合：token/userinfo 从本地恢复到 Pinia
 		useUserStore().hydrate()
-		// iOS 禁售开关：由适配层判断
-		useConfigStore().setCanSell(canSellVirtual())
 		// 主题：拉取 MyStyle + miniprogram KV（失败不阻塞启动，页面回落 tokens 静态值）
 		useThemeStore().load()
 		// 注册前置路由守卫（uni.onBeforeAppRoute）
