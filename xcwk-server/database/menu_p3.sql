@@ -1,4 +1,4 @@
-USE bxb;
+-- 库名由 mysql 命令行指定（.env 的 DATABASE），不再写死 USE bxb;
 
 INSERT INTO `cd_node` (`id`,`title`,`val`,`pid`,`sortid`,`status`,`is_menu`,`icon`) VALUES
 (40,'业务管理','admin/Biz/index?table=sucai',0,5,1,1,'fa fa-list'),

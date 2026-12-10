@@ -1,4 +1,5 @@
-USE bxb;
+-- 警告：本脚本含 DELETE/UPDATE 业务数据，仅供本地测试环境重置用，禁止在生产库执行；
+-- 不在 deploy/pull.sh 自动迁移列表中。库名由 mysql 命令行指定，不再写死 USE bxb;
 
 -- 重置测试用户（user_id=1）的业务数据，保证验证可重复
 UPDATE `cd_user` SET `money`=1000.00, `user_score`=20000.00, `vip_id`=1,

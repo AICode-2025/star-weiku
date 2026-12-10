@@ -95,6 +95,18 @@ git config --global --get-all safe.directory 2>/dev/null | grep -qxF "$REPO_DIR"
 OLD_REV="$(git rev-parse HEAD 2>/dev/null || true)"
 [ -n "$OLD_REV" ] || { log "$REPO_DIR 不是有效的 git 仓库"; exit 1; }
 
+# 安全守卫：只允许在目标分支且部署相关路径无未提交改动时自动部署；
+# 游离 HEAD / 其它分支 / 有 tracked 改动时明确失败，绝不静默覆盖
+CURRENT_BRANCH="$(git symbolic-ref --short -q HEAD || true)"
+if [ "$CURRENT_BRANCH" != "$BRANCH" ]; then
+    log "部署中止：当前不在 $BRANCH 分支（HEAD=$(git rev-parse --short HEAD 2>/dev/null)，游离或其它分支），拒绝自动覆盖"
+    exit 1
+fi
+if ! git diff --quiet -- xcwk-server deploy || ! git diff --cached --quiet -- xcwk-server deploy; then
+    log "部署中止：xcwk-server/deploy 下存在未提交改动，拒绝覆盖，请先人工处理"
+    exit 1
+fi
+
 # 兜底提醒：.env 一旦被误提交，reset --hard 会覆盖服务器的独立副本
 if git ls-files --error-unmatch "xcwk-server/.env" >/dev/null 2>&1; then
     log "警告：xcwk-server/.env 已被 Git 跟踪，reset 会覆盖服务器配置，请尽快从仓库移除"
@@ -151,8 +163,10 @@ fi
 # ===== 数据库迁移（O-01）：按固定顺序执行幂等补丁，失败即回滚代码 =====
 # 只在「本次有新提交」时执行；所有补丁均为幂等（IF NOT EXISTS / 存在性判断），可重复运行。
 # 需要跳过时：DEPLOY_SKIP_MIGRATE=1 bash deploy/pull.sh
+# 安全约定：schema.sql 含 34 个无条件 DROP TABLE，仅适用于全新安装，已从自动迁移中移除。
+#   新环境初始化请手动执行：mysql -u<user> -p <database> < database/schema.sql
+#   若核心表 cd_user 不存在，迁移会明确报错退出（见 db_migrate 安全阀），绝不自动清库。
 MIGRATE_FILES=(
-    "database/schema.sql"
     "database/schema_p2.sql"
     "database/patch_app_id.sql"
     "database/patch_cms_tables.sql"
@@ -181,18 +195,28 @@ db_migrate() {
         return 1
     fi
     local db_host db_port db_name db_user db_pass
-    db_host="$(awk -F= '/^HOSTNAME|^HOST/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
-    db_port="$(awk -F= '/^HOSTPORT|^PORT/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
-    db_name="$(awk -F= '/^DATABASE/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
-    db_user="$(awk -F= '/^USERNAME|^USER/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
-    db_pass="$(awk -F= '/^PASSWORD/{gsub(/[\r"]/,"",$2);print $2;exit}' "$ENV_FILE")"
+    # .env 取值统一做 trim（等号两侧空格、行尾 \r、引号），空值由调用方兜底；
+    # 值中含 = 也能完整取到（按首个 = 切分）
+    env_get() { awk -v key="$1" '{i=index($0,"="); if(i>0){k=substr($0,1,i-1); gsub(/^[ \t]+|[ \t]+$/,"",k); if(k==key){v=substr($0,i+1); gsub(/^[ \t]+|[ \t]+$|[\r"]/,"",v); print v; exit}}}' "$ENV_FILE"; }
+    db_host="$(env_get HOSTNAME)"; [ -z "$db_host" ] && db_host="$(env_get HOST)"
+    db_port="$(env_get HOSTPORT)"; [ -z "$db_port" ] && db_port="$(env_get PORT)"
+    db_name="$(env_get DATABASE)"
+    db_user="$(env_get USERNAME)"; [ -z "$db_user" ] && db_user="$(env_get USER)"
+    db_pass="$(env_get PASSWORD)"
     db_port="${db_port:-3306}"
     if [ -z "$db_name" ] || [ -z "$db_user" ]; then
         log "迁移中止：.env 中数据库配置不完整"
         return 1
     fi
+    # 安全阀：核心表不存在说明是全新环境，必须手动初始化 schema.sql，绝不自动执行清库脚本
+    if ! MYSQL_PWD="$db_pass" mysql -h"$db_host" -P"$db_port" -u"$db_user" "$db_name" \
+         -N -e "SELECT 1 FROM cd_user LIMIT 1" >/dev/null 2>&1; then
+        log "迁移中止：核心表 cd_user 不存在（全新环境？）。请先手动执行 database/schema.sql 初始化后再部署，脚本不会自动清库"
+        return 1
+    fi
     local f failed=0
     for f in "${MIGRATE_FILES[@]}"; do
+        [ -n "$f" ] || continue
         [ -f "$APP_DIR/$f" ] || { log "迁移跳过（文件不存在）：$f"; continue; }
         if MYSQL_PWD="$db_pass" mysql -h"$db_host" -P"$db_port" -u"$db_user" "$db_name" < "$APP_DIR/$f" >>"$LOG_FILE" 2>&1; then
             log "迁移成功：$f"
@@ -206,11 +230,17 @@ db_migrate() {
 }
 
 if ! db_migrate; then
-    log "数据库迁移失败，回滚代码到 ${OLD_REV:0:8}"
-    if git reset --hard "$OLD_REV" >>"$LOG_FILE" 2>&1; then
-        log "已回滚到 ${OLD_REV:0:8}，站点保持旧版本可用"
+    # 安全阀：旧提交若在目录改名（bxb-backend→xcwk-server）之前，reset 回去会因稀疏
+    # 规则不含该路径而把已跟踪代码全部删除（2026-12-11 事故）；此时跳过自动回滚
+    if git cat-file -e "$OLD_REV:xcwk-server" 2>/dev/null; then
+        log "数据库迁移失败，回滚代码到 ${OLD_REV:0:8}"
+        if git reset --hard "$OLD_REV" >>"$LOG_FILE" 2>&1; then
+            log "已回滚到 ${OLD_REV:0:8}，站点保持旧版本可用"
+        else
+            log "回滚失败！需人工介入（目标 $OLD_REV）"
+        fi
     else
-        log "回滚失败！需人工介入（目标 $OLD_REV）"
+        log "迁移失败，且旧提交 ${OLD_REV:0:8} 不含 xcwk-server/（目录改名前），跳过自动回滚以避免删除已跟踪代码；需人工介入"
     fi
     chown -R "$RUN_USER:$RUN_USER" "$REPO_DIR"
     exit 1
