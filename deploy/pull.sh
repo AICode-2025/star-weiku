@@ -4,7 +4,7 @@
 # 调用方：cron 定时执行；也可手动 bash deploy/pull.sh
 #
 # 行为约定：
-#   - 仓库根 = /www/wwwroot/wk.zwxc.cc，站点根 = 仓库根/bxb-backend/public
+#   - 仓库根 = /www/wwwroot/wk.zwxc.cc，站点根 = 仓库根/xcwk-server/public
 #   - 只做 git fetch + reset --hard，不做 git clean，保证 .env、cert/*.pem 等未跟踪文件不被删除
 #   - composer.lock 未变且 vendor 存在时跳过 composer install
 #   - 每次更新后清理 runtime 下编译缓存（runtime/admin/temp 等），避免模板更新不生效
@@ -16,7 +16,7 @@ REPO_DIR="/www/wwwroot/wk.zwxc.cc"
 # 分支尚未统一：Gitee 当前默认看起来是 master。
 # 决定统一到 main 后，把这里改成 main，或 cron 里显式传 DEPLOY_BRANCH=main
 BRANCH="${DEPLOY_BRANCH:-master}"
-APP_DIR="$REPO_DIR/bxb-backend"
+APP_DIR="$REPO_DIR/xcwk-server"
 WEB_ROOT="$APP_DIR/public"
 RUN_USER="www"
 LOG_FILE="/www/wwwlogs/wk-deploy.log"
@@ -44,17 +44,17 @@ mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || LOG_FILE="/var/log/wk-deploy.lo
 log() { echo "[$(date '+%F %T')] $*" >>"$LOG_FILE"; }
 
 # ===== 稀疏检出 =====
-# 服务器只保留 bxb-backend/（站点代码与 composer）和 deploy/（本脚本）。
+# 服务器只保留 xcwk-server/（站点代码与 composer）和 deploy/（本脚本）。
 # 原因：
 #   1) ZWXC-Star 前端工程在服务器上不参与编译，全量拉取每次要多传几十 MB；
 #   2) 文档、规则、分析报告对运行没有作用，留在服务器反而容易被误改；
-#   3) 站点根就在 bxb-backend/public，其余目录本来也用不到。
+#   3) 站点根就在 xcwk-server/public，其余目录本来也用不到。
 # 必须用非 cone 模式：cone 模式会连带检出仓库根目录的所有文件，
 # 达不到「只要两个目录」的效果。
 setup_sparse_checkout() {
     git config core.sparseCheckout true
     git config core.sparseCheckoutCone false
-    printf '%s\n' '/bxb-backend/' '/deploy/' >.git/info/sparse-checkout
+    printf '%s\n' '/xcwk-server/' '/deploy/' >.git/info/sparse-checkout
 }
 
 apply_sparse_checkout() {
@@ -73,8 +73,8 @@ apply_sparse_checkout() {
         return 0
     fi
 
-    # 不阻断部署：残留的只是根目录已跟踪文件，站点只服务 bxb-backend/public
-    log "警告：稀疏裁剪未完成，仓库根目录仍残留 ZWXC-Star、文档等已跟踪文件；残留但无害，站点只服务 bxb-backend/public，不影响本次部署"
+    # 不阻断部署：残留的只是根目录已跟踪文件，站点只服务 xcwk-server/public
+    log "警告：稀疏裁剪未完成，仓库根目录仍残留 ZWXC-Star、文档等已跟踪文件；残留但无害，站点只服务 xcwk-server/public，不影响本次部署"
     return 0
 }
 
@@ -96,8 +96,8 @@ OLD_REV="$(git rev-parse HEAD 2>/dev/null || true)"
 [ -n "$OLD_REV" ] || { log "$REPO_DIR 不是有效的 git 仓库"; exit 1; }
 
 # 兜底提醒：.env 一旦被误提交，reset --hard 会覆盖服务器的独立副本
-if git ls-files --error-unmatch "bxb-backend/.env" >/dev/null 2>&1; then
-    log "警告：bxb-backend/.env 已被 Git 跟踪，reset 会覆盖服务器配置，请尽快从仓库移除"
+if git ls-files --error-unmatch "xcwk-server/.env" >/dev/null 2>&1; then
+    log "警告：xcwk-server/.env 已被 Git 跟踪，reset 会覆盖服务器配置，请尽快从仓库移除"
 fi
 
 LOCK_BEFORE="$(md5sum "$APP_DIR/composer.lock" 2>/dev/null | awk '{print $1}')"

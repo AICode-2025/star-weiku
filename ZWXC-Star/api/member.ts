@@ -1,6 +1,6 @@
 /** 会员域 / 积分域 / 收藏关注 / 分销提现 / 专题 / 任务邀请
  * 每个函数的参数名都取自对应 controller 的 $this->request->param(...) 实参，
- * 与 bxb-backend/app/api/route/route.php 的公开/需登录分组一致。
+ * 与 xcwk-server/app/api/route/route.php 的公开/需登录分组一致。
  */
 import { post } from '../common/request'
 import type { NextVipResult, PayOrderData, ScoreRecordItem, SucaiItem, TopicItem, VipItem, WithdrawItem } from '../types/models'

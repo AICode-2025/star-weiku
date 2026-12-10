@@ -78,7 +78,7 @@ export function upload(filePath: string, formData: Record<string, string> = {}):
 			formData,
 			header: { 'X-App-Code': env.appCode, 'X-Client-Platform': clientPlatform(), 'Authorization': getToken() },
 			success: (res) => {
-				// 后端 Upload/upload 的 data 直接是文件 url 字符串（见 bxb-backend Base.php upload()）
+				// 后端 Upload/upload 的 data 直接是文件 url 字符串（见 xcwk-server Base.php upload()）
 				const body = JSON.parse(res.data) as ApiResponse<string>
 				if (body.status === API_SUCCESS && typeof body.data === 'string' && body.data !== '') resolve(body.data)
 				else reject(new Error(body.msg || '上传失败'))

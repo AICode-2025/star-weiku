@@ -1,4 +1,4 @@
-# 小程序端接口覆盖表（bxb-backend · 会话B）
+# 小程序端接口覆盖表（xcwk-server · 会话B）
 
 > 范围：`app/api/**`（后端接口层）+ `wxapp/**`（原小程序编译产物搬迁）
 > 依据：`docs/shared/接口契约.md`（84 接口全表）

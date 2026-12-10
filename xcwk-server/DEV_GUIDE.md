@@ -1,4 +1,4 @@
-# bxb-backend 开发说明（P0 骨架）
+# xcwk-server 开发说明（P0 骨架）
 
 > 星辰微库知识付费系统 · 后端自研版
 > 基于明文框架 xhcms2（现位于 `临时文件/参考源码/xhcms2-framework`）派生，**无加密、无授权、完全自有**
@@ -30,7 +30,7 @@
 ## 二、目录结构
 
 ```
-F:\变现宝\bxb-backend\
+F:\变现宝\xcwk-server\
 ├─ app\
 │  ├─ api\
 │  │  ├─ controller\
@@ -76,7 +76,7 @@ F:\变现宝\bxb-backend\
 # 1) 创建数据库并导入表结构（30+ 张表 + 初始数据）
 #    注意用 mysql 客户端 source，避免 PowerShell 重定向问题
 mysql --host=127.0.0.1 --port=3306 --user=root --password=你的密码 --default-character-set=utf8mb4 -e "CREATE DATABASE IF NOT EXISTS bxb DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql --host=127.0.0.1 --port=3306 --user=root --password=你的密码 --default-character-set=utf8mb4 bxb -e "source F:/变现宝/bxb-backend/database/schema.sql"
+mysql --host=127.0.0.1 --port=3306 --user=root --password=你的密码 --default-character-set=utf8mb4 bxb -e "source F:/变现宝/xcwk-server/database/schema.sql"
 
 # 2) 配置数据库连接
 #    编辑 .env 的 [DATABASE] 段（HOSTNAME/DATABASE/USERNAME/PASSWORD/PREFIX=cd_）
@@ -89,7 +89,7 @@ mysql --host=127.0.0.1 --port=3306 --user=root --password=你的密码 --default
 命令行方式：
 
 ```powershell
-cd F:\变现宝\bxb-backend
+cd F:\变现宝\xcwk-server
 
 # 方式一（推荐）
 php think run -H 127.0.0.1 -p 8899
@@ -309,7 +309,7 @@ $methods = AccessService::methods($userId, $sucaiArray);
 |---|---|---|
 | 1 | **PHP 8.2 兼容** | TP 6.0.12 在 PHP 8.2 下会因 deprecation 报 500。已修 `app/common.php` 的 `html_in()`（去掉 `get_magic_quotes_gpc`）。若再遇类似报错，按日志修对应 deprecated 调用即可。 |
 | 2 | **vendor 来源** | `vendor/` 取自加密包（TP 6.0.12），因本机无 Composer。如需新增依赖，建议先修好 Composer 或手动放置。 |
-| 3 | **vendor_old 待删** | `F:\变现宝\bxb-backend\vendor_old` 是旧 vendor，因批量删除保护未删，请手动删除释放空间。 |
+| 3 | **vendor_old 待删** | `F:\变现宝\xcwk-server\vendor_old` 是旧 vendor，因批量删除保护未删，请手动删除释放空间。 |
 | 4 | **密钥未填** | `config/my.php` 的 `password_secrect`、`jwt_secrect` 必须改成随机值；支付配置需填。 |
 | 5 | **后台账号** | 默认 `admin / admin123`（MD5+密钥），首次登录务必改密。 |
 | 6 | **演示数据** | 库中保留 1 条测试素材 + 1 个测试分类，上线前删除。 |

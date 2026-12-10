@@ -1,4 +1,4 @@
-/** 业务模型：字段以 bxb-backend 控制器 mapSucai/mapCat/mapTopic 的实际输出为准 */
+/** 业务模型：字段以 xcwk-server 控制器 mapSucai/mapCat/mapTopic 的实际输出为准 */
 
 export interface UserBrief {
 	user_id: number
@@ -32,8 +32,8 @@ export interface SucaiImage {
 }
 
 /** 素材主模型：对应 cd_sucai 全量列 + mapSucai/attachSucaiExtra 补充字段
- *  schema：bxb-backend/database/schema.sql:171-219
- *  映射：bxb-backend/app/api/controller/Common.php:153-269
+ *  schema：xcwk-server/database/schema.sql:171-219
+ *  映射：xcwk-server/app/api/controller/Common.php:153-269
  */
 export interface SucaiItem {
 	sucai_id: number

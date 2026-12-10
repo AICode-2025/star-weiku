@@ -14,7 +14,7 @@ node_modules/
 **/unpackage/
 
 # ===== 运行时、日志与缓存 =====
-/bxb-backend/runtime/
+/xcwk-server/runtime/
 *.log
 
 # ===== 环境变量与密钥（禁止提交） =====

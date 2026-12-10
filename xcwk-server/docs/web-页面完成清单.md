@@ -1,7 +1,7 @@
 # Web 端（H5/PC 站）复刻 · 页面完成清单
 
 > 会话 C 产出　生成日期：2026-11-18
-> 工程：`F:\变现宝\bxb-backend`　访问前缀：`/web`（与原版一致）
+> 工程：`F:\变现宝\xcwk-server`　访问前缀：`/web`（与原版一致）
 > 边界：仅写 `app/web/**`、`public/static/pc/**`、`docs/web-*.md`；未改 `app/api/**`、`app/admin/**`、`config/my.php`、`app/common.php`、`app/BaseController.php`、`vendor/**`
 
 ---
@@ -160,7 +160,7 @@
 
 ```powershell
 # 1) 启动（控制台常驻；仅主控会话负责启停）
-cd F:\变现宝\bxb-backend
+cd F:\变现宝\xcwk-server
 php -S 127.0.0.1:8899 -t public public/router.php
 
 # 2) 15 条路由

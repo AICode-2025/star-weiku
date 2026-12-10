@@ -456,7 +456,7 @@
 	const isOpenVip = computed<number>(() => theme.mpNum('is_open_vip', 1))
 	const isOpenDistri = computed<number>(() => theme.mpNum('is_open_distri', 1))
 	const isVerifyMode = computed<number>(() => theme.mpNum('is_verify_mode', 0))
-	/** 创作类型开关：参考源 starwk/bxb-backend/wxapp/pages/my/index.js:168 默认 writeType=1，
+	/** 创作类型开关：参考源 starwk/xcwk-server/wxapp/pages/my/index.js:168 默认 writeType=1，
 	 * :288 仅在 `author_write_type` 为空/null 时置 0，**不对取值做数字解析**
 	 * （真实值是逗号串 "5,4,1,3,2"，Number() 会得到 NaN，导致 `writeType===1` 恒 false）。 */
 	const writeType = computed<number>(() => {
@@ -570,7 +570,7 @@
 			const v = (r as unknown as Record<string, unknown>)['userScore']
 			userScore.value = Number(v || 0)
 		}).catch(() => {})
-		/* 参考源 starwk/bxb-backend/wxapp/pages/my/index.js:241-246 / :277-281
+		/* 参考源 starwk/xcwk-server/wxapp/pages/my/index.js:241-246 / :277-281
 		 * 都调 getMiniQrcode 并写入 poster_qrcode；海报与推广链接共用这一个值。
 		 * 后端 MiniProgram.php:44 未配置小程序时返回空串（不抛错），这里保留空串兜底。 */
 		getMiniQrcode({ scene: 'pid=' + String(userId.value), page: 'pages/index/index' }).then((url) => {
@@ -689,7 +689,7 @@
 			doExchange()
 		}).catch(() => {})
 	}
-	/** 当前会员等级。参考源 starwk/bxb-backend/wxapp/pages/my/index.js:540 取
+	/** 当前会员等级。参考源 starwk/xcwk-server/wxapp/pages/my/index.js:540 取
 	 * `userinfo.vip.vip_level`；本后端 cleanUser 已按 vip_id 补挂嵌套 vip
 	 * （Common.php:128-143），但仍按「嵌套 vip → 扁平 vip_level → getNextVip 回填的
 	 * currentVip.vip_level → vip_id 对应等级」四级回落，兼容未升级的旧响应。 */

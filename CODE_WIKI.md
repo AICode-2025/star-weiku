@@ -5,7 +5,7 @@
 > **分析方式**：只读静态分析（源码 + SQL + 既有分析报告交叉核对），未改动任何业务文件。
 > **适用读者**：接手本项目的后端 / 全栈 / 运维同学。
 
-> ⚠️ **AI 开工必读**：项目规则以根目录 [`AGENTS.md`](AGENTS.md) 为最高优先级。前端已确定用 **uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia** 在 `F:\变现宝\ZWXC-Star` 全新开发（详见 `.trae/documents/星辰微库多端前端实施计划.md`），工程已建成（主包 16 页 + 3 个分包，请求层不传 `tenant_id`、改注入 `X-App-Code`）；本文中的 `bxb-backend/wxapp` 仅为旧版编译产物，只作业务参考，不得在其上继续做深度改造。
+> ⚠️ **AI 开工必读**：项目规则以根目录 [`AGENTS.md`](AGENTS.md) 为最高优先级。前端已确定用 **uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia** 在 `F:\变现宝\ZWXC-Star` 全新开发（详见 `.trae/documents/星辰微库多端前端实施计划.md`），工程已建成（主包 16 页 + 3 个分包，请求层不传 `tenant_id`、改注入 `X-App-Code`）；本文中的 `xcwk-server/wxapp` 仅为旧版编译产物，只作业务参考，不得在其上继续做深度改造。
 
 ---
 
@@ -35,9 +35,9 @@
 
 本仓库是「**星辰微库知识付费 / 素材变现小程序**」的**自研后端工程 + 参考资产集合**：
 
-- 业务主工程为 `bxb-backend`（ThinkPHP 6 多应用，明文、无加密、可自由修改）；
+- 业务主工程为 `xcwk-server`（ThinkPHP 6 多应用，明文、无加密、可自由修改）；
 - 其数据结构与接口契约对齐「梦想贩卖机·变现宝（加密商业版）」；
-- 前端主线为 uni-app x 多端工程 `ZWXC-Star`（微信小程序/App/H5/鸿蒙同代码库）；`bxb-backend/wxapp` 为旧版编译产物（只读参考），另有一套 PC/H5 站点 `app/web`。
+- 前端主线为 uni-app x 多端工程 `ZWXC-Star`（微信小程序/App/H5/鸿蒙同代码库）；`xcwk-server/wxapp` 为旧版编译产物（只读参考），另有一套 PC/H5 站点 `app/web`。
 
 系统核心业务：**素材（图文/视频/音频/文档/网盘）发布与付费解锁、会员体系、积分签到、分销分润、提现、专题、任务/邀请解锁、后台运营管理**。
 
@@ -45,7 +45,7 @@
 
 | 目录 | 职责 | 写入权限 | 说明 |
 |---|---|---|---|
-| `bxb-backend/` | **自研后端主工程**（当前主线） | 可写（稳定资产） | TP 6.0.12，四应用 `admin/api/web/index` |
+| `xcwk-server/` | **自研后端主工程**（当前主线） | 可写（稳定资产） | TP 6.0.12，四应用 `admin/api/web/index` |
 | `临时文件/` | 唯一临时产物收容所（`tmp/参考源码/分析草稿/截图与导出件/试编译与临时数据库`） | 可写 | 文件直接放入用途目录，尽量不建二级子目录 |
 | `临时文件/参考源码/xhcms2-framework/` | 明文框架基线（对照/取件用） | **只读基线，禁止改动** | Gitee `xhcms2`，TP6、`cd_` 前缀、无授权；**不是运行工程** |
 | `临时文件/参考源码/梦想贩卖机最新升级版变现宝知识付费小程序独立版+前端/` | 加密商业版参考（后端 `sg_load` 加密、前端编译产物、`数据库/test.sql`） | **禁止修改，只读参考** | 契约/字段/表结构的原始来源 |
@@ -89,7 +89,7 @@
 | 模板 | think-template | 后台 / Web 站点均为服务端模板 |
 | 后台前端 | Vue 2 + Element UI + axios | `public/assets/element`、`public/assets/js/axios.min.js` |
 | 前端主线 | `ZWXC-Star`：uni-app x 蒸汽模式 | `.uvue` + TS + Pinia，vapor/VDOM 兼容 |
-| 旧小程序（只读参考） | `bxb-backend/wxapp` 编译产物 | uView UI + lime-painter，403 个文件 |
+| 旧小程序（只读参考） | `xcwk-server/wxapp` 编译产物 | uView UI + lime-painter，403 个文件 |
 | 数据库 | MySQL | 本机 8.4.9，兼容 5.7；库名 `bxb`，前缀 `cd_`，utf8mb4 / InnoDB |
 | 支付 | 微信支付 V2（JSAPI/Native）+ V3 转账 | 原生 cURL 实现，无第三方 SDK |
 | 存储 | 阿里云 OSS / 七牛 / 腾讯云 COS / 本地 | `config/my.php` 的 `oss_status` 切换 |
@@ -154,22 +154,22 @@ mysql -h 127.0.0.1 -P 3306 -u root -p --default-character-set=utf8mb4 `
 
 # 2) 业务核心表（34 张）
 mysql -h 127.0.0.1 -P 3306 -u root -p --default-character-set=utf8mb4 bxb `
-  -e "source F:/变现宝/bxb-backend/database/schema.sql"
+  -e "source F:/变现宝/xcwk-server/database/schema.sql"
 
 # 3) 二期表（热词/文档图标/主题/小程序配置/升级记录/社群，6 张）
-mysql ... bxb -e "source F:/变现宝/bxb-backend/database/schema_p2.sql"
+mysql ... bxb -e "source F:/变现宝/xcwk-server/database/schema_p2.sql"
 
 # 4) 补齐原版存在但核心脚本未包含的表（file_cat / upload_config / template /
 #    custom_style / mini_upload / sys_update / tenant，7 张）+ 上传配置种子
 php database/patch_missing_tables.php
 
 # 5) 后台菜单与授权节点
-mysql ... bxb -e "source F:/变现宝/bxb-backend/database/menu_p2.sql"
-mysql ... bxb -e "source F:/变现宝/bxb-backend/database/menu_p3.sql"
-mysql ... bxb -e "source F:/变现宝/bxb-backend/database/menu_p4.sql"
+mysql ... bxb -e "source F:/变现宝/xcwk-server/database/menu_p2.sql"
+mysql ... bxb -e "source F:/变现宝/xcwk-server/database/menu_p3.sql"
+mysql ... bxb -e "source F:/变现宝/xcwk-server/database/menu_p4.sql"
 
 # 6) 测试前重置数据（可选，保证可重复）
-mysql ... bxb -e "source F:/变现宝/bxb-backend/database/test_reset.sql"
+mysql ... bxb -e "source F:/变现宝/xcwk-server/database/test_reset.sql"
 ```
 
 脚本清单：
@@ -182,11 +182,11 @@ mysql ... bxb -e "source F:/变现宝/bxb-backend/database/test_reset.sql"
 | `database/menu_p2.sql` / `menu_p3.sql` / `menu_p4.sql` | 后台菜单：数据总览 / 业务管理 12 项 / 复刻版全量菜单 |
 | `database/test_reset.sql` | 测试数据重置 |
 | `临时文件/tmp/` | 一次性导入脚本（import_menu_p4 / import_my_style），已移出源码树 |
-| `bxb-backend/data.sql` | **旧 CMS 演示数据，勿用于业务库** |
+| `xcwk-server/data.sql` | **旧 CMS 演示数据，勿用于业务库** |
 
 ### 2.3 启动与停止
 
-**推荐：双击 `bxb-backend/start.bat`**（自动定位 `php.exe`、推导 `extension_dir`、检查 8899 端口、加载 GD 扩展）。
+**推荐：双击 `xcwk-server/start.bat`**（自动定位 `php.exe`、推导 `extension_dir`、检查 8899 端口、加载 GD 扩展）。
 
 ```bat
 php -d "extension_dir=<PHP目录>\ext" -d extension=gd -S 127.0.0.1:8899 -t public public/router.php
@@ -197,7 +197,7 @@ php -d "extension_dir=<PHP目录>\ext" -d extension=gd -S 127.0.0.1:8899 -t publ
 命令行等价方式：
 
 ```powershell
-cd F:\变现宝\bxb-backend
+cd F:\变现宝\xcwk-server
 php think run -H 127.0.0.1 -p 8899
 # 或
 php -S 127.0.0.1:8899 -t public public/router.php
@@ -232,7 +232,7 @@ php -S 127.0.0.1:8899 -t public public/router.php
 
 ```
 F:\变现宝/
-├─ bxb-backend/                自研后端主工程（见 3.2）
+├─ xcwk-server/                自研后端主工程（见 3.2）
 ├─ 临时文件/                   唯一临时产物区（结构见 1.3）
 │  ├─ tmp/
 │  ├─ 参考源码/
@@ -250,10 +250,10 @@ F:\变现宝/
 
 > 项目根只保留稳定资产与定稿交付件；框架基线与加密商业版参考已归入 `临时文件/参考源码/`，过程文档已归入 `临时文件/分析草稿/`。IDE / 截图工具可能在根目录自动生成 `.screenshots/` 缓存，属工具行为。
 
-### 3.2 `bxb-backend/`（主工程）
+### 3.2 `xcwk-server/`（主工程）
 
 ```
-bxb-backend/
+xcwk-server/
 ├─ app/
 │  ├─ BaseController.php        全局控制器基类（success/error/validate）
 │  ├─ Request.php               自定义 Request（极薄）
@@ -337,7 +337,7 @@ bxb-backend/
 ### 4.1 入口与多应用
 
 - HTTP 唯一入口：`public/index.php` → `vendor/autoload.php` → `(new App())->http->run()`。
-- CLI 入口：`bxb-backend/think`（`php think run` 等）。
+- CLI 入口：`xcwk-server/think`（`php think run` 等）。
 - `config/app.php`：`default_app = index`，`with_route = true`，时区 `Asia/Shanghai`。
 - URL 形如：
   - `/api/{Controller}/{action}` → `app/api/controller/{Controller}.php`
@@ -735,7 +735,7 @@ Web 登录态为 session（临时方案）：`/web/user/login`、`/web/user/getU
 
 ### 7.4 页面完成情况
 
-15 条路由全部 HTTP 200，24 个模板已做兼容化改造；首页/分类/详情/搜索/会员均由服务端渲染真实数据。详见 [`bxb-backend/docs/web-页面完成清单.md`](bxb-backend/docs/web-页面完成清单.md)。
+15 条路由全部 HTTP 200，24 个模板已做兼容化改造；首页/分类/详情/搜索/会员均由服务端渲染真实数据。详见 [`xcwk-server/docs/web-页面完成清单.md`](xcwk-server/docs/web-页面完成清单.md)。
 
 ---
 
@@ -1047,7 +1047,7 @@ default_lang = zh-cn
 - API 对外使用**原版小程序字段名**（如 `sucai_images`、`vip_id`、`createtime`）；
 - Web 视图同样使用原版字段名，由 `web\Base::mapSucaiRow()` 转换；
 - 后台视图使用原版字段名，由 `AdminCrud::$fieldMap` 双向转换；
-- 详细对照见 `bxb-backend/docs/shared/字段映射表.md`。
+- 详细对照见 `xcwk-server/docs/shared/字段映射表.md`。
 
 ---
 
@@ -1085,7 +1085,7 @@ Get-ChildItem -Recurse -Filter *.php app | ForEach-Object { php -l $_.FullName }
 
 ```powershell
 # 启动
-cd F:\变现宝\bxb-backend
+cd F:\变现宝\xcwk-server
 php -S 127.0.0.1:8899 -t public public/router.php
 
 # 公开接口
@@ -1147,13 +1147,13 @@ foreach ($u in $urls) { (Invoke-WebRequest ("http://127.0.0.1:8899" + $u) -UseBa
 | [`业务开发蓝图-接口契约清单.md`](业务开发蓝图-接口契约清单.md) | 前端可无缝对接的接口契约全表 |
 | [`路线A-明文框架复用对照报告.md`](路线A-明文框架复用对照报告.md) | xhcms2 明文框架可复用性三级清单 |
 | [`全量自研可行性评估报告.md`](全量自研可行性评估报告.md) | 自研路线可行性 |
-| [`bxb-backend/DEV_GUIDE.md`](bxb-backend/DEV_GUIDE.md) | 开发、启动、支付配置、后台凭据、接口清单 |
+| [`xcwk-server/DEV_GUIDE.md`](xcwk-server/DEV_GUIDE.md) | 开发、启动、支付配置、后台凭据、接口清单 |
 | [`临时文件/分析草稿/验证报告.md`](临时文件/分析草稿/验证报告.md) | 78 用例验证结果与遗留项 |
-| [`bxb-backend/docs/shared/接口契约.md`](bxb-backend/docs/shared/接口契约.md) | 前后端约定与分域接口表 |
-| [`bxb-backend/docs/shared/字段映射表.md`](bxb-backend/docs/shared/字段映射表.md) | 现库字段 ↔ 原版字段 |
-| [`bxb-backend/docs/shared/PENDING.md`](bxb-backend/docs/shared/PENDING.md) | 跨会话缺口清单（WEB-01~05 等） |
-| [`bxb-backend/docs/miniprogram-接口覆盖表.md`](bxb-backend/docs/miniprogram-接口覆盖表.md) | 小程序接口覆盖情况 |
-| [`bxb-backend/docs/web-页面完成清单.md`](bxb-backend/docs/web-页面完成清单.md) | Web 端 15 路由 / 24 视图完成情况 |
+| [`xcwk-server/docs/shared/接口契约.md`](xcwk-server/docs/shared/接口契约.md) | 前后端约定与分域接口表 |
+| [`xcwk-server/docs/shared/字段映射表.md`](xcwk-server/docs/shared/字段映射表.md) | 现库字段 ↔ 原版字段 |
+| [`xcwk-server/docs/shared/PENDING.md`](xcwk-server/docs/shared/PENDING.md) | 跨会话缺口清单（WEB-01~05 等） |
+| [`xcwk-server/docs/miniprogram-接口覆盖表.md`](xcwk-server/docs/miniprogram-接口覆盖表.md) | 小程序接口覆盖情况 |
+| [`xcwk-server/docs/web-页面完成清单.md`](xcwk-server/docs/web-页面完成清单.md) | Web 端 15 路由 / 24 视图完成情况 |
 | [`临时文件/分析草稿/并行开发任务分工方案.md`](临时文件/分析草稿/并行开发任务分工方案.md) | 多会话并行开发分工 |
 
 ### 15.2 术语表

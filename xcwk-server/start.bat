@@ -4,7 +4,7 @@ setlocal
 cd /d "%~dp0"
 
 echo ============================================
-echo   bxb-backend  一键启动
+echo   xcwk-server  一键启动
 echo ============================================
 echo.
 
@@ -33,7 +33,7 @@ if %errorlevel%==0 (
 )
 
 echo [1/2] 正在启动 PHP 开发服务器 ...
-start "bxb-backend-server" "%PHPEXE%" -d "extension_dir=%EXTDIR%" -d extension=gd -S 127.0.0.1:8899 -t public public/router.php
+start "xcwk-server-server" "%PHPEXE%" -d "extension_dir=%EXTDIR%" -d extension=gd -S 127.0.0.1:8899 -t public public/router.php
 timeout /t 3 >nul
 
 netstat -ano | findstr ":8899" | findstr "LISTENING" >nul

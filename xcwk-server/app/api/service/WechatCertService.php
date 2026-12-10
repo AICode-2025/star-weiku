@@ -5,7 +5,7 @@ namespace app\api\service;
 /**
  * 微信商户证书上传、转换与校验
  *
- * 目录规范：bxb-backend/cert/app_{id}/
+ * 目录规范：xcwk-server/cert/app_{id}/
  *  - apiclient_cert.pem / apiclient_key.pem
  *  - 目录 700、文件 600（Windows 下忽略）
  *  - 旧文件重命名 .bak.YmdHis，保留 30 天，不自动删除

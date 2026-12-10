@@ -1,5 +1,5 @@
 /** 运营配置域：主题样式 / 小程序 KV 配置 / 轮播 / 分类树 / 文档图标 / 热搜词
- * 路径以 bxb-backend/app/api/route/route.php:16-28 公开路由为准。
+ * 路径以 xcwk-server/app/api/route/route.php:16-28 公开路由为准。
  */
 import { post } from '../common/request'
 
@@ -27,7 +27,7 @@ export function getMiniprogramConfig(): Promise<MiniProgramConfigResult> {
 }
 
 /** MiniProgram/getMiniQrcode（MiniProgram.php:44）：未配置小程序时返回空串 + msg
- * 参考源 starwk/bxb-backend/wxapp/pages/my/index.js:241-246 用它取 poster_qrcode。 */
+ * 参考源 starwk/xcwk-server/wxapp/pages/my/index.js:241-246 用它取 poster_qrcode。 */
 export function getMiniQrcode(params: { scene?: string; page?: string } = {}): Promise<string> {
 	return post<string>('MiniProgram/getMiniQrcode', { data: params as unknown as Record<string, unknown>, toastError: false })
 }

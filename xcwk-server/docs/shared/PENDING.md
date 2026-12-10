@@ -51,7 +51,7 @@
 
 ## 已实施（主控会话，2026-11-20）— 无需裁决，仅备查
 
-对照商业版使用说明（es.yunw2.cn ID2-13）补齐的 5 项能力。改动均在 `bxb-backend` 内，
+对照商业版使用说明（es.yunw2.cn ID2-13）补齐的 5 项能力。改动均在 `xcwk-server` 内，
 未触碰 `ZWXC-Star`（前端由另一会话负责）。
 
 ### 1. 小程序 appid/secret「双轨」统一入口
@@ -81,8 +81,8 @@
   `{$miniuploadkey}` / `{$version}`）、`saveKey()`、`uploadCode()`。
   - `saveKey()` 返回 **JSON 对象** `{code,msg}`（视图判断 `res.code==200`）
   - `uploadCode()` 返回 **JSON 字符串**（视图回调第一行就 `JSON.parse(res)`，返回对象会二次解析报错）
-- 真正的上传走微信官方 `miniprogram-ci`：新建 `bxb-backend/tools/miniprogram-ci/{upload.js,package.json,README.md}`。
-  **部署时需在服务器执行 `cd bxb-backend/tools/miniprogram-ci && npm i --omit=dev`**，
+- 真正的上传走微信官方 `miniprogram-ci`：新建 `xcwk-server/tools/miniprogram-ci/{upload.js,package.json,README.md}`。
+  **部署时需在服务器执行 `cd xcwk-server/tools/miniprogram-ci && npm i --omit=dev`**，
   并把服务器出口 IP 加入微信后台的 IP 白名单。
 - `config/my.php` 新增 `mini_program.project_path`（留空自动取
   `<项目根>/ZWXC-Star/unpackage/dist/build/mp-weixin`）。

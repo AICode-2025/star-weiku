@@ -13,7 +13,7 @@
 服务器需 Node.js 18+，然后在**本目录**执行：
 
 ```bash
-cd bxb-backend/tools/miniprogram-ci
+cd xcwk-server/tools/miniprogram-ci
 npm i --omit=dev
 ```
 

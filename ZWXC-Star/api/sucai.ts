@@ -1,4 +1,4 @@
-/** 素材域接口：路径与参数以 bxb-backend/app/api/route/route.php 与 Sucai.php 实际取参为准
+/** 素材域接口：路径与参数以 xcwk-server/app/api/route/route.php 与 Sucai.php 实际取参为准
  *  列表参数名对照 Sucai.php:36-68（sucai_cat_id / sucai_type_id / keyword / order / page / limit）
  */
 import { post } from '../common/request'

@@ -2,7 +2,7 @@
 
 > 本文件是本项目最高优先级规则入口。任何 AI 助手（Trae / Cursor / Claude Code / Codex / 豆包 / 其他）在本目录内工作前必须先读本文件。
 > **TOKEN 规则真源**：`省TOKEN开发规则.md`（唯一真源）与 `PROJECT_MAP.md`（定位地图）；本文件摘要与其冲突时，以真源为准。
-> **硬约束**：① 禁读 `bxb-backend/vendor/`、`runtime/`、`wxapp/`（仅 siteinfo.js）、`public/static`、`public/assets`、`临时文件/参考源码/`；② 先 Grep/Glob 定位「文件:行号」，再按行段读（单次 ≤200 行），禁止整文件通读；③ 输出只报结论与「文件:行号」，不复贴代码。
+> **硬约束**：① 禁读 `xcwk-server/vendor/`、`runtime/`、`wxapp/`（仅 siteinfo.js）、`public/static`、`public/assets`、`临时文件/参考源码/`；② 先 Grep/Glob 定位「文件:行号」，再按行段读（单次 ≤200 行），禁止整文件通读；③ 输出只报结论与「文件:行号」，不复贴代码。
 > 已批准的实施计划见 `.trae/documents/星辰微库多端前端实施计划.md`，执行时以计划为准；要偏离计划，先向用户说明并获确认。
 
 ---
@@ -13,7 +13,7 @@
 
 | 目录 / 文件 | 职责 | 写入权限 |
 |---|---|---|
-| `bxb-backend` | 后端主目录（ThinkPHP6 API） | 可写（稳定资产） |
+| `xcwk-server` | 后端主目录（ThinkPHP6 API） | 可写（稳定资产） |
 | `ZWXC-Star` | 前端主目录（uni-app x 多端工程；原名 `bxb-app` 为规划名，已统一为此） | 可写（稳定资产） |
 | `.trae/documents` | 已批准的计划、方案文档 | 只读执行；变更先确认 |
 | `CODE_WIKI.md` | 项目架构与运行说明 | 可更新，需与代码同步 |
@@ -49,7 +49,7 @@
 
 ## 三、项目技术栈（未经用户明确同意，不得更换）
 
-- **后端**：PHP + ThinkPHP6，接口应用在 `bxb-backend/app/api`，统一 JWT 鉴权。
+- **后端**：PHP + ThinkPHP6，接口应用在 `xcwk-server/app/api`，统一 JWT 鉴权。
 - **前端**：uni-app x + 蒸汽模式（vapor）+ uni-ui-x，工程目录 `F:\变现宝\ZWXC-Star`。
 - **IDE / 编译器**：HBuilderX **5.36+**，团队统一版本。
 - **前端语言**：`.uvue` 视图 + `<script setup lang="ts">` + TypeScript 逻辑。
@@ -174,9 +174,9 @@
 ## 九、TOKEN 纪律（读取与输出，与上文规则同级强制执行）
 
 **禁读区**
-1. `bxb-backend/vendor/`、`bxb-backend/runtime/` 一律禁止读取，需要时只 grep 具体类名/函数名。
-2. `bxb-backend/wxapp/` 为编译产物，禁止通读；仅 `siteinfo.js` 可按需读取单行。
-3. `bxb-backend/public/static/`、`bxb-backend/public/assets/` 为静态资产，禁止读取，除非用户点名某个文件。
+1. `xcwk-server/vendor/`、`xcwk-server/runtime/` 一律禁止读取，需要时只 grep 具体类名/函数名。
+2. `xcwk-server/wxapp/` 为编译产物，禁止通读；仅 `siteinfo.js` 可按需读取单行。
+3. `xcwk-server/public/static/`、`xcwk-server/public/assets/` 为静态资产，禁止读取，除非用户点名某个文件。
 4. `临时文件/参考源码/` 全部只读，禁止目录遍历，只允许按已知路径 grep 单个符号。
 
 **定位优先**

@@ -308,7 +308,7 @@ class WechatPayService
             'Authorization: ' . $authorization,
             'Accept: application/json',
             'Content-Type: application/json',
-            'User-Agent: bxb-backend',
+            'User-Agent: xcwk-server',
         ];
 
         $res  = $this->request($url, $body, $headers, true);
@@ -332,7 +332,7 @@ class WechatPayService
         $res  = $this->requestGet($url, [
             'Authorization: ' . $this->v3Authorization('GET', $url, ''),
             'Accept: application/json',
-            'User-Agent: bxb-backend',
+            'User-Agent: xcwk-server',
         ], true);
         $data = json_decode($res, true);
         if (!is_array($data)) {
@@ -405,7 +405,7 @@ class WechatPayService
             $res = $this->requestGet($url, [
                 'Authorization: ' . $this->v3Authorization('GET', $url, ''),
                 'Accept: application/json',
-                'User-Agent: bxb-backend',
+                'User-Agent: xcwk-server',
             ], true);
             $data = json_decode($res, true);
             if (!isset($data['data'][0]['encrypt_certificate'])) {

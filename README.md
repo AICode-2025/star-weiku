@@ -14,7 +14,7 @@
 
 | 路径 | 说明 |
 |---|---|
-| `bxb-backend/` | 后端主工程：`app/api` 接口、`app/admin` 运营后台、`app/web` PC/H5、`database/schema.sql` 表结构、`config/my.php` 业务配置 |
+| `xcwk-server/` | 后端主工程：`app/api` 接口、`app/admin` 运营后台、`app/web` PC/H5、`database/schema.sql` 表结构、`config/my.php` 业务配置 |
 | `ZWXC-Star/` | uni-app x 前端工程（App / 小程序） |
 | `CODE_WIKI.md` | 项目总览、架构、接口、数据库与配置文档 |
 | `PROJECT_MAP.md` | 文件定位索引（路径:行号） |
@@ -31,12 +31,12 @@ PHP 8.2 + ThinkPHP 6.0.12 LTS + MySQL 8 + JWT；运营后台 Vue 2 + Element UI�
 2. 安装依赖（仓库未包含 `vendor/`）：
 
    ```bash
-   cd bxb-backend
+   cd xcwk-server
    composer install
    ```
 
-3. 创建数据库 `bxb`（`utf8mb4`），导入 `bxb-backend/database/schema.sql`。
-4. 新建 `bxb-backend/.env`（该文件已被 Git 忽略），参考：
+3. 创建数据库 `bxb`（`utf8mb4`），导入 `xcwk-server/database/schema.sql`。
+4. 新建 `xcwk-server/.env`（该文件已被 Git 忽略），参考：
 
    ```ini
    APP_DEBUG = false
@@ -55,22 +55,22 @@ PHP 8.2 + ThinkPHP 6.0.12 LTS + MySQL 8 + JWT；运营后台 Vue 2 + Element UI�
    CHARSET = utf8mb4
    ```
 
-5. 业务配置见 `bxb-backend/config/my.php`：填写支付、短信、对象存储等参数。上线前务必修改 `password_secrect` 与 `jwt_secrect`，并将 `pay_mock` 改为 `false`。
+5. 业务配置见 `xcwk-server/config/my.php`：填写支付、短信、对象存储等参数。上线前务必修改 `password_secrect` 与 `jwt_secrect`，并将 `pay_mock` 改为 `false`。
 6. 启动：
 
    ```bash
-   cd bxb-backend
+   cd xcwk-server
    php think run -H 127.0.0.1 -p 8899
    ```
 
-   也可双击 `bxb-backend/start.bat`；运营后台入口为 `/admin`。
+   也可双击 `xcwk-server/start.bat`；运营后台入口为 `/admin`。
 
 ## 文档索引
 
 - 项目总览与详细设计：[`CODE_WIKI.md`](CODE_WIKI.md)
 - 文件定位索引：[`PROJECT_MAP.md`](PROJECT_MAP.md)
 - 接口契约：[`业务开发蓝图-接口契约清单.md`](业务开发蓝图-接口契约清单.md)
-- 后端开发说明：[`bxb-backend/DEV_GUIDE.md`](bxb-backend/DEV_GUIDE.md)
+- 后端开发说明：[`xcwk-server/DEV_GUIDE.md`](xcwk-server/DEV_GUIDE.md)
 
 ## 安全提示
 
