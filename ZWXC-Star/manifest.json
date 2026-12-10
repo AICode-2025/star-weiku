@@ -1,7 +1,7 @@
 {
-	"name": "ZWXC-Star",
+	"name": "星辰微库",
 	"appid": "__UNI__9A589DB",
-	"description": "变现宝多端前端",
+	"description": "星辰微库多端前端",
 	"versionName": "1.0.0",
 	"versionCode": "100",
 	"uni-app-x": {
@@ -9,6 +9,17 @@
 		"styleIsolationVersion": "2",
 		"vapor-render-target": "bytecode",
 		"vapor-default-script-lang": "ts"
+	},
+	/* 原生 App 标识：包名 / Bundle ID 一次定死（2026-12-10 决策），上架后不可再改 */
+	"app": {
+		"distribute": {
+			"android": {
+				"packagename": "com.xingchen.weiku"
+			},
+			"ios": {
+				"appid": "com.xingchen.weiku"
+			}
+		}
 	},
 	/* 微信小程序：appid 需渠道配置（见 docs/上线配置清单.md），未填不可提审 */
 	"mp-weixin": {
@@ -23,11 +34,12 @@
 		"router": {
 			"mode": "hash"
 		},
-		"title": "变现宝"
+		"title": "星辰微库"
 	},
 	/* 鸿蒙：同样批交付（计划 §一） */
 	"app-harmony": {
 		"distribute": {
+			"bundleName": "com.xingchen.weiku",
 			"modules": {}
 		}
 	},

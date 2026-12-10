@@ -1,0 +1,46 @@
+{
+  "name": "playwright_save_as_pdf",
+  "description": "Save the current page as a PDF file",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "outputPath": {
+        "type": "string",
+        "description": "Directory path where PDF will be saved"
+      },
+      "filename": {
+        "type": "string",
+        "description": "Name of the PDF file (default: page.pdf)"
+      },
+      "format": {
+        "type": "string",
+        "description": "Page format (e.g. 'A4', 'Letter')"
+      },
+      "printBackground": {
+        "type": "boolean",
+        "description": "Whether to print background graphics"
+      },
+      "margin": {
+        "type": "object",
+        "description": "Page margins",
+        "properties": {
+          "top": {
+            "type": "string"
+          },
+          "right": {
+            "type": "string"
+          },
+          "bottom": {
+            "type": "string"
+          },
+          "left": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "required": [
+      "outputPath"
+    ]
+  }
+}

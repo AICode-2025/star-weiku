@@ -1,0 +1,43 @@
+{
+  "name": "im_v1_chat_list",
+  "description": "[Feishu/Lark]-Group Chat-Group management-Obtain groups where the user or bot is a member-Get the list of groups where the user or bot represented by [access_token] is a member",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "user_id_type": {
+            "type": "string",
+            "enum": [
+              "open_id",
+              "union_id",
+              "user_id"
+            ],
+            "description": "User ID type"
+          },
+          "sort_type": {
+            "type": "string",
+            "enum": [
+              "ByCreateTimeAsc",
+              "ByActiveTimeDesc"
+            ],
+            "description": "Sort type of chat list Options:ByCreateTimeAsc(Sort by group creation time in ascending order),ByActiveTimeDesc(Sort by group active time in descending order. Because group active time changes frequently, using the `ByActiveTimeDesc` sorting method may cause groups to be missed. For example, if the paging size is set to 10, after the first request is made to obtain the first page of data, a group member in the group originally ranked 11th sends a message, then the group will be ranked 1st. At this time, when a request is made to obtain the second page of data, the group will not be obtained and needs to be obtained from the first page again.)"
+          },
+          "page_token": {
+            "type": "string",
+            "description": "Page identifier. It is not filled in the first request, indicating traversal from the beginning when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups"
+          },
+          "page_size": {
+            "type": "number",
+            "description": "The paging size is used to limit the number of data items returned in one request"
+          }
+        }
+      },
+      "useUAT": {
+        "type": "boolean",
+        "description": "Use user access token, otherwise use tenant access token"
+      }
+    }
+  }
+}

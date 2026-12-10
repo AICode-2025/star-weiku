@@ -1,9 +1,9 @@
 ---
-description: 变现宝 TOKEN 规则入口（TRAE）
+description: 星辰微库 TOKEN 规则入口（TRAE）
 alwaysApply: true
 ---
 
-# 变现宝 · TRAE 规则入口
+# 星辰微库 · TRAE 规则入口
 
 TOKEN 规则真源：`省TOKEN开发规则.md`（唯一真源）；定位先查 `PROJECT_MAP.md`。
 1. 禁读 `bxb-backend/vendor/`、`runtime/`、`wxapp/`（仅 siteinfo.js）、`public/static`、`public/assets`、`临时文件/参考源码/`。

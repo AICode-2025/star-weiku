@@ -5,7 +5,7 @@ import { env, APP_CODE, type AppCode } from '../common/env'
 
 export const useConfigStore = defineStore('config', () => {
 	const appCode = ref<AppCode>(env.appCode)
-	const siteName = ref<string>('变现宝')
+	const siteName = ref<string>('星辰微库')
 
 	function setAppCode(code: AppCode): void {
 		appCode.value = code

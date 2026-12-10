@@ -1,0 +1,16 @@
+{
+  "name": "get_codegen_session",
+  "description": "Get information about a code generation session",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "sessionId": {
+        "type": "string",
+        "description": "ID of the session to retrieve"
+      }
+    },
+    "required": [
+      "sessionId"
+    ]
+  }
+}

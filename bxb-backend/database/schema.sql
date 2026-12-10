@@ -1,5 +1,5 @@
 -- ============================================================
--- 变现宝后端 · P0/P1 核心表结构（规范化版）
+-- 星辰微库后端 · P0/P1 核心表结构（规范化版）
 -- 相对原系统修正：
 --   1. 金额统一 decimal(12,2)，不再用 varchar
 --   2. user_id 统一 int unsigned，修复 smallint 溢出
@@ -684,7 +684,7 @@ INSERT INTO `cd_config` (`name`,`data`,`tenant_id`) VALUES
   ('invite_score','30',1),
   ('sucai_score','30',1),
   ('pay_display','1',1),
-  ('site_title','变现宝',1),
+  ('site_title','星辰微库',1),
   ('copyright','',1);
 
 -- 默认后台账号：admin / 123456（首次登录后务必改密码）

@@ -413,7 +413,7 @@ class Common
 			'h5_info' => [
 				'type'     => 'Wap',
 				'wap_url'  => $domain,
-				'wap_name' => (string) (config('my.site_name') ?: '变现宝'),
+				'wap_name' => (string) (config('my.site_name') ?: '星辰微库'),
 			],
 		], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 	}

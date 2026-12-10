@@ -1,0 +1,29 @@
+{
+  "name": "playwright_put",
+  "description": "Perform an HTTP PUT request",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "URL to perform PUT operation"
+      },
+      "value": {
+        "type": "string",
+        "description": "Data to PUT in the body"
+      },
+      "token": {
+        "type": "string",
+        "description": "Bearer token for authorization"
+      },
+      "headers": {
+        "type": "object",
+        "description": "Additional headers to include in the request"
+      }
+    },
+    "required": [
+      "url",
+      "value"
+    ]
+  }
+}

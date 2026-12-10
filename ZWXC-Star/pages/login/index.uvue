@@ -50,7 +50,7 @@
 	const isMpWeixin = ref<boolean>(auth.isMpWeixin())
 	const showSms = ref<boolean>(false)
 
-	const appName = computed<string>(() => theme.mp('app_name', theme.mp('pre_nickname', '变现宝')))
+	const appName = computed<string>(() => theme.mp('app_name', theme.mp('pre_nickname', '星辰微库')))
 	const nickname = computed<string>(() => {
 		const u = userStore.userinfo
 		if (u && u.nickname) return String(u.nickname)

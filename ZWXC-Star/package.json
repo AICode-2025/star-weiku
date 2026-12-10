@@ -2,7 +2,7 @@
 	"name": "ZWXC-Star",
 	"version": "1.0.0",
 	"private": true,
-	"description": "变现宝多端前端（uni-app x 蒸汽模式）",
+	"description": "星辰微库多端前端（uni-app x 蒸汽模式）",
 	"scripts": {
 		"typecheck": "tsc --noEmit"
 	},

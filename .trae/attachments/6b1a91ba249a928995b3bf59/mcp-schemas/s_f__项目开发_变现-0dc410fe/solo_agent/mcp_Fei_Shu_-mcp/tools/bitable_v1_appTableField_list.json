@@ -1,0 +1,54 @@
+{
+  "name": "bitable_v1_appTableField_list",
+  "description": "[Feishu/Lark]-Docs-Base-Field-List fields-Get all fields according to app_token and table_id",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "view_id": {
+            "type": "string",
+            "description": "Base unique view identifier"
+          },
+          "text_field_as_array": {
+            "type": "boolean",
+            "description": "Control the return format of field description (multi-line text format) data, true means return in array rich text form"
+          },
+          "page_token": {
+            "type": "string",
+            "description": "Page identifier. It is not filled in the first request, indicating traversal from the beginning when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups"
+          },
+          "page_size": {
+            "type": "number",
+            "description": "paging size"
+          }
+        }
+      },
+      "path": {
+        "type": "object",
+        "properties": {
+          "app_token": {
+            "type": "string",
+            "description": "Base unique App identifier"
+          },
+          "table_id": {
+            "type": "string",
+            "description": "Base unique table identifier"
+          }
+        },
+        "required": [
+          "app_token",
+          "table_id"
+        ]
+      },
+      "useUAT": {
+        "type": "boolean",
+        "description": "Use user access token, otherwise use tenant access token"
+      }
+    },
+    "required": [
+      "path"
+    ]
+  }
+}

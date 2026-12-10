@@ -113,8 +113,8 @@ HTML;
         }
 
         $base = [
-            'site_title'          => $rows['site_title'] ?? '变现宝',
-            'copyright'           => ($rows['copyright'] ?? '') ?: ('© ' . date('Y') . ' 变现宝'),
+            'site_title'          => $rows['site_title'] ?? '星辰微库',
+            'copyright'           => ($rows['copyright'] ?? '') ?: ('© ' . date('Y') . ' 星辰微库'),
             'logo'                => '/static/pc/images/logo.png',
             'site_intro'          => '知识付费素材变现平台，图文 / 视频 / 音频 / 文档 / 网盘一站式交付',
             'site_qrcode'         => '/static/pc/images/mp-login-qrcode.png',

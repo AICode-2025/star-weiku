@@ -1,4 +1,4 @@
-# 变现宝 · 省 TOKEN 开发规则（定稿）
+# 星辰微库 · 省 TOKEN 开发规则（定稿）
 
 > 适用：所有 AI 会话（Trae / Cursor / Claude Code / Codex 等）在本项目内工作。
 > 配套：`AGENTS.md`（最高优先级）、`PROJECT_MAP.md`（指针地图）、`CODE_WIKI.md`（按节查阅）。

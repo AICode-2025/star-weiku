@@ -1,6 +1,6 @@
 # bxb-backend 开发说明（P0 骨架）
 
-> 变现宝知识付费系统 · 后端自研版
+> 星辰微库知识付费系统 · 后端自研版
 > 基于明文框架 xhcms2（现位于 `临时文件/参考源码/xhcms2-framework`）派生，**无加密、无授权、完全自有**
 > 生成日期：2026-11-18
 
@@ -392,7 +392,7 @@ WHERE `username` = 'admin';
 |---|---|
 | `GET /admin/Login/index` | 200，登录页正常（5097 字节） |
 | `POST admin/123456` | 200，返回"登录成功"并跳转 |
-| 登录后 `GET /admin/Index/index` | 200，后台框架页正常渲染（11487 字节，标题"变现宝"） |
+| 登录后 `GET /admin/Index/index` | 200，后台框架页正常渲染（11487 字节，标题"星辰微库"） |
 | 错误密码 `wrong` | `{"status":411,"msg":"请检查用户名或者密码"}`（正确拒绝） |
 | `POST /api/Sucai/findList` | `{"status":"200","data":{"total":1,...}}`（API 正常） |
 

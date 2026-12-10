@@ -426,7 +426,7 @@
 	const nickname = computed<string>(() => {
 		const n = String(userinfo.value?.nickname || '')
 		if (n !== '') return n
-		return theme.mp('app_name', '变现宝')
+		return theme.mp('app_name', '星辰微库')
 	})
 	const vipName = computed<string>(() => {
 		const v = (userinfo.value as Record<string, unknown> | null)

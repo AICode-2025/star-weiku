@@ -137,7 +137,7 @@
 | `/web/user/getUserinfoSession` | POST | 返回当前 session 用户（视图头部/个人中心调用） |
 | `/web/user/logout` | POST | 清 session |
 
-实测：`webdemo/123456` 登录成功 → 个人中心头部显示「变现宝小编 · 青铜会员」→ 退出成功。
+实测：`webdemo/123456` 登录成功 → 个人中心头部显示「星辰微库小编 · 青铜会员」→ 退出成功。
 **正式扫码登录仍需 api 侧补接口，见第九节。**
 
 ---

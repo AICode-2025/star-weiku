@@ -1,0 +1,24 @@
+{
+  "name": "playwright_get",
+  "description": "Perform an HTTP GET request",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "URL to perform GET operation"
+      },
+      "token": {
+        "type": "string",
+        "description": "Bearer token for authorization"
+      },
+      "headers": {
+        "type": "object",
+        "description": "Additional headers to include in the request"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  }
+}

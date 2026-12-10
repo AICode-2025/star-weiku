@@ -1,0 +1,70 @@
+{
+  "name": "bitable_v1_appTableRecord_update",
+  "description": "[Feishu/Lark]-Docs-Base-Record-Update a record-Update a record",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "properties": {},
+            "description": "fields"
+          }
+        },
+        "required": [
+          "fields"
+        ]
+      },
+      "params": {
+        "type": "object",
+        "properties": {
+          "user_id_type": {
+            "type": "string",
+            "enum": [
+              "open_id",
+              "union_id",
+              "user_id"
+            ],
+            "description": "User ID type"
+          },
+          "ignore_consistency_check": {
+            "type": "boolean",
+            "description": "Whether to ignore consistency checks for read and write operations. The default value is `false`, meaning the system will ensure that the data read and written is consistent. Optional values:- **true**: Ignore read/write consistency checks to improve performance, but this may cause data on some nodes to be out of sync, resulting in temporary inconsistency.- **false**: Enable read/write consistency checks to ensure data consistency during read and write operations"
+          }
+        }
+      },
+      "path": {
+        "type": "object",
+        "properties": {
+          "app_token": {
+            "type": "string",
+            "description": "Base unique App identifier"
+          },
+          "table_id": {
+            "type": "string",
+            "description": "Base unique table identifier"
+          },
+          "record_id": {
+            "type": "string",
+            "description": "Base unique record identifier"
+          }
+        },
+        "required": [
+          "app_token",
+          "table_id",
+          "record_id"
+        ]
+      },
+      "useUAT": {
+        "type": "boolean",
+        "description": "Use user access token, otherwise use tenant access token"
+      }
+    },
+    "required": [
+      "data",
+      "path"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "playwright_upload_file",
+  "description": "Upload a file to an input[type='file'] element on the page",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "selector": {
+        "type": "string",
+        "description": "CSS selector for the file input element"
+      },
+      "filePath": {
+        "type": "string",
+        "description": "Absolute path to the file to upload"
+      }
+    },
+    "required": [
+      "selector",
+      "filePath"
+    ]
+  }
+}

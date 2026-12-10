@@ -1,0 +1,20 @@
+{
+  "name": "playwright_assert_response",
+  "description": "Wait for and validate a previously initiated HTTP response wait operation.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Identifier of the HTTP response initially expected using `Playwright_expect_response`."
+      },
+      "value": {
+        "type": "string",
+        "description": "Data to expect in the body of the HTTP response. If provided, the assertion will fail if this value is not found in the response body."
+      }
+    },
+    "required": [
+      "id"
+    ]
+  }
+}

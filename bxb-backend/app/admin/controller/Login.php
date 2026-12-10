@@ -85,7 +85,7 @@ class Login extends Admin
 	//验证码（返回 JSON：img 为 base64 data URI，key 用于提交校验）
 	public function verify(){
 		$expire    = (int) config('captcha.expire', 1800);
-		$siteTitle = config('xhadmin.site_title') ?: (config('xhadmin.site_name') ?: '变现宝后台');
+		$siteTitle = config('xhadmin.site_title') ?: (config('xhadmin.site_name') ?: '星辰微库后台');
 
 		// 紧凑排版自绘（图片 132x44，字号 23，前端 120x40 显示几乎不缩放，字更清晰）
 		$own = $this->buildCaptchaImage();

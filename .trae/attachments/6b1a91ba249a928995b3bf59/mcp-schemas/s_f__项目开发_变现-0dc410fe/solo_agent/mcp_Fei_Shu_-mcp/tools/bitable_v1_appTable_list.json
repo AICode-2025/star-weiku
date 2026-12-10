@@ -1,0 +1,41 @@
+{
+  "name": "bitable_v1_appTable_list",
+  "description": "[Feishu/Lark]-Docs-Base-Table-List all tables-According to app_token, get all tables under app",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "page_token": {
+            "type": "string",
+            "description": "Page identifier. It is not filled in the first request, indicating traversal from the beginning when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups"
+          },
+          "page_size": {
+            "type": "number",
+            "description": "paging size"
+          }
+        }
+      },
+      "path": {
+        "type": "object",
+        "properties": {
+          "app_token": {
+            "type": "string",
+            "description": "Base unique App identifier"
+          }
+        },
+        "required": [
+          "app_token"
+        ]
+      },
+      "useUAT": {
+        "type": "boolean",
+        "description": "Use user access token, otherwise use tenant access token"
+      }
+    },
+    "required": [
+      "path"
+    ]
+  }
+}

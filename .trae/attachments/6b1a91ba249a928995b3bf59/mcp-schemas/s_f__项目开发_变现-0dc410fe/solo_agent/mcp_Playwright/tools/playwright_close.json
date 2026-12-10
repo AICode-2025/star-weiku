@@ -1,0 +1,9 @@
+{
+  "name": "playwright_close",
+  "description": "Close the browser and release all resources",
+  "arguments": {
+    "type": "object",
+    "properties": {},
+    "required": []
+  }
+}

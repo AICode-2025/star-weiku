@@ -1,0 +1,16 @@
+{
+  "name": "playwright_custom_user_agent",
+  "description": "Set a custom User Agent for the browser",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "userAgent": {
+        "type": "string",
+        "description": "Custom User Agent for the Playwright browser instance"
+      }
+    },
+    "required": [
+      "userAgent"
+    ]
+  }
+}

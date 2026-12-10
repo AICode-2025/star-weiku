@@ -1,0 +1,16 @@
+{
+  "name": "end_codegen_session",
+  "description": "End a code generation session and generate the test file",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "sessionId": {
+        "type": "string",
+        "description": "ID of the session to end"
+      }
+    },
+    "required": [
+      "sessionId"
+    ]
+  }
+}

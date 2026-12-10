@@ -1,8 +1,80 @@
 <template>
 	<!-- 首页：等价参考源 pages/index/index.wxml（138 行）
-	     结构：背景图 top-block（头像 + 搜索 + 轮播）→ 四级分类树 → 精选推荐 → 排序块 → 5 种列表模板 → loadmore/空态 → 自定义 tabbar -->
-	<view class="index-page uni-app-x-tokens">
-		<view class="top-block" :style="topBlockStyle">
+	     移动端结构：背景图 top-block（头像 + 搜索 + 轮播）→ 四级分类树 → 精选推荐 → 排序块 → 5 种列表模板 → loadmore/空态 → 自定义 tabbar
+	     PC 宽屏（>=1280）追加：顶栏 + 大 Banner + 分类胶囊 + 四列宽卡片 + 会员通栏，移动端节点保持原样 -->
+	<view class="index-page uni-app-x-tokens" :class="isPc ? 'index-page--pc' : ''">
+		<!-- PC 顶栏：logo + 导航 + 搜索 + 登录/头像 -->
+		<view v-if="isPc" class="pc-topbar">
+			<view class="pc-topbar-inner">
+				<view class="pc-brand" @click="onPcNavTap(0)">
+					<view class="pc-brand-mark">
+						<text class="pc-brand-mark-txt">{{ siteNameFirst }}</text>
+					</view>
+					<text class="pc-brand-name">{{ siteName }}</text>
+				</view>
+				<view class="pc-nav">
+					<view v-for="(nav, i) in pcNavList" :key="i" class="pc-nav-item" @click="onPcNavTap(i)">
+						<text class="pc-nav-txt" :class="i === 0 ? 'pc-nav-txt--on' : ''">{{ nav }}</text>
+						<view v-if="i === 0" class="pc-nav-line"></view>
+					</view>
+				</view>
+				<view class="pc-search">
+					<ui-search
+						v-model="keyword"
+						placeholder="请输入搜索关键词"
+						:showAction="true"
+						actionText="搜索"
+						:clearabled="true"
+						@search="onSearch"
+						@clear="refreshSucai"
+					/>
+				</view>
+				<view class="pc-actions">
+					<view v-if="!userStore.isLogin" class="pc-login" @click="openLogin">
+						<text class="pc-login-txt">登录 / 注册</text>
+					</view>
+					<view v-else class="pc-user" @click="onAvatarTap">
+						<image v-if="avatarUrl !== ''" class="pc-user-avatar" :src="avatarUrl" mode="aspectFill" />
+						<view v-else class="pc-user-avatar pc-user-avatar--empty"></view>
+					</view>
+				</view>
+			</view>
+		</view>
+
+		<!-- PC 大 Banner：左侧文案 + 右侧真实轮播图 -->
+		<view v-if="isPc" class="pc-hero">
+			<view class="pc-hero-inner">
+				<view class="pc-hero-copy">
+					<view class="pc-hero-tag">
+						<text class="pc-hero-tag-txt">本周上新</text>
+					</view>
+					<text class="pc-hero-title">商用素材，一站配齐</text>
+					<text class="pc-hero-desc">海报、电商主图、短视频封面与公众号配图，支持在线改字，下载即可商用。</text>
+					<view class="pc-hero-actions">
+						<view class="pc-hero-btn" @click="goTopic">
+							<text class="pc-hero-btn-txt">立即查看专题</text>
+						</view>
+						<view class="pc-hero-ghost" @click="goVipPage">
+							<text class="pc-hero-ghost-txt">开通会员</text>
+						</view>
+					</view>
+				</view>
+				<view v-if="swiperList.length > 0" class="pc-hero-swiper">
+					<ui-swiper
+						:list="swiperList"
+						keyName="swiper_image"
+						:circular="true"
+						:indicator="true"
+						indicatorMode="line"
+						:height="304"
+						:radius="12"
+						@click="onSwiperClick"
+					/>
+				</view>
+			</view>
+		</view>
+
+		<view v-if="!isPc" class="top-block" :style="topBlockStyle">
 			<view class="search-row" :style="searchRowStyle">
 				<view class="user-headimg" @click="onAvatarTap">
 					<image v-if="avatarUrl !== ''" class="avatar" :src="avatarUrl" mode="aspectFill" />
@@ -33,7 +105,7 @@
 			</view>
 		</view>
 
-		<view v-if="sucaiCatList.length > 1" class="cat-block">
+		<view v-if="sucaiCatList.length > 1" class="cat-block" :class="isPc ? 'cat-block--pc' : ''">
 			<view class="cat-level">
 				<scroll-view class="cat-scroll" scroll-x>
 					<view class="cat-scroll-inner">
@@ -41,11 +113,11 @@
 							v-for="(item, index) in sucaiCatList"
 							:key="item.sucai_cat_id"
 							class="cat-item"
-							:class="currentCatIndex === index ? 'cat-item-select' : 'cat-item-gray'"
+							:class="(currentCatIndex === index ? 'cat-item-select' : 'cat-item-gray') + (isPc ? ' cat-item--pc' : '')"
 							:style="currentCatIndex === index ? catSelectStyle : ''"
 							@click="catClick(item, index, 1)"
 						>
-							<text class="cat-txt" :class="currentCatIndex === index ? 'cat-txt--on' : ''">{{ item.sucai_cat_name }}</text>
+							<text class="cat-txt" :class="(currentCatIndex === index ? 'cat-txt--on' : '') + (isPc ? ' cat-txt--pc' : '')">{{ item.sucai_cat_name }}</text>
 						</view>
 					</view>
 				</scroll-view>
@@ -57,11 +129,11 @@
 							v-for="(item, index) in secondCatList"
 							:key="item.sucai_cat_id"
 							class="cat-item"
-							:class="secondCatIndex === index ? 'cat-item-select' : 'cat-item'"
+							:class="(secondCatIndex === index ? 'cat-item-select' : 'cat-item') + (isPc ? ' cat-item--pc' : '')"
 							:style="secondCatIndex === index ? catSelectStyle : ''"
 							@click="catClick(item, index, 2)"
 						>
-							<text class="cat-txt" :class="secondCatIndex === index ? 'cat-txt--on' : ''">{{ item.sucai_cat_name }}</text>
+							<text class="cat-txt" :class="(secondCatIndex === index ? 'cat-txt--on' : '') + (isPc ? ' cat-txt--pc' : '')">{{ item.sucai_cat_name }}</text>
 						</view>
 					</view>
 				</scroll-view>
@@ -73,11 +145,11 @@
 							v-for="(item, index) in thirdCatList"
 							:key="item.sucai_cat_id"
 							class="cat-item"
-							:class="thirdCatIndex === index ? 'cat-item-select' : 'cat-item'"
+							:class="(thirdCatIndex === index ? 'cat-item-select' : 'cat-item') + (isPc ? ' cat-item--pc' : '')"
 							:style="thirdCatIndex === index ? catSelectStyle : ''"
 							@click="catClick(item, index, 3)"
 						>
-							<text class="cat-txt" :class="thirdCatIndex === index ? 'cat-txt--on' : ''">{{ item.sucai_cat_name }}</text>
+							<text class="cat-txt" :class="(thirdCatIndex === index ? 'cat-txt--on' : '') + (isPc ? ' cat-txt--pc' : '')">{{ item.sucai_cat_name }}</text>
 						</view>
 					</view>
 				</scroll-view>
@@ -89,64 +161,138 @@
 							v-for="(item, index) in fourthCatList"
 							:key="item.sucai_cat_id"
 							class="cat-item"
-							:class="fourthCatIndex === index ? 'cat-item-select' : 'cat-item'"
+							:class="(fourthCatIndex === index ? 'cat-item-select' : 'cat-item') + (isPc ? ' cat-item--pc' : '')"
 							:style="fourthCatIndex === index ? catSelectStyle : ''"
 							@click="catClick(item, index, 4)"
 						>
-							<text class="cat-txt" :class="fourthCatIndex === index ? 'cat-txt--on' : ''">{{ item.sucai_cat_name }}</text>
+							<text class="cat-txt" :class="(fourthCatIndex === index ? 'cat-txt--on' : '') + (isPc ? ' cat-txt--pc' : '')">{{ item.sucai_cat_name }}</text>
 						</view>
 					</view>
 				</scroll-view>
 			</view>
 		</view>
 
-		<view v-if="isOpenIndexSuggest === 1" class="suggest-wrap">
+		<view v-if="isOpenIndexSuggest === 1" class="suggest-wrap" :class="isPc ? 'suggest-wrap--pc' : ''">
 			<suggest-sucai-three />
 		</view>
 
-		<view v-if="sucaiCatList.length > 0" class="sucai-list">
-			<view v-if="currentList.length !== 0" class="filter-block">
+		<view v-if="sucaiCatList.length > 0" class="sucai-list" :class="isPc ? 'sucai-list--pc' : ''">
+			<view v-if="currentList.length !== 0" class="filter-block" :class="isPc ? 'filter-block--pc' : ''">
 				<view class="filter-title">
-					<view class="filter-line" :style="filterLineStyle"></view>
-					<text class="filter-title-txt">{{ filterType === 'createtime' ? '最近更新' : '热门推荐' }}</text>
+					<view class="filter-line" :class="isPc ? 'filter-line--pc' : ''" :style="filterLineStyle"></view>
+					<text class="filter-title-txt" :class="isPc ? 'filter-title-txt--pc' : ''">{{ filterType === 'createtime' ? '最近更新' : '热门推荐' }}</text>
 				</view>
 				<view class="sort-type">
 					<view
 						class="sort-btn"
-						:class="filterType === 'createtime' ? 'active' : 'inactive'"
+						:class="(filterType === 'createtime' ? 'active' : 'inactive') + (isPc ? ' sort-btn--pc' : '')"
 						:style="filterType === 'createtime' ? sortActiveStyle : ''"
 						@click="sucaiSort('createtime')"
 					>
-						<text class="sort-txt" :class="filterType === 'createtime' ? 'sort-txt--on' : ''">最新</text>
+						<text class="sort-txt" :class="(filterType === 'createtime' ? 'sort-txt--on' : '') + (isPc ? ' sort-txt--pc' : '')">最新</text>
 					</view>
 					<view
 						class="sort-btn sort-btn--hot"
-						:class="filterType === 'view_count' ? 'active' : 'inactive'"
+						:class="(filterType === 'view_count' ? 'active' : 'inactive') + (isPc ? ' sort-btn--pc' : '')"
 						:style="filterType === 'view_count' ? sortActiveStyle : ''"
 						@click="sucaiSort('view_count')"
 					>
-						<text class="sort-txt" :class="filterType === 'view_count' ? 'sort-txt--on' : ''">热门</text>
+						<text class="sort-txt" :class="(filterType === 'view_count' ? 'sort-txt--on' : '') + (isPc ? ' sort-txt--pc' : '')">热门</text>
 					</view>
 				</view>
 			</view>
 
-			<timeline-list v-if="indexTemplate === 1" :sucaiList="currentList" />
-			<simple-list v-else-if="indexTemplate === 2" :sucaiList="currentList" />
-			<double-column-list v-else-if="indexTemplate === 3" :sucaiList="currentList" />
-			<waterfall-list v-else-if="indexTemplate === 4" :sucaiList="currentList" />
-			<doc-list v-else-if="indexTemplate === 5" :sucaiList="currentList" />
-			<timeline-list v-else :sucaiList="currentList" />
+			<view v-if="!isPc">
+				<timeline-list v-if="indexTemplate === 1" :sucaiList="currentList" />
+				<simple-list v-else-if="indexTemplate === 2" :sucaiList="currentList" />
+				<double-column-list v-else-if="indexTemplate === 3" :sucaiList="currentList" />
+				<waterfall-list v-else-if="indexTemplate === 4" :sucaiList="currentList" />
+				<doc-list v-else-if="indexTemplate === 5" :sucaiList="currentList" />
+				<timeline-list v-else :sucaiList="currentList" />
+			</view>
 
-			<view v-if="currentList.length !== 0" class="loadmore">
+			<!-- PC 四列宽卡片流：与移动端列表共用 currentList，不改接口与数据结构 -->
+			<view v-if="isPc && currentList.length !== 0" class="pc-grid">
+				<view v-for="item in pcCards" :key="item.sucai_id" class="pc-card" @click="goSucaiDetail(item.sucai_id)">
+					<view class="pc-card-cover">
+						<image v-if="item.cover !== ''" class="pc-card-cover-img" :src="item.cover" mode="aspectFill" />
+						<view v-if="item.typeName !== ''" class="pc-card-type">
+							<text class="pc-card-type-txt">{{ item.typeName }}</text>
+						</view>
+						<view v-if="item.isTop" class="pc-card-top">
+							<text class="pc-card-top-txt">{{ theme.s('txt_suggest_text', '推荐') }}</text>
+						</view>
+						<view class="pc-card-views">
+							<text class="pc-card-views-txt">{{ item.viewText }} 浏览</text>
+						</view>
+					</view>
+					<view class="pc-card-body">
+						<view class="pc-card-title-wrap">
+							<text class="pc-card-title">{{ item.content }}</text>
+						</view>
+						<view class="pc-card-author">
+							<image v-if="item.avatar !== ''" class="pc-card-avatar" :src="item.avatar" mode="aspectFill" />
+							<view v-else class="pc-card-avatar pc-card-avatar--empty"></view>
+							<text class="pc-card-author-name">{{ item.nickname }}</text>
+						</view>
+						<view class="pc-card-foot">
+							<view v-if="item.isVip" class="pc-card-vip">
+								<text class="pc-card-vip-txt">{{ theme.s('txt_vip_sucai_tag', 'VIP专享') }}</text>
+							</view>
+							<view v-else-if="item.showPrice && item.showMoney" class="pc-card-price">
+								<text class="pc-card-price-symbol">￥</text>
+								<text class="pc-card-price-num">{{ item.priceText }}</text>
+							</view>
+							<view v-else-if="item.showPrice && item.scoreText !== ''" class="pc-card-price">
+								<text class="pc-card-price-num">{{ item.scoreText }}积分</text>
+							</view>
+							<view v-else-if="item.showPrice" class="pc-card-price">
+								<text class="pc-card-price-free">{{ item.priceText }}</text>
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+
+			<!-- PC 会员通栏 -->
+			<view v-if="isPc" class="pc-member">
+				<view class="pc-member-left">
+					<text class="pc-member-crown">CROWN MEMBER</text>
+					<view class="pc-member-title-row">
+						<text class="pc-member-title">开通会员，</text>
+						<text class="pc-member-title pc-member-title-hl">免费解锁</text>
+						<text class="pc-member-title">全站素材</text>
+					</view>
+					<view class="pc-member-benefits">
+						<view class="pc-member-benefit"><text class="pc-member-benefit-txt">每天免费查看下载素材</text></view>
+						<view class="pc-member-benefit"><text class="pc-member-benefit-txt">查看和下载素材享折扣</text></view>
+						<view class="pc-member-benefit"><text class="pc-member-benefit-txt">推广直推分润权益</text></view>
+					</view>
+				</view>
+				<view class="pc-member-right">
+					<view class="pc-member-btn" @click="goVipPage">
+						<text class="pc-member-btn-txt">立即开通</text>
+					</view>
+					<view class="pc-member-ghost" @click="goVipPage">
+						<text class="pc-member-ghost-txt">卡密激活</text>
+					</view>
+				</view>
+			</view>
+
+			<view v-if="isPc && currentList.length === 0" class="empty-wrap empty-wrap--pc">
+				<ui-empty :icon="emptyDataImg" text="没有找到您要的素材哦" />
+			</view>
+
+			<view v-if="currentList.length !== 0" class="loadmore" :class="isPc ? 'loadmore--pc' : ''">
 				<ui-loadmore :status="status" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
 			</view>
-			<view v-else class="empty-wrap">
+			<view v-if="!isPc && currentList.length === 0" class="empty-wrap">
 				<ui-empty :icon="emptyDataImg" text="没有找到您要的素材哦" />
 			</view>
 		</view>
 
-		<view class="tabbar-holder"></view>
-		<app-tabbar :active="0" :placeholder="true" />
+		<view v-if="!isPc" class="tabbar-holder"></view>
+		<app-tabbar v-if="!isPc" :active="0" :placeholder="true" />
 		<ui-back-top :bottom="150" />
 		<customer-service v-if="themeReady" />
 		<userlogin v-model:show="showLoginModal" :tips="showLoginTips" />
@@ -155,7 +301,7 @@
 
 <script setup lang="ts">
 	import { ref, computed } from 'vue'
-	import { onLoad, onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+	import { onLoad, onReady, onPullDownRefresh, onReachBottom, onResize } from '@dcloudio/uni-app'
 	import UiSearch from '../../components/ui-search/ui-search.uvue'
 	import UiSwiper from '../../components/ui-swiper/ui-swiper.uvue'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
@@ -172,9 +318,12 @@
 	import SuggestSucaiThree from '../../components/suggest-sucai-three/suggest-sucai-three.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
+	import { useConfigStore } from '../../stores/config'
 	import { findList, type SucaiListParams } from '../../api/sucai'
 	import { findSwiperList, getCatTree } from '../../api/config'
 	import { post } from '../../common/request'
+	import { parseImages, priceView, subNickname } from '../../common/sucaiView'
+	import { formatNumber } from '../../common/format'
 	import type { SucaiItem } from '../../types/models'
 
 	interface CatNode {
@@ -184,8 +333,37 @@
 		child: CatNode[]
 	}
 
+	/** PC 卡片渲染数据：字段映射与 double-column-list 保持一致 */
+	interface PcCard {
+		sucai_id: number
+		cover: string
+		content: string
+		nickname: string
+		avatar: string
+		typeName: string
+		viewText: string
+		isTop: boolean
+		showPrice: boolean
+		showMoney: boolean
+		priceText: string
+		scoreText: string
+		isVip: boolean
+	}
+
 	const theme = useThemeStore()
 	const userStore = useUserStore()
+	const config = useConfigStore()
+
+	/** 宽屏阈值：>=1280 走 PC 布局，其余端保持原移动端结构 */
+	const isPc = ref<boolean>(uni.getWindowInfo().windowWidth >= 1280)
+	const siteName = computed<string>(() => config.siteName)
+	const siteNameFirst = computed<string>(() => siteName.value.substring(0, 1))
+	const pcNavList = computed<string[]>(() => [
+		theme.s('txt_index_text', '首页'),
+		theme.s('txt_topic_text', '专题'),
+		theme.s('txt_sign_text', '打卡'),
+		theme.s('txt_my_text', '我的')
+	])
 
 	const keyword = ref<string>('')
 	const swiperList = ref<Array<Record<string, unknown>>>([])
@@ -243,6 +421,34 @@
 		return c && c.child ? c.child : []
 	})
 	const currentList = computed<SucaiItem[]>(() => list.value)
+
+	/** PC 卡片映射：与 double-column-list 的字段处理口径一致，不改动后端数据结构 */
+	const pcCards = computed<PcCard[]>(() => {
+		const isShowPrice = theme.mpNum('is_show_price', 1)
+		const globalCover = theme.img('sucai_cover')
+		return currentList.value.map((raw) => {
+			const imgs = parseImages(raw.sucai_images)
+			const cover = imgs.length > 0 && imgs[0].url ? assetUrl(imgs[0].url) : globalCover
+			const u = raw.user || raw.author
+			const p = priceView(raw, isShowPrice)
+			const content = (raw.sucai_content || raw.title || '').replace(/<[^>]+>/g, '')
+			return {
+				sucai_id: Number(raw.sucai_id || 0),
+				cover: cover,
+				content: content,
+				nickname: subNickname(u ? u.nickname : ''),
+				avatar: u && u.headimg ? assetUrl(u.headimg) : '',
+				typeName: raw.sucai_type_name || '',
+				viewText: formatNumber(Number(raw.view_count || 0)),
+				isTop: raw.is_top === 1,
+				showPrice: p.showPrice,
+				showMoney: p.showMoney,
+				priceText: p.priceText,
+				scoreText: p.scoreText,
+				isVip: p.isVip
+			}
+		})
+	})
 
 	// ---- 主题样式 ----
 	const topBlockStyle = computed<string>(() => {
@@ -380,9 +586,48 @@
 		else showLoginModal.value = true
 	}
 
+	// ---- PC 布局交互（仅宽屏节点使用）----
+	function openLogin(): void {
+		showLoginModal.value = true
+	}
+
+	function goSucaiDetail(sucaiId: number): void {
+		if (!sucaiId) return
+		uni.navigateTo({ url: '/pages/sucai/detail?id=' + sucaiId })
+	}
+
+	function goTopic(): void {
+		uni.switchTab({ url: '/pages/topic/index' })
+	}
+
+	function goVipPage(): void {
+		uni.navigateTo({ url: '/pages/vip/index' })
+	}
+
+	function onPcNavTap(index: number): void {
+		if (index === 0) return
+		if (index === 1) { goTopic(); return }
+		if (index === 2) {
+			// 与轮播/参考源一致：进打卡页前先登录
+			if (!userStore.isLogin) { uni.showToast({ title: '请先登录', icon: 'none' }); return }
+			uni.switchTab({ url: '/pages/sign/index' })
+			return
+		}
+		uni.switchTab({ url: '/pages/mine/index' })
+	}
+
+	function hideNativeTabBar(): void {
+		try {
+			uni.hideTabBar({ animation: false })
+		} catch (e) {
+			// 非 tab 页或平台不支持时忽略
+		}
+	}
+
 	function onReachBottomHandler(): void { loadList(false) }
 
 	onLoad(() => {
+		if (isPc.value) hideNativeTabBar()
 		try {
 			const info = uni.getWindowInfo()
 			statusBarHeight.value = info.statusBarHeight || 0
@@ -406,6 +651,13 @@
 		if (isOpenIndexSuggest.value === 1) {
 			// 精选推荐区（suggest-sucai-three）后续补齐，此处先保持与参考源开关同构
 		}
+	})
+	onReady(() => {
+		if (isPc.value) hideNativeTabBar()
+	})
+	onResize((options) => {
+		isPc.value = options.size.windowWidth >= 1280
+		if (isPc.value) hideNativeTabBar()
 	})
 	onPullDownRefresh(() => {
 		refreshSucai()
@@ -588,5 +840,518 @@
 	}
 	.tabbar-holder {
 		height: 50px;
+	}
+
+	/* ===== PC 宽屏布局（>=1280）：仅用简单 class 选择器，移动端不命中 ===== */
+	.index-page--pc {
+		--pc-hero-title: 40px;
+		--pc-section-title: 26px;
+		--pc-card-title: 15px;
+		--pc-gold-light: #FFD54A;
+		--pc-gold: #FFC000;
+		--pc-gold-dark: #F0A800;
+		--pc-hero-a: #191B1E;
+		--pc-hero-b: #26231C;
+		--pc-hero-c: #41341A;
+		--pc-member-a: #1B1D21;
+		--pc-member-b: #2C2519;
+		--pc-member-c: #4A3A18;
+		--pc-tag-bg: rgba(255, 192, 0, 0.12);
+		--pc-tag-border: rgba(255, 192, 0, 0.34);
+		--pc-line-inverse: rgba(255, 255, 255, 0.26);
+		--pc-shadow-card: rgba(24, 28, 35, 0.05);
+		--pc-shadow-panel: rgba(24, 28, 35, 0.10);
+		align-items: center;
+		padding-bottom: 60px;
+	}
+	.pc-topbar {
+		width: 100%;
+		height: 74px;
+		position: sticky;
+		top: 0;
+		z-index: var(--z-sticky);
+		background-color: var(--color-bg-card);
+		border-bottom-width: 1px;
+		border-bottom-style: solid;
+		border-bottom-color: var(--color-divider);
+	}
+	.pc-topbar-inner {
+		width: 100%;
+		height: 74px;
+		padding: 0 40px;
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-brand {
+		width: 180px;
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-brand-mark {
+		width: 38px;
+		height: 38px;
+		border-radius: var(--radius-md);
+		background-color: var(--pc-gold);
+		background-image: linear-gradient(135deg, var(--pc-gold-light), var(--pc-gold) 55%, var(--pc-gold-dark));
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.pc-brand-mark-txt {
+		font-size: var(--font-xl);
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+	.pc-brand-name {
+		margin-left: var(--gap-sm);
+		font-size: var(--font-xl);
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+	.pc-nav {
+		width: 300px;
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-nav-item {
+		height: 74px;
+		margin-right: var(--gap-xl);
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.pc-nav-txt {
+		font-size: var(--font-base);
+		color: var(--color-text-content);
+	}
+	.pc-nav-txt--on {
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+	.pc-nav-line {
+		width: 22px;
+		height: 3px;
+		margin-top: var(--gap-xs);
+		border-radius: 2px;
+		background-color: var(--color-brand);
+	}
+	.pc-search {
+		flex: 1;
+		margin-right: var(--gap-xl);
+	}
+	.pc-actions {
+		width: 140px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-end;
+	}
+	.pc-login {
+		height: 40px;
+		padding: 0 22px;
+		border-radius: var(--radius-pill);
+		background-color: var(--color-dark-card);
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.pc-login-txt {
+		font-size: var(--font-sm);
+		color: var(--color-text-inverse);
+		font-weight: bold;
+	}
+	.pc-user {
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-user-avatar {
+		width: 40px;
+		height: 40px;
+		border-radius: var(--radius-pill);
+	}
+	.pc-user-avatar--empty {
+		background-color: var(--color-block-ef);
+	}
+
+	.pc-hero {
+		width: 100%;
+		background-color: var(--pc-hero-a);
+		background-image: linear-gradient(118deg, var(--pc-hero-a), var(--pc-hero-b) 46%, var(--pc-hero-c));
+	}
+	.pc-hero-inner {
+		width: 100%;
+		padding: 44px 40px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.pc-hero-copy {
+		flex: 1;
+		margin-right: 48px;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.pc-hero-tag {
+		height: 28px;
+		padding: 0 14px;
+		border-radius: var(--radius-pill);
+		background-color: var(--pc-tag-bg);
+		border-width: 1px;
+		border-style: solid;
+		border-color: var(--pc-tag-border);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-hero-tag-txt {
+		font-size: var(--font-sm);
+		color: var(--color-brand);
+	}
+	.pc-hero-title {
+		width: 100%;
+		margin-top: var(--gap-lg);
+		font-size: var(--pc-hero-title);
+		color: var(--color-text-inverse);
+		font-weight: bold;
+		letter-spacing: 1px;
+	}
+	.pc-hero-desc {
+		width: 100%;
+		margin-top: var(--gap-md);
+		font-size: var(--font-base);
+		line-height: 24px;
+		color: var(--color-text-light);
+	}
+	.pc-hero-actions {
+		margin-top: var(--gap-xl);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-hero-btn {
+		height: 46px;
+		padding: 0 28px;
+		margin-right: var(--gap-md);
+		border-radius: var(--radius-pill);
+		background-color: var(--pc-gold);
+		background-image: linear-gradient(90deg, var(--pc-gold-light), var(--pc-gold));
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.pc-hero-btn-txt {
+		font-size: var(--font-base);
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+	.pc-hero-ghost {
+		height: 46px;
+		padding: 0 24px;
+		border-width: 1px;
+		border-style: solid;
+		border-color: var(--pc-line-inverse);
+		border-radius: var(--radius-pill);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-hero-ghost-txt {
+		font-size: var(--font-base);
+		color: var(--color-text-inverse);
+	}
+	.pc-hero-swiper {
+		width: 468px;
+		height: 304px;
+	}
+
+	.cat-block--pc {
+		width: 92%;
+		margin-top: -30px;
+		padding: 8px 20px;
+		border-radius: var(--radius-lg);
+		background-color: var(--color-bg-card);
+		box-shadow: 0 12px 32px var(--pc-shadow-panel);
+		position: relative;
+		z-index: 10;
+	}
+	.cat-item--pc {
+		height: 36px;
+		margin-right: var(--gap-sm);
+		padding: 0 18px;
+		border-radius: var(--radius-pill);
+	}
+	.cat-txt--pc {
+		font-size: var(--font-base);
+	}
+
+	.suggest-wrap--pc {
+		width: 92%;
+		margin-top: 40px;
+	}
+	.sucai-list--pc {
+		width: 92%;
+		margin-top: 40px;
+	}
+	.filter-block--pc {
+		height: 64px;
+		margin: 0 0 var(--gap-xl) 0;
+		padding-bottom: var(--gap-lg);
+		align-items: flex-end;
+		border-bottom-width: 1px;
+		border-bottom-style: solid;
+		border-bottom-color: var(--color-divider);
+	}
+	.filter-line--pc {
+		width: 4px;
+		height: 20px;
+	}
+	.filter-title-txt--pc {
+		margin-left: var(--gap-sm);
+		font-size: var(--pc-section-title);
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+	.sort-btn--pc {
+		width: 78px;
+		height: 34px;
+		margin-left: var(--gap-sm);
+		border-radius: var(--radius-pill);
+	}
+	.sort-txt--pc {
+		font-size: var(--font-sm);
+	}
+
+	.pc-grid {
+		width: 100%;
+		margin-left: -2%;
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+	.pc-card {
+		width: 23.5%;
+		margin-left: 2%;
+		margin-bottom: var(--gap-xl);
+		border-radius: var(--radius-lg);
+		background-color: var(--color-bg-card);
+		box-shadow: 0 4px 18px var(--pc-shadow-card);
+		overflow: hidden;
+	}
+	.pc-card-cover {
+		width: 100%;
+		height: 190px;
+		position: relative;
+		background-color: var(--color-block-f1);
+	}
+	.pc-card-cover-img {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.pc-card-type {
+		position: absolute;
+		left: 12px;
+		top: 12px;
+		height: 23px;
+		padding: 0 9px;
+		border-radius: 6px;
+		background-color: var(--color-mask-30);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-card-type-txt {
+		font-size: var(--font-xs);
+		color: var(--color-text-inverse);
+	}
+	.pc-card-top {
+		position: absolute;
+		left: 12px;
+		bottom: 12px;
+		height: 22px;
+		padding: 0 9px;
+		border-radius: 6px;
+		background-color: var(--color-brand);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-card-top-txt {
+		font-size: var(--font-xs);
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+	.pc-card-views {
+		position: absolute;
+		right: 12px;
+		bottom: 12px;
+		padding: 2px 8px;
+		border-radius: 6px;
+		background-color: var(--color-mask-30);
+	}
+	.pc-card-views-txt {
+		font-size: var(--font-xs);
+		color: var(--color-text-inverse);
+	}
+	.pc-card-body {
+		padding: var(--gap-lg);
+		flex-direction: column;
+	}
+	.pc-card-title-wrap {
+		height: 46px;
+		overflow: hidden;
+	}
+	.pc-card-title {
+		width: 100%;
+		font-size: var(--pc-card-title);
+		line-height: 23px;
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+	.pc-card-author {
+		margin-top: var(--gap-md);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-card-avatar {
+		width: 22px;
+		height: 22px;
+		border-radius: var(--radius-pill);
+	}
+	.pc-card-avatar--empty {
+		background-color: var(--color-block-ef);
+	}
+	.pc-card-author-name {
+		margin-left: var(--gap-sm);
+		font-size: var(--font-sm);
+		color: var(--color-text-tips);
+	}
+	.pc-card-foot {
+		min-height: 34px;
+		margin-top: var(--gap-md);
+		padding-top: var(--gap-md);
+		border-top-width: 1px;
+		border-top-style: solid;
+		border-top-color: var(--color-divider);
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.pc-card-price {
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-card-price-symbol {
+		font-size: var(--font-sm);
+		color: var(--color-error);
+		font-weight: bold;
+	}
+	.pc-card-price-num {
+		font-size: var(--font-lg);
+		color: var(--color-error);
+		font-weight: bold;
+	}
+	.pc-card-price-free {
+		font-size: var(--font-base);
+		color: var(--color-success);
+		font-weight: bold;
+	}
+	.pc-card-vip {
+		height: 23px;
+		padding: 0 9px;
+		border-radius: 6px;
+		background-color: var(--color-brand-light);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-card-vip-txt {
+		font-size: var(--font-xs);
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+
+	.pc-member {
+		width: 100%;
+		margin-top: var(--gap-sm);
+		padding: 36px 40px;
+		border-radius: var(--radius-lg);
+		background-color: var(--pc-member-a);
+		background-image: linear-gradient(112deg, var(--pc-member-a), var(--pc-member-b) 52%, var(--pc-member-c));
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.pc-member-left {
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.pc-member-crown {
+		font-size: var(--font-sm);
+		color: var(--color-gold-user);
+		letter-spacing: 2px;
+	}
+	.pc-member-title-row {
+		margin-top: var(--gap-md);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-member-title {
+		font-size: var(--pc-section-title);
+		color: var(--color-text-inverse);
+		font-weight: bold;
+	}
+	.pc-member-title-hl {
+		color: var(--color-brand);
+	}
+	.pc-member-benefits {
+		margin-top: var(--gap-lg);
+		flex-direction: row;
+		align-items: center;
+		flex-wrap: wrap;
+	}
+	.pc-member-benefit {
+		margin-right: var(--gap-xl);
+		margin-bottom: var(--gap-xs);
+	}
+	.pc-member-benefit-txt {
+		font-size: var(--font-sm);
+		color: var(--color-text-light);
+	}
+	.pc-member-right {
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-member-btn {
+		height: 44px;
+		padding: 0 30px;
+		margin-right: var(--gap-md);
+		border-radius: var(--radius-pill);
+		background-color: var(--pc-gold);
+		background-image: linear-gradient(90deg, var(--pc-gold-light), var(--pc-gold));
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.pc-member-btn-txt {
+		font-size: var(--font-base);
+		color: var(--color-text-main);
+		font-weight: bold;
+	}
+	.pc-member-ghost {
+		height: 38px;
+		padding: 0 20px;
+		border-width: 1px;
+		border-style: solid;
+		border-color: var(--color-text-light);
+		border-radius: var(--radius-pill);
+		flex-direction: row;
+		align-items: center;
+	}
+	.pc-member-ghost-txt {
+		font-size: var(--font-sm);
+		color: var(--color-text-light);
+	}
+	.loadmore--pc {
+		height: 70px;
+		margin-top: var(--gap-xl);
+	}
+	.empty-wrap--pc {
+		padding: 60px 0;
 	}
 </style>

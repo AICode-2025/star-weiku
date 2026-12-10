@@ -1,0 +1,21 @@
+{
+  "name": "playwright_iframe_click",
+  "description": "Click an element in an iframe on the page",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "iframeSelector": {
+        "type": "string",
+        "description": "CSS selector for the iframe containing the element to click"
+      },
+      "selector": {
+        "type": "string",
+        "description": "CSS selector for the element to click"
+      }
+    },
+    "required": [
+      "iframeSelector",
+      "selector"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "playwright_patch",
+  "description": "Perform an HTTP PATCH request",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "URL to perform PATCH operation"
+      },
+      "value": {
+        "type": "string",
+        "description": "Data to PATCH in the body"
+      },
+      "token": {
+        "type": "string",
+        "description": "Bearer token for authorization"
+      },
+      "headers": {
+        "type": "object",
+        "description": "Additional headers to include in the request"
+      }
+    },
+    "required": [
+      "url",
+      "value"
+    ]
+  }
+}
