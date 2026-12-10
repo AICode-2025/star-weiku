@@ -15,25 +15,31 @@ namespace app\admin\controller\Cms;
 use app\admin\service\Cms\FramentService;
 use app\admin\model\Cms\Frament as FramentModel;
 use app\admin\controller\Admin;
+use think\exception\ValidateException;
 
 class Frament extends Admin {
 
 
 	/*碎片管理*/
 	function index(){
-		if (!$this->request->isAjax()){
+		if (!$this->request->isPost()){
 			return view('cms/frament/index');
 		}else{
 			$limit  = $this->request->post('limit', 0, 'intval');
 			$offset = $this->request->post('offset', 0, 'intval');
-			$page   = floor($offset / $limit) +1 ;
+			$page   = (int)$this->request->post('page', 0);
+			if($page <= 0) $page = $limit > 0 ? floor($offset / $limit) + 1 : 1;
 
 			$where['title'] = $this->request->param('title', '', 'serach_in');
 			$orderby = 'frament_id desc';
 			$field = 'frament_id,title,content';
 			
 			$res = FramentService::indexList(formatWhere($where),$field,$orderby,$limit,$page);
-			return json($res);
+			return json([
+				'status' => 200,
+				'msg'    => 'ok',
+				'data'   => ['data'=>$res['rows'],'total'=>$res['total'],'page'=>$page,'limit'=>$limit],
+			]);
 		}
 	}
 
@@ -43,9 +49,22 @@ class Frament extends Admin {
 			return view('cms/frament/add');
 		}else{
 			$data = $this->request->post();
-			$res = FramentService::add($data);
-			return json(['status'=>'00','msg'=>'添加成功']);
+			try{
+				FramentService::add($data);
+			}catch(ValidateException $e){
+				return json(['status'=>400,'msg'=>$e->getMessage()]);
+			}
+			return json(['status'=>200,'msg'=>'添加成功']);
 		}
+	}
+
+	/*编辑信息（弹窗）*/
+	function getUpdateInfo(){
+		$frament_id = $this->request->post('frament_id', 0, 'intval');
+		if(empty($frament_id)) return json(['status'=>400,'msg'=>'参数错误']);
+		$info = FramentModel::find($frament_id);
+		if(empty($info)) return json(['status'=>404,'msg'=>'数据不存在']);
+		return json(['status'=>200,'msg'=>'ok','data'=>$info->toArray()]);
 	}
 
 	/*修改*/
@@ -57,20 +76,23 @@ class Frament extends Admin {
 			return view('cms/frament/update');
 		}else{
 			$data = $this->request->post();
-			FramentService::update($data);
-			return json(['status'=>'00','msg'=>'修改成功']);
+			try{
+				FramentService::update($data);
+			}catch(ValidateException $e){
+				return json(['status'=>400,'msg'=>$e->getMessage()]);
+			}
+			return json(['status'=>200,'msg'=>'修改成功']);
 		}
 	}
 
 	/*删除*/
 	function delete(){
-		$idx =  $this->request->post('frament_ids', '', 'serach_in');
-		if(!$idx) $this->error('参数错误');
-		FramentModel::destroy(['frament_id'=>explode(',',$idx)]);
-		return json(['status'=>'00','msg'=>'操作成功']);
+		$idx =  $this->request->post('frament_id', '', 'serach_in');
+		if(!$idx) return json(['status'=>400,'msg'=>'参数错误']);
+		FramentModel::destroy(['frament_id'=>explode(',',(string)$idx)]);
+		return json(['status'=>200,'msg'=>'操作成功']);
 	}
 
 
 
 }
-

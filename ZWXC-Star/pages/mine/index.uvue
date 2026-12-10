@@ -1447,4 +1447,14 @@
 		font-size: 12px;
 		color: #333333;
 	}
+	/* PC 宽屏：根容器居中 1200px */
+	.is-pc .page-my {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: 100vh;
+	}
+	.is-pc html, .is-pc body, .is-pc #app {
+		background-color: var(--pc-bg-color);
+	}
 </style>

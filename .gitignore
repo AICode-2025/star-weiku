@@ -32,6 +32,7 @@ node_modules/
 id_rsa*
 id_dsa*
 .htpasswd
+/xcwk-server/cert/
 
 # ===== IDE / 系统缓存 =====
 .idea/

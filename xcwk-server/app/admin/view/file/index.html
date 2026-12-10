@@ -209,8 +209,8 @@
 				})
 			},
 			updateExt(row,field){
-				if(row.id){
-					axios.post(base_url + '/File/updateExt',{id:row.id,[field]:row[field]}).then(res => {
+				if(row.file_id){
+					axios.post(base_url + '/File/updateExt',{file_id:row.file_id,[field]:row[field]}).then(res => {
 						if(res.data.status == 200){
 							this.$message({message: res.data.msg, type: 'success'})
 						}else{
@@ -223,8 +223,8 @@
 				this.dialog.addDialogStatus = true
 			},
 			update(row){
-				let id = row.id ? row.id : this.ids.join(',')
-				axios.post(base_url + '/File/getUpdateInfo',{id:id}).then(res => {
+				let id = row.file_id ? row.file_id : this.ids.join(',')
+				axios.post(base_url + '/File/getUpdateInfo',{file_id:id}).then(res => {
 					if(res.data.status == 200){
 						this.dialog.updateDialogStatus = true
 						this.updateInfo = res.data.data

@@ -83,6 +83,9 @@
 	/* 安全区/布局 */
 	--page-pad: 12px;
 	--card-pad: 12px;
+	/* PC 宽屏适配（H5 端生效，App/小程序 vapor 忽略 @media 时走 .is-pc 兜底） */
+	--pc-max-width: 480px;
+	--pc-bg-color: #F3F3F3;
 	/* 图标字体：参考源 uview-ui 的 uicon-iconfont（wxapp/common/vendor.js 952 行给出码位），
 	   字形文件已随项目放在 static/font/uicon.ttf，离线可用 */
 	--font-icon-family: 'uicon-iconfont';

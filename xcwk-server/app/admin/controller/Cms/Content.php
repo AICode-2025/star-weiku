@@ -16,22 +16,20 @@ use app\admin\service\Cms\ContentService;
 use app\admin\model\Cms\Content as ContentModel;
 use app\admin\model\Cms\Catagory;
 use app\admin\controller\Admin;
+use think\exception\ValidateException;
 
 class Content extends Admin {
 
 
 	/*内容管理*/
 	function index(){
-		if (!$this->request->isAjax()){
-			$list = json_encode(ContentService::getSubClass('0'));
-			$list = str_replace('class_name','title',$list);
-			$list = str_replace('class_id','id',$list);
-			$this->view->assign('catagoryInfo',$list);
+		if (!$this->request->isPost()){
 			return view('cms/content/index');
 		}else{
 			$limit  = $this->request->post('limit', 0, 'intval');
 			$offset = $this->request->post('offset', 0, 'intval');
-			$page   = floor($offset / $limit) +1 ;
+			$page   = (int)$this->request->post('page', 0);
+			if($page <= 0) $page = $limit > 0 ? floor($offset / $limit) + 1 : 1;
 
 			$where['a.title'] = ['like',$this->request->param('title', '', 'strip_tags,trim')];
 			$where['a.class_id'] = $this->request->param('class_id', '', 'strip_tags,trim');
@@ -47,19 +45,32 @@ class Content extends Admin {
 			$res = ContentService::indexList(formatWhere($where),$field,$orderby,$limit,$page);
 			$list = $res['rows'];
 			foreach($list as $key=>$val){
-				if(!empty($val['pic'])){
-					$list[$key]['title'] = $val['title'].'&nbsp;<img onmousemove=\'showBigPic("'.$val['pic'].'")\' onmouseout=\'closeimg()\' src="/static/img/pic.gif">&nbsp;';
-				}			
-				if(!empty($val['position'])){
-					$list[$key]['title'] .= '&nbsp;'.ContentService::getPositionName($val['position'],$val['content_id']);
-				}
-				$list[$key]['create_time'] = date('Y-m-d',$val['create_time']);
+				$list[$key]['catagory'] = ['class_name'=>$val['class_name']];
 			}
 
-			$data['rows']  = $list;
-			$data['total'] = $res['total'];
-			return json($data);
+			return json([
+				'status' => 200,
+				'msg'    => 'ok',
+				'data'   => ['data'=>$list,'total'=>$res['total'],'page'=>$page,'limit'=>$limit],
+				'sql_field_data' => [
+					'class_ids' => $this->catagoryTree(),
+					'positions' => db('position')->field('position_id as val,title as key')->order('sortid asc,position_id asc')->select()->toArray(),
+				],
+			]);
 		}
+	}
+
+	/*栏目树（视图左侧树/下拉使用 val/key/children 结构）*/
+	private function catagoryTree($pid=0){
+		$list = db('catagory')->where('pid',$pid)->field('class_id,class_name')->order('sortid asc,class_id asc')->select()->toArray();
+		$tree = [];
+		foreach($list as $row){
+			$node = ['val'=>$row['class_id'],'key'=>$row['class_name']];
+			$children = $this->catagoryTree($row['class_id']);
+			if($children) $node['children'] = $children;
+			$tree[] = $node;
+		}
+		return $tree;
 	}
 
 	/*修改排序*/
@@ -68,7 +79,7 @@ class Content extends Admin {
 		$data = $this->request->only(explode(',',$postField),'post',null);
 		if(!$data['content_id']) $this->error('参数错误');
 		ContentModel::update($data);
-		return json(['status'=>'00','msg'=>'操作成功']);
+		return json(['status'=>200,'msg'=>'操作成功']);
 	}
 
 	/*添加*/
@@ -77,8 +88,13 @@ class Content extends Admin {
 			return view('cms/content/info');
 		}else{
 			$data = $this->request->post();
-			$res = ContentService::add($data);
-			return json(['status'=>'00','msg'=>'添加成功']);
+			$this->normalizeContent($data);
+			try{
+				ContentService::add($data);
+			}catch(ValidateException $e){
+				return json(['status'=>400,'msg'=>$e->getMessage()]);
+			}
+			return json(['status'=>200,'msg'=>'添加成功']);
 		}
 	}
 
@@ -91,17 +107,34 @@ class Content extends Admin {
 			return view('cms/content/info');
 		}else{
 			$data = $this->request->post();
-			ContentService::update($data);
-			return json(['status'=>'00','msg'=>'修改成功']);
+			$this->normalizeContent($data);
+			try{
+				ContentService::update($data);
+			}catch(ValidateException $e){
+				return json(['status'=>400,'msg'=>$e->getMessage()]);
+			}
+			return json(['status'=>200,'msg'=>'修改成功']);
 		}
+	}
+
+	/*编辑信息（弹窗）*/
+	function getInfo(){
+		$content_id = $this->request->post('content_id', 0, 'intval');
+		if(empty($content_id)) return json(['status'=>400,'msg'=>'参数错误']);
+		$info = ContentModel::find($content_id);
+		if(empty($info)) return json(['status'=>404,'msg'=>'数据不存在']);
+		$data = $info->toArray();
+		$data['position'] = empty($data['position']) ? [] : explode(',', ltrim($data['position'], ','));
+		$data['create_time'] = empty($data['create_time']) ? '' : date('Y-m-d H:i:s', $data['create_time']);
+		return json(['status'=>200,'msg'=>'ok','data'=>$data,'extendData'=>[],'extendList'=>[]]);
 	}
 
 	/*删除*/
 	function delete(){
-		$idx =  $this->request->post('content_ids', '', 'serach_in');
-		if(!$idx) $this->error('参数错误');
-		ContentService::delete(['content_id'=>explode(',',$idx)]);
-		return json(['status'=>'00','msg'=>'操作成功']);
+		$idx =  $this->request->post('content_id', '', 'serach_in');
+		if(!$idx) return json(['status'=>400,'msg'=>'参数错误']);
+		ContentService::delete(['content_id'=>explode(',',(string)$idx)]);
+		return json(['status'=>200,'msg'=>'操作成功']);
 	}
 	
 	//删除推荐位
@@ -110,7 +143,7 @@ class Content extends Admin {
 		$position_id = $this->request->post('position_id','','intval');
 		if(empty($content_id) || empty($position_id)) $this->error('参数错误');
 		ContentService::delPosition($content_id,$position_id);
-		return json(['status'=>'00','msg'=>'操作成功']);
+		return json(['status'=>200,'msg'=>'操作成功']);
 	}
 	
 	
@@ -121,22 +154,41 @@ class Content extends Admin {
 		if(empty($content_ids) || empty($class_id)) $this->error('参数错误');
 		$data['class_id'] = $class_id;
 		$res = ContentModel::where(['content_id'=>explode(',',$content_ids)])->update($data);
-		return json(['status'=>'00','msg'=>'操作成功']);
+		return json(['status'=>200,'msg'=>'操作成功']);
 	}
 	
 	
-	//设置推荐位
+	//设置推荐位 / 移动到栏目（视图提交 content_id[] / action_type / class_id）
 	public function setPosition(){
-		$content_ids = $this->request->post('content_ids','','strval');
-		$position_id = $this->request->post('position_id','','intval');
-		if(empty($content_ids) || empty($position_id)) $this->error('参数错误');
-		$idx = explode(',',$content_ids);
-		if($idx){
-			foreach ($idx as $id){
+		$content_id = $this->request->post('content_id', []);
+		$action_type = (string)$this->request->post('action_type', '');
+		if(empty($content_id) || $action_type === '') return json(['status'=>400,'msg'=>'参数错误']);
+
+		$ids = is_array($content_id) ? $content_id : explode(',', (string)$content_id);
+		$ids = array_values(array_filter(array_map('intval', $ids)));
+		if(empty($ids)) return json(['status'=>400,'msg'=>'参数错误']);
+
+		if($action_type === '100'){
+			$class_id = $this->request->post('class_id', 0, 'intval');
+			if(empty($class_id)) return json(['status'=>400,'msg'=>'请选择目标栏目']);
+			ContentModel::where('content_id','in',$ids)->update(['class_id'=>$class_id]);
+		}else{
+			$position_id = (int)$action_type;
+			if(empty($position_id)) return json(['status'=>400,'msg'=>'参数错误']);
+			foreach($ids as $id){
 				ContentService::setPosition($id,$position_id);
 			}
 		}
-		return json(['status'=>'00','msg'=>'操作成功']);
+		return json(['status'=>200,'msg'=>'操作成功']);
+	}
+
+	/*数组字段转逗号串，避免写入 Array*/
+	private function normalizeContent(&$data){
+		foreach(['position','keyword'] as $field){
+			if(isset($data[$field]) && is_array($data[$field])){
+				$data[$field] = implode(',', $data[$field]);
+			}
+		}
 	}
 	
 	/*获取拓展字段信息*/
@@ -182,4 +234,3 @@ class Content extends Admin {
 	}
 
 }
-

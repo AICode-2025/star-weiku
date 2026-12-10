@@ -186,6 +186,8 @@
 	const showScoreUpgrade = ref<boolean>(false)
 	const showCardNo = ref<boolean>(false)
 	const showLoading = ref<boolean>(false)
+	/** 支付进行中守卫：结果确认前禁止重复发起同一笔支付 */
+	const paying = ref<boolean>(false)
 
 	const themeReady = computed<boolean>(() => theme.loaded)
 	const headerBg = '/static/images/vip_header.png'
@@ -340,8 +342,10 @@
 	}
 
 	function payVip(useCurrent: number): void {
+		if (paying.value) return
 		const sv = selectVip.value
 		if (sv === null) return
+		paying.value = true
 		const vipId = useCurrent === 1 ? Number(userinfo.value?.vip_id || 0) : Number(sv.vip_id)
 		showAndroidPay.value = false
 		showLoading.value = true
@@ -349,42 +353,40 @@
 			const orderNo = String(order.vip_order_no || '')
 			if (orderNo === '') {
 				showLoading.value = false
+				paying.value = false
 				uni.showToast({ title: '下单失败', icon: 'none' })
 				return
 			}
-			// 已支付/已开通：不再重复拉起支付
+			// 已支付/已开通：不再重复拉起支付，直接进结果页确认
 			if (Number(order.is_paid || 0) === 1) {
 				showLoading.value = false
-				onVipPaid()
+				gotoResult(orderNo)
 				return
 			}
 			return payVipOrder(orderNo).then((payRes) => {
 				showLoading.value = false
 				if (Number(payRes.is_paid || 0) === 1) {
-					onVipPaid()
+					gotoResult(orderNo)
 					return
 				}
 				return pay(toPayParams(orderNo, payRes, 'vip')).then((res) => {
 					if (!res.success) {
+						paying.value = false
 						uni.showToast({ title: res.msg || '支付失败', icon: 'none' })
 						return
 					}
-					// H5 已跳转微信收银台，开通结果以回跳后 refreshUserInfo 为准
+					// H5 已跳转微信收银台，开通结果以结果页轮询为准
 					if (res.msg === '已跳转微信支付') return
-					onVipPaid()
+					// 结果确认前保持守卫，返回本页时由 onShow 复位
+					gotoResult(orderNo)
 				})
-			}).catch(() => { showLoading.value = false })
-		}).catch(() => { showLoading.value = false })
+			}).catch(() => { showLoading.value = false; paying.value = false })
+		}).catch(() => { showLoading.value = false; paying.value = false })
 	}
 
-	function onVipPaid(): void {
-		uni.showToast({ title: '开通成功', icon: 'none' })
-		refreshUserInfo().then((r) => {
-			if (r.info) {
-				userStore.setLogin(r.token || userStore.token, r.info)
-				refreshVip()
-			}
-		}).catch(() => {})
+	/** 统一进支付结果页轮询，开通态以后端为准（不在本地伪造成功） */
+	function gotoResult(orderNo: string): void {
+		uni.navigateTo({ url: '/pages/pay/result?order_no=' + encodeURIComponent(orderNo) })
 	}
 
 	function exchangeVip(): void {
@@ -427,6 +429,8 @@
 
 	/** H5 MWEB 支付返回后刷新用户与套餐，开通态以后端为准（不伪造成功） */
 	onShow(() => {
+		/** 回到本页说明支付流程已结束（含从结果页返回），解除支付守卫 */
+		paying.value = false
 		if (firstShow) { firstShow = false; return }
 		refreshUserInfo().then((r) => {
 			if (r.info) {
@@ -788,5 +792,15 @@
 	.loading-mask__txt {
 		color: #ffffff;
 		font-size: 15px;
+	}
+	/* PC 宽屏：根容器居中 1200px */
+	.is-pc .page-vip {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: 100vh;
+	}
+	.is-pc html, .is-pc body, .is-pc #app {
+		background-color: var(--pc-bg-color);
 	}
 </style>

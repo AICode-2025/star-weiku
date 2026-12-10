@@ -334,6 +334,8 @@
 	/** onShow 首帧由 onLoad 承担，避免重复拉详情 */
 	let firstShow = true
 	const showPay = ref<boolean>(false)
+	/** 支付进行中守卫：结果确认前禁止重复发起同一笔支付 */
+	const paying = ref<boolean>(false)
 	const showVipPay = ref<boolean>(false)
 	const showVipPanel = ref<boolean>(false)
 	const showReport = ref<boolean>(false)
@@ -611,6 +613,8 @@
 
 	onShow(() => {
 		userStore.hydrate()
+		/** 回到本页说明支付流程已结束（含从结果页返回），解除支付守卫 */
+		paying.value = false
 		/** H5 MWEB 支付在 pages/webview/index 完成后返回本页：首次 onShow 由 onLoad 负责，
 		 *  之后每次回到本页都重新拉详情，让后端返回的真实解锁态生效（不伪造成功）。 */
 		if (firstShow) { firstShow = false; return }
@@ -722,9 +726,12 @@
 	}
 
 	function doWechatPay(): void {
+		if (paying.value) return
+		paying.value = true
 		createSucaiOrder(sucaiId.value).then((r) => {
 			// 后端已解锁：直接刷新，不再发起支付
 			if (Number(r.is_unlock || 0) === 1) {
+				paying.value = false
 				showPay.value = false
 				uni.showToast({ title: '已解锁', icon: 'none' })
 				loadDetail()
@@ -732,21 +739,23 @@
 			}
 			const orderNo = String(r.order_no || '')
 			if (orderNo === '') {
+				paying.value = false
 				uni.showToast({ title: '下单失败', icon: 'none' })
 				return
 			}
 			showPay.value = false
 			return pay(toPayParams(orderNo, r, 'sucai')).then((res) => {
 				if (!res.success) {
+					paying.value = false
 					uni.showToast({ title: res.msg || '支付失败', icon: 'none' })
 					return
 				}
-				// H5 已跳转收银台，结果页再确认；其余端支付成功后刷新解锁态
+				// H5 已跳转收银台，结果由结果页确认
 				if (res.msg === '已跳转微信支付') return
-				uni.showToast({ title: '支付成功', icon: 'none' })
-				loadDetail()
+				// 统一进结果页轮询确认，不在本地伪造解锁；返回本页时 onShow 复位守卫
+				uni.navigateTo({ url: '/pages/pay/result?order_no=' + encodeURIComponent(orderNo) })
 			})
-		}).catch(() => {})
+		}).catch(() => { paying.value = false })
 	}
 
 	function doScoreUnlock(): void {
@@ -1419,5 +1428,15 @@
 	.action-sheet__cancel-txt {
 		font-size: 15px;
 		color: #909399;
+	}
+	/* PC 宽屏：根容器居中 1200px（.page 通用类，搜索页等也自动生效） */
+	.is-pc .page {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: 100vh;
+	}
+	.is-pc html, .is-pc body, .is-pc #app {
+		background-color: var(--pc-bg-color);
 	}
 </style>

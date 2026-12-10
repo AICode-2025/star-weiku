@@ -33,16 +33,25 @@ class Baseconfig extends AdminCrud
             return json(['status' => 200, 'msg' => '没有需要保存的配置']);
         }
 
-        $appId = AppContext::id();
+        $appId  = AppContext::id();
+        $scoped = $this->appColumnReady();
         foreach ($post as $name => $val) {
             if (is_array($val)) {
                 $val = implode(',', $val);
             }
-            $exist = Db::name('config')->where('app_id', $appId)->where('name', $name)->find();
+            $query = Db::name('config')->where('name', $name);
+            if ($scoped) {
+                $query->where('app_id', $appId);
+            }
+            $exist = $query->find();
             if ($exist) {
                 Db::name('config')->where('id', $exist['id'])->update(['data' => (string) $val]);
             } else {
-                Db::name('config')->insert(['app_id' => $appId, 'name' => $name, 'data' => (string) $val, 'tenant_id' => 1]);
+                $row = ['name' => $name, 'data' => (string) $val, 'tenant_id' => 1];
+                if ($scoped) {
+                    $row['app_id'] = $appId;
+                }
+                Db::name('config')->insert($row);
             }
         }
 
@@ -52,8 +61,23 @@ class Baseconfig extends AdminCrud
     /** 读取全部配置 */
     public function getInfo()
     {
-        $data = Db::name('config')->where('app_id', AppContext::id())->column('data', 'name');
+        $query = Db::name('config');
+        if ($this->appColumnReady()) {
+            $query->where('app_id', AppContext::id());
+        }
+        $data = $query->column('data', 'name');
 
         return json(['status' => 200, 'msg' => 'ok', 'data' => $data ?: new \stdClass()]);
+    }
+
+    /** cd_config 是否有 app_id 列（未执行 database/patch_app_id.sql 的库没有） */
+    private function appColumnReady(): bool
+    {
+        static $ready = null;
+        if ($ready === null) {
+            $ready = in_array('app_id', Db::name('config')->getTableFields(), true);
+        }
+
+        return $ready;
     }
 }

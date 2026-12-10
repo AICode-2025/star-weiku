@@ -29,11 +29,11 @@ function toMap(raw: unknown): StyleMap {
 	return out
 }
 
-/** 图片地址补全：后台存相对路径时拼上站点根（与 token 无关，走 env.apiUrl 去 /api） */
+/** 图片地址补全：后台存相对路径时拼上站点根（与 token 无关，站点根由 env 分发配置派生） */
 export function assetUrl(url: string): string {
 	if (!url) return ''
 	if (url.indexOf('http') === 0 || url.indexOf('//') === 0 || url.indexOf('data:') === 0) return url
-	const root = env.apiUrl.replace(/\/api\/?$/, '')
+	const root = env.siteRoot
 	return root + (url.charAt(0) === '/' ? url : '/' + url)
 }
 

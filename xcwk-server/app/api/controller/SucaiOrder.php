@@ -354,12 +354,17 @@ class SucaiOrder extends Common
         if (strpos($orderNo, 'V') === 0) {
             app(\app\api\controller\VipOrder::class)->markPaidVip($order, $txn);
         } elseif (strpos($orderNo, 'T') === 0) {
-            if ((int) $order['pay_status'] === 0) {
-                Db::name('topic_order')->where('topic_order_id', $order['topic_order_id'])->update([
+            // 条件更新 + 影响行数判定：重试/并发回调只处理一次
+            $affected = Db::name('topic_order')
+                ->where('topic_order_id', $order['topic_order_id'])
+                ->where('pay_status', 0)
+                ->update([
                     'pay_status'     => 1,
                     'transaction_id' => $txn,
                     'pay_time'       => time(),
                 ]);
+            if ($affected !== 1) {
+                return response($pay->notifySuccess());
             }
         } else {
             $this->markPaid($order, $txn);

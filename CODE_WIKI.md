@@ -82,10 +82,10 @@
 | 层 | 技术 | 版本 / 说明 |
 |---|---|---|
 | 语言 | PHP | 实际运行 8.2.31（`.env` 无版本约束；`composer.json` 写 `>=7.1`） |
-| 框架 | ThinkPHP | `vendor` 内为 **6.0.12LTS**（`think\App::VERSION` 可验证） |
+| 框架 | ThinkPHP | 6.0.16（`composer.json:20` 为准） |
 | 模式 | 多应用 | `admin` / `api` / `web` / `index` |
 | ORM | think-orm | 2.0.x；大量使用查询构造器 `Db::name()` |
-| 鉴权 | JWT（lcobucci/jwt 3.x） | HS256，claim 含 `uid`；见 `extend/utils/Jwt.php` |
+| 鉴权 | JWT（firebase/php-jwt ^6.10） | HS256，claim 含 `uid/app_id/app_code/tenant_id`；见 `extend/utils/Jwt.php` |
 | 模板 | think-template | 后台 / Web 站点均为服务端模板 |
 | 后台前端 | Vue 2 + Element UI + axios | `public/assets/element`、`public/assets/js/axios.min.js` |
 | 前端主线 | `ZWXC-Star`：uni-app x 蒸汽模式 | `.uvue` + TS + Pinia，vapor/VDOM 兼容 |
@@ -222,7 +222,7 @@ php -S 127.0.0.1:8899 -t public public/router.php
 3. `runtime/`、`public/uploads/` 可写；
 4. `.env` 关闭 `APP_DEBUG`，并关闭 `config/app.php` 的 `show_error_msg`；
 5. 修改 `config/my.php` 的 `jwt_secrect`、`password_secrect`；
-6. `pay_mock` 置 `false` 并填写真实支付参数。
+6. 确认 `pay_mock` 各应用均为 `false` 并填写真实支付参数。
 
 ---
 
@@ -474,19 +474,19 @@ API 返回结构：`{"status": <int>, "msg": "<string>", "data": <mixed>}`。
 | `isMock()` | 是否处于模拟支付模式 |
 | 私有 | `unifiedOrder` / `sign`（V2 字典序+MD5 大写）/ `v3Authorization`（RSA-SHA256）/ `toXml` / `fromXml` / `request` |
 
-配置来源：`config('my.wechart_pay')`；`pay_mock=true` 时跳过真实配置，返回结构正确的假参数。
+配置来源：`config('my.wechart_pay')`；`pay_mock` 开启时跳过真实配置，返回结构正确的假参数。
 
 ### 5.5 控制器与接口清单
 
 路由来源：`app/api/route/route.php`。**全部 POST**；现前端 `ZWXC-Star/common/request.ts` 注入 `X-App-Code`/`X-Client-Platform`，**不传 `tenant_id`**（旧 `wxapp` 编译产物才注入 `tenant_id`）。
 
-#### 5.5.1 公开接口（无需 token，32 条路由）
+#### 5.5.1 公开接口（无需 token，34 条路由，以 `route.php` 为准）
 
 | 控制器 | 方法 | 用途 |
 |---|---|---|
 | User | `qrcodeLogin` | 小程序 code 换 openid，注册/登录并签发 JWT |
 | User | `qrcodeBind` | 微信账号绑定到已有账号（用户名+密码） |
-| User | `mockLogin` | 开发期一键拿 token（仅 `pay_mock=true`） |
+| User | `mockLogin` | 开发期一键拿 token（仅 mock 开启，见 `cd_config.pay_mock`） |
 | User | `find` | 公开用户资料 |
 | User | `getUserInfo` | 无 code 时用可选 token 取当前用户；有 code 时静默登录 |
 | User | `updateQrcodeLoginStatus` / `updateQrcodeBindStatus` | 上报扫码状态（写 Cache 供 PC 轮询） |
@@ -506,14 +506,15 @@ API 返回结构：`{"status": <int>, "msg": "<string>", "data": <mixed>}`。
 | MiniProgram | `getMiniprogramConfig` / `getMiniQrcode` / `getDetailMiniQrcode` | 小程序配置/码 |
 | SucaiOrder | `notify` | 微信支付回调（公开，按订单号前缀分发） |
 
-#### 5.5.2 需登录接口（挂 `JwtAuth`，57 条路由）
+#### 5.5.2 需登录接口（挂 `JwtAuth`，61 条路由，以 `route.php` 为准）
 
 | 业务域 | 控制器 | 方法 |
 |---|---|---|
 | 用户 | User | `refreshUserInfo`、`saveProfile`、`getUserMobile`、`isUsernameExist`、`upgradeUser`、`findSpreadUserList` |
 | 创作者素材 | Sucai | `getMySucaiList`、`publishSucai`、`getAuthorSucaiList`、`getAuthorSucaiCount`、`getSubscribeSucaiList` |
-| 素材订单 | SucaiOrder | `wechatPay`、`getSucaiStatus`、`getAuthorOrderCount`、`mockPay` |
-| 专题订单 | TopicOrder | `wechatPay`、`createTopicScoreOrder`、`find`、`getTopicOrderStatus` |
+| 素材订单 | SucaiOrder | `wechatPay`、`getSucaiStatus`、`getAuthorOrderCount`、`findList`、`findPurchasedList`、`mockPay` |
+| 专题订单 | TopicOrder | `wechatPay`、`createTopicScoreOrder`、`find`、`getTopicOrderStatus`、`mockPay` |
+| 统一订单状态 | Order | `queryStatus`（支付结果页轮询，按订单号前缀分派三类订单） |
 | 会员订单/额度 | VipOrder、VipUnlock、Vip | `createVipOrder`、`wechatPayVip`、`mockPayVip`；`add`、`getTotalUnlock`、`getTodayUnlock`、`getVipUnlock`；`exchangeByCard` |
 | 收藏/关注/举报 | UserFav、Subscribe、SucaiReport | `findList`、`addFav`、`deleteFav`、`find`；`findList`、`subscribe`、`cancel`、`getSubscribeIds`、`isSubscribe`；`add` |
 | 积分 | ScoreRecord、ScoreOrder | `findList`、`getTodayScore`、`sign`；`createScoreOrder`、`findByUser` |
@@ -564,7 +565,7 @@ POST /api/SucaiOrder/wechatPay {sucai_id}
 
 - 直推一级：`buyer.pid`，比例 `my.distri.first_per`（默认 10%）→ `rebate_type=1`
 - 间接二级：`buyer.pid.pid`，比例 `my.distri.second_per`（默认 5%）→ `rebate_type=2`
-- 创作者：`sucai.user_id`，比例硬编码 70% → `rebate_type=3`
+- 创作者：`sucai.user_id`，比例默认 70%（`author_distri_rate` / `my.distri.author_per` 可覆盖）→ `rebate_type=3`
 - 写 `cd_rebate_record` 并给 `cd_user.money` 加款
 - 开关：`my.distri.is_open`
 
@@ -901,7 +902,7 @@ cd_admin_user ── role_id ──> cd_role ──< cd_access >── cd_node
 
 | 包 | 版本约束 | 用途 |
 |---|---|---|
-| `topthink/framework` | `6.0.*-dev`（vendor 实为 **6.0.12LTS**） | 核心框架 |
+| `topthink/framework` | `6.0.16`（`composer.json:20`） | 核心框架 |
 | `topthink/think-orm` | `2.0.*-dev` | ORM |
 | `topthink/think-multi-app` | `^1.0` | 多应用 |
 | `topthink/think-template` / `think-view` | `^2.0` / `^1.0` | 模板与视图 |
@@ -909,11 +910,11 @@ cd_admin_user ── role_id ──> cd_role ──< cd_access >── cd_node
 | `topthink/think-image` | `^1.0.7` | 图片处理 |
 | `aliyuncs/oss-sdk-php` | `^2.3` | 阿里云 OSS |
 | `qiniu/php-sdk` | `^7.2` | 七牛 |
-| `lcobucci/jwt` | `^3.3`（lock 3.3.1） | JWT |
+| `firebase/php-jwt` | `^6.10`（`composer.json:29`） | JWT |
 | `phpoffice/phpspreadsheet` | `^1.4` | Excel |
 | `symfony/var-dumper`（dev） | `^4.2` | 调试 |
 
-> `composer.lock` 仍记录旧版本（6.0.x-dev / jwt 3.3.1），但 `vendor/` 已被替换为 TP 6.0.12LTS。**不要执行 `composer update` 覆盖 vendor**，除非先验证 PHP 8.2 兼容性。
+> 依赖版本以 `composer.json` / `composer.lock` 为准。**不要执行 `composer update` 覆盖 vendor**，除非先验证 PHP 8.2 兼容性。
 
 ### 10.2 模块调用关系
 
@@ -995,7 +996,7 @@ default_lang = zh-cn
 | 上传 | `api_upload_auth` | `true` | API 上传校验 token |
 | 小程序 | `mini_program.app_id/secret` | 空 | 支付与登录 |
 | 支付 | `wechart_pay.app_id/mch_id/key/api_v3_key/cert_path/key_path/notify_url` | 空 | 支付与转账 |
-| 支付 | `pay_mock` | **`true`** | 开发模拟支付，**上线必须 false** |
+| 支付 | `pay_mock` | `false`（`config/my.php:120`；实际开关已迁 `cd_config`，按 app 区分） | 开发模拟支付；生产强制关闭 |
 | 分销 | `distri.is_open` | `true` | 分润总开关 |
 | 分销 | `distri.first_per` / `second_per` | `0.10` / `0.05` | 一级/二级比例 |
 | 分销 | `withdraw_rate` / `min_withdraw` / `verify_money` | `0.05` / `3.00` / `200.00` | 提现规则 |
@@ -1004,7 +1005,7 @@ default_lang = zh-cn
 
 ### 11.3 上线前必改清单
 
-- [ ] `pay_mock` → `false`
+- [ ] 确认 `pay_mock` 各应用均为 `false`（`config/my.php` 默认 `false`，实际开关在 `cd_config`）
 - [ ] 填写 `wechart_pay` 全部参数（appid / mch_id / key / api_v3_key / 证书 / notify_url）
 - [ ] 填写 `mini_program` appid / secret
 - [ ] 更换 `jwt_secrect`、`password_secrect`（改盐后所有后台密码需重算）
@@ -1055,18 +1056,18 @@ default_lang = zh-cn
 
 | # | 项 | 说明 | 建议 |
 |---|---|---|---|
-| 1 | `pay_mock=true` | 返回假支付参数，任何人可 `mockPay` 解锁 | 上线前关闭 |
+| 1 | mock 支付路径 | 返回假支付参数，可 `mockPay` 解锁 | 生产强制关闭（`config/my.php` 默认 `false`，实际开关在 `cd_config`；建议补运行时断言，见复审报告 O-3） |
 | 2 | 密钥为占位值 | `jwt_secrect` / `password_secrect` 是明文占位 | 换随机值并轮换 |
 | 3 | 默认后台账号 | `admin / 123456` | 立即改密 |
 | 4 | 多租户未强制隔离 | 保留 `tenant_id`，查询未全局过滤 | 后续加全局 scope |
 | 5 | 后台编辑/新增表单 | 仅列表与状态更新，部分模块无表单页 | 按需补视图 |
-| 6 | 文章模块缺表 | `cd_catagory` / `cd_content` 未建，`/web/about|view*` 占位 | 建表或移除入口 |
-| 7 | Web 登录态 | session 临时方案，非扫码登录 | 待 API 补 `getLoginQrcode` 等 |
+| 6 | 文章模块数据 | 表已由 `database/patch_cms_tables.sql` 建好；`/web/about\|view*` 仍渲染空数据 | Web 迭代接真实数据（PENDING WEB-03 已关闭） |
+| 7 | Web 登录态 | session 临时方案 | PC 扫码需求已拒绝（PENDING WEB-01，2026-11-21 裁决）；维持 session 兜底 |
 | 8 | 微信真实联调 | 支付/小程序码/短信均为空配置 | 上线前必做 |
 | 9 | 前端主线已自研 | `ZWXC-Star`（uni-app x + TS + Pinia）已建成，旧 `wxapp` 仅只读参考 | 以 `ZWXC-Star` 为唯一前端主线 |
 | 10 | 框架遗留死代码 | `api/Member*`、`api/Jwt.php`、旧 CMS `app/index` | 明确不路由即可，勿误用 |
 | 11 | `error_reporting(0)` | `app/common.php` 第 16 行关闭错误显示，排障困难 | 开发期可临时打开 |
-| 12 | 分润比例硬编码 | 创作者 70% 写死在 `settleRebate()` | 后续外置到配置/表 |
+| 12 | 分润比例默认值 | 创作者默认 70%（`author_distri_rate` / `my.distri.author_per` 可覆盖） | 已可配置；后台界面调整另行排期 |
 | 13 | 订单类型靠前缀 | `V`/`T`/其他 分发，扩展需同步改 notify | 建议改为字段标识 |
 
 ---
@@ -1143,10 +1144,10 @@ foreach ($u in $urls) { (Invoke-WebRequest ("http://127.0.0.1:8899" + $u) -UseBa
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | 目录纪律（最高优先级工作区规范） |
 | [`CLAUDE.md`](CLAUDE.md) | 同 AGENTS 的简版入口 |
-| [`变现宝二次开发分析报告.md`](变现宝二次开发分析报告.md) | 加密商业版全量分析（架构/加密/API/DB/风险） |
+| [`临时文件/分析草稿/变现宝二次开发分析报告.md`](临时文件/分析草稿/变现宝二次开发分析报告.md) | 加密商业版全量分析（架构/加密/API/DB/风险） |
 | [`业务开发蓝图-接口契约清单.md`](业务开发蓝图-接口契约清单.md) | 前端可无缝对接的接口契约全表 |
-| [`路线A-明文框架复用对照报告.md`](路线A-明文框架复用对照报告.md) | xhcms2 明文框架可复用性三级清单 |
-| [`全量自研可行性评估报告.md`](全量自研可行性评估报告.md) | 自研路线可行性 |
+| [`临时文件/分析草稿/路线A-明文框架复用对照报告.md`](临时文件/分析草稿/路线A-明文框架复用对照报告.md) | xhcms2 明文框架可复用性三级清单 |
+| [`临时文件/分析草稿/全量自研可行性评估报告.md`](临时文件/分析草稿/全量自研可行性评估报告.md) | 自研路线可行性 |
 | [`xcwk-server/DEV_GUIDE.md`](xcwk-server/DEV_GUIDE.md) | 开发、启动、支付配置、后台凭据、接口清单 |
 | [`临时文件/分析草稿/验证报告.md`](临时文件/分析草稿/验证报告.md) | 78 用例验证结果与遗留项 |
 | [`xcwk-server/docs/shared/接口契约.md`](xcwk-server/docs/shared/接口契约.md) | 前后端约定与分域接口表 |
@@ -1166,7 +1167,7 @@ foreach ($u in $urls) { (Invoke-WebRequest ("http://127.0.0.1:8899" + $u) -UseBa
 | 分润 | 订单支付后按分销关系给上级/创作者分佣 |
 | 会员额度解锁 | 有效会员每日可用 `vip.free_times` 次免费解锁 |
 | 专题 | 素材合集，可单独定价售卖（`sucai_topic` + `topic_sucai` + `topic_order`） |
-| 创作者 | `user.is_author=1`，可发布素材并获取 70% 分成 |
+| 创作者 | `user.is_author=1`，可发布素材并获取分成（默认 70%，可配置） |
 | 推广员 | `user.is_spread=1`，可获得直推/间推分润 |
 | mock 支付 | `pay_mock=true` 时的开发期模拟支付链路 |
 | 多租户 | 所有表保留 `tenant_id`，当前单租户（默认 1） |

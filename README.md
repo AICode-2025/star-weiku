@@ -15,7 +15,7 @@
 | 路径 | 说明 |
 |---|---|
 | `xcwk-server/` | 后端主工程：`app/api` 接口、`app/admin` 运营后台、`app/web` PC/H5、`database/schema.sql` 表结构、`config/my.php` 业务配置 |
-| `ZWXC-Star/` | uni-app x 前端工程（App / 小程序） |
+| `ZWXC-Star/` | uni-app x 多端前端工程（App / 小程序 / H5 / 鸿蒙） |
 | `CODE_WIKI.md` | 项目总览、架构、接口、数据库与配置文档 |
 | `PROJECT_MAP.md` | 文件定位索引（路径:行号） |
 | `AGENTS.md` / `CODEBUDDY.md` | 协作与开发规则 |
@@ -23,7 +23,7 @@
 
 ## 技术栈
 
-PHP 8.2 + ThinkPHP 6.0.12 LTS + MySQL 8 + JWT；运营后台 Vue 2 + Element UI；前端 uni-app x。
+PHP 8.2 + ThinkPHP 6.0.16 + MySQL 8 + JWT（firebase/php-jwt）；运营后台 Vue 2 + Element UI；前端 uni-app x 多端工程 `ZWXC-Star`（App / 小程序 / H5 / 鸿蒙）。
 
 ## 快速开始
 
@@ -55,7 +55,7 @@ PHP 8.2 + ThinkPHP 6.0.12 LTS + MySQL 8 + JWT；运营后台 Vue 2 + Element UI�
    CHARSET = utf8mb4
    ```
 
-5. 业务配置见 `xcwk-server/config/my.php`：填写支付、短信、对象存储等参数。上线前务必修改 `password_secrect` 与 `jwt_secrect`，并将 `pay_mock` 改为 `false`。
+5. 业务配置见 `xcwk-server/config/my.php`：填写支付、短信、对象存储等参数。上线前务必修改 `password_secrect` 与 `jwt_secrect`；`pay_mock` 默认 `false`（实际开关按应用存 `cd_config`），上线前确认各应用均为 `false`。
 6. 启动：
 
    ```bash
@@ -69,7 +69,9 @@ PHP 8.2 + ThinkPHP 6.0.12 LTS + MySQL 8 + JWT；运营后台 Vue 2 + Element UI�
 
 - 项目总览与详细设计：[`CODE_WIKI.md`](CODE_WIKI.md)
 - 文件定位索引：[`PROJECT_MAP.md`](PROJECT_MAP.md)
-- 接口契约：[`业务开发蓝图-接口契约清单.md`](业务开发蓝图-接口契约清单.md)
+- 跨会话决策台账：[`决策台账.md`](决策台账.md)
+- 接口契约（真源）：[`xcwk-server/docs/shared/接口契约.md`](xcwk-server/docs/shared/接口契约.md)
+- 后端开发规则：[`xcwk-server/DEV_RULES.md`](xcwk-server/DEV_RULES.md)
 - 后端开发说明：[`xcwk-server/DEV_GUIDE.md`](xcwk-server/DEV_GUIDE.md)
 
 ## 安全提示

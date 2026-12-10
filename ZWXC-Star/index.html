@@ -14,6 +14,21 @@
 		<!--app-context-->
 	</head>
 	<body>
+		<script>
+			/* PC 宽屏检测：>=1280px 给 html 加 is-pc class，供页面 .is-pc .xxx--pc 样式命中。
+			   vapor App 不读此模板，小程序 H5 端会忽略（viewport=device-width 时 innerWidth<1280）。
+			   首页 pages/index/index.uvue 自管 isPc 检测，这里是兜底全局标记。 */
+			(function () {
+				var W = window;
+				function flag() {
+					if (W.innerWidth >= 1280) {
+						document.documentElement.classList.add('is-pc');
+					}
+				}
+				flag();
+				if (W.addEventListener) W.addEventListener('resize', flag);
+			})();
+		</script>
 		<div id="app"><!--app-html--></div>
 		<script type="module" src="/main"></script>
 	</body>

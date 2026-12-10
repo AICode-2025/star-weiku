@@ -1,5 +1,8 @@
 /** 环境配置：dev/prod 由编译期常量切换
- *  发布前必须确认为 'prod'；本地联调改 'dev'（http://127.0.0.1:8899）
+ *  发布前必须确认为 'prod'；本地联调改 'dev'
+ *
+ *  【分发配置源】换域名 / 换应用编码只改下方 DIST 一处，其余字段全部由它派生；
+ *  其它文件不得再写死站点自有域名。
  */
 const ENV: 'dev' | 'prod' = 'prod'
 
@@ -10,8 +13,32 @@ export const APP_CODE = {
 
 export type AppCode = keyof typeof APP_CODE
 
+/** 分发配置源：域名 / API 前缀 / 应用编码的唯一入口 */
+const DIST = {
+	/** 生产站点主域（不含协议与路径） */
+	host: 'wk.zwxc.cc',
+	/** 生产站点协议 */
+	scheme: 'https',
+	/** API 路径前缀（后端多应用入口） */
+	apiPrefix: '/api',
+	/** dev 后端 origin（本地联调，仅 dev 使用） */
+	devOrigin: 'http://127.0.0.1:8899',
+	/** 应用编码，取值须为 APP_CODE 的键 */
+	appCode: 'kb',
+	/** 请求超时（毫秒），dev/prod 共用 */
+	timeout: 15000
+} as const
+
+/** 站点根地址（不含尾斜杠），如 https://wk.zwxc.cc */
+const SITE_ROOT: string = DIST.scheme + '://' + DIST.host
+/** 生产 API 基址（不含尾斜杠），如 https://wk.zwxc.cc/api */
+const SITE_API: string = SITE_ROOT + DIST.apiPrefix
+
 interface EnvConf {
+	/** API 基址，不含尾斜杠；调用拼接为 apiUrl + '/' + path */
 	apiUrl: string
+	/** 站点根地址，不含尾斜杠；相对资源补全用 */
+	siteRoot: string
 	appCode: AppCode
 	timeout: number
 	/** 短信登录是否开放：后端短信通道（juhe/jisu/ali 任一）配置并验证通过后置 true */
@@ -20,15 +47,17 @@ interface EnvConf {
 
 const CONF: Record<'dev' | 'prod', EnvConf> = {
 	dev: {
-		apiUrl: 'http://127.0.0.1:8899/api',
-		appCode: 'kb',
-		timeout: 15000,
+		apiUrl: DIST.devOrigin + DIST.apiPrefix,
+		siteRoot: DIST.devOrigin,
+		appCode: DIST.appCode,
+		timeout: DIST.timeout,
 		smsEnabled: false
 	},
 	prod: {
-		apiUrl: 'https://wx.zhwk.cc/api',
-		appCode: 'kb',
-		timeout: 15000,
+		apiUrl: SITE_API,
+		siteRoot: SITE_ROOT,
+		appCode: DIST.appCode,
+		timeout: DIST.timeout,
 		// 上线前必须确认后端短信通道已配置并实测收到验证码，否则保持 false
 		smsEnabled: false
 	}

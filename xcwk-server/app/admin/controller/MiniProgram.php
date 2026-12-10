@@ -20,14 +20,14 @@ class MiniProgram extends AdminCrud
     /** 配置组名 */
     private const GROUP = 'miniprogram';
 
-    /** 页面 */
+    /** 页面 + 保存（后台视图 POST 到 index，节点权限只登记了 index） */
     public function index()
     {
         if (!$this->request->isPost()) {
             return view('index');
         }
 
-        return json($this->indexData());
+        return $this->save();
     }
 
     /** 模板市场页面 */
@@ -50,7 +50,9 @@ class MiniProgram extends AdminCrud
 
         $current = $this->readConfig();
         foreach ($post as $k => $v) {
-            $current[$k] = is_array($v) ? implode(',', $v) : $v;
+            // 数组（如 author_write_type）原样保留，交给 writeConfig 存 JSON，
+            // 否则回显给 el-checkbox-group 的会是逗号串，勾选态丢失
+            $current[$k] = $v;
         }
 
         $this->writeConfig($current);
@@ -60,11 +62,25 @@ class MiniProgram extends AdminCrud
 
     private function readConfig(): array
     {
-        $rows = Db::name('miniprogram')->where('app_id', AppContext::id())->select()->toArray();
+        $query = Db::name('miniprogram');
+        if ($this->appColumnReady()) {
+            $query->where('app_id', AppContext::id());
+        }
+        $rows = $query->select()->toArray();
         $data = [];
         foreach ($rows as $row) {
-            $val = json_decode((string) $row['data'], true);
-            $data[$row['name']] = is_array($val) ? $val : $row['data'];
+            $raw = (string) $row['data'];
+            $val = json_decode($raw, true);
+            if (is_array($val)) {
+                $data[$row['name']] = $val;
+            } elseif (is_string($val) && $raw !== '' && $raw[0] === '"') {
+                // 兼容历史 JSON 落库（如 MiniUpload 存的 miniuploadkey），
+                // 不还原会把引号一起回显到表单，再保存就变成层层转义
+                $data[$row['name']] = $val;
+            } else {
+                // 历史行（如 seed 的 1 / 0.10）本身不是 JSON，按原文回显
+                $data[$row['name']] = $raw;
+            }
         }
 
         return $data;
@@ -72,15 +88,37 @@ class MiniProgram extends AdminCrud
 
     private function writeConfig(array $data): void
     {
-        $appId = AppContext::id();
+        $appId  = AppContext::id();
+        $scoped = $this->appColumnReady();
         foreach ($data as $name => $val) {
-            $json  = json_encode($val, JSON_UNESCAPED_UNICODE);
-            $exist = Db::name('miniprogram')->where('app_id', $appId)->where('name', $name)->find();
+            // 标量裸存，与历史数据及 /MiniProgram/getMiniprogramConfig 下发的 {name,data} 契约保持一致；
+            // 只有数组（富文本外的多选）才 JSON 编码
+            $stored = is_array($val) ? json_encode($val, JSON_UNESCAPED_UNICODE) : (string) $val;
+            $query  = Db::name('miniprogram')->where('name', $name);
+            if ($scoped) {
+                $query->where('app_id', $appId);
+            }
+            $exist = $query->find();
             if ($exist) {
-                Db::name('miniprogram')->where('id', $exist['id'])->update(['data' => $json]);
+                Db::name('miniprogram')->where('id', $exist['id'])->update(['data' => $stored]);
             } else {
-                Db::name('miniprogram')->insert(['app_id' => $appId, 'name' => $name, 'data' => $json, 'tenant_id' => 1]);
+                $row = ['name' => $name, 'data' => $stored, 'tenant_id' => 1];
+                if ($scoped) {
+                    $row['app_id'] = $appId;
+                }
+                Db::name('miniprogram')->insert($row);
             }
         }
+    }
+
+    /** cd_miniprogram 是否有 app_id 列（未执行 database/patch_app_id.sql 的库没有） */
+    private function appColumnReady(): bool
+    {
+        static $ready = null;
+        if ($ready === null) {
+            $ready = in_array('app_id', Db::name('miniprogram')->getTableFields(), true);
+        }
+
+        return $ready;
     }
 }

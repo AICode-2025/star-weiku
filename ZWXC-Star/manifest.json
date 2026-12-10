@@ -1,7 +1,7 @@
 {
 	"name": "星辰微库",
 	"appid": "__UNI__9A589DB",
-	"description": "星辰微库多端前端",
+	"description": "知识付费、素材变现、内容付费、创作者平台、会员制、积分商城、分销推广、微信小程序、多端应用。",
 	"versionName": "1.0.0",
 	"versionCode": "100",
 	"uni-app-x": {
@@ -23,9 +23,11 @@
 	},
 	/* 微信小程序：appid 需渠道配置（见 docs/上线配置清单.md），未填不可提审 */
 	"mp-weixin": {
-		"appid": "",
+		"appid": "wxec8fe618e6d870ab",
 		"setting": {
-			"urlCheck": true
+			"urlCheck": true,
+			"minified": true,
+			"postcss": true
 		},
 		"usingComponents": true
 	},
@@ -40,7 +42,18 @@
 	"app-harmony": {
 		"distribute": {
 			"bundleName": "com.xingchen.weiku",
-			"modules": {}
+			"modules": {},
+			"deviceTypes": [
+				"phone",
+				"2in1",
+				"tablet",
+				"tv",
+				"wearable",
+				"car"
+			],
+			"deviceArchs": [
+				"arm64-v8a"
+			]
 		}
 	},
 	"app-android": {
@@ -70,6 +83,11 @@
 	"web": {
 		"router": {
 			"mode": ""
+		},
+		"optimization": {
+			"treeShaking": {
+				"enable": true
+			}
 		}
 	}
 }

@@ -164,4 +164,14 @@
 	.tabbar-holder {
 		height: 50px;
 	}
+	/* PC 宽屏：根容器居中 1200px，背景用页面灰 */
+	.is-pc .page-topic {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: 100vh;
+	}
+	.is-pc html, .is-pc body, .is-pc #app {
+		background-color: var(--pc-bg-color);
+	}
 </style>

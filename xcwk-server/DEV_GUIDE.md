@@ -3,6 +3,7 @@
 > 星辰微库知识付费系统 · 后端自研版
 > 基于明文框架 xhcms2（现位于 `临时文件/参考源码/xhcms2-framework`）派生，**无加密、无授权、完全自有**
 > 生成日期：2026-11-18
+> ⚠️ **时效说明（2026-12-10）**：本文为 2026-11-18 上手快照，控制器数 / 表数 / 接口清单已过时；现行规则见 `xcwk-server/DEV_RULES.md`，接口真源见 `xcwk-server/docs/shared/接口契约.md`，冲突处以代码为准。
 
 ---
 
@@ -201,7 +202,7 @@ curl -I http://127.0.0.1:8899/admin/Login/index
 上线前**不填任何支付参数也能完整联调**。`config/my.php` 中：
 
 ```php
-'pay_mock' => true,   // ★上线前务必改为 false
+'pay_mock' => false,  // 默认已为 false；实际开关按应用存 cd_config（见 DEV_RULES.md §5，生产必须关闭）
 ```
 
 开启后：
@@ -311,7 +312,7 @@ $methods = AccessService::methods($userId, $sucaiArray);
 | 2 | **vendor 来源** | `vendor/` 取自加密包（TP 6.0.12），因本机无 Composer。如需新增依赖，建议先修好 Composer 或手动放置。 |
 | 3 | **vendor_old 待删** | `F:\变现宝\xcwk-server\vendor_old` 是旧 vendor，因批量删除保护未删，请手动删除释放空间。 |
 | 4 | **密钥未填** | `config/my.php` 的 `password_secrect`、`jwt_secrect` 必须改成随机值；支付配置需填。 |
-| 5 | **后台账号** | 默认 `admin / admin123`（MD5+密钥），首次登录务必改密。 |
+| 5 | **后台账号** | 初始化为 `admin / 123456`（MD5+密钥，与 `schema.sql` 初始数据一致），首次登录务必改密。 |
 | 6 | **演示数据** | 库中保留 1 条测试素材 + 1 个测试分类，上线前删除。 |
 | 7 | **admin 后台** | 仍是框架原生 CMS 后台，尚未按素材/会员/订单业务改造，属下一步工作。 |
 

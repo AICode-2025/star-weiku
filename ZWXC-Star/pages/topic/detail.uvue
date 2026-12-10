@@ -157,6 +157,8 @@
 	const topicId = ref<number>(0)
 	const isTopicUnlock = ref<number>(0)
 	const showTopicPay = ref<boolean>(false)
+	/** 支付进行中守卫：结果确认前禁止重复发起同一笔支付 */
+	const paying = ref<boolean>(false)
 	const showLoginModal = ref<boolean>(false)
 	const scrollTop = ref<number>(0)
 	const avatarList = ref<string[]>([])
@@ -303,6 +305,8 @@
 
 	onShow(() => {
 		userStore.hydrate()
+		/** 回到本页说明支付流程已结束（含从结果页返回），解除支付守卫 */
+		paying.value = false
 		/** H5 MWEB 支付返回后重查解锁态，由后端真实订单决定（不伪造成功） */
 		if (firstShow) { firstShow = false; return }
 		if (topicId.value > 0) loadTopicOrder()
@@ -339,27 +343,33 @@
 	function closeTopicPay(): void { showTopicPay.value = false }
 
 	function payTopicOrder(): void {
+		if (paying.value) return
+		paying.value = true
 		wechatPayTopic(topicId.value).then((r) => {
 			// 后端已解锁：直接置为已解锁，不伪造支付成功
 			if (Number(r.is_unlock || 0) === 1) {
+				paying.value = false
 				unlockSuccess()
 				return
 			}
 			const orderNo = String(r.order_no || '')
 			if (orderNo === '') {
+				paying.value = false
 				uni.showToast({ title: '下单失败', icon: 'none' })
 				return
 			}
 			return pay(toPayParams(orderNo, r, 'topic')).then((res) => {
 				if (!res.success) {
+					paying.value = false
 					uni.showToast({ title: res.msg || '支付失败', icon: 'none' })
 					return
 				}
-				// H5 已跳转收银台，由结果页/回跳再确认；其余端支付成功即解锁
+				// H5 已跳转收银台，结果由结果页确认
 				if (res.msg === '已跳转微信支付') return
-				unlockSuccess()
+				// 统一进结果页轮询确认，不在本地伪造解锁；返回本页时 onShow 复位守卫
+				uni.navigateTo({ url: '/pages/pay/result?order_no=' + encodeURIComponent(orderNo) })
 			})
-		}).catch(() => {})
+		}).catch(() => { paying.value = false })
 	}
 
 	function scoreTopicOrder(): void {
@@ -626,5 +636,15 @@
 	.safe-bottom {
 		height: 20px;
 		width: 100%;
+	}
+	/* PC 宽屏：根容器居中 1200px */
+	.is-pc .page-subscribe {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: 100vh;
+	}
+	.is-pc html, .is-pc body, .is-pc #app {
+		background-color: var(--pc-bg-color);
 	}
 </style>

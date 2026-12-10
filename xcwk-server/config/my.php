@@ -12,7 +12,8 @@ return [
     'nocheck'           => [
         'admin/Login/verify', 'admin/Login/index', 'admin/Index/index', 'admin/Index/main',
         'admin/Login/out', 'admin/Upload/editorUpload', 'admin/Upload/uploadImages',
-        'admin/Upload/uploadUeditor', 'admin/Login/captcha',
+        'admin/Upload/uploadUeditor', 'admin/Upload/upload', 'admin/Upload/createFile',
+        'admin/Upload/delFile', 'admin/Login/captcha',
     ],
     'img_show_status'   => true,
     'error_log_code'    => 500,

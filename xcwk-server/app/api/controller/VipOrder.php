@@ -115,11 +115,18 @@ class VipOrder extends Common
         }
 
         Db::transaction(function () use ($order, $transactionId) {
-            Db::name('vip_order')->where('vip_order_id', $order['vip_order_id'])->update([
-                'pay_status'     => 1,
-                'transaction_id' => $transactionId,
-                'pay_time'       => time(),
-            ]);
+            $affected = Db::name('vip_order')
+                ->where('vip_order_id', $order['vip_order_id'])
+                ->where('pay_status', 0)
+                ->update([
+                    'pay_status'     => 1,
+                    'transaction_id' => $transactionId,
+                    'pay_time'       => time(),
+                ]);
+            // 并发/重试回调：只有抢到状态变更的那一次才发放权益，避免重复延长会员与重复送积分
+            if ($affected !== 1) {
+                return;
+            }
 
             $vip = Db::name('vip')->where('vip_id', $order['vip_id'])->find();
             if (!$vip) {

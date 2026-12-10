@@ -15,26 +15,35 @@ namespace app\admin\controller\Cms;
 use app\admin\service\Cms\CatagoryService;
 use app\admin\model\Cms\Catagory as CatagoryModel;
 use app\admin\controller\Admin;
+use think\exception\ValidateException;
 
 class Catagory extends Admin {
 
 
 	/*栏目管理*/
 	function index(){
-		if (!$this->request->isAjax()){
+		if (!$this->request->isPost()){
 			return view('cms/catagory/index');
 		}else{
 			$limit  = $this->request->post('limit', 0, 'intval');
 			$offset = $this->request->post('offset', 0, 'intval');
-			$page   = floor($offset / $limit) +1 ;
+			$page   = (int)$this->request->post('page', 0);
+			if($page <= 0) $page = $limit > 0 ? floor($offset / $limit) + 1 : 1;
 			
 			$where = [];
 			$field = 'a.*,b.title as module_name';
 			$orderby = 'sortid asc';
 			
 			$res = CatagoryService::indexList(formatWhere($where),$field,$orderby,$limit,$page);
-			$res['rows'] = formartList(['class_id', 'pid', 'class_name','class_name'],$res['rows']);
-			return json($res);
+			$rows = formartList(['class_id', 'pid', 'class_name','class_name'],$res['rows']) ?: [];
+			foreach($rows as $key=>$row){
+				$rows[$key]['menu'] = ['title'=>isset($row['module_name']) ? $row['module_name'] : ''];
+			}
+			return json([
+				'status' => 200,
+				'msg'    => 'ok',
+				'data'   => ['data'=>$rows,'total'=>$res['total'],'page'=>$page,'limit'=>$limit],
+			]);
 		}
 	}
 
@@ -48,7 +57,7 @@ class Catagory extends Admin {
 		}catch(\Exception $e){
 			abort(config('my.error_log_code'),$e->getMessage());
 		}
-		return json(['status'=>'00','msg'=>'操作成功']);
+		return json(['status'=>200,'msg'=>'操作成功']);
 	}
 
 	/*添加*/
@@ -56,22 +65,60 @@ class Catagory extends Admin {
 		if (!$this->request->isPost()){
 			$class_id = $this->request->get('class_id','','intval');
 			$info = CatagoryModel::find($class_id);
-			$data['type'] = $info->type;
-			$data['list_tpl'] = $info->list_tpl;
-			$data['detail_tpl'] = $info->detail_tpl;
-			$data['pid'] = $info->class_id;
-			$data['module_id'] = $info->module_id;
-			$data['upload_config_id'] = $info->upload_config_id;
-			$data['filepath'] = $info->filepath;
+			$data = [];
+			if($info){
+				$data['type'] = $info->type;
+				$data['list_tpl'] = $info->list_tpl;
+				$data['detail_tpl'] = $info->detail_tpl;
+				$data['pid'] = $info->class_id;
+				$data['module_id'] = $info->module_id;
+				$data['upload_config_id'] = $info->upload_config_id;
+				$data['filepath'] = $info->filepath;
+			}
 			$default_themes = config('xhadmin.default_themes') ? config('xhadmin.default_themes') : 'index';
 			$this->view->assign('info',$data);
 			$this->view->assign('tpList',CatagoryService::tplList($default_themes));
 			return view('cms/catagory/add');
 		}else{
 			$data = $this->request->post();
-			$res = CatagoryService::add($data);
-			return json(['status'=>'00','msg'=>'添加成功']);
+			try{
+				CatagoryService::add($data);
+			}catch(ValidateException $e){
+				return json(['status'=>400,'msg'=>$e->getMessage()]);
+			}
+			return json(['status'=>200,'msg'=>'添加成功']);
 		}
+	}
+
+	/*编辑信息（弹窗，type=1 添加 / type=2 修改）*/
+	function getInfo(){
+		$class_id = $this->request->post('class_id', 0, 'intval');
+		$type = $this->request->post('type', 1, 'intval');
+		$info = CatagoryModel::find($class_id);
+
+		if($type == 2){
+			if(empty($info)) return json(['status'=>404,'msg'=>'数据不存在']);
+			$data = $info->toArray();
+		}else{
+			// 添加子栏目：返回父级记录（含 class_id），视图据此把 pid 设为父级 id
+			if($info){
+				$data = $info->toArray();
+				$data['pid'] = $info->class_id;
+				$data['class_name'] = '';
+			}else{
+				$data = new \stdClass();
+			}
+		}
+
+		$default_themes = config('xhadmin.default_themes') ? config('xhadmin.default_themes') : 'index';
+		return json([
+			'status' => 200,
+			'msg'    => 'ok',
+			'data'   => $data,
+			'tplList' => CatagoryService::tplList($default_themes) ?: [],
+			'moduleList' => db('extend')->where(['type'=>1,'status'=>1])->field('extend_id as menu_id,title')->order('sortid asc,extend_id asc')->select()->toArray(),
+			'uploadConfigList' => db('upload_config')->field('id,title')->order('id asc')->select()->toArray(),
+		]);
 	}
 
 	/*修改*/
@@ -86,21 +133,25 @@ class Catagory extends Admin {
 		}else{
 			$data = $this->request->post();
 			if($data['class_id'] == $data['pid']) $this->error('当前分类不能作为父分类');
-			CatagoryService::update($data);
-			return json(['status'=>'00','msg'=>'修改成功']);
+			try{
+				CatagoryService::update($data);
+			}catch(ValidateException $e){
+				return json(['status'=>400,'msg'=>$e->getMessage()]);
+			}
+			return json(['status'=>200,'msg'=>'修改成功']);
 		}
 	}
 
 	/*删除*/
 	function delete(){
-		$idx =  $this->request->post('class_ids', '', 'serach_in');
-		if(!$idx) $this->error('参数错误');
+		$idx =  $this->request->post('class_id', '', 'serach_in');
+		if(!$idx) return json(['status'=>400,'msg'=>'参数错误']);
 		try{
-			CatagoryModel::destroy(['class_id'=>explode(',',$idx)]);
+			CatagoryModel::destroy(['class_id'=>explode(',',(string)$idx)]);
 		}catch(\Exception $e){
 			abort(config('my.error_log_code'),$e->getMessage());
 		}
-		return json(['status'=>'00','msg'=>'操作成功']);
+		return json(['status'=>200,'msg'=>'操作成功']);
 	}
 	
 	//排序上下移动操作
@@ -109,11 +160,10 @@ class Catagory extends Admin {
 		$type  = $this->request->post('type', 0, 'intval');
 		if(empty($class_id) || empty($type)) $this->error('参数错误');
 		CatagoryService::setSort($class_id,$type);
-		return json(['status'=>'00','msg'=>'操作成功']);
+		return json(['status'=>200,'msg'=>'操作成功']);
 		
 	}
 
 
 
 }
-
