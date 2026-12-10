@@ -2,7 +2,7 @@
 -- 后台菜单（复刻版）— 会话A 产出
 -- 菜单来源：cd_node；val 为后台路由，形如 admin/Controller/action
 --   is_menu=1 显示在左侧菜单；is_menu=0 仅作为角色授权项
--- 用法：mysql -u root -p bxb < database/menu_p4.sql
+-- 用法：mysql -u<user> -p <database> < database/menu_p4.sql（库名由命令行指定）
 -- ============================================================
 SET NAMES utf8mb4;
 
@@ -12,8 +12,8 @@ DELETE FROM `cd_node` WHERE `id` >= 30 AND `id` < 10000;
 -- 隐藏旧框架页（节点管理视图仍是旧版页面，见 PENDING）
 UPDATE `cd_node` SET `status` = 0 WHERE `val` = 'admin/Node/index';
 
--- 菜单 + 授权节点
-INSERT INTO `cd_node` (`id`,`title`,`val`,`pid`,`sortid`,`status`,`is_menu`,`icon`) VALUES
+-- 菜单 + 授权节点（INSERT IGNORE 保证幂等：重跑时已存在的节点保持原样，不撞主键）
+INSERT IGNORE INTO `cd_node` (`id`,`title`,`val`,`pid`,`sortid`,`status`,`is_menu`,`icon`) VALUES
 (30,'数据总览','admin/Index/main',0,0,1,1,'bx bx-home-alt'),
 (100,'素材管理','#',0,1,1,1,'bx bx-file'),
 (101,'素材列表','admin/Sucai/index',100,1,1,1,''),
