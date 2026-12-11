@@ -330,7 +330,7 @@ new Vue({
 })
 </script>
 
-<div id="app" class="page-content" :style="!urlobj.dialogstate ? 'margin-top:60px;':'margin-top:10px;'">
+<div id="app" class="page-content" v-cloak :style="!urlobj.dialogstate ? 'margin-top:60px;':'margin-top:10px;'">
 	<tab-tag v-if="!urlobj.dialogstate" :role_id="{:session('admin.role_id')}"></tab-tag>
 	{block name="content"}{/block}
 </div>
