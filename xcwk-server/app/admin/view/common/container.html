@@ -15,6 +15,18 @@
 <script src="__PUBLIC__/assets/libs/metismenu/metisMenu.min.js"></script>
 <script src="__PUBLIC__/assets/js/js.cookie.min.js"></script>
 <script src="__PUBLIC__/assets/js/common.js"></script>
+<style>
+/* 整页布局：左侧菜单固定 200px，内容区左移让位；侧栏收起时同步 70px */
+#page-topbar { left: 200px; }
+.admin-main { margin-left: 200px; min-height: 100vh; padding-bottom: 24px; }
+.admin-main-dialog { margin-left: 0; }
+body[data-sidebar-size=sm] #page-topbar { left: 70px; }
+body[data-sidebar-size=sm] .admin-main { margin-left: 70px; }
+@media (max-width: 991.98px) {
+	#page-topbar { left: 0; }
+	.admin-main { margin-left: 0; }
+}
+</style>
 <script type="text/javascript">
 Vue.config.productionTip = false
 <?php
@@ -22,19 +34,41 @@ $dialogstate = request()->get('dialogstate');
 $appList        = \app\admin\service\AppContext::allowedApps();
 $currentAppId   = \app\admin\service\AppContext::id();
 $currentAppName = \app\admin\service\AppContext::currentName();
+
+// 「PC端首页」地址：优先取 cd_app_domain 中 site 类型的主域名，取不到降级为当前请求域名
+$pcDomain = '';
+try {
+	$pcDomain = (string) \think\facade\Db::name('app_domain')
+		->where('usage_type', 'site')
+		->where('is_primary', 1)
+		->where('status', 1)
+		->order('app_id', 'asc')
+		->value('domain');
+} catch (\Throwable $e) {
+	$pcDomain = '';
+}
+if ($pcDomain === '') {
+	$pcDomain = (string) parse_url('http://' . request()->host(), PHP_URL_HOST);
+}
+$pcDomain = strtolower(rtrim(preg_replace('#^https?://#i', '', trim($pcDomain)), '/'));
 ?>
 const base_url = '<?php echo getBaseUrl()?>';
 const base_dir = '';//勿要删除
-// 内容页被独立打开（新标签/收藏/直接输入地址）时没有左侧菜单，回到框架布局，并保留当前页
-if (window.top === window.self && '<?php echo $dialogstate ?>' !== '1') {
-	location.replace('<?php echo url("admin/Index/index") ?>?frame=' + encodeURIComponent(location.pathname + location.search));
-}
+const pc_domain = '<?php echo htmlspecialchars($pcDomain, ENT_QUOTES); ?>';
 </script>
 </head>
 
 
-<body>
-<header id="page-topbar" style="position:fixed;left:0; top:0; z-index:999;{if $dialogstate == 1}display:none;{/if}" v-cloak>
+<body data-sidebar="dark">
+{if $dialogstate != 1}
+<div class="vertical-menu">
+	<div data-simplebar style="height:100%!important">
+		{include file="common/left"}
+	</div>
+</div>
+{/if}
+<div class="admin-main{if $dialogstate == 1} admin-main-dialog{/if}">
+<header id="page-topbar" style="position:fixed; top:0; z-index:999;{if $dialogstate == 1}display:none;{/if}" v-cloak>
 	<div class="navbar-header">
 		<div class="d-flex">
 			<div class="navbar-header">
@@ -200,8 +234,26 @@ new Vue({
 		}
 	},
 	mounted(){
-		if(sessionStorage.getItem(base_url+'breadcrumb')){
-			const menuList = JSON.parse(sessionStorage.getItem(base_url+'breadcrumb'))
+		this.buildBreadcrumb()
+		this.getNotice();
+		// 左侧菜单是异步加载的，菜单数据就绪后再刷新一次面包屑
+		window.addEventListener('admin-menu-ready', () => this.buildBreadcrumb())
+	},
+	methods:{
+		buildBreadcrumb(){
+			var raw = sessionStorage.getItem(base_url+'breadcrumb')
+			if(!raw){
+				return
+			}
+			var menuList
+			try {
+				menuList = JSON.parse(raw)
+			} catch (e) {
+				return
+			}
+			if(!menuList || !menuList.length){
+				return
+			}
 			this.url = new URL(window.location.href)
 			let menus = this.getMenus(menuList)
 			let home = [{title:'首页', path:base_url+'/Index/main.html'}]
@@ -209,7 +261,6 @@ new Vue({
 			if("{:session('admin.role_id')}"!="1"){
 				home = [{title:'首页', path:base_url+'/Index/normal.html'}]
 			}
-			console.log(home);
 			if (menus !== undefined) {
 				if(this.url.pathname !== base_url+'/Index/main.html' && this.url.href !== base_url+'/Index/main.html'){
 					menus = home.concat(menus)
@@ -217,14 +268,11 @@ new Vue({
 			}else{
 				menus = home
 			}
-			
+
 			this.levelList = menus
-		}
-		this.getNotice();
-	},
-	methods:{
+		},
 		goPCHome(){
-			window.open("https://{$pc_domain}")
+			window.open('https://' + pc_domain + '/', '_blank')
 
 		},
 		getMenus(menuList,arr,z){
@@ -298,8 +346,8 @@ new Vue({
 				axios.get(base_url+'/Login/logout').then(res => {
 					if(res.data.status == 200){
 						sessionStorage.setItem(base_url+'breadcrumb','')
-						Cookies.set(base_url+'menu','')
-						top.parent.frames.location.href = base_url+'/login/index'
+						Cookies.remove(base_url+'menu')
+						location.href = base_url+'/login/index'
 					}
 				})
 			})
@@ -311,10 +359,10 @@ new Vue({
 			}
 			axios.post(base_url+'/App/switch', {app_id: appId}).then(res => {
 				if(res.data.status == 200){
-					// 整页重载回首页，同时清掉 tab 与面包屑残留
+					// 整页重载回首页，同时清掉面包屑与菜单残留
 					sessionStorage.setItem(base_url+'breadcrumb','')
-					Cookies.set(base_url+'menu','')
-					top.location.href = base_url+'/Index/index'
+					Cookies.remove(base_url+'menu')
+					location.href = base_url+'/Index/index'
 				}else{
 					this.$message.error(res.data.msg || '切换失败')
 				}
@@ -331,7 +379,6 @@ new Vue({
 </script>
 
 <div id="app" class="page-content" v-cloak :style="!urlobj.dialogstate ? 'margin-top:60px;':'margin-top:10px;'">
-	<tab-tag v-if="!urlobj.dialogstate" :role_id="{:session('admin.role_id')}"></tab-tag>
 	{block name="content"}{/block}
 </div>
 
@@ -344,10 +391,6 @@ new Vue({
 			</a>
 		</div>
 		<div class="drawer-container">
-			<div class="drawer-item">
-				<span>标签页</span>
-				<el-switch @change="selectTag" :active-value="1" :inactive-value="0" v-model="setting.tagsView" class="drawer-switch" />
-			</div>
 			<div class="drawer-item">
 				<p>顶部背景色</p>
 				<el-radio-group v-model="setting.topbg" @change="selectTopBg" size="mini">
@@ -368,14 +411,13 @@ new Vue({
 	</div>
 </div>
 <div class="rightbar-overlay"></div>
+</div>
 <script>
 var siteconfig 
 if(Cookies.get(base_url+'siteconfig')){
 	siteconfig = JSON.parse(Cookies.get(base_url+'siteconfig'))
 	document.body.setAttribute('data-topbar', siteconfig.topbg)
-	parent.document.body.setAttribute('data-sidebar', siteconfig.sidebg)
-	var classname = !siteconfig.tagsView ? 'hiddenbox' : 'showbox'
-	document.getElementById('app').setAttribute('tag-box', classname)
+	document.body.setAttribute('data-sidebar', siteconfig.sidebg)
 }
 
 new Vue({
@@ -383,7 +425,6 @@ new Vue({
 	data(){
 		return {
 			setting:{
-				tagsView:1,
 				topbg:'light',
 				sidebg:'dark',
 			}
@@ -400,17 +441,15 @@ new Vue({
 			Cookies.set(base_url+'siteconfig',JSON.stringify(this.setting))
 		},
 		selectSideBg(val){
-			parent.document.body.setAttribute('data-sidebar', val)
-			Cookies.set(base_url+'siteconfig',JSON.stringify(this.setting))
-		},
-		selectTag(val){
-			var classname = !val ? 'hiddenbox' : 'showbox'
-			document.getElementById('app').setAttribute('tag-box', classname)
+			document.body.setAttribute('data-sidebar', val)
 			Cookies.set(base_url+'siteconfig',JSON.stringify(this.setting))
 		}
 	},
 })
 </script>
+{if $dialogstate != 1}
+<script src="__PUBLIC__/assets/libs/simplebar/simplebar.min.js"></script>
+{/if}
 {block name="script"}{/block}
 </body>
 </html>

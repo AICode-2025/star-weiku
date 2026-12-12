@@ -235,11 +235,21 @@ class Base extends Admin
 
 			$children = $this->buildMenuTree($nodes, (int) $node['id']);
 			$url      = trim((string) $node['val']);
+
+			// 站内地址走 url() 补全；绝对地址（如 https://...）原样返回，避免拼成 /https://...
+			if ($url === '' || $url === '#') {
+				$menuUrl = '#';
+			} elseif (preg_match('#^(https?:)?//#i', $url)) {
+				$menuUrl = $url;
+			} else {
+				$menuUrl = (string) url('/' . ltrim($url, '/'));
+			}
+
 			$item     = [
 				'id'    => (int) $node['id'],
 				'title' => $node['title'],
 				'icon'  => $node['icon'] ?: 'bx bx-grid-alt',
-				'url'   => $children ? '#' : ($url === '' ? '#' : (string) url('/' . $url)),
+				'url'   => $children ? '#' : $menuUrl,
 			];
 			if ($children) {
 				$item['children'] = $children;

@@ -43,6 +43,19 @@
         Feng.addCtx("<?php echo $ctxPathUrl;?>");
         Feng.sessionTimeoutRegistry();
     </script>
+    <style>
+    /* 整页布局外壳：仅顶层打开的历史页面（扩展模型/字段/表单数据等）生效，layer 弹窗内不显示 */
+    body.legacy-shell { padding: 0; }
+    #legacy-side { position: fixed; left: 0; top: 0; bottom: 0; width: 200px; overflow: auto; background: #1f2d3d; z-index: 1000; }
+    #legacy-side .g { padding: 14px 14px 6px; color: #8fa3b8; font-size: 12px; }
+    #legacy-side a { display: block; padding: 7px 14px; color: #c9d3df; font-size: 13px; text-decoration: none; }
+    #legacy-side a:hover { color: #fff; background: #2b3d52; }
+    #legacy-side a.active { color: #fff; background: #3b82f6; }
+    #legacy-side a.lv3 { padding-left: 30px; }
+    #legacy-topbar { position: fixed; left: 200px; right: 0; top: 0; height: 48px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e5e8ec; font-size: 13px; z-index: 999; }
+    #legacy-topbar a { color: #333; text-decoration: none; }
+    body.legacy-shell .wrapper { margin-left: 200px; padding-top: 58px; }
+    </style>
 </head>
 
 <body>
@@ -51,5 +64,68 @@
 </div>
 <script src="__PUBLIC__/static/js/content.js?v=1.0.0"></script>
 {block name="script"}{/block}
+<script>
+// 历史页面（common/_container 布局）整页打开时补一套最简外壳：左侧菜单 + 顶部条
+// layer 弹窗内 window.top !== window.self，直接跳过，保持原样
+(function () {
+	if (window.top !== window.self) return;
+	var base = (window.Feng && Feng.ctxPath) ? Feng.ctxPath : '';
+	var bar = document.createElement('div');
+	bar.id = 'legacy-topbar';
+	bar.innerHTML = '<a href="' + base + '/Index/main.html">后台首页</a>'
+		+ '<a href="javascript:history.back()">返回上一页</a>'
+		+ '<span style="flex:1"></span>'
+		+ '<a href="' + base + '/Login/logout">退出</a>';
+	var side = document.createElement('div');
+	side.id = 'legacy-side';
+	side.innerHTML = '<div class="g">功能菜单</div>';
+	document.body.insertBefore(bar, document.body.firstChild);
+	document.body.insertBefore(side, bar);
+	document.body.className += ' legacy-shell';
+
+	function esc(s) {
+		return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+		});
+	}
+	function linkHtml(item, cls) {
+		if (!item.url || item.url === '#') {
+			return '<div class="g">' + esc(item.title) + '</div>';
+		}
+		return '<a class="' + (cls || '') + '" href="' + item.url + '">' + esc(item.title) + '</a>';
+	}
+
+	$.post(base + '/Base/getMenu', {}, function (res) {
+		if (!res || res.status != 200 || !res.data) return;
+		var html = '<div class="g">功能菜单</div>';
+		res.data.forEach(function (one) {
+			if (!one.children || !one.children.length) {
+				html += linkHtml(one);
+				return;
+			}
+			html += '<div class="g">' + esc(one.title) + '</div>';
+			one.children.forEach(function (two) {
+				if (!two.children || !two.children.length) {
+					html += linkHtml(two);
+					return;
+				}
+				html += '<div class="g">' + esc(two.title) + '</div>';
+				two.children.forEach(function (third) {
+					html += linkHtml(third, 'lv3');
+				});
+			});
+		});
+		side.innerHTML = html;
+		var here = decodeURIComponent(location.pathname);
+		$('#legacy-side a').each(function () {
+			var l = document.createElement('a');
+			l.href = this.getAttribute('href');
+			if (decodeURIComponent(l.pathname) === here) {
+				$(this).addClass('active');
+			}
+		});
+	}, 'json');
+})();
+</script>
 </body>
 </html>

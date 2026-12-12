@@ -18,12 +18,13 @@ use think\facade\Db;
 
 class Index extends Admin
 {
-    /** 主框架 */
+    /** 主框架入口：整页布局下不再有 iframe，直接跳到对应首页 */
     public function index()
     {
-        $this->view->assign('role_id', (int) session('admin.role_id'));
+        $roleId = (int) session('admin.role_id');
+        $action = $roleId === 1 ? 'main' : 'normal';
 
-        return view('index');
+        return redirect((string) url('admin/Index/' . $action));
     }
 
     /** 首页数据（GET 渲染页面，POST 返回卡片 + 图表） */

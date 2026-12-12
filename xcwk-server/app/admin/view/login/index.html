@@ -71,14 +71,16 @@ new Vue({
 				verify: [{ required: true, message: '请输入验证码', trigger: 'blur' }]
 			},
 			verifySrc:'',
-			verify_status:true,
+			verify_status:{:json_encode((bool) config('my.login_captcha', true))},
 			success_url:'',
 			site_title:'',
 		}
 	},
 
 	mounted(){
-		this.captch()
+		if(this.verify_status){
+			this.captch()
+		}
 	},
 	methods:{
 		captch(){
@@ -106,7 +108,9 @@ new Vue({
 							window.location.href = '{:url("admin/Index/index")}';
 						}else{
 							this.loading = false
-							this.refeshVerifySrc()
+							if(this.verify_status){
+								this.refeshVerifySrc()
+							}
 							this.$message.error(res.data.msg)
 						}
 					})

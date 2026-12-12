@@ -16,6 +16,10 @@ namespace listen;
 class DoLog
 {
     public function handle($event){
+        // 未登录（登录页取码、会话过期后的 AJAX）不写操作日志：cd_log.username 非空约束会让请求 500
+        if (empty(session(app('http')->getName().'.username'))) {
+            return;
+        }
         if(request()->isAjax() && !in_array(request()->action(),['index','getExtends'])){
 			$content = request()->except(['s', '_pjax']);
 			if ($content) {

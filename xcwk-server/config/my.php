@@ -20,8 +20,8 @@ return [
     'export_per_num'    => 50,
     'import_type'       => 'xls',
     'password_secrect'  => 'CHANGE_ME_PASSWORD_SECRET',  // 后台密码加密密钥，务必修改
-    // 后台登录验证码
-    'login_captcha'     => true,
+    // 后台登录验证码：仅后台登录使用，默认开启；本地调试可在 .env 顶层写 ADMIN_LOGIN_CAPTCHA = false 关闭
+    'login_captcha'     => env('ADMIN_LOGIN_CAPTCHA', true),
 
     // ---------------- API 返回码（前端契约） ----------------
     'api_input_log'     => false,     // 生产环境建议关闭

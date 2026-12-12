@@ -21,6 +21,12 @@ body .el-table th.gutter{display: table-cell!important;}
 }
 
 .table_list_pic {width:30px; height:30px; vertical-align: middle;}
+/* el-image 加载失败兜底：隐藏 Element「加载失败」文案，统一显示占位图并保持原有尺寸 */
+.el-image__error{
+    font-size: 0;
+    color: transparent;
+    background: #f5f7fa url("../images/pic.gif") center / 24px no-repeat;
+}
 table{
 	cellpadding:0;
 	cellspacing:0;

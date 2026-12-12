@@ -1,4 +1,6 @@
-<div style="width: 90%;height: 90%;display: flex;align-items: center;justify-content: center;flex-direction: column;">
+{extend name='common/container'}
+{block name="content"}
+<div style="width: 100%;min-height:650px;display: flex;align-items: center;justify-content: center;flex-direction: column;">
     <div>
         <img src="{:config('base_config.logo')}" style="height: 300px;width: 300px;"/>
     </div>
@@ -6,3 +8,4 @@
         欢迎您，{:session('admin.username')}
     </div>
 </div>
+{/block}

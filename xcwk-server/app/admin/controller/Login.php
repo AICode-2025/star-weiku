@@ -15,6 +15,7 @@ namespace app\admin\controller;
 use app\admin\service\AppContext;
 use think\exception\ValidateException;
 use think\facade\Cache;
+use think\facade\Log;
 
 class Login extends Admin
 {
@@ -26,7 +27,7 @@ class Login extends Admin
         } else {
 			$postField = 'username,password,verify,key';
 			$data = $this->request->only(explode(',',$postField),'post',null);
-			if(config('my.login_captcha', true)){
+			if(config('my.login_captcha', true) && $this->captchaEnabled()){
 				// 优先用前端回传的 key（captcha 的缓存名），老页面则回退到 session
 				$ckey = $data['key'] ?: session('captcha_key');
 				$ccode = $ckey ? Cache::get($ckey) : null;
@@ -87,6 +88,23 @@ class Login extends Admin
 		$expire    = (int) config('captcha.expire', 1800);
 		$siteTitle = config('xhadmin.site_title') ?: (config('xhadmin.site_name') ?: '星辰微库后台');
 
+		// 验证码开关（本地调试可用 .env 的 ADMIN_LOGIN_CAPTCHA=false 关闭）；GD 不可用时也无法出图
+		$captchaOn = (bool) config('my.login_captcha', true);
+		if (!$captchaOn || !$this->captchaEnabled()) {
+			if ($captchaOn) {
+				// 开关是开的但缺 GD：静默降级会让登录页看不到验证码，这里留痕便于排查
+				Log::warning('后台登录验证码已跳过：PHP 缺少 GD 扩展（function_exists("imagecreate") 为 false）');
+			}
+			return json([
+				'status'        => 200,
+				'msg'           => 'ok',
+				'verify_status' => false,
+				'site_title'    => $siteTitle,
+				'success_url'   => (string) url('admin/Index/index'),
+				'data'          => ['img' => '', 'key' => ''],
+			]);
+		}
+
 		// 紧凑排版自绘（图片 132x44，字号 23，前端 120x40 显示几乎不缩放，字更清晰）
 		$own = $this->buildCaptchaImage();
 		if ($own) {
@@ -120,6 +138,14 @@ class Login extends Admin
 			'success_url'   => (string) url('admin/Index/index'),
 			'data'          => ['img' => $code['img'], 'key' => (string) $code['key']],
 		]);
+	}
+
+	/**
+	 * GD 扩展是否可用：自绘验证码与 think-captcha 兜底都依赖 GD 的 imagecreate()
+	 */
+	private function captchaEnabled(): bool
+	{
+		return function_exists('imagecreate');
 	}
 
 	/**

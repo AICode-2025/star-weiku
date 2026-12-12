@@ -32,7 +32,7 @@ class Admin extends BaseController
         $userid = session('admin_sign') == data_auth_sign($admin) ? $admin['user_id'] : 0;
 		
         if( !$userid && ( $app <> 'admin' || $controller <> 'Login' )){
-			echo '<script type="text/javascript">window.parent.frames.location.href="'.url('admin/Login/index').'";</script>';exit();
+			echo '<script type="text/javascript">window.location.href="'.url('admin/Login/index').'";</script>';exit();
         }
 
 		if ($userid) {

@@ -14,7 +14,15 @@
 	</ul>
 </div>
 <script type="text/javascript">
-const base_url = '<?php echo getBaseUrl()?>';
+// base_url 由 common/container.html 的 head 统一声明，此处不能重复 const
+
+// 站外链接新开窗口，站内链接整页跳转
+function isExternalUrl(u){
+	return /^(https?:)?\/\//i.test(u) || /^(mailto|tel):/i.test(u);
+}
+function linkAttr(u){
+	return isExternalUrl(u) ? ' target="_blank" rel="noopener"' : '';
+}
 
 axios.post(base_url + '/Base/getMenu').then(res => {
 	if(res.data.status == 200){
@@ -22,18 +30,18 @@ axios.post(base_url + '/Base/getMenu').then(res => {
 		var str = '';
 		res.data.data.forEach(one=>{
 			if(!one.children || one.children.length == 0){
-				str += '<li><a target="iframe0" class="waves-effect j_menu" href="'+one.url+'"><i class="'+one.icon+'"></i><span key="'+one.url+'">'+one.title+'</span></a></li>'
+				str += '<li><a class="waves-effect j_menu" href="'+one.url+'"'+linkAttr(one.url)+'><i class="'+one.icon+'"></i><span key="'+one.url+'">'+one.title+'</span></a></li>'
 			}else{
-				str += '<li><a target="iframe0" class="has-arrow waves-effect" href="javascript: void(0);"><i class="'+one.icon+'"></i><span key="'+one.url+'">'+one.title+'</span></a>'
+				str += '<li><a class="has-arrow waves-effect" href="javascript: void(0);"><i class="'+one.icon+'"></i><span key="'+one.url+'">'+one.title+'</span></a>'
 				str += '<ul class="sub-menu" aria-expanded="false">'
 				one.children.forEach(two=>{
 					if(!two.children || two.children.length == 0){
-						str += '<li><a target="iframe0" class="waves-effect j_menu" href="'+two.url+'"><i class="'+two.icon+'"></i><span key="'+two.url+'">'+two.title+'</span></a></li>'
+						str += '<li><a class="waves-effect j_menu" href="'+two.url+'"'+linkAttr(two.url)+'><i class="'+two.icon+'"></i><span key="'+two.url+'">'+two.title+'</span></a></li>'
 					}else{
-						str += '<li><a target="iframe0" class="has-arrow waves-effect" href="javascript: void(0);"><i class="'+two.icon+'"></i><span key="'+two.url+'">'+two.title+'</span></a>'
+						str += '<li><a class="has-arrow waves-effect" href="javascript: void(0);"><i class="'+two.icon+'"></i><span key="'+two.url+'">'+two.title+'</span></a>'
 						str += '<ul class="sub-menu" aria-expanded="false">'
 						two.children.forEach(third=>{
-							str += '<li><a target="iframe0" class="waves-effect j_menu" href="'+third.url+'"><i class="'+third.icon+'"></i><span key="'+third.url+'">'+third.title+'</span></a></li>'
+							str += '<li><a class="waves-effect j_menu" href="'+third.url+'"'+linkAttr(third.url)+'><i class="'+third.icon+'"></i><span key="'+third.url+'">'+third.title+'</span></a></li>'
 						})
 						str += '</ul>'
 					}
@@ -46,38 +54,39 @@ axios.post(base_url + '/Base/getMenu').then(res => {
 		$('#side-menu').metisMenu('dispose');
 		$("#side-menu").append(str);
 		$('#side-menu').metisMenu();
+		markActiveMenu();
 		sessionStorage.setItem(base_url+'breadcrumb',JSON.stringify(res.data.data))
+		window.dispatchEvent(new Event('admin-menu-ready'));
 	}
 })
 
+// 按当前 URL 高亮左侧菜单（整页跳转后无 cookie 记忆，只能靠地址匹配）
+function markActiveMenu(){
+	var pathname = decodeURIComponent(window.location.pathname)
+	$('#side-menu a.j_menu').each(function(){
+		var href = this.getAttribute('href') || ''
+		if(!href || href === '#' || isExternalUrl(href)){
+			return
+		}
+		var link = document.createElement('a')
+		link.href = href
+		if(decodeURIComponent(link.pathname) !== pathname){
+			return
+		}
+		$(this).addClass('active mm-active')
+		var li = $(this).closest('li').addClass('mm-active')
+		var sub = li.closest('ul.sub-menu')
+		while(sub.length){
+			sub.addClass('mm-show').css('display','block')
+			var parentLi = sub.closest('li').addClass('mm-active')
+			parentLi.children('a.has-arrow').addClass('active mm-active').attr('aria-expanded','true')
+			sub = parentLi.closest('ul.sub-menu')
+		}
+	})
+}
+
 $(function(){
-	Cookies.set(base_url+'menu','')
-	$(document).on('click','.j_menu',function(){
-		menu = []
-		var path = {
-			title:$(this).find('span').text(),
-			url:$(this).attr('href'),
-			fullurl:$(this).attr('href'),
-		}
-				
-		if(path.title !== '首页'){
-			var noUrl = true
-			if(Cookies.get(base_url+'menu')){
-				var tags = JSON.parse(Cookies.get(base_url+'menu'))
-				tags.forEach(item=>{
-					if(item.url == path.url){
-						noUrl = false 
-					}
-				})
-				if(noUrl){
-					tags.push(path)
-					Cookies.set(base_url+'menu',JSON.stringify(tags))
-				}
-			}else{
-				menu.push(path)
-				Cookies.set(base_url+'menu',JSON.stringify(menu))
-			}
-		}
-	});
+	// 标签页已移除，清掉历史遗留的菜单 cookie
+	Cookies.remove(base_url+'menu')
 })
 </script>

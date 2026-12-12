@@ -89,8 +89,8 @@ new Vue({
 							axios.get(base_url+'/Login/logout').then(res => {
 								if(res.data.status == 200){
 									sessionStorage.setItem(base_url+'breadcrumb','')
-									Cookies.set(base_url+'menu','')
-									top.parent.frames.location.href = base_url+'/login/index'
+									Cookies.remove(base_url+'menu')
+									location.href = base_url+'/login/index'
 								}
 							})
 						}).catch(() => {
