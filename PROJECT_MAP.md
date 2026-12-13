@@ -46,6 +46,6 @@
 ## 数据表 / 后台 / 文档
 - 表结构：`xcwk-server/database/schema.sql:18`（user）、`:171`（sucai）、`:225`（sucai_order）、`:297`（score_record）、`:332`（rebate_record）、`:351`（withdraw_apply）
 - 后台登录：`xcwk-server/app/admin/controller/Login.php:18`
-- Web 端入口：`xcwk-server/app/web/controller/Index.php:11`
-- 接口契约：`业务开发蓝图-接口契约清单.md:1`
-- CODE_WIKI：总览 `CODE_WIKI.md:32`、API `:405`、后台 `:605`、Web `:691`、数据库 `:787`、配置 `:954`、验证 `:1072`
+- Web 端入口：`app/web` 已删除；PC/H5 由 `ZWXC-Star`（uni-app x）H5 产物临时承载，无服务端入口
+- 接口契约：`xcwk-server/docs/shared/接口契约.md:1`
+- CODE_WIKI：总览 `CODE_WIKI.md:32`、API `:426`、后台 `:627`、Web 存档 `:713`、数据库 `:812`、配置 `:979`、验证 `:1097`

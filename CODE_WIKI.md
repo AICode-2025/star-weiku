@@ -37,7 +37,8 @@
 
 - 业务主工程为 `xcwk-server`（ThinkPHP 6 多应用，明文、无加密、可自由修改）；
 - 其数据结构与接口契约对齐「梦想贩卖机·变现宝（加密商业版）」；
-- 前端主线为 uni-app x 多端工程 `ZWXC-Star`（微信小程序/App/H5/鸿蒙同代码库）；`xcwk-server/wxapp` 为旧版编译产物（只读参考），另有一套 PC/H5 站点 `app/web`。
+- 前端主线为 uni-app x 多端工程 `ZWXC-Star`（微信小程序/App/H5/鸿蒙同代码库）；`xcwk-server/wxapp` 为旧版编译产物（只读参考）。
+- **现状（2026-12-13 核实）**：原服务端模板 PC 站 `xcwk-server/app/web` 已从当前工作区删除；PC/H5 暂由 `ZWXC-Star` 的 H5 产物承载（首页等页面自带 `isPc` 宽屏分支，通用外壳 `components/pc-shell.uvue` 仅部分作者页使用）。PC 最终承载是否沿用该方案 **待裁决**（见 `决策台账.md` D-004）。
 
 系统核心业务：**素材（图文/视频/音频/文档/网盘）发布与付费解锁、会员体系、积分签到、分销分润、提现、专题、任务/邀请解锁、后台运营管理**。
 
@@ -45,7 +46,7 @@
 
 | 目录 | 职责 | 写入权限 | 说明 |
 |---|---|---|---|
-| `xcwk-server/` | **自研后端主工程**（当前主线） | 可写（稳定资产） | TP 6.0.12，四应用 `admin/api/web/index` |
+| `xcwk-server/` | **自研后端主工程**（当前主线） | 可写（稳定资产） | TP 6.0.12；当前工作区仅存 `admin/api` 两个应用（`web` 已删除，`index` 待确认是否仍在工作区） |
 | `临时文件/` | 唯一临时产物收容所（`tmp/参考源码/分析草稿/截图与导出件/试编译与临时数据库`） | 可写 | 文件直接放入用途目录，尽量不建二级子目录 |
 | `临时文件/参考源码/xhcms2-framework/` | 明文框架基线（对照/取件用） | **只读基线，禁止改动** | Gitee `xhcms2`，TP6、`cd_` 前缀、无授权；**不是运行工程** |
 | `临时文件/参考源码/梦想贩卖机最新升级版变现宝知识付费小程序独立版+前端/` | 加密商业版参考（后端 `sg_load` 加密、前端编译产物、`数据库/test.sql`） | **禁止修改，只读参考** | 契约/字段/表结构的原始来源 |
@@ -209,9 +210,11 @@ php -S 127.0.0.1:8899 -t public public/router.php
 
 | 地址 | 预期 |
 |---|---|
-| `http://127.0.0.1:8899/admin/Login/index` | 后台登录页 200 |
-| `http://127.0.0.1:8899/api/Sucai/findList` | `{"status":200,...}` |
-| `http://127.0.0.1:8899/web/` | PC 首页 200 |
+| `http://127.0.0.1:8899/admin/Login/index.html` | 后台登录页 200（实测 200；`/admin/Login/index` 同样可用） |
+| `http://127.0.0.1:8899/api/Sucai/findList` | `{"status":200,...}`（POST + `X-App-Code: kb`） |
+| `http://127.0.0.1:5173/` | `ZWXC-Star` H5 产物首页 200（本地静态预览，见 2.5） |
+
+> `app/web` 已删除，原 `/web/` 探针不再适用。根路径 `/` 实测返回 JS 跳转到 `/admin/Login/index.html`（`config/app.php:19` 默认应用已为 `admin`）。
 
 默认后台账号：**`admin / 123456`**（`start.bat` 与 `DEV_GUIDE.md` 第 11 节一致；该文档第 8 节曾写 `admin123`，属过时描述）。密码算法：`MD5(明文 + config('my.password_secrect'))`。
 
@@ -223,6 +226,28 @@ php -S 127.0.0.1:8899 -t public public/router.php
 4. `.env` 关闭 `APP_DEBUG`，并关闭 `config/app.php` 的 `show_error_msg`；
 5. 修改 `config/my.php` 的 `jwt_secrect`、`password_secrect`；
 6. 确认 `pay_mock` 各应用均为 `false` 并填写真实支付参数。
+
+### 2.5 前端 `ZWXC-Star`：环境切换、三端编译与本地预览
+
+**API 基址**：`ZWXC-Star/common/env.ts:9` 当前 `ENV = 'dev'`（本地联调期固定）→ `http://127.0.0.1:8899/api`；**部署上线前必须切回 `'prod'`**（`https://wk.zwxc.cc/api`，以 `DIST` 实际派生为准）。
+
+**编译（本机实测 HBuilderX 5.39 CLI，2026-12-13）**：
+
+```powershell
+& 'D:\HBuilderX\cli.exe' publish web --project 'f:\项目开发\变现宝\ZWXC-Star'
+& 'D:\HBuilderX\cli.exe' publish mp-weixin --project 'f:\项目开发\变现宝\ZWXC-Star'   # 未传 --upload，仅本地编译
+& 'D:\HBuilderX\cli.exe' publish app --type appResource --project 'f:\项目开发\变现宝\ZWXC-Star'
+```
+
+| 端 | 产物路径（均在 `unpackage/`，已被 `.gitignore` 忽略） |
+|---|---|
+| Web | `ZWXC-Star/unpackage/dist/build/web` |
+| 微信小程序 | `ZWXC-Star/unpackage/dist/build/mp-weixin` |
+| App 资源 | `ZWXC-Star/unpackage/resources/app-android`、`app-ios`（另在 `dist/build/app-android`、`app-ios` 有构建中间产物） |
+
+**本地 H5 预览**：`php -S 127.0.0.1:5173 -t ZWXC-Star/unpackage/dist/build/web`。重新编译后 hash chunk 会改名，若浏览器缓存旧 `index.html` 会出现动态导入 404；本地预览可让 `index.html` 禁缓存（本机曾用临时路由 `临时文件/tmp/20261213-preview-router.php`，属一次性辅助脚本，不是项目稳定资产）。
+
+**已知编译告警**：App 端存在大量 `uni:app-uvue-css` ERROR 级提示（不阻断导出），主要是 `100vh/100%` 用于 `min-height`、`position: sticky`、`em` 边距、`inherit`、关系/属性选择器等 uvue 不支持项；清单见 `临时文件/tmp/20261213-hbx-app-dev.log`。
 
 ---
 
@@ -242,7 +267,6 @@ F:\变现宝/
 ├─ AGENTS.md                   工作区规范
 ├─ CLAUDE.md                   规范入口
 ├─ CODE_WIKI.md                本文件
-├─ 业务开发蓝图-接口契约清单.md
 ├─ 全量自研可行性评估报告.md
 ├─ 变现宝二次开发分析报告.md
 └─ 路线A-明文框架复用对照报告.md
@@ -274,11 +298,8 @@ xcwk-server/
 │  │  ├─ model/ service/ validate/
 │  │  ├─ route/route.php        仅 Extend/Field 动态建表相关路由
 │  │  └─ view/                  Think 模板（Vue2 + Element + axios）
-│  ├─ web/                      ★ PC/H5 站点（见第 7 章）
-│  │  ├─ controller/            12 个控制器
-│  │  ├─ route/route.php        15 条路由
-│  │  └─ view/                  24 个模板
-│  └─ index/                    框架自带旧 CMS（默认应用，见 8.1）
+│  ├─ web/                      ★ 已从当前工作区删除（见第 7 章历史存档）
+│  └─ index/                    框架自带旧 CMS（是否仍在工作区待确认，见 8.1）
 ├─ config/
 │  ├─ my.php                    ★ 业务总配置（密钥/支付/分销/积分/上传）
 │  ├─ app.php / route.php / database.php / view.php / session.php / cache.php …
@@ -293,8 +314,7 @@ xcwk-server/
 ├─ public/
 │  ├─ index.php                 HTTP 唯一入口
 │  ├─ router.php                PHP 内置服务器路由脚本
-│  ├─ assets/                   element/vue/axios/editor 等后台与站点静态资源
-│  ├─ static/pc/                PC 站点静态资源（130 文件 / 4.84 MB）
+│  ├─ assets/                   element/vue/axios/editor 等后台静态资源（Web 站点静态已随 app/web 删除）
 │  └─ uploads/                  上传目录（需可写）
 ├─ wxapp/                       微信小程序（uni-app 编译产物，403 文件）
 ├─ runtime/                     缓存/日志（需可写）
@@ -338,12 +358,12 @@ xcwk-server/
 
 - HTTP 唯一入口：`public/index.php` → `vendor/autoload.php` → `(new App())->http->run()`。
 - CLI 入口：`xcwk-server/think`（`php think run` 等）。
-- `config/app.php`：`default_app = index`，`with_route = true`，时区 `Asia/Shanghai`。
+- `config/app.php`：`default_app = admin`（2026-12-13 核实；旧值 `index` 已失效），`with_route = true`，时区 `Asia/Shanghai`。
 - URL 形如：
   - `/api/{Controller}/{action}` → `app/api/controller/{Controller}.php`
   - `/admin/{Controller}/{action}` → `app/admin/controller/{Controller}.php`
-  - `/web/{Controller}/{action}` → `app/web/controller/{Controller}.php`
-  - `/` → `app/index`（旧 CMS）
+  - `/` → 默认应用 `admin`（未登录时由后台逻辑跳 `/admin/Login/index.html`）
+  - `/web/...` → **当前工作区 `app/web` 已删除，不再可用**；历史路由见第 7 章存档说明。
 
 ### 4.2 路由策略
 
@@ -392,11 +412,11 @@ API 返回结构：`{"status": <int>, "msg": "<string>", "data": <mixed>}`。
 | status | 含义 | 产生位置 |
 |---|---|---|
 | `200` | 成功 | `ajaxReturn(config('my.successCode'), ...)` / `ok()` |
-| `201` | 业务错误 / 缺 token | `config('my.errorCode')`、`JwtAuth` 无 token |
+| `201` | 鉴权前置错误（缺 token / token 格式错误） | `config('my.errorCode')`、`JwtAuth` 无 token（`JwtAuth.php:20-23`） |
 | `101` | 登录过期 | `JwtAuth`（exp < now） |
 | `102` | token 失效 | `JwtAuth`（解析/验签失败） |
 | `404` | 控制器/方法不存在 | `ExceptionHandle` |
-| `411` | 参数/业务校验失败 | `ExceptionHandle` 捕获 `ValidateException` |
+| `411` | 参数/业务校验失败（`ValidateException`） | `ExceptionHandle.php:74-76` |
 | `500` | 系统异常 | `ExceptionHandle` / `abort(config('my.error_log_code'))` |
 
 > 前端契约要求 `status` 必须是**数字**（小程序用 `200 !== res.status` 严格比较），`Common::ajaxReturn()` 已强转 `(int)`。
@@ -690,9 +710,11 @@ protected $exportTitles = ['sucai_id' => '编号', ...];
 
 ---
 
-## 7. Web 应用（app/web，H5/PC）
+## 7. Web 应用（app/web，已从当前工作区删除 · 历史存档）
 
-### 7.1 定位
+> **2026-12-13 核实**：`xcwk-server/app/web` 目录在当前工作区已不存在（`app/` 仅剩 `admin`、`api`），`/web/*` 不可访问。以下 7.1–7.4 为删除前的结构存档，**不再代表运行现状**；是否恢复或改由 `ZWXC-Star` H5 承载 PC，见 `决策台账.md` D-004（待裁决）。
+
+### 7.1 定位（历史）
 
 复刻原版 PC 站，**服务端渲染 + 原版模板**，访问前缀 `/web`。与 API 层解耦：仅读同一数据库，不修改 `app/api`。
 
@@ -745,8 +767,8 @@ Web 登录态为 session（临时方案）：`/web/user/login`、`/web/user/getU
 ### 8.1 `app/index`（框架自带旧 CMS）
 
 - 内容模型：`catagory` / `content` / `form` 等，属于 xhcms 原生 CMS；
-- 因为 `config/app.php` 的 `default_app = index`，访问根路径 `/` 会进入该旧站；
-- 本项目业务库**未建** `cd_catagory` / `cd_content`，因此该应用仅作占位，正式商城入口是 `/web/`。
+- 因为 `config/app.php` 的 `default_app` **已改为 `admin`**（2026-12-13 核实），访问根路径 `/` 进入后台应用；旧描述「default_app = index、`/` 进入旧 CMS」已失效。
+- `app/index` 是否仍在当前工作区 **待确认**（本次只核实了 `app/` 下 `admin/api` 两个目录）；历史上业务库未建 `cd_catagory` / `cd_content`，该应用仅作占位。
 
 ### 8.2 `extend/` 工具库
 
@@ -933,7 +955,7 @@ app/admin/controller/*
   ├─ service/*（框架 CRUD 生成器、Cms、Role/User/Node/Log）
   └─ view/*（Think 模板 + Vue2/Element/axios）
 
-app/web/controller/*
+app/web/controller/*（**已从当前工作区删除，仅历史结构**）
   ├─ Base → Db(config/sucai/sucai_cat/vip) + session
   └─ view/index/*（原版模板）
 
@@ -1061,8 +1083,8 @@ default_lang = zh-cn
 | 3 | 默认后台账号 | `admin / 123456` | 立即改密 |
 | 4 | 多租户未强制隔离 | 保留 `tenant_id`，查询未全局过滤 | 后续加全局 scope |
 | 5 | 后台编辑/新增表单 | 仅列表与状态更新，部分模块无表单页 | 按需补视图 |
-| 6 | 文章模块数据 | 表已由 `database/patch_cms_tables.sql` 建好；`/web/about\|view*` 仍渲染空数据 | Web 迭代接真实数据（PENDING WEB-03 已关闭） |
-| 7 | Web 登录态 | session 临时方案 | PC 扫码需求已拒绝（PENDING WEB-01，2026-11-21 裁决）；维持 session 兜底 |
+| 6 | ~~文章模块数据~~ | ~~表已由 `database/patch_cms_tables.sql` 建好；`/web/about\|view*` 仍渲染空数据~~ | **2026-12-13 更新**：`app/web` 已删除，此风险关闭；如需文章模块另行立项 |
+| 7 | ~~Web 登录态~~ | ~~session 临时方案~~ | **2026-12-13 更新**：Web 应用已删除，PC 端最终方案见 `决策台账.md` D-004；当前 PC/H5 由 `ZWXC-Star` H5 临时承载 |
 | 8 | 微信真实联调 | 支付/小程序码/短信均为空配置 | 上线前必做 |
 | 9 | 前端主线已自研 | `ZWXC-Star`（uni-app x + TS + Pinia）已建成，旧 `wxapp` 仅只读参考 | 以 `ZWXC-Star` 为唯一前端主线 |
 | 10 | 框架遗留死代码 | `api/Member*`、`api/Jwt.php`、旧 CMS `app/index` | 明确不路由即可，勿误用 |
@@ -1104,19 +1126,15 @@ curl.exe -X POST http://127.0.0.1:8899/api/SucaiOrder/mockPay -H "Authorization:
 curl.exe -X POST http://127.0.0.1:8899/api/SucaiOrder/getSucaiStatus -H "Authorization: <token>" -d "sucai_id=2001"
 ```
 
-### 14.3 后台与 Web
+### 14.3 后台入口（Web 应用已删除，见第 7 章历史存档）
 
 ```powershell
-curl.exe -I http://127.0.0.1:8899/admin/Login/index                  # 200 登录页
-curl.exe -I http://127.0.0.1:8899/admin/Login/verify                  # 200 image/png
-curl.exe -I http://127.0.0.1:8899/admin/Index/index                   # 登录后 200
-curl.exe -I http://127.0.0.1:8899/web/                               # 200 首页
+# 后台入口（默认账号 admin/123456，立即改密）
+curl.exe -I http://127.0.0.1:8899/admin/Login/index.html              # 200 登录页
+curl.exe -I http://127.0.0.1:8899/admin/Login/verify                    # 200 image/png
 
-$urls = @('/web/','/web/about/1','/web/sucai/2001','/web/sucai_cat?sucai_cat_id=2001',
-          '/web/sucai_topic?sucai_topic_id=2001','/web/search?keyword=素材',
-          '/web/vip','/web/cat_index','/web/topic_index','/web/sitemap',
-          '/web/usercenter','/web/userpage/2001','/web/preview_doc/2003')
-foreach ($u in $urls) { (Invoke-WebRequest ("http://127.0.0.1:8899" + $u) -UseBasicParsing).StatusCode }
+# ZWXC-Star H5 预览（uni-app x 编译产物，临时承载 PC/H5）
+curl.exe -I http://127.0.0.1:5173/                                     # 200 index.html
 ```
 
 ### 14.4 既有验证结论
