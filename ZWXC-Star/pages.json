@@ -58,14 +58,14 @@
 		"borderStyle": "white",
 		"list": [
 			{ "pagePath": "pages/index/index", "text": "首页" },
-			{ "pagePath": "pages/topic/index", "text": "专题" },
 			{ "pagePath": "pages/sign/index", "text": "打卡" },
+			{ "pagePath": "pages/topic/index", "text": "专题" },
 			{ "pagePath": "pages/mine/index", "text": "我的" }
 		]
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "星辰微库",
+		"navigationBarTitleText": "素材大师",
 		"navigationBarBackgroundColor": "#F8F8F8",
 		"backgroundColor": "#F8F8F8",
 		"backgroundColorContent": "#F3F3F3"
