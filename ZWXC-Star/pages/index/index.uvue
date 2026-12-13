@@ -48,8 +48,8 @@
 					<view class="pc-hero-tag">
 						<text class="pc-hero-tag-txt">本周上新</text>
 					</view>
-					<text class="pc-hero-title">商用素材，一站配齐</text>
-					<text class="pc-hero-desc">海报、电商主图、短视频封面与公众号配图，支持在线改字，下载即可商用。</text>
+					<text class="pc-hero-title">精选素材，一站配齐</text>
+					<text class="pc-hero-desc">海报、电商主图、短视频封面与公众号配图，支持在线改字，下载即用。</text>
 					<view class="pc-hero-actions">
 						<view class="pc-hero-btn" @click="goTopic">
 							<text class="pc-hero-btn-txt">立即查看专题</text>
@@ -105,7 +105,7 @@
 			</view>
 		</view>
 
-		<view v-if="sucaiCatList.length > 1" class="cat-block" :class="isPc ? 'cat-block--pc' : ''">
+		<view v-if="sucaiCatList.length > 0" class="cat-block" :class="isPc ? 'cat-block--pc' : ''">
 			<view class="cat-level">
 				<scroll-view class="cat-scroll" scroll-x>
 					<view class="cat-scroll-inner">
@@ -280,14 +280,14 @@
 			</view>
 
 			<view v-if="isPc && currentList.length === 0" class="empty-wrap empty-wrap--pc">
-				<ui-empty :icon="emptyDataImg" text="没有找到您要的素材哦" />
+				<ui-empty :icon="emptyDataImg" text="暂无素材，换个分类看看" />
 			</view>
 
 			<view v-if="currentList.length !== 0" class="loadmore" :class="isPc ? 'loadmore--pc' : ''">
 				<ui-loadmore :status="status" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
 			</view>
 			<view v-if="!isPc && currentList.length === 0" class="empty-wrap">
-				<ui-empty :icon="emptyDataImg" text="没有找到您要的素材哦" />
+				<ui-empty :icon="emptyDataImg" text="暂无素材，换个分类看看" />
 			</view>
 		</view>
 
@@ -319,9 +319,8 @@
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
 	import { useConfigStore } from '../../stores/config'
-	import { findList, type SucaiListParams } from '../../api/sucai'
-	import { findSwiperList, getCatTree } from '../../api/config'
-	import { post } from '../../common/request'
+	import { findList, addViewLog, type SucaiListParams } from '../../api/sucai'
+	import { findSwiperList, getCatTree, updateHotKeyword } from '../../api/config'
 	import { parseImages, priceView, subNickname } from '../../common/sucaiView'
 	import { formatNumber } from '../../common/format'
 	import type { SucaiItem } from '../../types/models'
@@ -520,7 +519,7 @@
 		// 参考源 index.js:43246 searchSucai = sucaiSort(filterType, keyword)：
 		// 关键字在当前页内过滤列表（不跳搜索页），并上报热搜词 updateHotKeyword
 		if (keyword.value !== '') {
-			post<unknown>('HotKeyword/updateHotKeyword', { data: { hot_keyword_name: keyword.value }, toastError: false }).catch(() => {})
+			updateHotKeyword(keyword.value).catch(() => {})
 		}
 		refreshSucai()
 	}
@@ -627,6 +626,8 @@
 	function onReachBottomHandler(): void { loadList(false) }
 
 	onLoad(() => {
+		// 参考源 index.js:220 addViewLog({view_page:"首页"})
+		addViewLog({ view_page: '首页' }).catch(() => {})
 		if (isPc.value) hideNativeTabBar()
 		try {
 			const info = uni.getWindowInfo()
@@ -671,7 +672,7 @@
 	.index-page {
 		flex-direction: column;
 		min-height: 100%;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 	}
 	.top-block {
 		width: 100%;

@@ -2,7 +2,8 @@
 	<!-- 资源页（我解锁的）：等价参考源 pages/resource/index.wxml（29 行）+ index.wxss（72 行）
 	     结构：顶部白底搜索块 → 排序条（内容排序 / 最新·热门）→ timeline-list 全量卡片
 	           → u-loadmore → 空态 → 下载进度弹窗 -->
-	<view class="index-page">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="index-page res-page uni-app-x-tokens">
 		<view class="top-block">
 			<view class="search">
 				<ui-search
@@ -38,13 +39,17 @@
 				<ui-loadmore :status="currentStatus" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
 			</view>
 			<view v-if="currentList.length === 0">
-				<ui-empty text="没有找到您要的素材哦" />
+				<ui-empty text="还没有解锁的素材，去首页逛逛" />
 			</view>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
 	import UiSearch from '../../components/ui-search/ui-search.uvue'
@@ -218,7 +223,7 @@
 
 <style>
 	.index-page {
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		flex-direction: column;
 		min-height: 100vh;
 	}
@@ -290,4 +295,27 @@
 	.loadmore {
 		flex-direction: row;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.res-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
+
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.index-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

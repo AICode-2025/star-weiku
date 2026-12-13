@@ -27,8 +27,10 @@ export interface SucaiListResult {
 	limit?: number
 }
 
+/** 列表：后端 maskSucaiSecretList（Common.php:201-223）按 optionalUid 判定，
+ *  不带 token 时已解锁素材的 sucai_video/doc/audio 也会被置空，故带可选鉴权。 */
 export function findList(params: SucaiListParams = {}): Promise<SucaiListResult> {
-	return post<SucaiListResult>('Sucai/findList', { data: params as unknown as Record<string, unknown> })
+	return post<SucaiListResult>('Sucai/findList', { data: params as unknown as Record<string, unknown>, needAuth: true })
 }
 
 /** 详情：额外返回 is_access/access_type/access_tips/unlock_list/is_fav（Sucai.php:118-124）
@@ -63,9 +65,10 @@ export function find(sucaiId: number): Promise<SucaiDetail> {
 	return post<SucaiDetail>('Sucai/find', { data: { sucai_id: sucaiId }, needAuth: true })
 }
 
-/** 首页精选推荐：type=1 取 is_suggest 位，无数据后端自动退化为最新（Sucai.php:146-168） */
-export function getIndexSuggestSucaiList(params: { limit?: number; type?: number } = {}): Promise<SucaiListResult> {
-	return post<SucaiListResult>('Sucai/getIndexSuggestSucaiList', { data: params as unknown as Record<string, unknown> })
+/** 首页精选推荐：type=1 取 is_suggest 位，无数据后端自动退化为最新（Sucai.php:146-168）
+ *  后端 `ok($list)` 直接把数组当 data（Sucai.php:175），不套 {data,total}。 */
+export function getIndexSuggestSucaiList(params: { limit?: number; type?: number } = {}): Promise<SucaiItem[]> {
+	return post<SucaiItem[]>('Sucai/getIndexSuggestSucaiList', { data: params as unknown as Record<string, unknown> })
 }
 
 /** 浏览记录 +1（公开）：素材浏览传 sucai_id；页面级埋点传 view_page（后端 ViewLog.php:18 两种都收） */
@@ -91,4 +94,27 @@ export function getAuthorSucaiList(params: SucaiListParams & { user_id: number }
 /** 我关注的人发布的素材（需登录） */
 export function getSubscribeSucaiList(params: { page?: number; limit?: number } = {}): Promise<SucaiListResult> {
 	return post<SucaiListResult>('Sucai/getSubscribeSucaiList', { data: params as unknown as Record<string, unknown>, needAuth: true })
+}
+
+/** 发布素材（需登录，Sucai.php:254）：字段以 publishSucai 的 param() 实参为准 */
+export interface PublishSucaiParams {
+	title: string
+	sucai_type_id?: number
+	sucai_cat_id?: number
+	sucai_images?: string[] | Array<{ url: string; name?: string }>
+	sucai_content?: string
+	sucai_price?: number
+	sucai_score?: number
+	sucai_keyword?: string
+	sucai_video?: string
+	sucai_audio?: string
+	sucai_doc?: string
+	sucai_pan?: string
+	sucai_pan_code?: string
+	free_content?: string
+	pay_content?: string
+}
+
+export function publishSucai(params: PublishSucaiParams): Promise<unknown> {
+	return post<unknown>('Sucai/publishSucai', { data: params as unknown as Record<string, unknown>, needAuth: true })
 }

@@ -1,16 +1,17 @@
 <template>
 	<!-- 等价参考源 components/userlogin：u-modal 无标题、双按钮「随便逛逛 / 立即登录」 -->
 	<view v-if="visible" class="userlogin">
-		<view class="ul-mask" @click="onCancel">
+		<view class="ul-mask" @click="closeModal">
 			<view class="ul-box" @click="stop">
 				<view class="ul-content">
 					<text class="ul-content-txt">{{ content }}</text>
+					<rich-text v-if="richContent !== ''" class="ul-rich" :nodes="richContent"></rich-text>
 				</view>
 				<view class="ul-actions">
-					<view class="ul-btn ul-btn--cancel" @click="onCancel">
+					<view class="ul-btn ul-btn--cancel" @click="closeModal">
 						<text class="ul-btn-txt">随便逛逛</text>
 					</view>
-					<view class="ul-btn ul-btn--confirm" @click="onConfirm">
+					<view class="ul-btn ul-btn--confirm" @click="mp_wx_get_userinfo">
 						<text class="ul-btn-txt ul-btn-txt--confirm">立即登录</text>
 					</view>
 				</view>
@@ -20,20 +21,51 @@
 </template>
 
 <script setup lang="ts">
-	import { computed } from 'vue'
-	const props = defineProps<{ show?: boolean; tips?: string }>()
-	const emit = defineEmits<{ (e: 'update:show', v: boolean): void }>()
+	/** 等价参考源 components/userlogin（u-modal 无标题 + 双按钮）。
+	 * 参照的 mp_wx_get_userinfo 走 wx.getUserProfile+getUserInfo 直接登录；
+	 * H5/App 端改用 platform/auth 的登录页（手机号验证码 / 小程序 code），登录成功回跳后由登录页写 user store。
+	 */
+	import { computed, watch } from 'vue'
+	import * as auth from '../../platform/auth'
+	import type { UserInfo } from '../../types/models'
 
-	/** 参考源各页 data.showLoginTips 默认文案（wxapp/pages/index/index.js:40） */
-	const content = computed<string>(() => props.tips || '您尚未登录，无法使用该功能，是否去登录？')
-	/** uni-app x VDOM 下 props 解构直接读（props.show 在模板里可直接用，这里显式命名避免误读未定义变量） */
-	const visible = computed<boolean>(() => props.show === true)
+	const props = defineProps<{
+		/** H5 现有契约 */
+		show?: boolean
+		tips?: string
+		/** 参考源 components/userlogin props */
+		showLoginModal?: boolean
+		loginContent?: string
+		showLoginTips?: string
+		preNickname?: string
+		_userinfo?: Record<string, unknown> | null
+	}>()
+	const emit = defineEmits<{
+		(e: 'update:show', v: boolean): void
+		(e: 'update:showLoginModal', v: boolean): void
+		(e: 'update:_userinfo', v: Record<string, unknown> | null): void
+		(e: 'afterLogin', v: UserInfo | Record<string, unknown> | null): void
+	}>()
+
+	/** showLoginTips（参照）优先于 tips（H5），缺省为参考源默认文案 */
+	const showLoginTips = computed<string>(() => props.showLoginTips || props.tips || '是否登录')
+	const content = computed<string>(() => showLoginTips.value)
+	const richContent = computed<string>(() => props.loginContent || '')
+	const visible = computed<boolean>(() => props.show === true || props.showLoginModal === true)
+
+	watch(() => props._userinfo, (v) => { if (v !== undefined) emit('update:_userinfo', v as Record<string, unknown> | null) })
 
 	function stop(): void {}
-	function onCancel(): void { emit('update:show', false) }
-	function onConfirm(): void {
+	function closeModal(): void {
 		emit('update:show', false)
-		uni.navigateTo({ url: '/pages/login/index' })
+		emit('update:showLoginModal', false)
+	}
+	function afterLogin(user: UserInfo | Record<string, unknown> | null): void { emit('afterLogin', user) }
+	/** 参照方法名：小程序端 platform/auth 已在登录页内处理 code 登录，这里统一跳转登录页 */
+	function mp_wx_get_userinfo(): void {
+		closeModal()
+		if (auth.isMpWeixin()) auth.loginByWechat().then((r) => afterLogin(r.info)).catch(() => {})
+		else uni.navigateTo({ url: '/pages/login/index' })
 	}
 </script>
 
@@ -71,6 +103,11 @@
 		color: var(--color-text-content);
 		text-align: center;
 		line-height: 24px;
+	}
+	.ul-rich {
+		width: 100%;
+		font-size: 14px;
+		color: var(--color-text-content);
 	}
 	.ul-actions {
 		flex-direction: row;

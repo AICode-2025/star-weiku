@@ -5,6 +5,9 @@
 	</text>
 </template>
 <script setup lang="ts">
+	/** 参考源各列表组件的价格展示（sucai_price / vip_price 字段，前端按 pay_rate 现算会员价）；
+	 *  参照以文本直出金额，本组件统一金额格式（common/format.formatMoney）与档位字号。
+	 */
 	import { computed } from 'vue'
 	import { formatMoney } from '../../common/format'
 	const props = defineProps<{ amount?: number | string; size?: 'sm' | 'base' | 'lg' }>()

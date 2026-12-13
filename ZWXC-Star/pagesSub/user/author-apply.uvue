@@ -1,7 +1,10 @@
 <template>
-	<!-- 申请成为创作者：与推广申请同构（参考源 pages/my/profile.wxml:2-26 表单范式）
+
+		<!-- 申请成为创作者：与推广申请同构（参考源 pages/my/profile.wxml:2-26 表单范式）
 	     结构：状态提示卡 → 三项白卡输入行 → 280px 黄色药丸提交按钮 -->
-	<view class="apply-page uni-app-x-tokens">
+	
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="apply-page uni-app-x-tokens">
 		<view v-if="status > 0" class="notice">
 			<text class="notice__title">{{ statusText }}</text>
 			<text v-if="statusTextTip !== ''" class="notice__tip">{{ statusTextTip }}</text>
@@ -32,10 +35,15 @@
 		<view v-if="status === 2" class="passed">
 			<text class="passed__txt">您已是创作者，可在「我的 → 创作中心」发布素材</text>
 		</view>
-	</view>
-</template>
+
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { applyAuthor, findAuthorApply } from '../../api/member'
 
@@ -119,7 +127,7 @@
 
 <style>
 	.apply-page {
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		flex-direction: column;
 		min-height: 100vh;
 	}
@@ -198,4 +206,27 @@
 		font-size: 14px;
 		color: #b5b5b5;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.apply-page-author.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
+
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.apply-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

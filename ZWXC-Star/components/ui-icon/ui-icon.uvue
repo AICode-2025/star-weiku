@@ -56,7 +56,23 @@
 		heart: '\ue7df',
 		'heart-fill': '\ue851',
 		'error-circle': '\ue624',
-		lock: '\ue97a'
+		lock: '\ue97a',
+		/** uview u-empty 缺省字形（参照 vendor.js uicon 码位表） */
+		'empty-data': '\ue62f',
+		'empty-search': '\ue664',
+		'empty-list': '\ue68b',
+		'empty-order': '\ue639',
+		'empty-news': '\ue687',
+		'empty-history': '\ue684',
+		'empty-permission': '\ue686',
+		'empty-favor': '\ue67c',
+		'empty-coupon': '\ue682',
+		'empty-address': '\ue646',
+		'empty-car': '\ue602',
+		'empty-page': '\ue627',
+		chat: '\ue620',
+		/** 参考源 u-back-top 默认图标（vendor.js:14351 backtop.icon） */
+		'arrow-upward': '\ue607'
 	}
 
 	const props = defineProps<{

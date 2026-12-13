@@ -5,6 +5,9 @@
 	</view>
 </template>
 <script setup lang="ts">
+	/** 参考源 u-modal / u-toast 的错误提示分支（接口失败后 toast 报错）；
+	 *  H5 侧对需要「重试」动作的失败态提供本组件，普通 toast 仍走 uni.showToast。
+	 */
 	const props = defineProps<{ text?: string }>()
 	const emit = defineEmits<{ (e: 'retry'): void }>()
 	const text = props.text || '加载失败'

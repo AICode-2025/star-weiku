@@ -1,4 +1,4 @@
-/** 用户域接口：路径以 route.php 实际存在项为准（qrcodeLogin/getUserInfo/refreshUserInfo） */
+/** 用户域接口：路径以 route.php 实际存在项为准（qrcodeLogin/getUserInfo(登录态)/refreshUserInfo） */
 import { post } from '../common/request'
 import type { UserInfo } from '../types/models'
 
@@ -38,12 +38,7 @@ export function refreshUserInfo(): Promise<{ info: UserInfo | null; token: strin
 	return post<UserPayload>('User/refreshUserInfo', { needAuth: true }).then(normalizeUser)
 }
 
-/** 获取用户信息（公开接口，route.php:11；需 user_id） */
-export function getUserInfo(userId: number): Promise<UserInfo> {
-	return post<UserInfo>('User/getUserInfo', { data: { user_id: userId } })
-}
-
-/** 查他人主页信息（公开，route.php:10 → User.php:390 `find()`）：参数 user_id。
+/** 查他人主页信息（公开，route.php:10 → User.php:443 `find()`）：参数 user_id。
  *  后端只返回 user_id/nickname/headimg/user_sign/user_background/is_author/is_spread/vip_id/expiretime/create_time，
  *  且额外附一份 `userinfo` 自引用。参考源 pages/resource/userpage 就是用这个接口拿 friend。 */
 export function findUser(userId: number): Promise<UserInfo> {

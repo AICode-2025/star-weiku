@@ -3,7 +3,8 @@
 	     结构：u-form（labelPosition=left / labelWidth=120）内 7 个 form-item
 	           （登录名 / 登录密码 / 重复密码 / 昵称 / 头像 / 个人主页顶图 / 个性签名，前 6 行有底边线）
 	           → 保存个人资料按钮（#ffc200 直角）→ 3 个删除确认弹窗 -->
-	<view class="profile-page">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="profile-page">
 		<view class="form">
 			<!-- ① 登录名（下方灰色提示，参考源 u--input 后 view） -->
 			<view class="form-item">
@@ -209,10 +210,14 @@
 				</view>
 			</view>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, reactive, computed } from 'vue'
 	import { onLoad } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
@@ -545,4 +550,15 @@
 		color: #2979ff;
 		text-align: center;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.profile-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

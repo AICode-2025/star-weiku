@@ -1,5 +1,6 @@
 <template>
-	<!-- 作者订单：参考源无独立页面，按 authorContent 的同一视觉语言自建
+
+		<!-- 作者订单：参考源无独立页面，按 authorContent 的同一视觉语言自建
 	     结构：概览白卡（累计笔数 / 累计成交额）→ 订单白卡列表（订单号 + 素材 + 时间 / 成交金额）
 	           → loadmore → 空态
 	     数据口径：后端 SucaiOrder/findList 只查「自己买的」订单（SucaiOrder.php:147 where user_id=uid），
@@ -7,7 +8,9 @@
 	     rebate_type=3 的创作者分成记录（SucaiOrder.php:438），故本页用 api 层的
 	     findRebateRecordList({rebate_type:3}) 作为成交流水口径，字段取原表行
 	     （order_no / rebate_money / sucai_id / rebate_item / create_time，RebateRecord.php:28-39）。 -->
-	<view class="order-page">
+	
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="order-page uni-app-x-tokens">
 		<view class="overview">
 			<view class="overview__col">
 				<text class="overview__label">累计成交</text>
@@ -50,10 +53,15 @@
 		</view>
 
 		<ui-back-top />
-	</view>
-</template>
+
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref } from 'vue'
 	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
@@ -168,7 +176,7 @@
 	.order-page {
 		flex-direction: column;
 		min-height: 100vh;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		padding-bottom: 12px;
 	}
 	.overview {
@@ -278,4 +286,27 @@
 	.loadmore {
 		flex-direction: column;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.order-page-author.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
+
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.order-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

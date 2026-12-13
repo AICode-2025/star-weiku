@@ -1,11 +1,13 @@
 <template>
-	<!-- 等价 uview-ui u-search（vendor.js:14258 默认 props）：
-	     bgColor #f2f2f2 / shape round 100px / height 32 / 图标 search 22px #909399 /
-	     placeholder #909399 / 文字 #606266 -->
-	<view class="ui-search" :class="customClass">
+	<!-- 等价 uview-ui u-search（uni_modules/uview-ui/components/u-search）：
+	     props 对齐 vendor.js:14258-14286（shape/bgColor/placeholder/clearabled/focus/showAction/
+	     actionText/disabled/maxlength/height/searchIcon/searchIconSize/searchIconColor/color/
+	     placeholderColor/borderColor/margin）；
+	     事件对齐 u-search.js:49-101（input/change/clear/search/custom/focus/blur/click/clickIcon） -->
+	<view class="ui-search" :class="customClass" :style="wrapStyle" @click="onClick">
 		<view class="ui-search-content" :class="shape === 'round' ? 'is-round' : ''" :style="contentStyle">
-			<view class="ui-search-icon-box" @click="onIcon">
-				<ui-icon name="search" :size="22" color="#909399" />
+			<view class="ui-search-icon-box" @click.stop="onIcon">
+				<ui-icon :name="searchIcon" :size="searchIconSize" :color="searchIconColor" />
 			</view>
 			<input
 				class="ui-search-input"
@@ -13,15 +15,21 @@
 				:value="modelValue"
 				:placeholder="placeholder"
 				:confirm-type="'search'"
-				placeholder-style="color:#909399"
+				:disabled="disabled"
+				:focus="focus"
+				:maxlength="maxlength"
+				:style="inputStyle"
+				:placeholder-style="placeholderStyle"
 				@input="onInput"
 				@confirm="onConfirm"
+				@focus="onFocus"
+				@blur="onBlur"
 			/>
 			<view v-if="modelValue !== '' && clearabled" class="ui-search-clear" @click="onClear">
 				<ui-icon name="close" :size="11" color="#ffffff" />
 			</view>
 		</view>
-		<text v-if="showAction" class="ui-search-action" @click="onAction">{{ actionText }}</text>
+		<text v-if="showAction" class="ui-search-action" :class="isActive" @click.stop="onAction">{{ actionText }}</text>
 	</view>
 </template>
 
@@ -35,15 +43,36 @@
 		bgColor?: string
 		shape?: 'round' | 'square'
 		clearabled?: boolean
+		focus?: boolean
 		showAction?: boolean
 		actionText?: string
+		disabled?: boolean
+		maxlength?: number
+		height?: number
+		searchIcon?: string
+		searchIconSize?: number
+		searchIconColor?: string
+		color?: string
+		placeholderColor?: string
+		borderColor?: string
+		margin?: string
 		customClass?: string
 	}>()
 	const emit = defineEmits<{
 		(e: 'update:modelValue', v: string): void
+		/** 参考源 u-search.js:50-52：关键字变化同时派发 input 与 change */
 		(e: 'input', v: string): void
-		(e: 'search', v: string): void
+		(e: 'change', v: string): void
 		(e: 'clear'): void
+		/** 参考源 u-search.js:76：回车确认派发 search */
+		(e: 'search', v: string): void
+		/** 参考源 u-search.js:82：点击右侧动作按钮派发 custom */
+		(e: 'custom', v: string): void
+		(e: 'focus', v: string): void
+		(e: 'blur', v: string): void
+		(e: 'click'): void
+		/** 参考源 u-search.js:100：点击搜索图标派发 clickIcon */
+		(e: 'clickIcon'): void
 	}>()
 
 	const shape = computed(() => props.shape || 'round')
@@ -51,12 +80,30 @@
 	const showAction = computed(() => props.showAction === true)
 	const actionText = computed(() => props.actionText || '搜索')
 	const placeholder = computed(() => props.placeholder || '请输入关键字')
-	const contentStyle = computed(() => 'background-color:' + (props.bgColor || '#f2f2f2') + ';')
+	const searchIcon = computed(() => props.searchIcon || 'search')
+	const searchIconSize = computed(() => (props.searchIconSize === undefined ? 22 : props.searchIconSize))
+	const searchIconColor = computed(() => props.searchIconColor || '#909399')
+	const color = computed(() => props.color || '#606266')
+	const placeholderColor = computed(() => props.placeholderColor || '#909399')
+	const borderColor = computed(() => props.borderColor || 'transparent')
+	const height = computed(() => (props.height === undefined ? 32 : props.height))
+	const maxlength = computed(() => (props.maxlength === undefined ? 140 : props.maxlength))
+	const disabled = computed(() => props.disabled === true)
+
+	const wrapStyle = computed(() => (props.margin ? `margin:${props.margin};` : ''))
+	const contentStyle = computed(() => {
+		const radius = shape.value === 'round' ? '100px' : '4px'
+		return `background-color:${props.bgColor || '#f2f2f2'};border-radius:${radius};border-color:${borderColor.value};height:${height.value}px;`
+	})
+	const inputStyle = computed(() => `color:${color.value};`)
+	const placeholderStyle = computed(() => `color:${placeholderColor.value};`)
+	const isActive = computed(() => (showAction.value ? 'is-active' : ''))
 
 	function onInput(e: UniInputEvent): void {
 		const v = e.detail.value
 		emit('update:modelValue', v)
 		emit('input', v)
+		emit('change', v)
 	}
 	function onConfirm(e: UniInputEvent): void {
 		emit('search', e.detail.value)
@@ -66,10 +113,22 @@
 		emit('clear')
 	}
 	function onIcon(): void {
+		emit('clickIcon')
 		emit('search', props.modelValue || '')
 	}
 	function onAction(): void {
+		emit('custom', props.modelValue || '')
 		emit('search', props.modelValue || '')
+	}
+	function onFocus(): void {
+		emit('focus', props.modelValue || '')
+	}
+	function onBlur(): void {
+		emit('blur', props.modelValue || '')
+	}
+	/** 参考源 u-search.js:96-98：disabled 时点击容器派发 click */
+	function onClick(): void {
+		if (disabled.value) emit('click')
 	}
 </script>
 
@@ -85,7 +144,10 @@
 		flex: 1;
 		height: 32px;
 		padding: 0 10px;
-		border-radius: 4px;
+		border-width: 1px;
+		border-style: solid;
+		border-color: transparent;
+		overflow: hidden;
 	}
 	.ui-search-content.is-round {
 		border-radius: 100px;
@@ -113,6 +175,13 @@
 	.ui-search-action {
 		font-size: 14px;
 		color: var(--color-text-333);
-		padding-left: 10px;
+		width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-align: center;
+	}
+	.ui-search-action.is-active {
+		width: 40px;
+		margin-left: 5px;
 	}
 </style>

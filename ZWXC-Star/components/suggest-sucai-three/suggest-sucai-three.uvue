@@ -41,7 +41,7 @@
 	import { ref, computed, onMounted } from 'vue'
 	import { getIndexSuggestSucaiList } from '../../api/sucai'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
-	import { coverOf } from '../../common/sucaiView'
+	import { parseImages } from '../../common/sucaiView'
 	import { htmlToText } from '../../common/format'
 	import type { SucaiItem } from '../../types/models'
 
@@ -53,24 +53,86 @@
 
 	const theme = useThemeStore()
 	const items = ref<SuggestCard[]>([])
+	const sucaiList = items
+	const is_show_price = ref<number>(1)
+	const sucai_cover = ref<string>('')
+	const detail_template = ref<number>(1)
+	const doc_preview = ref<number>(0)
 
-	const lineStyle = computed<string>(() => 'background-color:' + theme.s('c_cat_background_color', '#FFC200') + ';')
+	/** 参考源 components/suggest-sucai-three props：页面未传时统一走全局 theme store 兜底 */
+	const props = defineProps<{
+		myStyle?: Record<string, unknown>
+		userinfo?: Record<string, unknown>
+		miniprogramConfig?: Array<{ name?: string; data?: unknown }> | null
+		platform?: string
+	}>()
+
+	const lineStyle = computed<string>(() => {
+		const style = props.myStyle as Record<string, unknown> | undefined
+		const raw = style && style['c_cat_background_color'] !== undefined
+			? String(style['c_cat_background_color'])
+			: theme.s('c_cat_background_color', '#FFC200')
+		return 'background-color:' + raw + ';'
+	})
+
+	/** 参考源 getFileExt：去扩展名后拼 /1.jpg（xls/xlsx 为 /1-1.jpg） */
+	function getFileExt(url: string): string {
+		const i = url.lastIndexOf('.')
+		return i >= 0 ? url.substring(i + 1).toLowerCase() : ''
+	}
+	function docPreviewCover(doc: string): string {
+		const base = doc.substring(0, doc.lastIndexOf('.'))
+		const ext = getFileExt(doc)
+		return base + '/' + (ext === 'xls' || ext === 'xlsx' ? '1-1.jpg' : '1.jpg')
+	}
 
 	function toCard(row: SucaiItem): SuggestCard {
-		const cover = coverOf(row, theme.mp('sucai_cover'))
+		const sucaiCover = sucai_cover.value || theme.mp('sucai_cover')
+		const rawImages = row.sucai_images
+		const hasImages = rawImages !== undefined && rawImages !== null && rawImages !== ''
+			&& rawImages !== 'null' && !(Array.isArray(rawImages) && rawImages.length === 0)
+		const imgs = parseImages(rawImages)
+		let cover = ''
+		if (hasImages) {
+			/** 参考源：有图时取 images[0].url，解析后为空则回落全局 sucai_cover */
+			cover = imgs.length > 0 && imgs[0].url ? imgs[0].url : sucaiCover
+		} else if (Number(row.sucai_type_id) === 4 && doc_preview.value === 1 && row.sucai_doc) {
+			/** 参考源：无图 + 文档类型 + doc_preview=1 → 用文档预览图（优先于全局封面） */
+			cover = docPreviewCover(String(row.sucai_doc))
+		} else {
+			cover = sucaiCover
+		}
 		const raw = String(row.sucai_content || row.title || '')
 		const txt = htmlToText(raw)
 		return {
 			sucai_id: Number(row.sucai_id || 0),
 			cover: cover ? assetUrl(cover) : '',
-			content: txt.length > 20 ? txt.substring(0, 20) : txt
+			/** 参考源不做 JS 截断，靠 .sucai-content 的固定高度 + overflow hidden 裁切 */
+			content: txt
 		}
 	}
 
-	function load(): void {
+	/** 参考源 getMiniConfig：遍历 miniprogramConfig KV 取开关/模板号，再拉推荐列表 */
+	function getMiniConfig(): void {
+		const cfg = props.miniprogramConfig
+		if (cfg !== undefined && cfg !== null) {
+			cfg.forEach((row) => {
+				const name = row && row.name
+				const data = row ? row.data : undefined
+				if (name === 'is_show_price') is_show_price.value = Number(data)
+				else if (name === 'sucai_cover') sucai_cover.value = String(data || '')
+				else if (name === 'detail_template') detail_template.value = Number(data)
+				else if (name === 'doc_preview') doc_preview.value = Number(data)
+			})
+		} else {
+			is_show_price.value = theme.mpNum('is_show_price', 1)
+			sucai_cover.value = theme.mp('sucai_cover')
+			detail_template.value = theme.mpNum('detail_template', 1)
+			doc_preview.value = theme.mpNum('doc_preview', 0)
+		}
 		getIndexSuggestSucaiList({ type: 1, limit: 3 })
 			.then((res) => {
-				const rows = res.data || []
+				const rows = Array.isArray(res) ? res : []
 				items.value = rows.slice(0, 3).map(toCard)
 			})
 			.catch(() => { items.value = [] })
@@ -78,10 +140,17 @@
 
 	function goSucai(sucaiId: number): void {
 		if (!sucaiId) return
+		// 参考源按 detail_template 跳 /templete/detail/detail-simple 或 detail-doc；
+		// H5 两模板统一映射到 pages/sucai/detail，detail_template 仅用于文档封面预览开关(doc_preview)
 		uni.navigateTo({ url: '/pages/sucai/detail?id=' + sucaiId })
 	}
 
-	onMounted(() => { load() })
+	function gotoUserpage(userId: number): void {
+		if (!userId) return
+		uni.navigateTo({ url: '/pages/author/home?user_id=' + userId })
+	}
+
+	onMounted(() => { getMiniConfig() })
 </script>
 
 <style>

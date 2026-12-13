@@ -3,6 +3,7 @@
  * 平台差异集中在此，页面层只调用本模块。
  * 说明：参考源小程序用 u-upload（accept=video/all）走 chooseVideo / chooseFile，
  * 此处保持同等能力，失败时 reject，由页面降级为手动填写链接。
+ * 归属：仅 pagesSub/author/write 使用，故放在分包目录，避免主包出现未使用 JS。
  */
 
 export type PickKind = 'video' | 'audio' | 'doc'

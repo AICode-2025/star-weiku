@@ -1,5 +1,6 @@
 <template>
-	<view class="page-write">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page-write uni-app-x-tokens">
 		<!-- 标题条（参考源 .sucai-title，黄底黑字） -->
 		<view class="sucai-title">
 			<text class="sucai-title__txt">{{ writeTitle }}</text>
@@ -337,17 +338,22 @@
 				</view>
 			</view>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import UiFreeAudio from '../../components/ui-free-audio/ui-free-audio.uvue'
-	import { post, upload } from '../../common/request'
-	import { pickMedia } from '../../common/picker'
+	import { upload } from '../../common/request'
+	import { pickMedia } from './picker'
 	import { getCatTree, getMiniprogramConfig } from '../../api/config'
+	import { addViewLog, publishSucai } from '../../api/sucai'
 	import { useUserStore } from '../../stores/user'
 	import { parseImages } from '../../common/sucaiView'
 	import type { SucaiCatItem } from '../../api/config'
@@ -704,6 +710,7 @@
 	}
 
 	onLoad((opts) => {
+		addViewLog({ view_page: '素材创作页' }).catch(() => {})
 		const q = opts === undefined || opts === null ? null : opts
 		const typeRaw = q === null ? '' : str(q['type'])
 		const nameRaw = q === null ? '' : str(q['name'])
@@ -820,7 +827,7 @@
 			imgArr.push({ url: images.value[i].url, name: images.value[i].name })
 		}
 
-		const data: Record<string, unknown> = {
+		const data = {
 			title: title,
 			sucai_type_id: typeId.value,
 			sucai_cat_id: selectedCatId.value,
@@ -836,7 +843,7 @@
 
 		isPublish.value = true
 		uni.showLoading({ title: '发布中' })
-		post('Sucai/publishSucai', { data: data, needAuth: true }).then(() => {
+		publishSucai(data).then(() => {
 			uni.hideLoading()
 			isPublish.value = false
 			uni.showToast({ title: isVerify === 1 ? '发布成功' : '发布成功，等待审核', icon: 'none' })
@@ -862,7 +869,7 @@
 		align-items: center;
 		width: 100%;
 		min-height: 100vh;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 	}
 
 	.sucai-title {
@@ -1383,4 +1390,15 @@
 		font-size: 14px;
 		color: #ffc200;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-write.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

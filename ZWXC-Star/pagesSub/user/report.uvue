@@ -2,7 +2,8 @@
 	<!-- 举报页（参考源无独立页面，按整体设计语言自建）
 	     结构：举报类型白卡列表（选中态右侧 checkmark #FFC200）→ 补充说明 textarea 白卡
 	           → 280px 黄色药丸提交按钮 -->
-	<view class="report uni-app-x-tokens">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="report uni-app-x-tokens">
 		<view class="section">
 			<text class="section__title">请选择举报理由</text>
 		</view>
@@ -31,10 +32,14 @@
 				<text class="submit-btn__txt">{{ submitting ? '提交中...' : '提交举报' }}</text>
 			</view>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref } from 'vue'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
@@ -91,7 +96,7 @@
 
 <style>
 	.report {
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		flex-direction: column;
 		min-height: 100vh;
 		padding-bottom: 24px;
@@ -160,4 +165,15 @@
 		font-size: 16px;
 		color: #333333;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.report.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

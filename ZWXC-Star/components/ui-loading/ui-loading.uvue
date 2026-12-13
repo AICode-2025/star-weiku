@@ -4,6 +4,9 @@
 	</view>
 </template>
 <script setup lang="ts">
+	/** 参考源各页面的加载态（u-loading / u-loadmore 的 loading 分支）；
+	 *  H5 侧另有 ui-loadmore 承接列表加载更多，本组件用于纯文本加载提示。
+	 */
 	const props = defineProps<{ text?: string }>()
 	const text = props.text || '加载中...'
 </script>

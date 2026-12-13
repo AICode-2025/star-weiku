@@ -2,7 +2,8 @@
 	<!-- 申请提现：1:1 复刻参考源 pages/my/withdrawRecord.wxml(70) + withdrawRecord.wxss(109) + withdrawRecord.js
 	     结构：主题卡头（可提现金额 / 已提现 tag / 立即提现）→ 提现说明 → 提现记录白卡列表
 	           → u-loadmore → u-modal 提现弹窗（唯一弹窗，规格 §4.5） -->
-	<view class="page-withdraw uni-app-x-tokens">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page-withdraw uni-app-x-tokens">
 		<view class="card-block" :style="cardStyle">
 			<view class="card-block__left">
 				<text class="card-block__label">可提现金额（手续费{{ ratePercent }}%）</text>
@@ -126,10 +127,14 @@
 				</view>
 			</view>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
@@ -245,10 +250,8 @@
 
 	function loadAlready(): void {
 		getAlreadyWithdraw().then((res) => {
-			/** 后端 getAlreadyWithdraw 直接回裸数字，也兼容 {money} 包装 */
-			const raw = res as unknown as Record<string, unknown>
-			const v = raw['money'] !== undefined && raw['money'] !== null ? raw['money'] : raw
-			const n = Number(v as number | string)
+			/** 后端 getAlreadyWithdraw 直接回裸数字（WithdrawApply.php:116-123） */
+			const n = Number(res)
 			alreadyWithdrawMoney.value = isNaN(n) ? 0 : n
 		}).catch(() => {})
 	}
@@ -318,7 +321,7 @@
 		flex-direction: column;
 		align-items: center;
 		min-height: 100vh;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 	}
 	.card-block {
 		flex-direction: row;
@@ -638,4 +641,15 @@
 	.modal__action-text--primary {
 		color: #2979ff;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-withdraw.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

@@ -1,7 +1,8 @@
 <template>
 	<!-- 积分记录明细：等价参考源 pages/my/sign.wxml:96-127（showType==2 的「积分记录」分支）
 	     结构：今日汇总白卡 → 记录白卡列表（左标题+副标题 / 右分数+日期）→ loadmore → 空态 -->
-	<view class="sign-detail uni-app-x-tokens">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="sign-detail uni-app-x-tokens">
 		<view class="summary">
 			<view class="summary__row">
 				<text class="summary__label">今日累计获取</text>
@@ -33,10 +34,14 @@
 		<view v-if="records.length === 0 && !loading">
 			<ui-empty text="您暂时没有积分记录哦" />
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref } from 'vue'
 	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
@@ -144,7 +149,7 @@
 
 <style>
 	.sign-detail {
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		flex-direction: column;
 		min-height: 100vh;
 		padding-bottom: 12px;
@@ -225,4 +230,15 @@
 		flex-direction: row;
 		padding: 6px 0;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.sign-detail.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

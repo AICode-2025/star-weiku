@@ -5,7 +5,8 @@
 	          → showType 1：每日任务 5 行（签到/开通会员/邀请奖励/解锁素材/创作奖励）
 	          → showType 2：积分记录列表 + loadmore + 空态
 	          → 客服浮标 → 签到视频确认弹窗 → tabBar -->
-	<view class="page-sign">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page-sign uni-app-x-tokens">
 		<view class="top-block" :style="topBlockStyle">
 			<view class="user-score">
 				<view class="score-num"><text class="score-num__txt" :style="scoreNumStyle">{{ currentScore }}</text></view>
@@ -80,7 +81,7 @@
 						<view class="sign-item__desc"><text class="sign-item__desc-txt">{{ '支付解锁素材奖励积分(每日限' + userScore.sucaiLimit + '次)。' }}</text></view>
 					</view>
 					<view class="sign-item__right">
-						<view class="sign-btn" :style="signBtnStyle"><text class="sign-btn__txt">{{ todayUnlockSucaiCount + '/' + userScore.sucaiLimit }}</text></view>
+						<text class="sign-count">{{ todayUnlockSucaiCount + '/' + userScore.sucaiLimit }}</text>
 					</view>
 				</view>
 
@@ -117,7 +118,7 @@
 					<ui-loadmore :status="status" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
 				</view>
 				<view v-if="scoreRecordList.length === 0">
-					<ui-empty text="您暂时没有积分记录哦" />
+					<ui-empty text="暂无积分记录" />
 				</view>
 			</view>
 		</view>
@@ -136,10 +137,14 @@
 		<view class="tabbar-holder"></view>
 		<app-tabbar :active="2" :placeholder="true" />
 		<customer-service v-if="theme.loaded" />
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
 	import AppTabbar from '../../components/app-tabbar/app-tabbar.uvue'
@@ -149,6 +154,7 @@
 	import { useThemeStore } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
 	import { getTodayScore, findScoreRecordList, signScore } from '../../api/member'
+	import { addViewLog } from '../../api/sucai'
 	import { formatDate } from '../../common/format'
 	import type { ScoreRecordItem } from '../../types/models'
 
@@ -348,6 +354,8 @@
 	/* ------------------------------ 生命周期 ------------------------------ */
 
 	onLoad(() => {
+		// 参考源 sign.js:186 addViewLog({view_page:"签到页"})
+		addViewLog({ view_page: '签到页' }).catch(() => {})
 		userStore.hydrate()
 		theme.load().then(() => { readMiniConfig() }).catch(() => { readMiniConfig() })
 		loadToday()
@@ -371,7 +379,7 @@
 
 <style>
 	.page-sign {
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		flex-direction: column;
 		min-height: 100vh;
 	}
@@ -418,7 +426,7 @@
 		min-height: 500px;
 		border-top-left-radius: 15px;
 		border-top-right-radius: 15px;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		flex-direction: column;
 		align-items: center;
 	}
@@ -494,6 +502,11 @@
 		margin-right: 10px;
 		flex-direction: row;
 		align-items: center;
+	}
+	/* 解锁素材次数：普通文本，不用按钮样式（原型 .sign-count） */
+	.sign-count {
+		font-size: 14px;
+		color: var(--color-brand);
 	}
 	.sign-item__right-col {
 		margin-right: 10px;
@@ -638,4 +651,15 @@
 		line-height: 24px;
 		color: #606266;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-sign.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

@@ -2,7 +2,8 @@
 	<!-- 推广收入：1:1 复刻参考源 pages/my/spreadMoney.wxml(64) + spreadMoney.wxss + spreadMoney.js
 	     结构：u-alert 说明条 → u-subsection 直推/被动（文案带累计收入）→ 空态 300px 或列表
 	           （头像 50 + 昵称 16px + 分润项 14px + 金额 20px #ffab23 + 时间 12px）→ u-loadmore -->
-	<view class="page-spread-money uni-app-x-tokens">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page-spread-money uni-app-x-tokens">
 		<view v-if="alertVisible" class="alert">
 			<view class="alert__content">
 				<text class="alert__text">说明:你的用户付费后,你可获得对应佣金</text>
@@ -52,10 +53,14 @@
 				<ui-loadmore :status="currentStatus" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
 			</view>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
@@ -203,7 +208,7 @@
 	.page-spread-money {
 		flex-direction: column;
 		min-height: 100vh;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 	}
 	.alert {
 		position: relative;
@@ -375,4 +380,15 @@
 		width: 100%;
 		margin-top: 8px;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-spread-money.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

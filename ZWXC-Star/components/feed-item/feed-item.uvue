@@ -1,4 +1,6 @@
 <template>
+	<!-- 差异标注：参照 wxapp/components/ 无 feed-item 对应组件（最接近的是 timeline-list 单卡），
+	     本组件为 H5 通用信息流条目，按契约「参照无对应但 H5 有者保留」，不做行为等价改写。 -->
 	<view class="feed-item uni-app-x-tokens">
 		<view class="top">
 			<image class="avatar" :src="avatarUrl" mode="aspectFill"></image>

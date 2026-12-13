@@ -1,8 +1,11 @@
 <template>
-	<!-- 我的内容：等价参考源 pages/author/authorContent.wxml（124 行）+ authorContent.wxss（175 行）
+
+		<!-- 我的内容：等价参考源 pages/author/authorContent.wxml（124 行）+ authorContent.wxss（175 行）
 	     结构：分类 tab 条（白底横向滚动）→ 排序筛选条（发布时间/下载次数/分享次数）
 	           → 素材白卡列表（作者行 + 标题 + 多图/视频/音频/文档/网盘 + 操作条）→ loadmore / 空态 -->
-	<view class="index-page">
+	
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="index-page uni-app-x-tokens">
 		<view class="tab-bar">
 			<scroll-view class="tab-scroll" scroll-x>
 				<view class="tab-row">
@@ -150,10 +153,15 @@
 		</view>
 
 		<ui-back-top />
-	</view>
-</template>
+
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
@@ -162,7 +170,7 @@
 	import UiBackTop from '../../components/ui-back-top/ui-back-top.uvue'
 	import UiFreeAudio from '../../components/ui-free-audio/ui-free-audio.uvue'
 	import { useUserStore } from '../../stores/user'
-	import { getAuthorSucaiList } from '../../api/sucai'
+	import { getAuthorSucaiList, addViewLog } from '../../api/sucai'
 	import { findCatList, findDocIconList } from '../../api/config'
 	import { formatNumber } from '../../common/format'
 	import { parseImages } from '../../common/sucaiView'
@@ -409,6 +417,7 @@
 	}
 
 	onLoad(() => {
+		addViewLog({ view_page: '内容管理页' }).catch(() => {})
 		userStore.hydrate()
 		loadCats()
 		loadDocIcons()
@@ -434,7 +443,7 @@
 	.index-page {
 		flex-direction: column;
 		min-height: 100vh;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 	}
 	.tab-bar {
 		flex-direction: column;
@@ -759,4 +768,27 @@
 		flex-direction: column;
 		padding-bottom: 12px;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.index-page-author.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
+
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.index-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

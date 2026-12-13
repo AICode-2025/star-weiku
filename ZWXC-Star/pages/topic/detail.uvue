@@ -1,7 +1,8 @@
 <template>
-	<view class="page-subscribe">
-		<!-- 悬浮返回 / 首页 -->
-		<view class="back-btn">
+	<pc-shell>
+	<view class="page-subscribe uni-app-x-tokens" :class="{ 'is-pc': isPc }">
+		<!-- 悬浮返回 / 首页（PC 端由 pc-shell topbar 替代） -->
+		<view v-if="!isPc" class="back-btn">
 			<view class="back-btn__icon" @click="backToMy">
 				<ui-icon name="arrow-left" :size="24" color="#FFFFFF"></ui-icon>
 			</view>
@@ -115,6 +116,7 @@
 			</view>
 		</view>
 	</view>
+	</pc-shell>
 </template>
 
 <script setup lang="ts">
@@ -124,6 +126,8 @@
 	 * ③ iOS 只保积分通道；④ 「已解锁N次」修正参考源 `+10` 字符串拼接 bug。
 	 */
 	import { ref, computed } from 'vue'
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
@@ -145,6 +149,7 @@
 
 	const userStore = useUserStore()
 	const theme = useThemeStore()
+	const { isPc } = usePc()
 
 	const LIMIT = 8
 
@@ -392,7 +397,7 @@
 
 <style>
 	.page-subscribe {
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		min-height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -435,7 +440,7 @@
 		width: 100%;
 		height: 20px;
 		border-radius: 15px 15px 0 0;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		position: absolute;
 		bottom: 0;
 	}
@@ -444,7 +449,7 @@
 		flex-direction: column;
 		align-items: flex-start;
 		justify-content: flex-start;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		min-height: 100px;
 		width: 100%;
 		z-index: 9999999;
@@ -637,14 +642,23 @@
 		height: 20px;
 		width: 100%;
 	}
-	/* PC 宽屏：根容器居中 1200px */
-	.is-pc .page-subscribe {
+	/* PC 宽屏：用 .page-subscribe.is-pc 分组选择器（vapor 兼容），H5 端生效 */
+	.page-subscribe.is-pc {
 		max-width: 1200px;
 		margin: 0 auto;
 		background-color: var(--color-bg-card);
-		min-height: 100vh;
+		min-height: calc(100vh - 138px);
 	}
-	.is-pc html, .is-pc body, .is-pc #app {
-		background-color: var(--pc-bg-color);
+	.page-subscribe.is-pc .top-block-wrap {
+		width: 100%;
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		margin-bottom: var(--gap-lg);
+	}
+	.page-subscribe.is-pc .top-block-img {
+		height: 320px;
+	}
+	.page-subscribe.is-pc .userinfo {
+		padding: var(--gap-xl);
 	}
 </style>

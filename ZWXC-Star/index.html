@@ -22,7 +22,9 @@
 				var W = window;
 				function flag() {
 					if (W.innerWidth >= 1280) {
-						document.documentElement.classList.add('is-pc');
+						/* is-pc：页面 PC 样式命中；uni-app-x-tokens：把设计令牌挂到 html，
+						   使 .is-pc html/body/#app 的 var(--pc-bg-color) 能解析（tokens.css 只在类上声明） */
+						document.documentElement.classList.add('is-pc', 'uni-app-x-tokens');
 					}
 				}
 				flag();

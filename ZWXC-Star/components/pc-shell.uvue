@@ -1,0 +1,246 @@
+<template>
+	<view class="pc-shell">
+		<view v-if="isPc" class="pc-topbar">
+			<view class="pc-topbar-inner">
+				<!-- 品牌 -->
+				<view class="pc-brand" @click="go('/pages/index/index')">
+					<view class="pc-brand-mark">
+						<text class="pc-brand-mark-txt">{{ brandFirst }}</text>
+					</view>
+					<text class="pc-brand-name">{{ brand }}</text>
+				</view>
+
+				<!-- 导航 -->
+				<view class="pc-nav">
+					<view
+						v-for="(nav, i) in navList"
+						:key="i"
+						class="pc-nav-item"
+						@click="go(nav.path)"
+					>
+						<text class="pc-nav-txt" :class="activePath === nav.path ? 'pc-nav-txt--on' : ''">{{ nav.label }}</text>
+						<view v-if="activePath === nav.path" class="pc-nav-line"></view>
+					</view>
+				</view>
+
+				<!-- 搜索 -->
+				<view class="pc-search" @click="go('/pages/search/index')">
+					<view class="pc-search-box">
+						<text class="pc-search-icon">🔍</text>
+						<text class="pc-search-placeholder">搜索素材、专题</text>
+					</view>
+				</view>
+
+				<!-- 登录/用户 -->
+				<view class="pc-actions">
+					<view v-if="!isLogin" class="pc-login" @click="go('/pages/login/index')">
+						<text class="pc-login-txt">登录 / 注册</text>
+					</view>
+					<view v-else class="pc-user" @click="go('/pages/mine/index')">
+						<image v-if="avatar" class="pc-user-avatar" :src="avatar" mode="aspectFill" />
+						<view v-else class="pc-user-avatar pc-user-avatar--empty"></view>
+					</view>
+				</view>
+			</view>
+		</view>
+
+		<!-- 内容区 -->
+		<view class="pc-content">
+			<slot />
+		</view>
+
+		<!-- 底部（仅 PC 宽屏）：手机端底部由 app-tabbar 承担，
+		     这里若照常渲染，64px 页脚会正好落在固定定位 tabBar 的位置上互相重叠 -->
+		<view v-if="isPc" class="pc-footer">
+			<text class="pc-footer-copy">© {{ brand }} · All Rights Reserved</text>
+		</view>
+	</view>
+</template>
+
+<script setup lang="ts">
+/** H5/PC 端外壳：参考源为纯移动端小程序，无对应物（参照无 pc-shell）。
+ *  职责仅为宽屏顶栏与容器约束，不改变任何业务交互，标注为 H5 独有差异项。
+ */
+import { computed } from 'vue'
+import { usePc } from '../common/usePc'
+import { useUserStore } from '../stores/user'
+import { useConfigStore } from '../stores/config'
+
+/** PC 顶栏与页脚只在宽屏渲染；手机/小程序/App 端保持原有移动端布局 */
+const { isPc } = usePc()
+
+const userStore = useUserStore()
+const configStore = useConfigStore()
+const isLogin = computed(() => userStore.isLogin)
+const avatar = computed(() => userStore.userinfo?.avatar || '')
+const brand = computed(() => configStore.config?.siteName || '星辰微库')
+const brandFirst = computed(() => brand.value.charAt(0))
+const activePath = computed(() => getCurrentPages().pop()?.route || '')
+
+const navList = [
+	{ label: '首页', path: '/pages/index/index' },
+	{ label: '专题', path: '/pages/topic/index' },
+	{ label: '会员', path: '/pages/vip/index' },
+]
+
+function go(path: string) {
+	if (path === activePath.value) return
+	uni.navigateTo({ url: path, fail: () => {
+		uni.switchTab({ url: path, fail: () => {
+			uni.reLaunch({ url: path })
+		}})
+	}})
+}
+</script>
+
+<style lang="scss">
+.pc-shell {
+	width: 100%;
+	min-height: 100vh;
+	background-color: var(--color-bg-page);
+	flex-direction: column;
+}
+.pc-topbar {
+	width: 100%;
+	height: 74px;
+	position: sticky;
+	top: 0;
+	z-index: var(--z-sticky);
+	background-color: var(--color-bg-card);
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-bottom-color: var(--color-divider);
+}
+.pc-topbar-inner {
+	width: 100%;
+	height: 74px;
+	padding: 0 40px;
+	flex-direction: row;
+	align-items: center;
+}
+.pc-brand {
+	width: 180px;
+	flex-direction: row;
+	align-items: center;
+}
+.pc-brand-mark {
+	width: 38px;
+	height: 38px;
+	border-radius: var(--radius-md);
+	background-color: var(--pc-gold);
+	background-image: linear-gradient(135deg, var(--pc-gold-light), var(--pc-gold) 55%, var(--pc-gold-dark));
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+}
+.pc-brand-mark-txt {
+	font-size: var(--font-xl);
+	color: var(--color-text-main);
+	font-weight: bold;
+}
+.pc-brand-name {
+	margin-left: var(--gap-sm);
+	font-size: var(--font-xl);
+	color: var(--color-text-main);
+	font-weight: bold;
+}
+.pc-nav {
+	width: 300px;
+	flex-direction: row;
+	align-items: center;
+}
+.pc-nav-item {
+	height: 74px;
+	margin-right: var(--gap-xl);
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+.pc-nav-txt {
+	font-size: var(--font-base);
+	color: var(--color-text-content);
+}
+.pc-nav-txt--on {
+	color: var(--color-text-main);
+	font-weight: bold;
+}
+.pc-nav-line {
+	width: 22px;
+	height: 3px;
+	margin-top: var(--gap-xs);
+	border-radius: 2px;
+	background-color: var(--color-brand);
+}
+.pc-search {
+	flex: 1;
+	margin-right: var(--gap-xl);
+}
+.pc-search-box {
+	height: 40px;
+	padding: 0 var(--gap-lg);
+	border-radius: var(--radius-lg);
+	background-color: var(--color-bg-hover);
+	flex-direction: row;
+	align-items: center;
+}
+.pc-search-icon {
+	font-size: var(--font-base);
+	margin-right: var(--gap-sm);
+}
+.pc-search-placeholder {
+	font-size: var(--font-base);
+	color: var(--color-text-place);
+}
+.pc-actions {
+	width: 140px;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+}
+.pc-login {
+	height: 40px;
+	padding: 0 22px;
+	border-radius: var(--radius-pill);
+	background-color: var(--color-dark-card);
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+}
+.pc-login-txt {
+	font-size: var(--font-sm);
+	color: var(--color-text-inverse);
+	font-weight: bold;
+}
+.pc-user {
+	flex-direction: row;
+	align-items: center;
+}
+.pc-user-avatar {
+	width: 40px;
+	height: 40px;
+	border-radius: var(--radius-pill);
+}
+.pc-user-avatar--empty {
+	background-color: var(--color-block-ef);
+}
+.pc-content {
+	width: 100%;
+	flex: 1;
+}
+.pc-footer {
+	width: 100%;
+	height: 64px;
+	padding: var(--gap-lg) 40px;
+	border-top-width: 1px;
+	border-top-style: solid;
+	border-top-color: var(--color-divider);
+	background-color: var(--color-bg-card);
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+}
+.pc-footer-copy {
+	font-size: var(--font-sm);
+	color: var(--color-text-place);
+}
+</style>

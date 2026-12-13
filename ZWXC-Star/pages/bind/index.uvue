@@ -1,7 +1,8 @@
 <template>
 	<!-- 扫码绑定：1:1 复刻参考源 pages/common/bind（bind.wxml 20 行 / bind.wxss）
 	     场景：web 端生成绑定小程序码，携带 scene=username&password，扫码进入本页确认绑定。 -->
-	<view class="common-login-main uni-app-x-tokens">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="common-login-main uni-app-x-tokens">
 		<view class="mytop-box">
 			<image v-if="headimg !== ''" class="mytop-avatar" :src="headimg" mode="aspectFill"></image>
 			<view v-else class="mytop-avatar mytop-avatar--empty">
@@ -21,10 +22,14 @@
 		<view class="cancel" @click="onCancel">
 			<text class="cancel__txt">取消</text>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	/** 参考源 pages/common/bind.js：onLoad 里从 query.scene 取 `username&password`（decodeURIComponent 后 split("&")），
 	 * 并立即 updateQrcodeBindStatus({username,status:1})；scene 缺失时 toast
 	 * 「扫码绑定出错，请在web端刷新小程序码」5 秒。确认后 qrcodeBind(...) → status==200 时写 storage 并 reLaunch 首页；
@@ -188,4 +193,15 @@
 		font-size: 14px;
 		color: #fa7627;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.common-login-main.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

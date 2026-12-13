@@ -3,7 +3,8 @@
 	     结构：素材白卡列表（左标题两行截断 + 解锁方式标签 / 右金额，下方时间）→ loadmore → 空态
 	     数据口径见 SucaiOrder.php:181-259 findPurchasedList：返回行是「素材行 + unlock_type + unlock_time」，
 	     不是嵌套在 sucai 下，故字段直取行本身。 -->
-	<view class="purchased uni-app-x-tokens">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="purchased uni-app-x-tokens">
 		<view class="purchased-block">
 			<view v-for="item in rows" :key="item.sucai_id" class="purchased-item">
 				<view class="purchased-item__top">
@@ -27,12 +28,16 @@
 			<ui-loadmore :status="status" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
 		</view>
 		<view v-if="rows.length === 0 && !loading">
-			<ui-empty text="您暂时没有购买的素材哦" />
+			<ui-empty text="还没有购买记录" />
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref } from 'vue'
 	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
@@ -132,7 +137,7 @@
 
 <style>
 	.purchased {
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		flex-direction: column;
 		min-height: 100vh;
 		padding-bottom: 12px;
@@ -201,4 +206,15 @@
 		flex-direction: row;
 		padding: 6px 0;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.purchased.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

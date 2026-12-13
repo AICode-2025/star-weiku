@@ -1,7 +1,8 @@
 <template>
-	<view class="page">
-		<!-- 自定义导航：左「首页 / 返回」，中作者信息 + 关注 -->
-		<view class="nav" :style="'padding-top:' + statusBarHeight + 'px;'">
+	<pc-shell>
+	<view class="page uni-app-x-tokens" :class="{ 'is-pc': isPc }">
+		<!-- 自定义导航：左「首页 / 返回」，中作者信息 + 关注（PC 端由 pc-shell topbar 替代） -->
+		<view v-if="!isPc" class="nav" :style="'padding-top:' + statusBarHeight + 'px;'">
 			<view class="nav__left">
 				<view class="nav__icon" @click="goHome">
 					<ui-icon name="home" :size="22" color="#333333"></ui-icon>
@@ -20,19 +21,16 @@
 			</view>
 			<view class="nav__right"></view>
 		</view>
-		<view class="nav-holder" :style="'height:' + (44 + statusBarHeight) + 'px;'"></view>
+		<view v-if="!isPc" class="nav-holder" :style="'height:' + (44 + statusBarHeight) + 'px;'"></view>
 
-		<!-- 加载骨架 -->
-		<view v-if="loading" class="skeleton">
-			<view class="skeleton__block"></view>
-			<view class="skeleton__line" v-for="i in 6" :key="i"></view>
-		</view>
+		<!-- 加载骨架（参照 detail-simple.wxml:31 / detail-doc.wxml:31 的 u-skeleton rows=20） -->
+		<ui-skeleton v-if="loading" :rows="20"></ui-skeleton>
 
 		<view v-else-if="!item" class="empty-wrap">
 			<ui-empty text="素材不存在或已下架"></ui-empty>
 		</view>
 
-		<view v-else class="body">
+		<view v-else class="body" :class="{ 'body--pc': isPc }">
 			<!-- 文档模板：标题在 swiper 之前 -->
 			<view v-if="isDocTemplate" class="content-title content-title--top">
 				<view v-if="hasDoc" class="doc-icon-block" :style="'background-color:' + docIconColor + ';'">
@@ -49,7 +47,7 @@
 				<ui-swiper
 					:list="swiperList"
 					keyName="url"
-					:height="300"
+					:height="isPc ? 500 : 300"
 					:radius="0"
 					:indicator="images.length > 1"
 					indicatorMode="line"
@@ -214,9 +212,9 @@
 			<view class="bottom-holder"></view>
 		</view>
 
-		<!-- 底部固定栏 -->
+		<!-- 底部固定栏（PC 端由 pc-shell footer 替代，且 PC 端底部固定栏交互不友好） -->
 		<ui-detail-bottom-bar
-			v-if="item && !showVipPay"
+			v-if="item && !showVipPay && !isPc"
 			:show="true"
 			:isFav="isFav"
 			:shareInvite="shareInvite"
@@ -259,23 +257,134 @@
 			@card="onVipCard"
 		></ui-vip-panel>
 
-		<!-- 举报 -->
-		<view v-if="showReport" class="sheet-mask" @click="showReport = false">
+		<!-- 举报（参照 detail-simple.wxml:369 u-action-sheet title=举报素材） -->
+		<view v-if="showReport" class="sheet-mask" @click="closeReportModal">
 			<view class="action-sheet" @click.stop>
 				<view class="action-sheet__title">
-					<text class="action-sheet__title-txt">请选择举报原因</text>
+					<text class="action-sheet__title-txt">举报素材</text>
 				</view>
-				<view v-for="(r, i) in reportTypes" :key="i" class="action-sheet__item" @click="submitReport(r)">
+				<view v-for="(r, i) in reportTypes" :key="i" class="action-sheet__item" @click="selectClick(r)">
 					<text class="action-sheet__item-txt">{{ reportTypeName(r) }}</text>
 				</view>
-				<view class="action-sheet__cancel" @click="showReport = false">
+				<view class="action-sheet__cancel" @click="closeReportModal">
 					<text class="action-sheet__cancel-txt">取消</text>
+				</view>
+			</view>
+		</view>
+
+		<!-- 举报二次确认（参照 detail-simple.wxml:370 u-modal 提示 / 是否举报该素材？ / 否·是） -->
+		<view v-if="showReportConfirm" class="detail-modal-mask">
+			<view class="detail-modal" @click.stop>
+				<text class="detail-modal-title">提示</text>
+				<view class="detail-modal-body">
+					<text class="detail-modal-content">是否举报该素材？</text>
+				</view>
+				<view class="detail-modal-actions">
+					<view class="detail-modal-action" @click="closeReport">
+						<text class="detail-modal-action-txt">否</text>
+					</view>
+					<view class="detail-modal-action detail-modal-action--line" @click="report">
+						<text class="detail-modal-action-txt detail-modal-action-txt--primary">是</text>
+					</view>
+				</view>
+			</view>
+		</view>
+
+		<!-- 下载进度弹窗（参照 detail-simple.wxml:354-356 u-modal 下载进度 + download-file） -->
+		<view v-if="showDownload" class="detail-modal-mask" @click="closeDownload">
+			<view class="detail-modal" @click.stop>
+				<text class="detail-modal-title">下载进度</text>
+				<view class="detail-modal-body">
+					<view class="detail-progress">
+						<view class="detail-progress__bar">
+							<view class="detail-progress__inner" :style="'width:' + downloadProgress + '%;'"></view>
+						</view>
+						<view class="detail-progress-text">
+							<text>{{ downloadSizeText }}</text>
+							<text class="detail-progress-done">{{ '已完成：' + downloadPercentText }}</text>
+						</view>
+					</view>
+				</view>
+				<view class="detail-modal-actions">
+					<view class="detail-modal-action" @click="closeDownload">
+						<text class="detail-modal-action-txt">确定</text>
+					</view>
+				</view>
+			</view>
+		</view>
+
+		<!-- 卡密激活（参照 detail-simple.wxml:371 u-modal 卡密激活 / 取消·兑换 / 输入卡密） -->
+		<view v-if="showCardNo" class="detail-modal-mask">
+			<view class="detail-modal" @click.stop>
+				<text class="detail-modal-title">卡密激活</text>
+				<view class="detail-modal-body">
+					<input
+						class="detail-modal-input"
+						v-model="vipCardNo"
+						placeholder="请输入会员激活卡密"
+						placeholder-style="color:#c0c4cc"
+					/>
+				</view>
+				<view class="detail-modal-actions">
+					<view class="detail-modal-action" @click="closeShowCard">
+						<text class="detail-modal-action-txt">取消</text>
+					</view>
+					<view class="detail-modal-action detail-modal-action--line" @click="exchangeVip">
+						<text class="detail-modal-action-txt detail-modal-action-txt--primary">兑换</text>
+					</view>
+				</view>
+			</view>
+		</view>
+
+		<!-- 社群二维码弹层（参照 detail-simple.wxml:358-368 u-overlay + 关闭二维码 + 长按识别二维码进群）
+		     参照 u-overlay 未绑定 click，故点遮罩不关闭，仅「关闭二维码」按钮关闭 -->
+		<view v-if="showGroupQrcode" class="detail-qrcode-mask">
+			<view class="detail-qrcode-wrap" @click.stop>
+				<image
+					class="detail-qrcode-img"
+					:src="socialGroupQrcode"
+					mode="widthFix"
+					show-menu-by-longpress
+				></image>
+				<text class="detail-qrcode-tip">长按识别二维码进群</text>
+				<view class="detail-qrcode-btn" @click="closeGroupQrcode">
+					<text class="detail-qrcode-btn-txt">关闭二维码</text>
+				</view>
+			</view>
+		</view>
+
+		<!-- 分享海报弹层（参照 detail-simple.wxml:380-389 u-overlay + 保存到相册；
+		     参照用 l-painter 画布出图，H5 无该宿主能力，改用等价的 DOM 海报，不引入新依赖） -->
+		<view v-if="showPoster" class="detail-poster-mask" @click="showPoster = false">
+			<view class="detail-poster-wrap" @click.stop>
+				<view class="detail-poster">
+					<view class="detail-poster-head">
+						<image class="detail-poster-avatar" :src="posterAvatar" mode="aspectFill" />
+						<view class="detail-poster-nick">
+							<text class="detail-poster-nickname">{{ posterNickname }}</text>
+							<text class="detail-poster-recommend">{{ posterRecommendText }}</text>
+						</view>
+					</view>
+					<view class="detail-poster-card">
+						<image v-if="posterImage !== ''" class="detail-poster-image" :src="posterImage" mode="aspectFill" />
+						<text class="detail-poster-desc">{{ posterDesc }}</text>
+						<view class="detail-poster-qr-wrap">
+							<image v-if="posterQrcode !== ''" class="detail-poster-qr" :src="posterQrcode" mode="aspectFill" />
+							<view v-else class="detail-poster-qr detail-poster-qr--empty">
+								<text class="detail-poster-qr-empty-txt">小程序码</text>
+							</view>
+						</view>
+					</view>
+				</view>
+				<view class="detail-poster-btn" @click="saveImage">
+					<text class="detail-poster-btn-txt">保存到相册</text>
 				</view>
 			</view>
 		</view>
 
 		<userlogin :show="showLoginModal" @update:show="showLoginModal = $event"></userlogin>
 	</view>
+	</pc-shell>
 </template>
 
 <script setup lang="ts">
@@ -284,9 +393,12 @@
 	 * §5.3 解锁面板 / §5.6 判定链 / §6.2 openPay type 语义）与 规格-详情页-doc.md（5 处硬差异）。
 	 */
 	import { ref, computed } from 'vue'
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import UiSwiper from '../../components/ui-swiper/ui-swiper.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
+	import UiSkeleton from '../../components/ui-skeleton/ui-skeleton.uvue'
 	import UiFreeAudio from '../../components/ui-free-audio/ui-free-audio.uvue'
 	import UiDocPreviewList from '../../components/ui-doc-preview-list/ui-doc-preview-list.uvue'
 	import UiUnlockPanel from '../../components/ui-unlock-panel/ui-unlock-panel.uvue'
@@ -301,23 +413,28 @@
 		deleteFav as apiDeleteFav,
 		subscribeUser,
 		cancelSubscribe,
+		isSubscribe as apiIsSubscribe,
 		getVipList,
 		getTotalUnlock,
 		getTodayUnlock,
 		addVipUnlock,
 		createScoreOrder,
 		getTaskRecord,
+		createTaskRecord,
 		finishVideoTask,
 		getDayVideoFinishCount,
 		findAllReportType,
 		addSucaiReport,
 		createSucaiOrder,
+		exchangeByCard,
 		type ReportTypeItem
 	} from '../../api/member'
+	import { refreshUserInfo } from '../../api/user'
+	import { getMiniQrcode } from '../../api/config'
 	import { useUserStore } from '../../stores/user'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { pay, toPayParams } from '../../platform/pay'
-	import { formatDate, formatNumber } from '../../common/format'
+	import { formatDate, formatNumber, formatSize } from '../../common/format'
 	import { parseImages } from '../../common/sucaiView'
 	import type { VipItem, SucaiImage } from '../../types/models'
 
@@ -325,6 +442,7 @@
 
 	const userStore = useUserStore()
 	const theme = useThemeStore()
+	const { isPc } = usePc()
 
 	const item = ref<SucaiDetail | null>(null)
 	const loading = ref<boolean>(true)
@@ -339,6 +457,23 @@
 	const showVipPay = ref<boolean>(false)
 	const showVipPanel = ref<boolean>(false)
 	const showReport = ref<boolean>(false)
+	/** 参照 reportModal：举报二次确认弹窗（标题「提示」/内容「是否举报该素材？」/否·是） */
+	const showReportConfirm = ref<boolean>(false)
+	/** 参照 currentReportType：已选中的举报类型 */
+	const currentReportType = ref<ReportTypeItem | null>(null)
+	/** 参照 showCardNo：卡密激活弹窗 */
+	const showCardNo = ref<boolean>(false)
+	const vipCardNo = ref<string>('')
+	/** 参照 showSocialGroupQrcode：社群二维码弹层 */
+	const showGroupQrcode = ref<boolean>(false)
+	/** 参照 showDownload：下载进度弹窗 */
+	const showDownload = ref<boolean>(false)
+	const downloadProgress = ref<number>(0)
+	const downloadSizeText = ref<string>('0KB/0KB')
+	const downloadPercentText = ref<string>('0%')
+	/** 参照 showPoster：分享海报弹层 */
+	const showPoster = ref<boolean>(false)
+	const posterQrcode = ref<string>('')
 	const isFav = ref<boolean>(false)
 	const isSubscribed = ref<boolean>(false)
 	const vipUsed = ref<number>(0)
@@ -385,6 +520,26 @@
 	})
 	const viewText = computed<string>(() => formatNumber(pickNum('view_count')))
 	const contentText = computed<string>(() => pickStr('sucai_content'))
+
+	/* ------------------------------ 分享海报 ------------------------------ */
+	/** 参照 detail-simple.js:391-397：分享者头像 / 昵称 / 推荐语 / 描述 / 主图 / 小程序码 */
+	const posterAvatar = computed<string>(() => assetUrl(String(userStore.userinfo?.headimg || '')))
+	const posterNickname = computed<string>(() => String(userStore.userinfo?.nickname || '星辰微库'))
+	const posterRecommendText = computed<string>(() => theme.mp('poster_recommend_text', '为您推荐了一个素材'))
+	const posterDesc = computed<string>(() => {
+		/** 参照 detail-simple.js:245：详情页 poster_desc 取 sucai_content（覆盖配置项） */
+		const content = contentText.value.replace(/<[^>]+>/g, '')
+		if (content !== '') return content
+		return theme.mp('poster_desc', '')
+	})
+	const posterImage = computed<string>(() => {
+		const it = item.value
+		if (!it) return ''
+		const arr: SucaiImage[] = parseImages(it.sucai_images)
+		const first = arr.length > 0 ? String(arr[0].url || '') : ''
+		const cover = first !== '' ? first : pickStr('sucai_cover')
+		return assetUrl(cover)
+	})
 
 	const images = computed<string[]>(() => {
 		const it = item.value
@@ -450,6 +605,10 @@
 	const socialGroupName = computed<string>(() => String(socialGroup.value.social_group_name || socialGroup.value.group_name || ''))
 	const socialGroupKeyword = computed<string>(() => String(socialGroup.value.keyword || socialGroup.value.group_keyword || ''))
 	const socialGroupCover = computed<string>(() => assetUrl(String(socialGroup.value.qrcode || socialGroup.value.cover || '')))
+	/** 参照 detail-simple.wxml:361 的 social_group_qrcode（社群群二维码，弹层内长按识别进群） */
+	const socialGroupQrcode = computed<string>(() => assetUrl(String(socialGroup.value.social_group_qrcode || socialGroup.value.qrcode || '')))
+	/** 参照 detail-simple.wxml:358 的 wx:if 条件：有社群且有群二维码才展示弹层入口 */
+	const hasGroupQrcode = computed<boolean>(() => socialGroupQrcode.value !== '')
 
 	const isOpenVip = computed<number>(() => theme.mpNum('is_open_vip', 1))
 	const isVip = computed<boolean>(() => Number(userStore.userinfo?.vip_id || 0) > 0)
@@ -558,13 +717,26 @@
 		find(sucaiId.value).then((res) => {
 			item.value = res
 			isFav.value = Number((res as Record<string, unknown>).is_fav || 0) === 1
-			isSubscribed.value = Number((res as Record<string, unknown>).is_subscribe || 0) === 1
 			currentIndex.value = 0
 			loading.value = false
+			loadSubscribeState()
 			refreshTaskRecord()
 		}).catch(() => {
 			loading.value = false
 		})
+	}
+
+	/** 关注态：Sucai/find 不返回 is_subscribe，改查 Subscribe/isSubscribe（后端标量 1/0）。
+	 *  未登录 / 作者为自己 / 无作者时不查询，保持未关注。 */
+	function loadSubscribeState(): void {
+		isSubscribed.value = false
+		if (!userStore.isLogin) return
+		const target = authorId.value
+		if (target <= 0 || target === myUserId.value) return
+		apiIsSubscribe(target).then((r) => {
+			if (authorId.value !== target) return
+			isSubscribed.value = Number(r) === 1
+		}).catch(() => {})
 	}
 
 	function refreshTaskRecord(): void {
@@ -675,11 +847,15 @@
 	}
 
 	/* ------------------------------ 分享 / 举报 ------------------------------ */
+	/**
+	 * 参照 shareSucai（detail-simple.js:484-491）：分享时置分享态并弹出海报层。
+	 * 参照海报用 l-painter 画布出图，H5 无该宿主能力，改用与 pages/mine/index.uvue 一致的 DOM 海报。
+	 */
 	function onShare(): void {
 		fieldCountInc({ sucai_id: sucaiId.value, field: 'share_count' }).catch(() => {})
 		uni.showToast({ title: '请点击右上角菜单分享', icon: 'none' })
+		openPoster()
 	}
-
 	function openReport(): void {
 		if (!userStore.isLogin) { showLoginModal.value = true; return }
 		showReport.value = true
@@ -689,10 +865,31 @@
 		return String(r.sucai_report_type_name || r.name || '其他')
 	}
 
-	function submitReport(r: ReportTypeItem): void {
-		addSucaiReport({ sucai_id: sucaiId.value, sucai_report_type_id: Number(r.sucai_report_type_id || 0) }).then(() => {
-			showReport.value = false
-			uni.showToast({ title: '举报已提交', icon: 'none' })
+	/** 参照 selectClick：选中举报类型后不直接提交，先开二次确认弹窗 */
+	function selectClick(r: ReportTypeItem): void {
+		if (!userStore.isLogin) { showLoginModal.value = true; return }
+		currentReportType.value = r
+		showReport.value = false
+		showReportConfirm.value = true
+	}
+
+	/** 参照 closeReportModal：关闭举报类型选择表 */
+	function closeReportModal(): void {
+		showReport.value = false
+	}
+
+	/** 参照 closeReport：取消二次确认 */
+	function closeReport(): void {
+		showReportConfirm.value = false
+	}
+
+	/** 参照 report：二次确认后才真正提交举报 */
+	function report(): void {
+		showReportConfirm.value = false
+		const t = currentReportType.value
+		if (!t) return
+		addSucaiReport({ sucai_id: sucaiId.value, sucai_report_type_id: Number(t.sucai_report_type_id || 0) }).then(() => {
+			uni.showToast({ title: '举报成功', icon: 'success' })
 		}).catch(() => {})
 	}
 
@@ -797,10 +994,34 @@
 		uni.navigateTo({ url: '/pages/vip/index' })
 	}
 
+	/** 参照 openShowCard：会员面板内的「卡密激活」改为详情页内弹窗输入，不再跳我的页 */
 	function onVipCard(): void {
 		showVipPanel.value = false
 		showVipPay.value = false
-		uni.navigateTo({ url: '/pages/mine/index' })
+		vipCardNo.value = ''
+		showCardNo.value = true
+	}
+
+	/** 参照 closeShowCard：关闭卡密激活弹窗 */
+	function closeShowCard(): void {
+		showCardNo.value = false
+	}
+
+	/** 参照 exchangeVip：兑换卡密（api/member exchangeByCard），成功后刷新用户会员态 */
+	function exchangeVip(): void {
+		const no = vipCardNo.value.trim()
+		if (no === '') {
+			uni.showToast({ title: '请输入卡密', icon: 'none' })
+			return
+		}
+		exchangeByCard(no).then(() => {
+			showCardNo.value = false
+			uni.showToast({ title: '兑换成功', icon: 'none' })
+			refreshUserInfo().then((r) => {
+				if (r.info) userStore.setLogin(r.token || userStore.token, r.info)
+			}).catch(() => {})
+			loadDetail()
+		}).catch(() => {})
 	}
 
 	/* ------------------------------ CTA 动作 ------------------------------ */
@@ -833,21 +1054,48 @@
 		uni.showToast({ title: '暂不支持下载该类型', icon: 'none' })
 	}
 
+	/** 参照 closeDownload：关闭下载进度弹窗 */
+	function closeDownload(): void {
+		showDownload.value = false
+	}
+
+	/**
+	 * 参照 download-file（components/download-file/download-file.js:59-162）：
+	 * 下载时开「下载进度」弹窗，onProgressUpdate 回写进度与已下载/总大小文案。
+	 */
 	function onDownloadDoc(): void {
 		const doc = pickStr('sucai_doc')
 		if (!doc) { openPay(); return }
 		const url = assetUrl(doc)
-		uni.downloadFile({
+		showDownload.value = true
+		downloadProgress.value = 0
+		downloadSizeText.value = '0KB/0KB'
+		downloadPercentText.value = '0%'
+		const task = uni.downloadFile({
 			url,
 			success: (res) => {
+				downloadProgress.value = 100
+				downloadPercentText.value = '100%'
 				uni.openDocument({
 					filePath: res.tempFilePath,
 					showMenu: true,
 					fail: () => { uni.showToast({ title: '无法预览该文档', icon: 'none' }) }
 				})
 			},
-			fail: () => { uni.showToast({ title: '下载失败', icon: 'none' }) }
+			fail: () => {
+				showDownload.value = false
+				uni.showToast({ title: '下载失败', icon: 'none' })
+			}
 		})
+		/* 进度回写：参考源 onProgressUpdate 的 loadProgress / dltDownLvNew / dltDownLvAll / dltDownLvWc */
+		const t = task as unknown as { onProgressUpdate?: (cb: (res: { progress: number; totalBytesWritten: number; totalBytesExpectedToWrite: number }) => void) => void }
+		if (t && typeof t.onProgressUpdate === 'function') {
+			t.onProgressUpdate((res) => {
+				downloadProgress.value = Number(res.progress || 0)
+				downloadSizeText.value = formatSize(res.totalBytesWritten) + '/' + formatSize(res.totalBytesExpectedToWrite)
+				downloadPercentText.value = Number(res.progress || 0) + '%'
+			})
+		}
 	}
 
 	function onPreviewDoc(): void {
@@ -865,12 +1113,49 @@
 	}
 	function copyPanLink(): void { copyText(panLink.value) }
 	function copyPanCode(): void { copyText(panCode.value) }
+	/**
+	 * 参照 joinSocialGroup（detail-simple.js:353-355）：
+	 * 已登录 + 已解锁 → 打开社群二维码层；未解锁 → 打开解锁面板；
+	 * 无二维码数据时沿用 H5 原有关键词复制兜底。
+	 */
 	function joinGroup(): void {
+		if (!userStore.isLogin) { showLoginModal.value = true; return }
+		if (!unlocked.value) { openPay(); return }
+		if (hasGroupQrcode.value) {
+			showGroupQrcode.value = true
+			return
+		}
 		if (socialGroupKeyword.value) {
 			copyText(socialGroupKeyword.value)
 			return
 		}
 		uni.showToast({ title: '暂无加群方式', icon: 'none' })
+	}
+	/** 参照 closeGroupQrcode：关闭社群二维码弹层 */
+	function closeGroupQrcode(): void {
+		showGroupQrcode.value = false
+	}
+
+	/* ------------------------------ 分享海报 ------------------------------ */
+	/**
+	 * 参照 showPosterFunc（detail-simple.js:866-868）：需登录后打开海报层。
+	 * 参照海报的小程序码走 getDetailMiniQrcode（scene=sucai_id=X, page=templete/detail/detail-simple）；
+	 * H5 api/config 未封装该路径，用同后端生成器的 getMiniQrcode 传入等价 scene/page。
+	 */
+	function openPoster(): void {
+		if (!userStore.isLogin) { showLoginModal.value = true; return }
+		showPoster.value = true
+		if (posterQrcode.value !== '') return
+		getMiniQrcode({ scene: 'sucai_id=' + String(sucaiId.value), page: 'templete/detail/detail-simple' }).then((url) => {
+			posterQrcode.value = typeof url === 'string' ? url : ''
+		}).catch(() => { posterQrcode.value = '' })
+	}
+	/**
+	 * 参照 saveImage：小程序端保存画布到相册；H5 无相册写权限能力，
+	 * 按项目既有做法（pages/mine/index.uvue savePosterTip）提示长按保存。
+	 */
+	function saveImage(): void {
+		uni.showToast({ title: '请长按海报保存到相册', icon: 'none' })
 	}
 
 	/* ------------------------------ 视频试看 ------------------------------ */
@@ -894,7 +1179,7 @@
 	.page {
 		flex-direction: column;
 		min-height: 100vh;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 	}
 	.nav {
 		position: fixed;
@@ -1429,14 +1714,288 @@
 		font-size: 15px;
 		color: #909399;
 	}
-	/* PC 宽屏：根容器居中 1200px（.page 通用类，搜索页等也自动生效） */
-	.is-pc .page {
+	/* 参照 u-modal 风格（举报二次确认 / 卡密激活）；沿用项目各页内联写法，未新建通用组件 */
+	.detail-modal-mask {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.5);
+		z-index: 999999999;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-modal {
+		width: 325px;
+		border-radius: 6px;
+		background-color: #ffffff;
+		flex-direction: column;
+		overflow: hidden;
+	}
+	.detail-modal-title {
+		font-size: 16px;
+		font-weight: 700;
+		color: #606266;
+		padding-top: 25px;
+		text-align: center;
+		width: 100%;
+	}
+	.detail-modal-body {
+		padding: 12px 25px 25px 25px;
+		flex-direction: column;
+	}
+	.detail-modal-content {
+		font-size: 15px;
+		color: #606266;
+		line-height: 22px;
+		text-align: center;
+	}
+	.detail-modal-input {
+		height: 40px;
+		font-size: 14px;
+		color: #303133;
+		border-bottom-width: 1px;
+		border-bottom-style: solid;
+		border-bottom-color: #e6e6e6;
+		width: 100%;
+	}
+	.detail-modal-actions {
+		flex-direction: row;
+		height: 48px;
+		border-top-width: 1px;
+		border-top-style: solid;
+		border-top-color: #e6e6e6;
+	}
+	.detail-modal-action {
+		flex: 1;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-modal-action--line {
+		border-left-width: 1px;
+		border-left-style: solid;
+		border-left-color: #e6e6e6;
+	}
+	.detail-modal-action-txt {
+		font-size: 16px;
+		color: #606266;
+	}
+	.detail-modal-action-txt--primary {
+		color: #3c9cff;
+	}
+	/* 参照 download-file（u-line-progress + 进度文案） */
+	.detail-progress {
+		width: 100%;
+		flex-direction: column;
+	}
+	.detail-progress__bar {
+		width: 100%;
+		height: 6px;
+		border-radius: 3px;
+		background-color: #eeeeee;
+		overflow: hidden;
+	}
+	.detail-progress__inner {
+		height: 100%;
+		background-color: rgb(25, 190, 107);
+	}
+	.detail-progress-text {
+		font-size: 12px;
+		color: #666666;
+		text-align: center;
+		margin-top: 6px;
+		flex-direction: row;
+		justify-content: center;
+	}
+	.detail-progress-done {
+		margin-left: 6px;
+	}
+	/* 参照 u-overlay（社群二维码弹层 / 分享海报弹层） */
+	.detail-qrcode-mask {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.7);
+		z-index: 999999999;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-qrcode-wrap {
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-qrcode-img {
+		width: 280px;
+	}
+	.detail-qrcode-tip {
+		font-size: 14px;
+		color: #FFFFFF;
+		margin-top: 1em;
+	}
+	.detail-qrcode-btn {
+		margin-top: 0.5em;
+		width: 280px;
+		height: 44px;
+		border-radius: 100px;
+		background-color: #ffc200;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-qrcode-btn-txt {
+		color: #333333;
+		font-size: 16px;
+	}
+	.detail-poster-mask {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.7);
+		z-index: 999999999;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-poster-wrap {
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-poster {
+		width: 335px;
+		border-radius: 8px;
+		background-color: #ff971b;
+		flex-direction: column;
+		padding-bottom: 20px;
+	}
+	.detail-poster-head {
+		flex-direction: row;
+		align-items: center;
+		margin-left: 20px;
+		margin-top: 20px;
+	}
+	.detail-poster-avatar {
+		width: 42px;
+		height: 42px;
+		border-radius: 50%;
+		background-color: #ffffff;
+	}
+	.detail-poster-nick {
+		flex-direction: column;
+		margin-left: 10px;
+	}
+	.detail-poster-nickname {
+		font-size: 16px;
+		font-weight: 700;
+		color: #ffffff;
+	}
+	.detail-poster-recommend {
+		font-size: 12px;
+		color: rgba(255, 255, 255, 0.7);
+		margin-top: 4px;
+	}
+	.detail-poster-card {
+		margin-left: 20px;
+		margin-top: 15px;
+		padding: 16px;
+		box-sizing: border-box;
+		background-color: #ffffff;
+		border-radius: 8px;
+		width: 300px;
+		flex-direction: column;
+		align-items: center;
+	}
+	.detail-poster-image {
+		width: 268px;
+		height: 268px;
+		border-radius: 6px;
+	}
+	.detail-poster-desc {
+		margin-top: 5px;
+		font-size: 14px;
+		color: #333333;
+		line-height: 25px;
+		width: 260px;
+		text-align: center;
+	}
+	.detail-poster-qr-wrap {
+		margin-top: 10px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-poster-qr {
+		width: 75px;
+		height: 75px;
+	}
+	.detail-poster-qr--empty {
+		border-width: 1px;
+		border-style: dashed;
+		border-color: #dcdcdc;
+		border-radius: 4px;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-poster-qr-empty-txt {
+		font-size: 11px;
+		color: #b5b5b5;
+	}
+	.detail-poster-btn {
+		margin-top: 8px;
+		width: 280px;
+		height: 44px;
+		border-radius: 100px;
+		background-color: #ffc200;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.detail-poster-btn-txt {
+		color: #333333;
+		font-size: 16px;
+	}
+	/* PC 宽屏：用 .page.is-pc 分组选择器（vapor 兼容），H5 端生效 */
+	.page.is-pc {
 		max-width: 1200px;
 		margin: 0 auto;
 		background-color: var(--color-bg-card);
-		min-height: 100vh;
+		min-height: calc(100vh - 138px); /* 减去 topbar 74px + footer 64px */
+		padding: var(--gap-xl);
 	}
-	.is-pc html, .is-pc body, .is-pc #app {
-		background-color: var(--pc-bg-color);
+	.body.body--pc {
+		/* PC 端 body 用纵向堆叠（template 不重写），由子元素的 --pc 修饰类做布局变化 */
 	}
+	.body.body--pc .sucai-swiper {
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 16px var(--pc-shadow-card);
+	}
+	.body.body--pc .content-block__title {
+		font-size: var(--font-lg);
+		font-weight: bold;
+	}
+	.body.body--pc .detail-block {
+		max-width: 800px;
+	}
+	/* 骨架屏在 PC 端也加高 */
+	.skeleton.is-pc,
+	.skeleton { /* skeleton 没挂 is-pc 类，但 .page.is-pc 下 skeleton 自然命中 */
+	}
+	.page.is-pc .skeleton__block {
+		height: 400px;
+	}
+	.page.is-pc html, .page.is-pc body { /* 这两个 vapor 不认识，H5 VDOM 才走得到；保留占位防误删 */ }
 </style>

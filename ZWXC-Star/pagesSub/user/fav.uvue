@@ -1,8 +1,11 @@
 <template>
-	<!-- 我的收藏：等价参考源 userPage/myFav.wxml（169 行）+ myFav.wxss（466 行）
+
+		<!-- 我的收藏：等价参考源 userPage/myFav.wxml（169 行）+ myFav.wxss（466 行）
 	     结构：顶部提示条（u-alert warning）→ 空态 / 瀑布双列素材卡 + loadmore
 	           → 解锁方式弹层（7 个分支）→ 回到顶部 → 登录弹窗 → 长按操作表 → 删除确认弹窗 -->
-	<view class="page-subscribe">
+	
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page-subscribe">
 		<view v-if="alertVisible" class="alert">
 			<view class="alert__content">
 				<text class="alert__desc">提示:长按下方素材卡片删除收藏</text>
@@ -243,16 +246,28 @@
 				</view>
 			</view>
 		</view>
-	</view>
-</template>
+
+		<!-- 参照 userPage/myFav.wxml:168 的 sucai-vip-tips（解锁提示弹窗） -->
+		<ui-vip-tips
+			:isShow="showSucaiVipTips"
+			:vipNames="sucaiVipNames"
+			@update:isShow="closeVipTips"
+		></ui-vip-tips>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad, onReachBottom, onShow } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
 	import UiBackTop from '../../components/ui-back-top/ui-back-top.uvue'
+	import UiVipTips from '../../components/ui-vip-tips/ui-vip-tips.uvue'
 	import Userlogin from '../../components/userlogin/userlogin.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
@@ -266,7 +281,8 @@
 		createScoreOrder,
 		addVipUnlock,
 		createTaskRecord,
-		finishVideoTask
+		finishVideoTask,
+		getVipList
 	} from '../../api/member'
 	import { parseImages, subNickname } from '../../common/sucaiView'
 	import { formatNumber, htmlToText } from '../../common/format'
@@ -311,6 +327,44 @@
 	const currentIndex = ref<number>(-1)
 
 	const showPay = ref<boolean>(false)
+	/** 参照 showSucaiVipTips / sucaiVipContent：会员专属资源提示弹窗状态 */
+	const showSucaiVipTips = ref<boolean>(false)
+	const sucaiVipNames = ref<string[]>([])
+	/** 参照 getVipListByIds：按资源 vip_id 过滤会员等级名 */
+	const vipListCache = ref<Array<{ vip_id: number; vip_name?: string }>>([])
+	/** 参照 isInArray */
+	function isInArray(userVipId: string, ids: string[]): boolean {
+		const u = String(userVipId || '').trim()
+		if (!u) return false
+		return ids.some(x => String(x) === u)
+	}
+	/** 参照 myFav.js:363-368：命中会员等级返回 true；否则弹「解锁提示」返回 false */
+	function checkVipUnlock(item: SucaiItem): boolean {
+		const raw = item as unknown as Record<string, unknown>
+		const vipIds = String(raw.vip_id || '')
+		if (!vipIds) return true
+		const ids = vipIds.split(',').map(x => x.trim()).filter(x => x !== '')
+		if (ids.length === 0) return true
+		const info = userStore.userinfo
+		const userVipId = info ? String(info.vip_id || '') : ''
+		if (userVipId && isInArray(userVipId, ids)) return true
+		sucaiVipNames.value = vipListCache.value
+			.filter(v => ids.indexOf(String(v.vip_id)) >= 0)
+			.map(v => String(v.vip_name || ''))
+			.filter(n => n !== '')
+		showSucaiVipTips.value = true
+		return false
+	}
+	function closeVipTips(): void { showSucaiVipTips.value = false }
+	/** 参照 loadVipList：会员等级名用于提示弹窗展示 */
+	function loadVipList(): Promise<void> {
+		return getVipList().then(res => {
+			const list = (res && res.data) || []
+			vipListCache.value = list.map(v => ({ vip_id: Number(v.vip_id || 0), vip_name: v.vip_name }))
+		}).catch(() => {
+			vipListCache.value = []
+		})
+	}
 	/** onShow 首帧由 onLoad 承担，避免重复请求 */
 	let firstShow = true
 	const paySucai = ref<SucaiItem | null>(null)
@@ -518,6 +572,8 @@
 			showLoginModal.value = true
 			return
 		}
+		/** 参照 myFav.js:363-368：会员专属资源按 vip_id 匹配等级，未命中则弹「解锁提示」并终止 */
+		if (!checkVipUnlock(item)) return
 		paySucai.value = item
 		showPay.value = true
 	}
@@ -620,6 +676,8 @@
 	onLoad(() => {
 		userStore.hydrate()
 		theme.load()
+		/** 参考源 getVipListByIds 依赖会员等级列表，用于解锁提示弹窗展示所需等级 */
+		loadVipList()
 		if (userStore.isLogin) {
 			/** 参考源 vipAlreadyExchangeNum ← getTodayUnlock 的返回（今日已兑换会员额度次数） */
 			getTodayUnlock().then((n: number) => {
@@ -1198,4 +1256,27 @@
 		color: #888888;
 		margin-left: 7px;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-subscribe-fav.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
+
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-subscribe.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

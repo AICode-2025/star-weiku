@@ -1,8 +1,11 @@
 <template>
-	<!-- 我的订单：参考源无独立订单页，按整体设计语言自建
+
+		<!-- 我的订单：参考源无独立订单页，按整体设计语言自建
 	     结构：订单白卡列表（左标题两行截断 / 右金额，下方时间 + 状态）→ loadmore → 空态
 	     数据口径见 SucaiOrder.php:140-174（price 已由后端 money() 处理成两位小数字符串，sucai 为嵌套摘要） -->
-	<view class="order-list uni-app-x-tokens">
+	
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="order-list uni-app-x-tokens">
 		<view class="order-block">
 			<view v-for="item in orders" :key="item.sucai_order_id" class="order-item">
 				<view class="order-item__top">
@@ -30,10 +33,15 @@
 		<view v-if="orders.length === 0 && !loading">
 			<ui-empty text="您暂时没有订单哦" />
 		</view>
-	</view>
-</template>
+
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref } from 'vue'
 	import { onLoad, onShow, onReachBottom } from '@dcloudio/uni-app'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
@@ -138,7 +146,7 @@
 
 <style>
 	.order-list {
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		flex-direction: column;
 		min-height: 100vh;
 		padding-bottom: 12px;
@@ -206,4 +214,27 @@
 		flex-direction: row;
 		padding: 6px 0;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.order-list-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
+
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.order-list.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

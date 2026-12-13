@@ -1,4 +1,6 @@
 <template>
+	<!-- 差异标注：参照 wxapp/components/ 无 list-wrap 对应组件，
+	     本组件为 H5 列表滚动容器（加载更多/空态），按契约「参照无对应但 H5 有者保留」。 -->
 	<scroll-view class="list-wrap uni-app-x-tokens" scroll-y :style="{ height: height }" @scrolltolower="onReachBottom">
 		<view class="list-wrap-body">
 			<slot></slot>

@@ -1,7 +1,8 @@
 <template>
 	<!-- 支付结果页：参考源无独立结果页，按整体设计语言自建
 	     数据口径见 Order.php queryStatus（按订单号前缀分派三类订单，返回统一 is_paid / is_unlock） -->
-	<view class="page uni-app-x-tokens">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page pay-page uni-app-x-tokens">
 		<view class="result">
 			<text class="icon" :class="iconClass">{{ iconText }}</text>
 			<text class="title">{{ titleText }}</text>
@@ -22,10 +23,14 @@
 				<text class="btn2-txt">返回首页</text>
 			</view>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad, onUnload } from '@dcloudio/uni-app'
 	import { queryOrderStatus } from '../../api/member'
@@ -187,4 +192,15 @@
 	.btn-txt { font-size: var(--font-base); color: var(--color-text-main); font-weight: bold; }
 	.btn2 { flex-direction: row; align-items: center; justify-content: center; border-radius: var(--radius-pill); height: 44px; margin-top: var(--gap-md); }
 	.btn2-txt { font-size: var(--font-base); color: var(--color-text-content); }
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.pay-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

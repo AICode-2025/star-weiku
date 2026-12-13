@@ -1,10 +1,11 @@
 <template>
 	<!-- 作者主页：等价参考源 pages/resource/userpage.wxml（32 行）+ userpage.wxss（330 行）
 	     结构：顶部 230px 背景图（黑色 20% 遮罩 + 返回/首页按钮 + 头像昵称 + 签名）→ timeline-list → loadmore → 空态 → 回到顶部 -->
-	<view class="page-subscribe">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page-subscribe">
 		<view class="top-block-wrap"></view>
 		<view class="top-block" :style="topBlockStyle">
-			<view class="back-btn">
+			<view v-if="!isPc" class="back-btn">
 				<view class="back-btn__item" @click="back2my">
 					<ui-icon name="arrow-left" :size="24" color="#FFF" />
 				</view>
@@ -36,19 +37,23 @@
 		</view>
 
 		<ui-back-top />
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
-	import { onLoad, onReachBottom } from '@dcloudio/uni-app'
+	import { onLoad, onReachBottom, onPullDownRefresh } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
 	import UiBackTop from '../../components/ui-back-top/ui-back-top.uvue'
 	import TimelineList from '../../components/timeline-list/timeline-list.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
-	import { findList } from '../../api/sucai'
+	import { findList, addViewLog } from '../../api/sucai'
 	import { findUser } from '../../api/user'
 	import type { SucaiItem, UserBrief } from '../../types/models'
 
@@ -131,6 +136,7 @@
 	}
 
 	onLoad((opts) => {
+		addViewLog({ view_page: '用户首页' }).catch(() => {})
 		theme.load()
 		const raw = opts === undefined || opts === null ? '' : String(opts['user_id'] === undefined ? '' : opts['user_id'])
 		userId.value = Number(raw) || 0
@@ -150,6 +156,15 @@
 
 	onReachBottom(() => {
 		if (status.value === 'loadmore') fetchList(false)
+	})
+
+	onPullDownRefresh(() => {
+		page.value = 1
+		list.value = []
+		status.value = 'loadmore'
+		loading.value = false
+		fetchList(true)
+		uni.stopPullDownRefresh()
 	})
 </script>
 
@@ -250,4 +265,15 @@
 	.loadmore {
 		flex-direction: column;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-subscribe.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

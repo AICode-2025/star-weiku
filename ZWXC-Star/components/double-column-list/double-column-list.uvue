@@ -19,7 +19,7 @@
 			</view>
 			<view class="content">
 				<view class="row1">
-					<view class="author">
+					<view class="author" @click.stop="gotoUserpage(item)">
 						<image class="author-avatar" :src="item._avatar" mode="aspectFill" />
 						<text class="author-name">{{ item._nickname }}</text>
 					</view>
@@ -61,10 +61,26 @@
 		_price: PriceView
 	}
 
-	const props = defineProps<{ sucaiList?: SucaiItem[] }>()
+	// 参照 double-column-list.js props：sucaiList[] / myStyle:null / userinfo:{} / miniprogramConfig:null / platform:'android'
+	const props = defineProps<{
+		sucaiList?: SucaiItem[]
+		myStyle?: Record<string, string> | null
+		userinfo?: Record<string, unknown> | null
+		miniprogramConfig?: Array<{ name: string; data: string }> | Record<string, string> | null
+		platform?: string
+	}>()
 	const theme = useThemeStore()
 
-	const isShowPrice = computed<number>(() => theme.mpNum('is_show_price', 1))
+	/** 参照 getMiniConfig：H5 由 theme store 统一加载 miniprogramConfig */
+	function getMiniConfig(): { is_show_price: number; detail_template: number; doc_preview: number } {
+		return {
+			is_show_price: theme.mpNum('is_show_price', 1),
+			detail_template: theme.mpNum('detail_template', 1),
+			doc_preview: theme.mpNum('doc_preview', 0)
+		}
+	}
+	const isShowPrice = computed<number>(() => getMiniConfig().is_show_price)
+	const platform = computed<string>(() => props.platform || 'android')
 	const globalCover = computed<string>(() => theme.img('sucai_cover'))
 
 	const rows = computed<Row[]>(() => {
@@ -80,6 +96,14 @@
 			item._typeName = raw.sucai_type_name || ''
 			item._viewText = formatNumber(Number(raw.view_count || 0))
 			item._price = priceView(raw, isShowPrice.value)
+			// 参照 wxml：platform=ios 不展示货币价，只展示积分/限时免费
+			if (platform.value === 'ios' && item._price.showPrice && item._price.showMoney) {
+				const score = Number(raw.sucai_score || 0)
+				item._price.showMoney = false
+				item._price.scoreText = score > 0 ? String(score) : ''
+				item._price.priceText = score > 0 ? '' : '限时免费'
+				item._price.virtualPrice = ''
+			}
 			return item
 		})
 	})
@@ -90,8 +114,15 @@
 		return `background-color:${bg};color:${color};`
 	})
 
+	/** 参照 goSucai：detail_template=1 去 detail-simple，否则 detail-doc；H5 两者合并为详情页 */
 	function goSucai(item: SucaiItem): void {
 		uni.navigateTo({ url: '/pages/sucai/detail?id=' + item.sucai_id })
+	}
+	/** 参照 gotoUserpage：/pages/resource/userpage?user_id= → H5 作者主页 */
+	function gotoUserpage(item: SucaiItem): void {
+		const u = (item.user || item.author) as Record<string, unknown> | undefined
+		const uid = Number(u && u.user_id ? u.user_id : item.user_id)
+		if (uid > 0) uni.navigateTo({ url: '/pages/author/home?user_id=' + uid })
 	}
 </script>
 

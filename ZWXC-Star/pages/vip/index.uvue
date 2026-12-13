@@ -1,12 +1,13 @@
 <template>
+	<pc-shell>
 	<!-- 会员页：等价参考源 pages/vip/index.wxml（108 行）+ index.wxss（180 行）
 	     结构：自定义导航（返回+“开通会员”）→ header（背景图 + 头像/昵称/有效期）→ 套餐横排（3 列）
 	           → 会员权益 4 条 → 会员开通说明（富文本）→ 底部固定（积分提示条 + 价格 + 两个按钮）
 	           → 支付确认弹层 / 积分升级弹层 / 卡密激活弹层 / 创建订单 loading → 客服浮标 -->
-	<view class="page-vip">
+	<view class="page-vip uni-app-x-tokens" :class="{ 'is-pc': isPc }">
 		<view class="header">
 			<image class="headerBg" :src="headerBg" mode="scaleToFill" />
-			<view class="navbar" :style="navbarStyle">
+			<view v-if="!isPc" class="navbar" :style="navbarStyle">
 				<view class="navbar__left" @click="goBack">
 					<ui-icon name="arrow-left" :size="20" color="#1E1E1E" />
 				</view>
@@ -156,10 +157,13 @@
 
 		<customer-service v-if="themeReady" />
 	</view>
+	</pc-shell>
 </template>
 
 <script setup lang="ts">
 	import { ref, computed } from 'vue'
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
 	import { onLoad, onShow } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import CustomerService from '../../components/customer-service/customer-service.uvue'
@@ -167,11 +171,13 @@
 	import { useUserStore } from '../../stores/user'
 	import { refreshUserInfo, upgradeUser } from '../../api/user'
 	import { getVipList, getVipCardInfo, exchangeByCard, createVipOrder, payVipOrder } from '../../api/member'
+	import { addViewLog } from '../../api/sucai'
 	import { pay, toPayParams } from '../../platform/pay'
 	import type { VipItem } from '../../types/models'
 
 	const theme = useThemeStore()
 	const userStore = useUserStore()
+	const { isPc } = usePc()
 
 	const vipList = ref<VipItem[]>([])
 	const selectIndex = ref<number>(0)
@@ -409,6 +415,8 @@
 	}
 
 	onLoad(() => {
+		// 参考源 vip/index.js:135 addViewLog({view_page:"VIP页"})
+		addViewLog({ view_page: 'VIP页' }).catch(() => {})
 		userStore.hydrate()
 		const v = userinfo.value
 		if (v) {
@@ -447,7 +455,7 @@
 		justify-content: space-between;
 		position: relative;
 		min-height: 100vh;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 		padding-bottom: 20px;
 		box-sizing: border-box;
 	}
@@ -793,14 +801,20 @@
 		color: #ffffff;
 		font-size: 15px;
 	}
-	/* PC 宽屏：根容器居中 1200px */
-	.is-pc .page-vip {
+	/* PC 宽屏：用 .page-vip.is-pc 分组选择器（vapor 兼容） */
+	.page-vip.is-pc {
 		max-width: 1200px;
 		margin: 0 auto;
 		background-color: var(--color-bg-card);
-		min-height: 100vh;
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
 	}
-	.is-pc html, .is-pc body, .is-pc #app {
-		background-color: var(--pc-bg-color);
+	.page-vip.is-pc .header {
+		height: 280px;
+	}
+	.page-vip.is-pc .headerBg {
+		height: 280px;
 	}
 </style>

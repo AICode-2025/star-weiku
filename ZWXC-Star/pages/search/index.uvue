@@ -1,31 +1,40 @@
 <template>
-	<view class="page uni-app-x-tokens">
-		<view class="searchbar">
-			<input class="input" v-model="keyword" placeholder="搜索资源" confirm-type="search" @confirm="doSearch" />
+	<pc-shell>
+	<view class="page search-page uni-app-x-tokens" :class="{ 'is-pc': isPc }">
+		<view class="searchbar" :class="{ 'searchbar--pc': isPc }">
+			<input class="input" :class="{ 'input--pc': isPc }" v-model="keyword" placeholder="搜索资源" confirm-type="search" @confirm="doSearch" />
 			<text class="search-btn" @click="doSearch">搜索</text>
 		</view>
 		<view class="hot" v-if="!searched">
 			<text class="hot-title">热门搜索</text>
 			<view class="hot-tags"><text class="hot-tag" v-for="(k, i) in hotKeys" :key="i" @click="searchKey(k)">{{ k }}</text></view>
 		</view>
-		<scroll-view class="list" scroll-y @scrolltolower="loadMore">
+		<scroll-view class="list" :class="{ 'list--pc': isPc }" scroll-y @scrolltolower="loadMore">
 			<view v-if="searched && loading" class="state"><text class="state-txt">搜索中...</text></view>
-			<view v-else-if="searched && !loading && list.length === 0" class="state"><text class="state-txt">没有找到相关资源</text></view>
-			<view v-else class="cards">
-				<view class="card" v-for="item in list" :key="item.sucai_id" @click="goDetail(item.sucai_id)">
+			<view v-else-if="searched && !loading && list.length === 0" class="state"><text class="state-txt">没有找到相关资源，换个关键词试试</text></view>
+			<view v-else class="cards" :class="{ 'cards--pc': isPc }">
+				<view class="card" :class="{ 'card--pc': isPc }" v-for="item in list" :key="item.sucai_id" @click="goDetail(item.sucai_id)">
 					<text class="card-title">{{ item.title }}</text>
 					<text class="card-type">{{ item.type || '资源' }}</text>
 				</view>
 			</view>
 		</scroll-view>
 	</view>
+	</pc-shell>
 </template>
 
 <script setup lang="ts">
+	/** 参考源 pages/index/index.wxml:7 的 u-search（搜索框，绑定 refreshSucai/searchSucai）与
+	 *  HotKeyword 热门词接口；H5 独立成页，交互（输入回车/点搜索、热门词点选、滚动分页）保持等价。
+	 */
 	import { ref } from 'vue'
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
 	import { findList } from '../../api/sucai'
-	import { post } from '../../common/request'
+	import { getTopHotKeyword } from '../../api/config'
 	import type { SucaiItem } from '../../types/models'
+
+	const { isPc } = usePc()
 
 	const keyword = ref<string>('')
 	const hotKeys = ref<string[]>([])
@@ -34,7 +43,12 @@
 	const searched = ref<boolean>(false)
 	const page = ref<number>(1)
 
-	post<string[]>('HotKeyword/getTopHotKeyword').then(r => { hotKeys.value = r || [] }).catch(() => {})
+	/** 后端返回 {data: 行数组}，关键词字段为 hot_keyword_name（HotKeyword.php:13） */
+	getTopHotKeyword().then((r) => {
+		const rows = r !== null && r !== undefined && Array.isArray(r.data) ? r.data : []
+		hotKeys.value = rows.map((row) => String(row.hot_keyword_name === undefined ? '' : row.hot_keyword_name))
+			.filter((s) => s !== '')
+	}).catch(() => {})
 
 	function doSearch(): void {
 		if (!keyword.value) { uni.showToast({ title: '请输入关键词', icon: 'none' }); return }
@@ -73,4 +87,38 @@
 	.card-type { font-size: var(--font-sm); color: var(--color-text-tips); }
 	.state { flex-direction: row; justify-content: center; padding: 40px; }
 	.state-txt { font-size: var(--font-sm); color: var(--color-text-tips); }
+
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.search-page.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		padding: var(--gap-xl);
+	}
+	.searchbar.searchbar--pc {
+		max-width: 720px;
+		margin: var(--gap-xl) auto;
+		padding: 6px var(--gap-xl);
+		border-radius: var(--radius-lg);
+		box-shadow: 0 2px 12px var(--pc-shadow-card);
+	}
+	.input.input--pc {
+		height: 48px;
+		font-size: var(--font-md);
+	}
+	.list.list--pc {
+		flex: 1;
+	}
+	.cards.cards--pc {
+		flex-direction: row;
+		flex-wrap: wrap;
+		padding: 0;
+	}
+	.card.card--pc {
+		width: calc(33.333% - 16px);
+		margin: 0 12px 12px 0;
+		border-radius: var(--radius-lg);
+		box-shadow: 0 2px 8px var(--pc-shadow-card);
+	}
 </style>

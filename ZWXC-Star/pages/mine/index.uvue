@@ -2,7 +2,8 @@
 	<!-- 我的页：等价参考源 pages/my/index.wxml（321 行）+ index.wxss（259 行）
 	     结构：背景图 top-block（头像/昵称/vip 胶囊/设置）→ 会员进度卡/3 种 vip-block → 我解锁的+我关注的 → 推广看板 → 加入创作者图 → 菜单卡 → copyright
 	     弹层：申请推广员、申请创作者、海报、卡密激活、降级激活、推广说明、推广链接信息 -->
-	<view class="page-my" :style="pageStyle">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page-my uni-app-x-tokens" :style="pageStyle">
 		<view class="top-block" :style="topBlockStyle">
 			<view class="avatar" @click="onAvatarTap">
 				<view class="userinfo">
@@ -374,12 +375,16 @@
 				</view>
 			</view>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
-	import { onShow } from '@dcloudio/uni-app'
+	import { onLoad, onShow } from '@dcloudio/uni-app'
 	import AppTabbar from '../../components/app-tabbar/app-tabbar.uvue'
 	import CustomerService from '../../components/customer-service/customer-service.uvue'
 	import Userlogin from '../../components/userlogin/userlogin.uvue'
@@ -390,6 +395,7 @@
 	import { getMiniQrcode } from '../../api/config'
 	import { getNextVip, getTodayScore, exchangeByCard, getVipCardInfo } from '../../api/member'
 	import { findSpreadUserList, findRebateRecordList } from '../../api/member'
+	import { addViewLog } from '../../api/sucai'
 	import type { UserInfo } from '../../types/models'
 
 	interface VipBrief {
@@ -714,6 +720,10 @@
 		doExchange()
 	}
 
+	onLoad(() => {
+		// 参考源 my/index.js:269 addViewLog({view_page:"我的页"})
+		addViewLog({ view_page: '我的页' }).catch(() => {})
+	})
 	onShow(() => {
 		userStore.hydrate()
 		loadData()
@@ -725,7 +735,7 @@
 	.page-my {
 		flex-direction: column;
 		width: 100%;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 	}
 	.top-block {
 		height: 260px;
@@ -1447,14 +1457,15 @@
 		font-size: 12px;
 		color: #333333;
 	}
-	/* PC 宽屏：根容器居中 1200px */
-	.is-pc .page-my {
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-my.is-pc {
 		max-width: 1200px;
 		margin: 0 auto;
 		background-color: var(--color-bg-card);
-		min-height: 100vh;
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
 	}
-	.is-pc html, .is-pc body, .is-pc #app {
-		background-color: var(--pc-bg-color);
-	}
+
 </style>

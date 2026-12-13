@@ -6,9 +6,9 @@
 		<view v-for="item in rows" :key="item.sucai_id" class="item">
 			<view class="author">
 				<view class="avatar-wrap">
-					<image class="avatar" :src="item._avatar" mode="aspectFill" @click="gotoUser(item)" />
+					<image class="avatar" :src="item._avatar" mode="aspectFill" @click="gotoUserpage(item)" />
 					<view class="author-name">
-						<text class="nickname" @click="gotoUser(item)">{{ item._nickname }}</text>
+						<text class="nickname" @click="gotoUserpage(item)">{{ item._catName }}</text>
 						<view class="meta-row">
 							<ui-icon name="eye" :size="12" color="#b5b5b5" />
 							<text class="meta-txt">{{ item._viewText }}</text>
@@ -38,13 +38,13 @@
 							class="file-item"
 							:src="pic"
 							mode="aspectFill"
-							@click="preview(item, pi)"
+							@click="previewImage(item, pi)"
 						/>
 					</view>
 				</scroll-view>
 			</view>
 			<view v-else-if="item._images.length === 1 && (item.sucai_type_id === 1 || item.sucai_type_id === 3 || item.sucai_type_id === 4 || item.sucai_type_id === 5)" class="single-img-wrap">
-				<image class="single-img" :src="item._images[0]" mode="heightFix" @click="preview(item, 0)" />
+				<image class="single-img" :src="item._images[0]" mode="heightFix" @click="previewImage(item, 0)" />
 			</view>
 			<view v-if="item.sucai_type_id === 4" class="doc-block" @click="goSucai(item)">
 				<view class="doc-icon" :style="docIconStyle">
@@ -69,57 +69,67 @@
 					<text class="pan-btn" @click="copy(item.sucai_pan_code)">复制密码</text>
 				</view>
 			</view>
+			<!-- 参照 operation-block：一键图文 openPay(1)、下载 openPay(2)、试看 trialDoc、分享 shareSucai、转发 openPay(8) -->
 			<view class="operation-block">
-				<view class="op-item" @click="goSucai(item)">
+				<view class="op-item" @click="openPay(item, 1)">
 					<ui-icon :name="item._images.length > 0 ? 'photo' : 'file-text'" :size="24" color="#FFC200" />
 					<text class="op-txt">{{ item._images.length > 0 ? '一键图文' : '复制文案' }}</text>
 				</view>
-				<view v-if="item.sucai_type_id === 1 && item._images.length > 0" class="op-item" @click="goSucai(item)">
+				<view v-if="item.sucai_type_id === 1 && item._images.length > 0" class="op-item" @click="openPay(item, 7)">
 					<ui-icon name="download" :size="24" color="#3c9cff" />
 					<text class="op-txt">图片</text>
 				</view>
-				<view v-if="item.sucai_type_id === 3 && item.audio_download === 1" class="op-item" @click="goSucai(item)">
+				<view v-if="item.sucai_type_id === 3 && item.audio_download === 1" class="op-item" @click="openPay(item, 2)">
 					<ui-icon name="download" :size="24" color="#3c9cff" />
 					<text class="op-txt">音频</text>
 				</view>
-				<view v-if="item.sucai_type_id === 2 && item.video_download === 1" class="op-item" @click="goSucai(item)">
+				<view v-if="item.sucai_type_id === 2 && item.video_download === 1" class="op-item" @click="openPay(item, 2)">
 					<ui-icon name="download" :size="24" color="#3c9cff" />
 					<text class="op-txt">视频</text>
 				</view>
-				<view v-if="item.sucai_type_id === 4" class="op-item" @click="goSucai(item)">
+				<view v-if="item.sucai_type_id === 4" class="op-item" @click="openPay(item, 2)">
 					<ui-icon name="download" :size="24" color="#3c9cff" />
 					<text class="op-txt">文档</text>
 				</view>
-				<view v-if="item._showTrial" class="op-item" @click="goSucai(item)">
+				<view v-if="item._showTrial" class="op-item" @click="trialDoc(item)">
 					<ui-icon name="attach" :size="24" color="#ff3a47" />
 					<text class="op-txt">试看</text>
 				</view>
-				<view class="op-item" @click="share(item)">
+				<view class="op-item" @click="shareSucai(item)">
 					<ui-icon name="share" :size="24" color="#019541" />
 					<text class="op-txt">分享</text>
 				</view>
-				<view v-if="item.sucai_type_id === 2 && item.video_download === 1" class="op-item" @click="goSucai(item)">
+				<view v-if="item.sucai_type_id === 2 && item.video_download === 1" class="op-item" @click="openPay(item, 8)">
 					<ui-icon name="share-square" :size="24" color="#fc9559" />
 					<text class="op-txt">转发</text>
 				</view>
 			</view>
 		</view>
+		<!-- 参照 components/timeline-list.wxml:253 的 sucai-vip-tips（解锁提示弹窗） -->
+		<ui-vip-tips
+			:isShow="showSucaiVipTips"
+			:vipNames="sucaiVipNames"
+			@update:isShow="closeVipTips"
+		></ui-vip-tips>
 	</view>
 </template>
 
 <script setup lang="ts">
-	import { computed } from 'vue'
+	import { computed, ref, onMounted, watch } from 'vue'
 	import UiIcon from '../ui-icon/ui-icon.uvue'
+	import UiVipTips from '../ui-vip-tips/ui-vip-tips.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
 	import { formatNumber } from '../../common/format'
-	import { parseImages, subNickname } from '../../common/sucaiView'
+	import { parseImages } from '../../common/sucaiView'
+	import { findSubscribeList, subscribeUser, cancelSubscribe, getVipList } from '../../api/member'
+	import { share as platformShare } from '../../platform/share'
 	import type { SucaiItem } from '../../types/models'
 
 	interface Row extends SucaiItem {
 		_content: string
 		_images: string[]
-		_nickname: string
+		_catName: string
 		_avatar: string
 		_viewText: string
 		_shareText: string
@@ -131,15 +141,104 @@
 		_showTrial: boolean
 	}
 
-	const props = defineProps<{ sucaiList?: SucaiItem[] }>()
+	// 参照 timeline-list.js 的 13 个 props（名称与默认值对齐）；配置类 H5 由 theme store 承载。
+	const props = defineProps<{
+		sucaiList?: SucaiItem[]
+		myStyle?: Record<string, string> | null  // default null
+		userinfo?: Record<string, unknown> | null // default {}
+		miniprogramConfig?: Array<{ name: string; data: string }> | Record<string, string> | null // default null
+		share_user_id?: number | null    // default null
+		share_sucai_id?: number | null   // default null
+		share_invite?: number | null     // default null
+		_currentOpenSucai?: Record<string, unknown> | null // default null
+		shareImg?: string                // default ''
+		shareDesc?: string               // default ''
+		platform?: string                // default 'android'
+		isSafeArea?: boolean             // default true
+		isAllUnlock?: boolean            // default false
+	}>()
+
+	// 参照 shareSucai / inviteUser 的 $emit（v-model 同步回父级）
+	const emit = defineEmits<{
+		(e: 'update:_currentOpenSucai', v: Record<string, unknown>): void
+		(e: 'update:shareImg', v: string): void
+		(e: 'update:shareDesc', v: string): void
+		(e: 'update:share_invite', v: number): void
+		(e: 'update:userinfo', v: unknown): void
+	}>()
+
 	const theme = useThemeStore()
 	const userStore = useUserStore()
-
+	const platform = computed<string>(() => props.platform || 'android')
 	const globalCover = computed<string>(() => theme.img('sucai_cover'))
+
+	// 参照 data()：弹层/解锁/分享态。H5 不内联 wx 支付弹层，openPay 改走详情页解锁面板。
+	const showPay = ref<boolean>(false)
+	const showLoginModal = ref<boolean>(false)
+	const currentOpenSucai = ref<Record<string, unknown>>(props._currentOpenSucai || {})
+	const currentType = ref<number>(1)
+	const subscribeUserIds = ref<number[]>([])
+	const share_invite = ref<number>(props.share_invite === null || props.share_invite === undefined ? 0 : props.share_invite)
+	const shareImgLocal = ref<string>(props.shareImg || '')
+	const shareDescLocal = ref<string>(props.shareDesc || '')
+
+	/** 参照 showSucaiVipTips / sucaiVipContent：会员专属资源提示弹窗状态 */
+	const showSucaiVipTips = ref<boolean>(false)
+	const sucaiVipNames = ref<string[]>([])
+	/** 参照 getVipListByIds：按 sucai.vip_id（逗号分隔）过滤会员等级名 */
+	const vipListCache = ref<Array<{ vip_id: number; vip_name?: string }>>([])
+
+	/** 参照 isInArray：判断用户当前 vip_id 是否命中资源所需等级 */
+	function isInArray(userVipId: string, ids: string[]): boolean {
+		const u = String(userVipId || '').trim()
+		if (!u) return false
+		return ids.some(x => String(x) === u)
+	}
+	/** 参照 getVipListByIds */
+	function getVipListByIds(ids: string[]): Array<{ vip_id: number; vip_name?: string }> {
+		return vipListCache.value.filter(v => ids.indexOf(String(v.vip_id)) >= 0)
+	}
+	/** 参照 openPay 中的会员专属判断：命中会员等级直接解锁，否则弹「解锁提示」 */
+	function checkVipUnlock(item: SucaiItem): boolean {
+		const raw = item as unknown as Record<string, unknown>
+		const vipIds = String(raw.vip_id || '')
+		if (!vipIds) return true
+		const ids = vipIds.split(',').map(x => x.trim()).filter(x => x !== '')
+		if (ids.length === 0) return true
+		const me = (props.userinfo && Object.keys(props.userinfo).length > 0 ? props.userinfo : userStore.userinfo) as Record<string, unknown> | null
+		const userVipId = me ? String(me['vip_id'] || '') : ''
+		if (userVipId && isInArray(userVipId, ids)) return true
+		sucaiVipNames.value = getVipListByIds(ids).map(v => String(v.vip_name || '')).filter(n => n !== '')
+		showSucaiVipTips.value = true
+		return false
+	}
+	function closeVipTips(): void { showSucaiVipTips.value = false }
+	/** 参照 loadVipList：会员等级名用于提示弹窗展示 */
+	async function loadVipList(): Promise<void> {
+		try {
+			const res = await getVipList()
+			const list = (res && res.data) || []
+			vipListCache.value = list.map(v => ({ vip_id: Number(v.vip_id || 0), vip_name: v.vip_name }))
+		} catch (e) {
+			vipListCache.value = []
+		}
+	}
+	watch(() => props.sucaiList, () => { loadVipList() }, { immediate: true })
+
+	/** 参照 getMiniConfig：H5 由 theme store 统一加载 miniprogramConfig */
+	function getMiniConfig(): { is_show_price: number; detail_template: number; doc_preview: number; is_open_vip: number; day_video_limit: number } {
+		return {
+			is_show_price: theme.mpNum('is_show_price', 1),
+			detail_template: theme.mpNum('detail_template', 1),
+			doc_preview: theme.mpNum('doc_preview', 0),
+			is_open_vip: theme.mpNum('is_open_vip', 0),
+			day_video_limit: theme.mpNum('day_video_limit', 5)
+		}
+	}
 
 	const rows = computed<Row[]>(() => {
 		const list = props.sucaiList || []
-		const me = userStore.userinfo
+		const me = (props.userinfo && Object.keys(props.userinfo).length > 0 ? props.userinfo : userStore.userinfo) as Record<string, unknown> | null
 		return list.map((raw) => {
 			const item = raw as Row
 			const imgs = parseImages(raw.sucai_images)
@@ -147,16 +246,19 @@
 			if (item._images.length === 0 && globalCover.value !== '') item._images = []
 			item._content = (raw.sucai_content || raw.title || '').replace(/<[^>]+>/g, '')
 			const u = raw.user || raw.author
-			item._nickname = u ? (u.nickname || '') : '官方'
+			// 未提交改动（保留）：昵称位展示类目名（原型 tl-nickname = 海报模板/运营文档…），
+			// 取值来自列表接口 mapSucaiList 补的 sucai_cat_name（后端 Common.php:288），
+			// 缺失时退到 sucai_type_name，前端不硬编码类目文案
+			item._catName = String(raw.sucai_cat_name || raw.sucai_type_name || '')
 			item._avatar = u && u.headimg ? assetUrl(u.headimg) : ''
 			item._viewText = formatNumber(Number(raw.view_count || 0))
 			item._shareText = formatNumber(Number(raw.share_count || 0))
 			item._downloadText = formatNumber(Number(raw.download_count || 0))
-			item._docTitle = raw.title || ''
+			item._docTitle = String(raw.sucai_doc_title || raw.title || '')
 			item._docIconText = theme.s('doc_icon_text', '文档')
 			const uid = u ? Number(u.user_id || 0) : 0
 			item._showSubscribe = !!u && !!me && uid !== Number(me.user_id || 0)
-			item._subscribed = raw.is_subscribe === 1
+			item._subscribed = raw.is_subscribe === 1 || subscribeUserIds.value.indexOf(uid) >= 0
 			item._showTrial = raw.sucai_type_id === 4 && !!raw.trial_doc
 			return item
 		})
@@ -174,28 +276,127 @@
 		return `background-color:${bg};color:${color};`
 	})
 
+	/** 参照 goSucai：detail_template=1 detail-simple，否则 detail-doc；H5 合并为详情页 */
 	function goSucai(item: SucaiItem): void {
 		uni.navigateTo({ url: '/pages/sucai/detail?id=' + item.sucai_id })
 	}
-	function gotoUser(item: SucaiItem): void {
+	/** 参照 gotoUserpage：/pages/resource/userpage?user_id= → H5 作者主页 */
+	function gotoUserpage(item: SucaiItem): void {
 		const u = item.user || item.author
-		const uid = u ? Number(u.user_id || 0) : 0
+		const uid = Number(u && u.user_id ? u.user_id : item.user_id)
 		if (uid > 0) uni.navigateTo({ url: '/pages/author/home?user_id=' + uid })
 	}
-	function preview(item: Row, index: number): void {
+	/** 参照 previewImage：uni.previewImage 替代 wx.previewImage */
+	function previewImage(item: Row, index: number): void {
 		uni.previewImage({ urls: item._images, current: index })
 	}
 	function copy(text?: string): void {
 		if (!text) return
 		uni.setClipboardData({ data: text, success: () => uni.showToast({ title: '已复制', icon: 'none' }) })
 	}
-	function share(item: Row): void {
-		copy(item._content)
+	/** 参照 showLogin：未登录拉起登录（H5 走登录页） */
+	function showLogin(): boolean {
+		const me = userStore.userinfo
+		if (!me || !Number((me as Record<string, unknown>).user_id)) {
+			showLoginModal.value = true
+			return false
+		}
+		return true
 	}
-	function subscribe(item: Row): void {
-		const u = item.user || item.author
-		if (!u) return
-		uni.navigateTo({ url: '/pages/author/home?user_id=' + u.user_id })
+	/** 参照 getSubscribe / isSubscribe：关注列表载入与判定 */
+	async function getSubscribe(): Promise<void> {
+		if (!showLogin()) return
+		try {
+			const res = await findSubscribeList()
+			subscribeUserIds.value = (res.data || []).map(d => Number(d.user_id)).filter(n => n > 0)
+		} catch (e) {
+			subscribeUserIds.value = []
+		}
+	}
+	function isSubscribe(userId: number): boolean {
+		return subscribeUserIds.value.indexOf(Number(userId)) >= 0
+	}
+	// 参照 mounted：登录态下预载关注列表
+	onMounted(() => { if (userStore.userinfo) void getSubscribe() })
+	/** 参照 subscribe：订阅/取消订阅走 api/member，不再跳作者主页 */
+	async function subscribe(item: Row): Promise<void> {
+		const u = (item.user || item.author) as Record<string, unknown> | undefined
+		const uid = Number(u && u.user_id ? u.user_id : 0)
+		if (!uid || !showLogin()) return
+		try {
+			if (isSubscribe(uid)) {
+				await cancelSubscribe(uid)
+				subscribeUserIds.value = subscribeUserIds.value.filter(id => id !== uid)
+			} else {
+				await subscribeUser(uid)
+				subscribeUserIds.value.push(uid)
+			}
+		} catch (e) {
+			uni.showToast({ title: '操作失败', icon: 'none' })
+		}
+	}
+	/**
+	 * 参照 openPay(e, type)：type 1 文案/图片、2 下载、3 网盘链接、4 网盘密码、
+	 * 5 音频、6 文档、7 图片下载、8 视频转发。小程序内联支付弹层 → H5 详情页解锁面板。
+	 */
+	function openPay(item: SucaiItem, type: number): void {
+		currentOpenSucai.value = item as unknown as Record<string, unknown>
+		currentType.value = type
+		/** 参照 openPay：会员专属资源先判会员等级，未命中则弹「解锁提示」并终止 */
+		if (!checkVipUnlock(item)) return
+		goSucai(item)
+	}
+	function closePay(): void { showPay.value = false }
+	/** 参照 handleAction：解锁后的动作；H5 统一在详情页完成，保留同名入口 */
+	function handleAction(): void {
+		goSucai(currentOpenSucai.value as unknown as SucaiItem)
+	}
+	/** 参照 trialDoc：试看文档 → H5 详情页文档预览 */
+	function trialDoc(item: SucaiItem): void { goSucai(item) }
+	/** 参照 gotoVip */
+	function gotoVip(): void { uni.navigateTo({ url: '/pages/vip/index' }) }
+	/** 参照 goUnlock 系列：小程序 wx 支付/积分/会员/激励视频 → H5 解锁页 */
+	function goUnlock(item?: SucaiItem): void {
+		const id = Number(item && item.sucai_id ? item.sucai_id : (currentOpenSucai.value.sucai_id || 0))
+		uni.navigateTo({ url: '/pages/unlock/index?id=' + id })
+	}
+	function payOrder(): void { goUnlock() }
+	function vipUnlock(): void { goUnlock() }
+	function scoreOrder(): void { goUnlock() }
+	function showVideoAd(): void { goUnlock() }
+	function getTaskRecord(): void { /* 任务记录由 H5 解锁页持有 */ }
+	function showVideo(): void { goUnlock() }
+	function videoLoad(): void { /* H5 无 wx.createRewardedVideoAd */ }
+	function stopAudio(): void { /* ui-free-audio 自管停止 */ }
+	function sendDoc(item: SucaiItem): void { goSucai(item) }
+	function downloadImages(item: SucaiItem): void { goSucai(item) }
+	function downForque(item: SucaiItem): Promise<void> { downloadImages(item); return Promise.resolve() }
+	function download(_url: string, _index: number): Promise<void> { return Promise.resolve() }
+	function handlePlay(item: SucaiItem): void { openPay(item, 2) }
+	function videoTimeUpdateHandler(_e: unknown, _item: SucaiItem): void { /* H5 播放器试看限制由详情页处理 */ }
+
+	/** 参照 shareSucai：设置分享态并 emit 同步回父级，分享走 platform/share */
+	function shareSucai(item: SucaiItem): void {
+		share_invite.value = 0
+		currentOpenSucai.value = item as unknown as Record<string, unknown>
+		const imgs = parseImages(item.sucai_images)
+		const img = imgs.length > 0 && imgs[0].url ? assetUrl(imgs[0].url) : globalCover.value
+		shareImgLocal.value = img
+		shareDescLocal.value = String(item.title || item.sucai_content || '')
+		emitShare()
+		platformShare({ title: shareDescLocal.value, path: '/pages/sucai/detail?id=' + item.sucai_id, imageUrl: img })
+	}
+	/** 参照 inviteUser：邀请助力（share_invite=1）并 emit */
+	function inviteUser(): void {
+		share_invite.value = 1
+		emitShare()
+	}
+	function emitShare(): void {
+		emit('update:_currentOpenSucai', currentOpenSucai.value)
+		emit('update:shareImg', shareImgLocal.value)
+		emit('update:shareDesc', shareDescLocal.value)
+		emit('update:share_invite', share_invite.value)
+		if (userStore.userinfo) emit('update:userinfo', userStore.userinfo)
 	}
 </script>
 

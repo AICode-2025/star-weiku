@@ -1,7 +1,8 @@
 <template>
 	<!-- 提现记录列表：规格文档未覆盖，按参考源同一视觉语言自建
 	     结构：顶部一行汇总（已提现总额）→ 白卡列表（金额 / 状态 / 申请时间 / 到账方式）→ 空态 → 分页 -->
-	<view class="page-record uni-app-x-tokens">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="page-record uni-app-x-tokens">
 		<view class="summary">
 			<view class="summary__item">
 				<text class="summary__label">已提现总额</text>
@@ -42,10 +43,14 @@
 		<view v-if="recordList.length !== 0" class="loadmore">
 			<ui-loadmore :status="recordStatus" :icon="true" :line="true" loadingText="努力加载中,先喝杯茶" />
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	import { ref, computed } from 'vue'
 	import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
@@ -126,10 +131,8 @@
 
 	function loadAlready(): void {
 		getAlreadyWithdraw().then((res) => {
-			/** 后端 getAlreadyWithdraw 直接回裸数字，也兼容 {money} 包装 */
-			const raw = res as unknown as Record<string, unknown>
-			const v = raw['money'] !== undefined && raw['money'] !== null ? raw['money'] : raw
-			const n = Number(v as number | string)
+			/** 后端 getAlreadyWithdraw 直接回裸数字（WithdrawApply.php:116-123） */
+			const n = Number(res)
 			alreadyWithdrawMoney.value = isNaN(n) ? 0 : n
 		}).catch(() => {})
 	}
@@ -150,7 +153,7 @@
 		flex-direction: column;
 		align-items: center;
 		min-height: 100vh;
-		background-color: #f3f3f3;
+		background-color: var(--color-bg-page);
 	}
 	.summary {
 		flex-direction: column;
@@ -281,4 +284,15 @@
 		width: 100%;
 		margin-top: 8px;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.page-record.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

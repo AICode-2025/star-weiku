@@ -10,8 +10,11 @@
 	</view>
 </template>
 <script setup lang="ts">
+	/** 参考源 templete/detail/detail-simple.wxml:31、detail-doc.wxml:31 的 u-skeleton（loading="{{loadingSkeleton}}" rows="20"）。
+	 *  参照 u-skeleton 为 uView 骨架屏组件；H5 自研等价实现，rows 对齐参照的 20 行。
+	 */
 	const props = defineProps<{ rows?: number }>()
-	const rows = props.rows || 3
+	const rows = props.rows || 20
 </script>
 <style>
 	.ui-skeleton { flex-direction: column; padding: 12px; }

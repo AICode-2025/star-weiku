@@ -91,9 +91,9 @@ export function deleteFav(sucaiId: number): Promise<unknown> {
 	return post<unknown>('UserFav/deleteFav', { data: { sucai_id: sucaiId }, needAuth: true })
 }
 
-/** 是否已收藏（需登录）：{ is_fav } */
-export function findFav(sucaiId: number): Promise<{ is_fav?: number }> {
-	return post<{ is_fav?: number }>('UserFav/find', { data: { sucai_id: sucaiId }, needAuth: true })
+/** 是否已收藏（需登录）：后端 `ok($is ? 1 : 0)` 直接返回标量 1/0（UserFav.php:98），不套对象 */
+export function findFav(sucaiId: number): Promise<number> {
+	return post<number>('UserFav/find', { data: { sucai_id: sucaiId }, needAuth: true })
 }
 
 export function findSubscribeList(params: { page?: number; limit?: number } = {}): Promise<{ data?: Array<{ user_id: number; nickname?: string; headimg?: string }>; total?: number }> {
@@ -112,8 +112,9 @@ export function cancelSubscribe(subscribeUserId: number): Promise<unknown> {
 	return post<unknown>('Subscribe/cancel', { data: { subscribe_user_id: subscribeUserId }, needAuth: true })
 }
 
-export function isSubscribe(subscribeUserId: number): Promise<{ is_subscribe?: number }> {
-	return post<{ is_subscribe?: number }>('Subscribe/isSubscribe', {
+/** 是否已关注（需登录）：后端 `ok($is ? 1 : 0)` 直接返回标量 1/0（Subscribe.php:91） */
+export function isSubscribe(subscribeUserId: number): Promise<number> {
+	return post<number>('Subscribe/isSubscribe', {
 		data: { subscribe_user_id: subscribeUserId },
 		needAuth: true
 	})
@@ -186,8 +187,9 @@ export function withdraw(params: {
 	return post<unknown>('WithdrawApply/withdraw', { data: params as unknown as Record<string, unknown>, needAuth: true })
 }
 
-export function getAlreadyWithdraw(): Promise<{ money?: string | number }> {
-	return post<{ money?: string | number }>('WithdrawApply/getAlreadyWithdraw', { needAuth: true })
+/** 已提现金额（WithdrawApply.php:116-123）：后端 `ok(round(...))` 直接返回标量数字 */
+export function getAlreadyWithdraw(): Promise<number> {
+	return post<number>('WithdrawApply/getAlreadyWithdraw', { needAuth: true })
 }
 
 /** 推广员申请（SpreadApply.php）：realname / mobilephone / wechat */
@@ -195,8 +197,18 @@ export function applySpread(params: { realname: string; mobilephone: string; wec
 	return post<unknown>('SpreadApply/apply', { data: params as unknown as Record<string, unknown>, needAuth: true })
 }
 
-export function findSpreadApply(): Promise<{ data?: { status?: number; realname?: string } }> {
-	return post<{ data?: { status?: number; realname?: string } }>('SpreadApply/findByUserId', { needAuth: true })
+/** 我的推广申请（SpreadApply.php:52）：后端返回申请行本身，未申请返回 null（不套 data） */
+export interface ApplyRow {
+	status?: number
+	realname?: string
+	mobilephone?: string
+	wechat?: string
+	is_spread?: number
+	is_author?: number
+}
+
+export function findSpreadApply(): Promise<ApplyRow | null> {
+	return post<ApplyRow | null>('SpreadApply/findByUserId', { needAuth: true })
 }
 
 /** 创作者申请（AuthorApply.php）：realname / mobilephone / wechat */
@@ -204,8 +216,9 @@ export function applyAuthor(params: { realname: string; mobilephone: string; wec
 	return post<unknown>('AuthorApply/apply', { data: params as unknown as Record<string, unknown>, needAuth: true })
 }
 
-export function findAuthorApply(): Promise<{ data?: { status?: number; realname?: string } }> {
-	return post<{ data?: { status?: number; realname?: string } }>('AuthorApply/findByUserId', { needAuth: true })
+/** 我的创作者申请（AuthorApply.php:52）：同 SpreadApply，返回申请行本身或 null */
+export function findAuthorApply(): Promise<ApplyRow | null> {
+	return post<ApplyRow | null>('AuthorApply/findByUserId', { needAuth: true })
 }
 
 /* --------------------------- 会员额度 / 任务 / 邀请 --------------------------- */
@@ -309,9 +322,17 @@ export function getSucaiStatus(sucaiId: number): Promise<{ pay_status?: number; 
 	return post<{ pay_status?: number; is_unlock?: number; access_type?: string; tips?: string }>('SucaiOrder/getSucaiStatus', { data: { sucai_id: sucaiId }, needAuth: true })
 }
 
-/** 会员下单（VipOrder.php createVipOrder）：参数名 vip_id */
-export function createVipOrder(vipId: number): Promise<PayOrderData> {
-	return post<PayOrderData>('VipOrder/createVipOrder', {
+/** 会员下单（VipOrder.php:18）：只创建待支付订单，返回订单号 / 价格 / 套餐名；
+ *  支付参数由后续 wechatPayVip(vip_order_no) 下发，故不是 PayOrderData。 */
+export interface VipOrderCreated {
+	vip_order_no: string
+	price?: number
+	vip_name?: string
+	is_paid?: number
+}
+
+export function createVipOrder(vipId: number): Promise<VipOrderCreated> {
+	return post<VipOrderCreated>('VipOrder/createVipOrder', {
 		data: { vip_id: vipId },
 		needAuth: true
 	})

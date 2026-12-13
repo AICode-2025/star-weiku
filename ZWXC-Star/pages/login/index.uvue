@@ -1,5 +1,6 @@
 <template>
-	<view class="common-login-main">
+<pc-shell>
+<view :class="{ 'is-pc': isPc }" class="common-login-main uni-app-x-tokens">
 		<view class="mytop-box">
 			<image
 				v-if="headimg"
@@ -14,7 +15,36 @@
 				<text class="mytop-username__txt">{{ nickname }}</text>
 			</view>
 			<view class="desc">
-				<text class="desc__txt">将使用微信登录{{ appName }}平台</text>
+				<text class="desc__txt">{{ descText }}</text>
+			</view>
+		</view>
+
+		<!-- 手机号 + 验证码：仅非微信小程序端展示（原型 styles.css:604-609） -->
+		<view v-if="!isMpWeixin" class="login-form">
+			<view class="login-field">
+				<input
+					class="login-field__input"
+					type="number"
+					:maxlength="11"
+					v-model="phone"
+					placeholder="请输入手机号"
+					placeholder-style="color:#C0C4CC"
+				/>
+			</view>
+			<view class="login-field">
+				<input
+					class="login-field__input"
+					type="number"
+					:maxlength="6"
+					v-model="code"
+					placeholder="请输入验证码"
+					placeholder-style="color:#C0C4CC"
+				/>
+				<text
+					class="login-code-btn"
+					:class="countdown > 0 ? 'login-code-btn--off' : ''"
+					@click="onSendCode"
+				>{{ countdown > 0 ? countdown + 's 后重发' : '获取验证码' }}</text>
 			</view>
 		</view>
 
@@ -24,17 +54,24 @@
 		<view class="cancel" @click="onCancel">
 			<text class="cancel__txt">取消</text>
 		</view>
-	</view>
-</template>
+</view>
+</pc-shell></template>
 
 <script setup lang="ts">
+	import { usePc } from '../../common/usePc'
+	import PcShell from '../../components/pc-shell.uvue'
+	const { isPc } = usePc()
+
 	/** 登录页：参考源 pages/common/login（wxml 15 行 / wxss）。
 	 * 精确值：容器 padding-top 100px；头像 65×65 圆 + 阴影 3px 3px 10px rgba(0,0,0,.2)；
 	 * 昵称 17.5px #3e3e40 margin-top 20px；说明 14px margin-top 20px；
 	 * 主按钮 260×36 行高 36 底色 #fa7627 白字 圆角 18px margin-top 40px→bottom 20px；
 	 * 取消文字 14px #fa7627 居中。
+	 * 骨架按原型补：手机号 + 验证码输入（60 秒倒计时、手机号/验证码校验），
+	 * 复用既有短信接口 User/sendSmsCode、User/smsLogin（route.php:12，未新增后端接口）。
 	 */
 	import { ref, computed } from 'vue'
+	import { onLoad, onUnload } from '@dcloudio/uni-app'
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import { useUserStore } from '../../stores/user'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
@@ -46,9 +83,14 @@
 
 	const phone = ref<string>('')
 	const code = ref<string>('')
-	const canSms = ref<boolean>(auth.canSmsLogin())
 	const isMpWeixin = ref<boolean>(auth.isMpWeixin())
-	const showSms = ref<boolean>(false)
+
+	/** 倒计时秒数（0 表示可再次获取） */
+	const countdown = ref<number>(0)
+	let timer: number | null = null
+
+	/** 与后端 User::sendSmsCode 校验一致：1 开头的 11 位手机号 */
+	const PHONE_RE = /^1[3-9]\d{9}$/
 
 	const appName = computed<string>(() => theme.mp('app_name', theme.mp('pre_nickname', '星辰微库')))
 	const nickname = computed<string>(() => {
@@ -61,6 +103,9 @@
 		if (u && u.headimg) return assetUrl(String(u.headimg))
 		return ''
 	})
+	const descText = computed<string>(() => {
+		return isMpWeixin.value ? ('将使用微信登录' + appName.value + '平台') : '请使用手机号验证码登录'
+	})
 
 	function finish(info: UserInfo | null, token: string): void {
 		if (!token) {
@@ -71,13 +116,41 @@
 		uni.switchTab({ url: '/pages/mine/index' })
 	}
 
+	function stopTimer(): void {
+		if (timer !== null) {
+			clearInterval(timer)
+			timer = null
+		}
+	}
+
+	/** 60 秒重发倒计时（与后端 60 秒频控一致） */
+	function startCountdown(): void {
+		stopTimer()
+		countdown.value = 60
+		timer = setInterval(() => {
+			countdown.value = countdown.value - 1
+			if (countdown.value <= 0) stopTimer()
+		}, 1000) as unknown as number
+	}
+
 	function onConfirm(): void {
 		if (isMpWeixin.value) {
 			doWechatLogin()
-		} else {
-			showSms.value = true
-			uni.showToast({ title: '当前环境请使用短信登录', icon: 'none' })
+			return
 		}
+		const mobile = phone.value.trim()
+		if (!PHONE_RE.test(mobile)) {
+			uni.showToast({ title: '请输入正确的手机号', icon: 'none' })
+			return
+		}
+		const smsCode = code.value.trim()
+		if (!/^\d{4,6}$/.test(smsCode)) {
+			uni.showToast({ title: '请输入验证码', icon: 'none' })
+			return
+		}
+		auth.loginBySms(mobile, smsCode)
+			.then((res) => finish(res.info, res.token))
+			.catch((e: Error) => uni.showToast({ title: e.message || '登录失败', icon: 'none' }))
 	}
 
 	function doWechatLogin(): void {
@@ -86,19 +159,18 @@
 			.catch((e: Error) => uni.showToast({ title: e.message || '登录失败', icon: 'none' }))
 	}
 
-	function onSmsLogin(): void {
-		if (!canSms.value) {
-			uni.showToast({ title: '短信登录暂未开放', icon: 'none' })
+	function onSendCode(): void {
+		if (countdown.value > 0) return
+		const mobile = phone.value.trim()
+		if (!PHONE_RE.test(mobile)) {
+			uni.showToast({ title: '请输入正确的手机号', icon: 'none' })
 			return
 		}
-		auth.loginBySms(phone.value, code.value)
-			.then((res) => finish(res.info, res.token))
-			.catch((e: Error) => uni.showToast({ title: e.message || '登录失败', icon: 'none' }))
-	}
-
-	function onSendCode(): void {
-		auth.sendSmsCode(phone.value)
-			.then(() => uni.showToast({ title: '验证码已发送', icon: 'none' }))
+		auth.sendSmsCode(mobile)
+			.then(() => {
+				uni.showToast({ title: '验证码已发送', icon: 'none' })
+				startCountdown()
+			})
 			.catch((e: Error) => uni.showToast({ title: e.message || '发送失败', icon: 'none' }))
 	}
 
@@ -114,6 +186,10 @@
 	onLoad(() => {
 		userStore.hydrate()
 		theme.load()
+	})
+
+	onUnload(() => {
+		stopTimer()
 	})
 </script>
 
@@ -163,6 +239,43 @@
 		font-size: 14px;
 		color: #8a8a8a;
 	}
+	/* 手机号 + 验证码（原型 styles.css:604-609）：宽度与主按钮对齐 260px */
+	.login-form {
+		width: 260px;
+		margin-top: 28px;
+		display: flex;
+		flex-direction: column;
+	}
+	.login-field {
+		height: 40px;
+		margin-bottom: 12px;
+		padding: 0 14px;
+		border-radius: 20px;
+		background-color: var(--color-bg-hover);
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+	}
+	.login-field__input {
+		flex: 1;
+		height: 100%;
+		background-color: transparent;
+		font-size: 14px;
+		color: var(--color-text-main);
+	}
+	.login-code-btn {
+		flex: none;
+		margin-left: 8px;
+		padding-left: 10px;
+		border-left-width: 1px;
+		border-left-style: solid;
+		border-left-color: var(--color-border);
+		font-size: 12px;
+		color: #fa7627;
+	}
+	.login-code-btn--off {
+		color: var(--color-text-light);
+	}
 	.btn {
 		margin-top: 40px;
 		margin-bottom: 20px;
@@ -190,4 +303,15 @@
 		font-size: 14px;
 		color: #fa7627;
 	}
+	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
+	.common-login-main.is-pc {
+		max-width: 1200px;
+		margin: 0 auto;
+		background-color: var(--color-bg-card);
+		min-height: calc(100vh - 138px);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		box-shadow: 0 4px 24px var(--pc-shadow-panel);
+	}
+
 </style>

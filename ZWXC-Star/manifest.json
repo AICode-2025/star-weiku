@@ -1,93 +1,86 @@
 {
-	"name": "星辰微库",
-	"appid": "__UNI__9A589DB",
-	"description": "知识付费、素材变现、内容付费、创作者平台、会员制、积分商城、分销推广、微信小程序、多端应用。",
-	"versionName": "1.0.0",
-	"versionCode": "100",
-	"uni-app-x": {
-		"vapor": true,
-		"styleIsolationVersion": "2",
-		"vapor-render-target": "bytecode",
-		"vapor-default-script-lang": "ts"
-	},
-	/* 原生 App 标识：包名 / Bundle ID 一次定死（2026-12-10 决策），上架后不可再改 */
-	"app": {
-		"distribute": {
-			"android": {
-				"packagename": "com.xingchen.weiku"
-			},
-			"ios": {
-				"appid": "com.xingchen.weiku"
-			}
-		}
-	},
-	/* 微信小程序：appid 需渠道配置（见 docs/上线配置清单.md），未填不可提审 */
-	"mp-weixin": {
-		"appid": "wxec8fe618e6d870ab",
-		"setting": {
-			"urlCheck": true,
-			"minified": true,
-			"postcss": true
-		},
-		"usingComponents": true
-	},
-	/* H5：hash 路由，避免服务器 rewrite（AGENTS.md 4.6-28） */
-	"h5": {
-		"router": {
-			"mode": "hash"
-		},
-		"title": "星辰微库"
-	},
-	/* 鸿蒙：同样批交付（计划 §一） */
-	"app-harmony": {
-		"distribute": {
-			"bundleName": "com.xingchen.weiku",
-			"modules": {},
-			"deviceTypes": [
-				"phone",
-				"2in1",
-				"tablet",
-				"tv",
-				"wearable",
-				"car"
-			],
-			"deviceArchs": [
-				"arm64-v8a"
-			]
-		}
-	},
-	"app-android": {
-		"distribute": {
-			"modules": {},
-			"icons": {
-				"hdpi": "",
-				"xhdpi": "",
-				"xxhdpi": "",
-				"xxxhdpi": ""
-			},
-			"splashScreens": {
-				"default": {}
-			}
-		}
-	},
-	"app-ios": {
-		"distribute": {
-			"modules": {},
-			"icons": {},
-			"splashScreens": {}
-		}
-	},
-	"uniStatistics": {
-		"enable": false
-	},
-	"web": {
-		"router": {
-			"mode": ""
-		},
-		"optimization": {
-			"treeShaking": {
-				"enable": true
-			}
-		}
-	}
+    "name" : "星辰微库",
+    "appid" : "__UNI__9A589DB",
+    "description" : "星辰微库——精选资源收集分享，你的随身资料库",
+    "versionName" : "1.0.0",
+    "versionCode" : "100",
+    "uni-app-x" : {
+        "vapor" : true,
+        "styleIsolationVersion" : "2",
+        "vapor-render-target" : "bytecode",
+        "vapor-default-script-lang" : "ts"
+    },
+    /* 原生 App 标识：包名 / Bundle ID 一次定死（2026-12-10 决策），上架后不可再改 */
+    "app" : {
+        "distribute" : {
+            "android" : {
+                "packagename" : "com.xingchen.weiku"
+            },
+            "ios" : {
+                "appid" : "com.xingchen.weiku"
+            }
+        }
+    },
+    /* 微信小程序：appid 已配置（2026-12-13），换渠道时同步修改（见 docs/上线配置清单.md） */
+    "mp-weixin" : {
+        "appid" : "wxec8fe618e6d870ab",
+        "setting" : {
+            "urlCheck" : true,
+            "minified" : true,
+            "postcss" : true
+        },
+        "usingComponents" : true,
+        /* 组件按需注入：微信「代码质量」要求开启，减小主包体积 */
+        "lazyCodeLoading" : "requiredComponents"
+    },
+    /* H5：hash 路由，避免服务器 rewrite（AGENTS.md 4.6-28） */
+    "h5" : {
+        "router" : {
+            "mode" : "hash"
+        },
+        "title" : "星辰微库"
+    },
+    /* 鸿蒙：同样批交付（计划 §一） */
+    "app-harmony" : {
+        "distribute" : {
+            "bundleName" : "com.xingchen.weiku",
+            "modules" : {},
+            "deviceTypes" : [ "phone", "2in1", "tablet", "tv", "wearable", "car" ],
+            "deviceArchs" : [ "arm64-v8a" ]
+        }
+    },
+    "app-android" : {
+        "distribute" : {
+            "modules" : {},
+            "icons" : {
+                "hdpi" : "",
+                "xhdpi" : "",
+                "xxhdpi" : "",
+                "xxxhdpi" : ""
+            },
+            "splashScreens" : {
+                "default" : {}
+            }
+        }
+    },
+    "app-ios" : {
+        "distribute" : {
+            "modules" : {},
+            "icons" : {},
+            "splashScreens" : {}
+        }
+    },
+    "uniStatistics" : {
+        "enable" : false
+    },
+    "web" : {
+        "router" : {
+            "mode" : ""
+        },
+        "optimization" : {
+            "treeShaking" : {
+                "enable" : true
+            }
+        }
+    }
 }
