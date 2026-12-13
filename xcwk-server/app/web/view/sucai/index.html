@@ -1,0 +1,62 @@
+{include file="common/header" /}
+
+<form class="filter" method="get" action="/web/sucai">
+  <select name="cat_id">
+    <option value="0">全部分类</option>
+    {volist name="cats" id="c"}
+    <option value="{$c.sucai_cat_id}"{if condition="$cat_id eq $c['sucai_cat_id']"} selected{/if}>{$c.name}</option>
+    {/volist}
+  </select>
+
+  <select name="type_id">
+    <option value="0">全部类型</option>
+    {volist name="types" id="t"}
+    <option value="{$t.sucai_type_id}"{if condition="$type_id eq $t['sucai_type_id']"} selected{/if}>{$t.sucai_type_name}</option>
+    {/volist}
+  </select>
+
+  <input type="text" name="keyword" value="{$keyword}" placeholder="搜索素材标题">
+  <input type="hidden" name="order" value="{$order}">
+  <button type="submit">筛选</button>
+</form>
+
+<div class="tabs">
+  <a href="{$page_base}order=new" class="{if condition="$order eq 'new'"}on{/if}">最新</a>
+  <a href="{$page_base}order=hot" class="{if condition="$order eq 'hot'"}on{/if}">最热</a>
+  <a href="{$page_base}order=down" class="{if condition="$order eq 'down'"}on{/if}">下载最多</a>
+  <span style="margin-left:auto;color:#aaa">共 {$total} 条</span>
+</div>
+
+{if condition="$items"}
+<div class="grid">
+  {volist name="items" id="item"}
+  <a class="card" href="{$item.url}">
+    <div class="cover"{if condition="$item.cover"} style="background-image:url({$item.cover})"{/if}></div>
+    <div class="body">
+      <div class="name">{$item.title}</div>
+      <div class="meta">
+        <span class="price">￥{$item.price_text}</span>
+        <span>{$item.view_text} 浏览</span>
+      </div>
+    </div>
+  </a>
+  {/volist}
+</div>
+
+{if condition="$last gt 1"}
+<div class="pager">
+  {if condition="$current gt 1"}
+  <a href="{$page_base}page={$current-1}">上一页</a>
+  {/if}
+  <span>{$current} / {$last}</span>
+  {if condition="$current lt $last"}
+  <a href="{$page_base}page={$current+1}">下一页</a>
+  {/if}
+</div>
+{/if}
+
+{else /}
+<div class="empty">没有找到匹配的素材</div>
+{/if}
+
+{include file="common/footer" /}
