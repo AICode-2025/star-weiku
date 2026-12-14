@@ -38,6 +38,9 @@
 						<view class="tag tag--warning" @click="gotoWithdraw">
 							<text class="tag__txt">去提现</text>
 						</view>
+						<view class="tag tag--info" @click="gotoWithdrawApply">
+							<text class="tag__txt">申请提现</text>
+						</view>
 						<view class="tag tag--info" @click="showIncomeIntro = true">
 							<text class="tag__txt">收入说明</text>
 						</view>
@@ -300,6 +303,14 @@
 
 	function gotoWithdraw(): void {
 		uni.navigateTo({ url: '/pagesSub/user/withdraw-record' })
+	}
+	/** 提现申请入口：创作收入提现走 pagesSub/user/withdraw（仅提交申请，不做打款） */
+	function gotoWithdrawApply(): void {
+		if (!userStore.isLogin) {
+			uni.showToast({ title: '请先登录', icon: 'none' })
+			return
+		}
+		uni.navigateTo({ url: '/pagesSub/user/withdraw' })
 	}
 	function gotoContent(): void {
 		uni.navigateTo({ url: '/pagesSub/author/content' })

@@ -121,6 +121,9 @@
 						<view class="u-tag u-tag--warning" @click="gotoWithdraw">
 							<text class="u-tag-txt u-tag-txt--warning">去提现</text>
 						</view>
+						<view class="u-tag u-tag--info u-tag--gap" @click="gotoWithdrawApply">
+							<text class="u-tag-txt u-tag-txt--info">申请提现</text>
+						</view>
 						<view class="u-tag u-tag--info" @click="showIncomeIntro = true">
 							<text class="u-tag-txt u-tag-txt--info">推广说明</text>
 						</view>
@@ -630,6 +633,11 @@
 		if (!requireLogin()) return
 		uni.navigateTo({ url: '/pagesSub/user/withdraw-record' })
 	}
+	/** 提现申请入口：提现记录页只读，申请提现需进 pagesSub/user/withdraw（不做打款，仅提交申请） */
+	function gotoWithdrawApply(): void {
+		if (!requireLogin()) return
+		uni.navigateTo({ url: '/pagesSub/user/withdraw' })
+	}
 	function gotoAuthor(): void {
 		uni.navigateTo({ url: '/pagesSub/author/center' })
 	}
@@ -1014,6 +1022,10 @@
 	}
 	.u-tag--info {
 		border-color: #909399;
+	}
+	/* 「申请提现」与后面的「推广说明」之间补间距（u-tag--warning 的 margin 只在其右侧生效一次） */
+	.u-tag--gap {
+		margin-right: 6px;
 	}
 	.u-tag-txt {
 		font-size: 12px;
