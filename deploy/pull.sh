@@ -77,10 +77,15 @@ SPARSE_PATHS=(
     "/deploy/"
 )
 # 明确排除：/xcwk-server/docs/（接口契约与分析文档，生产不需要）
+SPARSE_IGNORED=("/xcwk-server/docs")
 
 declare -A SPARSE_SET=()
 for _p in "${SPARSE_PATHS[@]}"; do
     SPARSE_SET["${_p%/}"]=1
+done
+declare -A SPARSE_SKIP=()
+for _p in "${SPARSE_IGNORED[@]}"; do
+    SPARSE_SKIP["${_p%/}"]=1
 done
 
 setup_sparse_checkout() {
@@ -94,6 +99,7 @@ check_sparse_coverage() {
     local entry
     while IFS= read -r entry; do
         [ -n "$entry" ] || continue
+        [ -z "${SPARSE_SKIP["/$entry"]:-}" ] || continue
         [ -z "${SPARSE_SET["/$entry"]:-}" ] || continue
         log "告警：HEAD 中 $entry 未登记到 deploy/pull.sh 的 SPARSE_PATHS，本次不会部署到服务器，请同步登记"
     done < <(git ls-tree --name-only HEAD xcwk-server/ 2>/dev/null)
