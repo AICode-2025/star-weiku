@@ -77,7 +77,7 @@ function markActiveMenu(){
 		var li = $(this).closest('li').addClass('mm-active')
 		var sub = li.closest('ul.sub-menu')
 		while(sub.length){
-			sub.addClass('mm-show').css('display','block')
+			sub.addClass('mm-show')
 			var parentLi = sub.closest('li').addClass('mm-active')
 			parentLi.children('a.has-arrow').addClass('active mm-active').attr('aria-expanded','true')
 			sub = parentLi.closest('ul.sub-menu')

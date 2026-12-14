@@ -182,9 +182,14 @@ MIGRATE_FILES=(
     "database/menu_p2.sql"
     "database/menu_p3.sql"
     "database/menu_p4.sql"
-    # CMS 菜单补丁放在菜单脚本之后，避免被 menu_* 的 upsert/清理覆盖
-    # 本次发布不含 CMS 站群：20261214 的 dohtml-menu / old-fields 两份补丁不入库，故不列入清单
+    # CMS/菜单补丁放在 menu_* 之后，避免被 menu_* 的 upsert/清理覆盖
+    # 顺序固定：cms-menu → 阶段1.2 菜单收编 → 老包字段 → CMS 发布状态 → 静态页生成菜单
+    # （dohtml-menu 必须最后，它要把 id=15 的 is_menu 恢复成 1，覆盖 stage1-2 的隐藏）
     "database/20261211-patch-cms-menu.sql"
+    "database/20261214-patch-menu-stage1-2.sql"
+    "database/20261214-patch-cms-old-fields.sql"
+    "database/20261214-patch-cms-publish-status.sql"
+    "database/20261214-patch-cms-dohtml-menu.sql"
 )
 # 从 .env 读取数据库连接（与站点运行时一致，避免另存一份凭据）
 ENV_FILE="$APP_DIR/.env"
