@@ -1,13 +1,26 @@
 /** 全站唯一请求入口（用户约束 1）：全部 POST；成功 status===200；
- *  Authorization: token；101 跳登录、102 无权限；X-App-Code=kb/psy；不传 tenant_id。
+ *  Authorization: token；101（及 201 且 msg 为鉴权文案）跳登录、102 无权限；X-App-Code=kb/psy；不传 tenant_id。
  */
 import { env } from './env'
 import { getToken, clearToken, clearUserinfo } from './storage'
 import { clientPlatform } from '../platform/env'
 import type { ApiResponse } from '../types/api'
-import { API_SUCCESS, API_UNAUTHORIZED, API_NO_PERMISSION } from '../types/api'
+import { API_SUCCESS, API_ERROR, API_UNAUTHORIZED, API_NO_PERMISSION } from '../types/api'
 
 let redirecting = false
+
+/** 后端 JwtAuth.php:19-23 在「缺 token / token 格式错」时返回 status=201（config/my.php:29 errorCode），
+ *  并非 101；只有 msg 命中这几条鉴权文案才按未登录处理，其余 201 仍是业务错误（正常 toast）。
+ */
+const AUTH_FAIL_MSGS: string[] = ['token不能为空', 'token格式错误', 'token失效', '登录过期，请重新打开小程序']
+
+function isAuthFail(status: number, msg: string): boolean {
+	if (status === API_UNAUTHORIZED) return true
+	// JwtAuth.php:48-51：token 校验失败是 102 +「token失效」，不是 101，也需回登录页
+	if (status === API_NO_PERMISSION && msg === 'token失效') return true
+	if (status !== API_ERROR) return false
+	return AUTH_FAIL_MSGS.indexOf(msg) >= 0
+}
 
 function goLogin(): void {
 	if (redirecting) return
@@ -47,7 +60,7 @@ export function post<T>(path: string, options: RequestOptions = {}): Promise<T> 
 					resolve(body.data as T)
 					return
 				}
-				if (body.status === API_UNAUTHORIZED) {
+				if (isAuthFail(body.status, body.msg || '')) {
 					goLogin()
 					reject(new Error(body.msg || '登录已过期'))
 					return

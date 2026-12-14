@@ -44,6 +44,7 @@ export const ROUTES = {
 	withdraw: '/pagesSub/user/withdraw',
 	authorApply: '/pagesSub/user/author-apply',
 	report: '/pagesSub/user/report',
+	setting: '/pagesSub/user/setting',
 	subscribe: '/pagesSub/user/subscribe'
 } as const
 

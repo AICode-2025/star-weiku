@@ -8,6 +8,7 @@
 <el-col :xs="24" :sm="24" :md="20" :lg="20">
 <el-card shadow="never" style="min-height:650px;">
 <div v-if="dialog.showList">
+<el-alert type="info" :closable="false" show-icon style="margin-top:10px;" title="发布状态说明：素材保存后即时生效；CMS 文章需生成静态页后才生效。"></el-alert>
 <div v-if="search_visible" id="search" class="search">
 	<el-form ref="form" size="small" :model="searchData" inline>
 		<el-form-item label="文章标题">
@@ -62,6 +63,11 @@
 	<el-table-column align="center"  property="status" label="状态" width="70">
 		<template slot-scope="scope">
 			<el-switch @change="updateExt(scope.row,'status')" :active-value="1" :inactive-value="0" v-model="scope.row.status"></el-switch>
+		</template>
+	</el-table-column>
+	<el-table-column align="center"  property="publish_status" label="发布状态" width="110">
+		<template slot-scope="scope">
+			<el-tag :type="scope.row.publish_status == 1 ? 'success' : 'warning'" size="mini" effect="dark">{{scope.row.publish_status_text}}</el-tag>
 		</template>
 	</el-table-column>
 	<el-table-column align="center"  property="create_time" label="发布时间" width="100">

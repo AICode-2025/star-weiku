@@ -43,10 +43,12 @@ class ContentService extends CommonService {
 		try{
 			db()->startTrans();
 			$data['create_time'] = time();
+			$data['update_time'] = time();
 			$res = Content::create($data);
 			Content::update(['content_id'=>$res->content_id,'sortid'=>$res->content_id]);
 			$data['content_id'] = $res->content_id;
 			self::saveExtData($data);
+			self::markCatagoryPending([$res->class_id]);
 			db()->commit();
 		}catch(\Exception $e){
 			db()->rollback();
@@ -63,9 +65,14 @@ class ContentService extends CommonService {
 		if(empty($data['title']) || empty($data['class_id'])) throw new ValidateException('栏目名称或分类不能为空');
 		try{
 			db()->startTrans();
+			$oldClassId = 0;
+			$contentInfo = Content::find($data['content_id']);
+			if($contentInfo) $oldClassId = $contentInfo['class_id'];
 			$data['create_time'] = strtotime($data['create_time']);
+			$data['update_time'] = time();
 			$res = Content::update($data);
 			self::saveExtData($data);
+			self::markCatagoryPending([$oldClassId,$data['class_id']]);
 			db()->commit();
 		}catch(\Exception $e){
 			db()->rollback();
@@ -77,6 +84,7 @@ class ContentService extends CommonService {
 	
 	//更新拓展表信息
 	 public static function saveExtData($data){
+        unset($data['update_time']); // 拓展表无该列，仅用于内容发布状态
         $fieldsetInfo = Catagory::find($data['class_id']);	
 		try{
 			if(!empty($fieldsetInfo['module_id'])){
@@ -108,9 +116,12 @@ class ContentService extends CommonService {
  	*/
 	public static function delete($where){
 		try{
+			$classIds = [];
 			//判断是否有拓展信息表 有则删除
 			foreach($where['content_id'] as $k=>$v){
 				$contentInfo = Content::find($v);
+				if(!$contentInfo) continue;
+				$classIds[] = $contentInfo['class_id'];
 				$classInfo = Catagory::find($contentInfo['class_id']);
 				if($classInfo){
 					$extInfo = db("extend")->where('extend_id',$classInfo['module_id'])->find();
@@ -120,10 +131,34 @@ class ContentService extends CommonService {
 				}
 			}
 			$res = Content::destroy($where);
+			self::markCatagoryPending($classIds);
 		}catch(\Exception $e){
 			abort(config('my.error_log_code'),$e->getMessage());
 		}
 		return $res;
+	}
+	
+	/*
+ 	* @Description  标记内容为待生成（只写 update_time 与栏目 gen_status，不触发静态化）
+ 	*/
+	public static function markPending($contentIds){
+		$ids = is_array($contentIds) ? $contentIds : explode(',', (string)$contentIds);
+		$ids = array_values(array_filter(array_map('intval', $ids)));
+		if(empty($ids)) return false;
+		$classIds = Content::where('content_id','in',$ids)->column('class_id');
+		Content::where('content_id','in',$ids)->update(['update_time'=>time()]);
+		self::markCatagoryPending($classIds);
+		return true;
+	}
+	
+	/*
+ 	* @Description  把栏目标记为待生成（不改静态文件）
+ 	*/
+	public static function markCatagoryPending($classIds){
+		$classIds = array_values(array_unique(array_filter(array_map('intval', (array)$classIds))));
+		if(empty($classIds)) return false;
+		db('catagory')->where('class_id','in',$classIds)->update(['gen_status'=>0]);
+		return true;
 	}
 	
 	//生成树级结构列表 递归的方法

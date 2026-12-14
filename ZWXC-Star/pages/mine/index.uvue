@@ -199,6 +199,33 @@
 						<ui-icon name="arrow-right" :size="18" color="#c6c6c6" />
 					</view>
 				</view>
+				<view v-if="userinfo !== null" class="menu-item" @click="gotoPath('/pagesSub/trade/order-list')">
+					<view class="menu-item__text">
+						<ui-icon name="rmb-circle" :size="20" color="#333333" />
+						<text class="menu-item__label">我的订单</text>
+					</view>
+					<view class="menu-item__arrow">
+						<ui-icon name="arrow-right" :size="18" color="#c6c6c6" />
+					</view>
+				</view>
+				<view v-if="userinfo !== null" class="menu-item" @click="gotoPath('/pagesSub/user/sign-detail')">
+					<view class="menu-item__text">
+						<ui-icon name="integral" :size="20" color="#333333" />
+						<text class="menu-item__label">积分明细</text>
+					</view>
+					<view class="menu-item__arrow">
+						<ui-icon name="arrow-right" :size="18" color="#c6c6c6" />
+					</view>
+				</view>
+				<view class="menu-item" @click="gotoSetting">
+					<view class="menu-item__text">
+						<ui-icon name="setting" :size="20" color="#333333" />
+						<text class="menu-item__label">设置</text>
+					</view>
+					<view class="menu-item__arrow">
+						<ui-icon name="arrow-right" :size="18" color="#c6c6c6" />
+					</view>
+				</view>
 				<view class="menu-item" @click="gotoIntro">
 					<view class="menu-item__text">
 						<image class="icon-20" src="/static/icon/more.png" mode="widthFix" />
@@ -619,6 +646,10 @@
 		const url = theme.mp('intro_url', '')
 		if (url === '') { uni.showToast({ title: '暂无平台简介', icon: 'none' }); return }
 		uni.navigateTo({ url: '/pages/webview/index?url=' + encodeURIComponent(url) })
+	}
+	/** 设置页收口退出登录；未登录访问由 common/router.ts 的路由守卫统一跳登录 */
+	function gotoSetting(): void {
+		uni.navigateTo({ url: '/pagesSub/user/setting' })
 	}
 	function goVip(): void {
 		if (!requireLogin()) return

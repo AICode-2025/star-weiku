@@ -16,6 +16,62 @@
 			</el-card>
 		</el-col>
 	</el-row>
+	<el-row :gutter="15" style="margin-top:5px;">
+		<el-col :xs="24" :sm="24" :md="24" :lg="24">
+			<el-card shadow="never">
+				<div slot="header" class="clearfix">
+					<span>统一运营工作台</span>
+					<span style="float:right;color:#909399;font-size:12px;">只读聚合 · 当前应用「{{workbench.app_name}}」素材 + 全局 CMS 内容 · 修改请回原表单</span>
+				</div>
+				<el-row :gutter="15">
+					<el-col :xs="24" :sm="24" :md="8" :lg="8" v-for="(block,bi) in workbench.blocks" :key="bi" style="margin-bottom:10px;">
+						<div style="display:flex;flex-direction:row;align-items:center;justify-content:space-between;border-bottom:1px solid #ebeef5;padding-bottom:6px;">
+							<span style="font-size:14px;font-weight:bold;color:#303133;">{{block.title}}</span>
+							<span style="font-size:12px;color:#909399;">共 {{block.total}} 条 · 素材 {{block.source_counts.sucai}} / 内容 {{block.source_counts.content}}</span>
+						</div>
+						<div style="font-size:12px;color:#909399;margin:6px 0;">{{block.desc}}</div>
+						<el-table :data="block.rows" size="mini" :show-header="false" style="width:100%;" empty-text="暂无数据">
+							<el-table-column>
+								<template slot-scope="scope">
+									<div style="display:flex;flex-direction:row;align-items:center;">
+										<el-tag size="mini" :type="scope.row.source === 'sucai' ? 'primary' : 'warning'">{{scope.row.source_label}}</el-tag>
+										<el-tag v-if="scope.row.scope_label" size="mini" type="info" style="margin-left:4px;">{{scope.row.scope_label}}</el-tag>
+										<a :href="scope.row.edit_url" target="_blank" style="margin-left:6px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{scope.row.title}}</a>
+									</div>
+									<div style="font-size:12px;color:#909399;margin-top:2px;">{{scope.row.time_text}} · {{scope.row.status_text}}</div>
+								</template>
+							</el-table-column>
+						</el-table>
+					</el-col>
+				</el-row>
+				<div style="border-top:1px solid #ebeef5;margin-top:5px;padding-top:10px;">
+					<span style="font-size:14px;font-weight:bold;color:#303133;margin-right:10px;">跨源检索</span>
+					<el-input v-model="wb_keyword" size="small" style="width:260px;margin-right:8px;" placeholder="素材标题 / 内容标题" clearable @keyup.enter.native="wbSearch"></el-input>
+					<el-button size="small" type="primary" icon="el-icon-search" :loading="wb_loading" @click="wbSearch">检索</el-button>
+					<span v-if="wb_searched" style="font-size:12px;color:#909399;margin-left:10px;">命中 {{wb_result.total}} 条 · 查询耗时 {{wb_result.elapsed_ms}} ms</span>
+				</div>
+				<el-table v-if="wb_searched" :data="wb_result.rows" size="mini" border style="width:100%;margin-top:8px;" empty-text="没有匹配结果">
+					<el-table-column label="来源" width="90" align="center">
+						<template slot-scope="scope">
+							<el-tag size="mini" :type="scope.row.source === 'sucai' ? 'primary' : 'warning'">{{scope.row.source_label}}</el-tag>
+						</template>
+					</el-table-column>
+					<el-table-column label="范围" width="100" align="center">
+						<template slot-scope="scope"><span>{{scope.row.scope_label || '当前应用'}}</span></template>
+					</el-table-column>
+					<el-table-column label="标题" show-overflow-tooltip>
+						<template slot-scope="scope"><a :href="scope.row.edit_url" target="_blank">{{scope.row.title}}</a></template>
+					</el-table-column>
+					<el-table-column label="时间" width="130" align="center">
+						<template slot-scope="scope"><span>{{scope.row.time_text}}</span></template>
+					</el-table-column>
+					<el-table-column label="状态" width="110" align="center">
+						<template slot-scope="scope"><span>{{scope.row.status_text}}</span></template>
+					</el-table-column>
+				</el-table>
+			</el-card>
+		</el-col>
+	</el-row>
 	<el-row v-if="menus" :gutter="15" style="margin-top:5px; text-align:center">
       <el-col :xs="12" :sm="12" :md="6" :lg="3" v-for="(item,index) in menus" :key="index">
         <a :href="item.url">
@@ -59,14 +115,46 @@ new Vue({
 			web_card_data: [],
 			menus:[],
 			echat_data:[],
-			vip_echat_data:[]
+			vip_echat_data:[],
+			workbench:{app_id:0,app_name:'',blocks:[]},
+			wb_keyword:'',
+			wb_loading:false,
+			wb_searched:false,
+			wb_result:{total:0,elapsed_ms:0,rows:[]}
 		}
 	},
 	mounted () {
 		this.cardData()
+		this.workbenchData()
 		this.checkUpdate()
 	},
 	methods: {
+		workbenchData(){
+			axios.post(base_url+'/Workbench/blocks').then(res => {
+				if(res.data.status == 200){
+					this.workbench = res.data.data
+				}
+			})
+		},
+		wbSearch(){
+			let keyword = (this.wb_keyword || '').trim()
+			if(!keyword){
+				this.$message({message:'请输入检索关键词',type:'warning'})
+				return
+			}
+			this.wb_loading = true
+			axios.post(base_url+'/Workbench/search',{keyword:keyword}).then(res => {
+				this.wb_loading = false
+				if(res.data.status == 200){
+					this.wb_result = res.data.data
+					this.wb_searched = true
+				}else{
+					this.$message.error(res.data.msg || '检索失败')
+				}
+			}).catch(() => {
+				this.wb_loading = false
+			})
+		},
 	    checkUpdate(){
 	        axios.post(base_url+'/Index/checkUpdate').then(res => {
 				if(res.data.status == 200){

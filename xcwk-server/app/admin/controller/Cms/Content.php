@@ -46,12 +46,16 @@ class Content extends Admin {
 				$where['a.create_time'] = ['<=',$endTime];
 			}
 
-			$field = 'a.*,b.class_name';
+			$field = 'a.*,b.class_name,b.gen_time as class_gen_time,b.gen_status as class_gen_status';
 			$orderby='sortid desc,content_id desc';
 			$res = ContentService::indexList(formatWhere($where),$field,$orderby,$limit,$page);
 			$list = $res['rows'];
 			foreach($list as $key=>$val){
 				$list[$key]['catagory'] = ['class_name'=>$val['class_name']];
+				$changedAt = !empty($val['update_time']) ? (int)$val['update_time'] : (int)$val['create_time'];
+				$generated = (int)$val['class_gen_status'] === 1 && (int)$val['class_gen_time'] > 0 && $changedAt <= (int)$val['class_gen_time'];
+				$list[$key]['publish_status'] = $generated ? 1 : 0;
+				$list[$key]['publish_status_text'] = $generated ? '已生成' : '内容待生成';
 			}
 
 			return json([
@@ -96,6 +100,7 @@ class Content extends Admin {
 		$data = $this->request->only(explode(',',$postField),'post',null);
 		if(!$data['content_id']) $this->error('参数错误');
 		ContentModel::update($data);
+		ContentService::markPending($data['content_id']);
 		return json(['status'=>200,'msg'=>'操作成功']);
 	}
 

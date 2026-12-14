@@ -31,7 +31,8 @@
 				{ "path": "withdraw", "style": { "navigationBarTitleText": "申请提现", "enablePullDownRefresh": false } },
 				{ "path": "withdraw-record", "style": { "navigationBarTitleText": "提现记录" } },
 				{ "path": "author-apply", "style": { "navigationBarTitleText": "创作者申请" } },
-				{ "path": "report", "style": { "navigationBarTitleText": "举报" } }
+				{ "path": "report", "style": { "navigationBarTitleText": "举报" } },
+				{ "path": "setting", "style": { "navigationBarTitleText": "设置" } }
 			]
 		},
 		{

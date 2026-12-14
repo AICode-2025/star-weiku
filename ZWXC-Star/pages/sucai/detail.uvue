@@ -266,6 +266,10 @@
 				<view v-for="(r, i) in reportTypes" :key="i" class="action-sheet__item" @click="selectClick(r)">
 					<text class="action-sheet__item-txt">{{ reportTypeName(r) }}</text>
 				</view>
+				<!-- 详细举报（pagesSub/user/report）：类型列表 + 补充说明表单，与快捷举报共用 sucai_id -->
+				<view class="action-sheet__item" @click="openReportPage">
+					<text class="action-sheet__item-txt">其他问题，补充说明</text>
+				</view>
 				<view class="action-sheet__cancel" @click="closeReportModal">
 					<text class="action-sheet__cancel-txt">取消</text>
 				</view>
@@ -876,6 +880,12 @@
 	/** 参照 closeReportModal：关闭举报类型选择表 */
 	function closeReportModal(): void {
 		showReport.value = false
+	}
+
+	/** 详细举报页入口：带上 sucai_id，页面内选类型 + 填补充说明后提交 */
+	function openReportPage(): void {
+		showReport.value = false
+		uni.navigateTo({ url: '/pagesSub/user/report?sucai_id=' + sucaiId.value })
 	}
 
 	/** 参照 closeReport：取消二次确认 */
