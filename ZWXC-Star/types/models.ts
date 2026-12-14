@@ -106,20 +106,38 @@ export interface SucaiItem {
 	vip_price?: string | number
 }
 
+/** 社群：字段以 SocialGroup.php:58-69 的 mapGroup 为准；
+ *  social_group_name / group_name / group_keyword / cover 是参考源旧别名，保留兼容素材行内嵌结构。 */
 export interface SocialGroup {
 	social_group_id?: number
+	name?: string
+	qrcode?: string
+	keyword?: string
+	desc?: string
+	url?: string
+	status?: number
 	social_group_name?: string
 	group_name?: string
-	keyword?: string
 	group_keyword?: string
-	qrcode?: string
 	cover?: string
 }
 
+/** 素材类型：字段以 SucaiType.php:54-61 的 mapType 为准 */
 export interface SucaiTypeItem {
 	sucai_type_id: number
 	sucai_type_name?: string
+	sort?: number
 	name?: string
+}
+
+/** 入驻申请行（SpreadApply / AuthorApply 共用，后端直接返回行本身或 null） */
+export interface ApplyRow {
+	status?: number
+	realname?: string
+	mobilephone?: string
+	wechat?: string
+	is_spread?: number
+	is_author?: number
 }
 
 /** 会员套餐：mapVip 输出（Common.php:120-131）——真实字段是 name/level/days/price/vip_intro/vip_icon */

@@ -170,8 +170,9 @@
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
 	import { refreshUserInfo, upgradeUser } from '../../api/user'
-	import { getVipList, getVipCardInfo, exchangeByCard, createVipOrder, payVipOrder } from '../../api/member'
-	import { addViewLog } from '../../api/sucai'
+	import { getVipList, getVipCardInfo, exchangeByCard } from '../../api/vip'
+	import { createVipOrder, payVipOrder } from '../../api/vipOrder'
+	import { addViewLog } from '../../api/viewLog'
 	import { pay, toPayParams } from '../../platform/pay'
 	import type { VipItem } from '../../types/models'
 

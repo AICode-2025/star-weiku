@@ -69,7 +69,7 @@
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
 	import UiBackTop from '../../components/ui-back-top/ui-back-top.uvue'
 	import { useUserStore } from '../../stores/user'
-	import { findRebateRecordList } from '../../api/member'
+	import { findRebateRecordList } from '../../api/rebateRecord'
 	import { formatDate } from '../../common/format'
 
 	interface OrderRow {

@@ -38,6 +38,35 @@ export function refreshUserInfo(): Promise<{ info: UserInfo | null; token: strin
 	return post<UserPayload>('User/refreshUserInfo', { needAuth: true }).then(normalizeUser)
 }
 
+/** 取当前用户 / 静默登录（公开，route.php:11 → User.php:164-195）
+ *  传 code：走 code 登录并返回新 token；不传 code：用可选 token 取当前用户，
+ *  无有效 token 时后端抛「登录已过期」（411），调用方需自行兜底。 */
+export function getUserInfo(params: { code?: string } = {}): Promise<{ info: UserInfo | null; token: string }> {
+	return post<UserPayload>('User/getUserInfo', { data: params as unknown as Record<string, unknown>, toastError: false }).then(normalizeUser)
+}
+
+/** 微信手机号快捷绑定（需登录，User.php:502-543）：code 来自 getPhoneNumber 回调，
+ *  后端校验后回写 user.mobilephone 并返回三份同值字段。 */
+export function getUserMobile(code: string): Promise<{ phoneNumber?: string; mobilephone?: string; purePhoneNumber?: string }> {
+	return post<{ phoneNumber?: string; mobilephone?: string; purePhoneNumber?: string }>('User/getUserMobile', {
+		data: { code },
+		needAuth: true
+	})
+}
+
+/** 用户名是否已存在（需登录，User.php:548-564）：data.status=200 表示可用，is_exist=1 表示已存在 */
+export function isUsernameExist(username: string): Promise<{ status?: number; msg?: string; is_exist?: number }> {
+	return post<{ status?: number; msg?: string; is_exist?: number }>('User/isUsernameExist', {
+		data: { username },
+		needAuth: true
+	})
+}
+
+/** 开发期模拟登录（公开，User.php:465-497）：需后端 `my.pay_mock=true`，否则抛「模拟登录未开启」 */
+export function mockLogin(userId?: number): Promise<{ info: UserInfo | null; token: string }> {
+	return post<UserPayload>('User/mockLogin', { data: { user_id: userId || 0 }, toastError: false }).then(normalizeUser)
+}
+
 /** 查他人主页信息（公开，route.php:10 → User.php:443 `find()`）：参数 user_id。
  *  后端只返回 user_id/nickname/headimg/user_sign/user_background/is_author/is_spread/vip_id/expiretime/create_time，
  *  且额外附一份 `userinfo` 自引用。参考源 pages/resource/userpage 就是用这个接口拿 friend。 */
@@ -75,4 +104,20 @@ export function updateQrcodeLoginStatus(params: { token: string; status: number 
 /** 保存个人资料（需登录，route.php:42 → User.php:215）：nickname / headimg / user_sign / user_background / sex */
 export function saveProfile(params: Partial<Pick<UserInfo, 'nickname' | 'headimg' | 'user_sign' | 'user_background'>> & { sex?: number }): Promise<unknown> {
 	return post<unknown>('User/saveProfile', { data: params as unknown as Record<string, unknown>, needAuth: true })
+}
+
+/** 推广用户（User.php:637 findSpreadUserList）：user_type 1=直推 2=下级 */
+export interface SpreadUserItem {
+	user_id: number
+	nickname?: string
+	headimg?: string
+	create_time?: number
+}
+
+/** 推广用户列表（需登录，route.php:47） */
+export function findSpreadUserList(params: { page?: number; limit?: number; user_type?: number } = {}): Promise<{ data?: SpreadUserItem[]; total?: number }> {
+	return post<{ data?: SpreadUserItem[]; total?: number }>('User/findSpreadUserList', {
+		data: params as unknown as Record<string, unknown>,
+		needAuth: true
+	})
 }

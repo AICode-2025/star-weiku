@@ -66,7 +66,7 @@
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
-	import { findRebateRecordList } from '../../api/member'
+	import { findRebateRecordList } from '../../api/rebateRecord'
 	import { formatDate, formatMoney } from '../../common/format'
 	import { assetUrl } from '../../stores/theme'
 

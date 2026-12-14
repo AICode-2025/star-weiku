@@ -271,19 +271,13 @@
 	import Userlogin from '../../components/userlogin/userlogin.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
-	import {
-		findFavList,
-		deleteFav,
-		getTodayUnlock,
-		getUserDayHelpCount,
-		getDayVideoFinishCount,
-		createSucaiOrder,
-		createScoreOrder,
-		addVipUnlock,
-		createTaskRecord,
-		finishVideoTask,
-		getVipList
-	} from '../../api/member'
+	import { findFavList, deleteFav } from '../../api/userFav'
+	import { getTodayUnlock, addVipUnlock } from '../../api/vipUnlock'
+	import { getUserDayHelpCount } from '../../api/inviteRecord'
+	import { getDayVideoFinishCount, createTaskRecord, finishVideoTask } from '../../api/taskRecord'
+	import { createSucaiOrder } from '../../api/sucaiOrder'
+	import { createScoreOrder } from '../../api/scoreOrder'
+	import { getVipList } from '../../api/vip'
 	import { parseImages, subNickname } from '../../common/sucaiView'
 	import { formatNumber, htmlToText } from '../../common/format'
 	import { pay, toPayParams } from '../../platform/pay'

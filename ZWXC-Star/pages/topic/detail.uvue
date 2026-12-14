@@ -140,8 +140,9 @@
 	import WaterfallList from '../../components/waterfall-list/waterfall-list.uvue'
 	import DocList from '../../components/doc-list/doc-list.uvue'
 
-	import { findTopic, findTopicSucaiList, getTopicOrderStatus, wechatPayTopic, createTopicScoreOrder } from '../../api/member'
-	import { addViewLog } from '../../api/sucai'
+	import { findTopic, findTopicSucaiList } from '../../api/sucaiTopic'
+	import { getTopicOrderStatus, wechatPayTopic, createTopicScoreOrder } from '../../api/topicOrder'
+	import { addViewLog } from '../../api/viewLog'
 	import { useUserStore } from '../../stores/user'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { pay, toPayParams } from '../../platform/pay'

@@ -153,8 +153,8 @@
 	import CustomerService from '../../components/customer-service/customer-service.uvue'
 	import { useThemeStore } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
-	import { getTodayScore, findScoreRecordList, signScore } from '../../api/member'
-	import { addViewLog } from '../../api/sucai'
+	import { getTodayScore, findScoreRecordList, signScore } from '../../api/scoreRecord'
+	import { addViewLog } from '../../api/viewLog'
 	import { formatDate } from '../../common/format'
 	import type { ScoreRecordItem } from '../../types/models'
 

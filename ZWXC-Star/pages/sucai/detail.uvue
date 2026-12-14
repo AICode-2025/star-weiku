@@ -411,30 +411,18 @@
 	import Userlogin from '../../components/userlogin/userlogin.uvue'
 
 	import { find, fieldCountInc, type SucaiDetail, type UnlockMethod } from '../../api/sucai'
-	import { addViewLog } from '../../api/sucai'
-	import {
-		addFav as apiAddFav,
-		deleteFav as apiDeleteFav,
-		subscribeUser,
-		cancelSubscribe,
-		isSubscribe as apiIsSubscribe,
-		getVipList,
-		getTotalUnlock,
-		getTodayUnlock,
-		addVipUnlock,
-		createScoreOrder,
-		getTaskRecord,
-		createTaskRecord,
-		finishVideoTask,
-		getDayVideoFinishCount,
-		findAllReportType,
-		addSucaiReport,
-		createSucaiOrder,
-		exchangeByCard,
-		type ReportTypeItem
-	} from '../../api/member'
+	import { addViewLog } from '../../api/viewLog'
+	import { addFav as apiAddFav, deleteFav as apiDeleteFav } from '../../api/userFav'
+	import { subscribeUser, cancelSubscribe, isSubscribe as apiIsSubscribe } from '../../api/subscribe'
+	import { getVipList, exchangeByCard } from '../../api/vip'
+	import { getTotalUnlock, getTodayUnlock, addVipUnlock } from '../../api/vipUnlock'
+	import { createScoreOrder } from '../../api/scoreOrder'
+	import { getTaskRecord, createTaskRecord, finishVideoTask, getDayVideoFinishCount } from '../../api/taskRecord'
+	import { findAllReportType, type ReportTypeItem } from '../../api/sucaiReportType'
+	import { addSucaiReport } from '../../api/sucaiReport'
+	import { createSucaiOrder } from '../../api/sucaiOrder'
 	import { refreshUserInfo } from '../../api/user'
-	import { getMiniQrcode } from '../../api/config'
+	import { getMiniQrcode } from '../../api/miniProgram'
 	import { useUserStore } from '../../stores/user'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { pay, toPayParams } from '../../platform/pay'
@@ -1017,7 +1005,7 @@
 		showCardNo.value = false
 	}
 
-	/** 参照 exchangeVip：兑换卡密（api/member exchangeByCard），成功后刷新用户会员态 */
+	/** 参照 exchangeVip：兑换卡密（api/vip exchangeByCard），成功后刷新用户会员态 */
 	function exchangeVip(): void {
 		const no = vipCardNo.value.trim()
 		if (no === '') {
@@ -1150,7 +1138,7 @@
 	/**
 	 * 参照 showPosterFunc（detail-simple.js:866-868）：需登录后打开海报层。
 	 * 参照海报的小程序码走 getDetailMiniQrcode（scene=sucai_id=X, page=templete/detail/detail-simple）；
-	 * H5 api/config 未封装该路径，用同后端生成器的 getMiniQrcode 传入等价 scene/page。
+	 * H5 侧 api/miniProgram 已封装 getDetailMiniQrcode，此处沿用 getMiniQrcode 传入等价 scene/page（行为一致，暂不切换）。
 	 */
 	function openPoster(): void {
 		if (!userStore.isLogin) { showLoginModal.value = true; return }

@@ -20,7 +20,7 @@
 	import { ref } from 'vue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import { useThemeStore } from '../../stores/theme'
-	import { addViewLog } from '../../api/sucai'
+	import { addViewLog } from '../../api/viewLog'
 
 	const theme = useThemeStore()
 	const introHtml = ref<string>('')

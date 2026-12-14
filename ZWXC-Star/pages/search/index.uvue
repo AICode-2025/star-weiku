@@ -31,7 +31,7 @@
 	import { usePc } from '../../common/usePc'
 	import PcShell from '../../components/pc-shell.uvue'
 	import { findList } from '../../api/sucai'
-	import { getTopHotKeyword } from '../../api/config'
+	import { getTopHotKeyword } from '../../api/hotKeyword'
 	import type { SucaiItem } from '../../types/models'
 
 	const { isPc } = usePc()

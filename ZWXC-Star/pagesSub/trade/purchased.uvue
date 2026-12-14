@@ -43,7 +43,7 @@
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import { useUserStore } from '../../stores/user'
-	import { findPurchasedList, type PurchasedItem } from '../../api/member'
+	import { findPurchasedList, type PurchasedItem } from '../../api/sucaiOrder'
 	import { formatMoney, formatDateShort } from '../../common/format'
 
 	type PurchasedRow = PurchasedItem

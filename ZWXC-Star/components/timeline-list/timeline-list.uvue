@@ -122,7 +122,8 @@
 	import { useUserStore } from '../../stores/user'
 	import { formatNumber } from '../../common/format'
 	import { parseImages } from '../../common/sucaiView'
-	import { findSubscribeList, subscribeUser, cancelSubscribe, getVipList } from '../../api/member'
+	import { findSubscribeList, subscribeUser, cancelSubscribe } from '../../api/subscribe'
+	import { getVipList } from '../../api/vip'
 	import { share as platformShare } from '../../platform/share'
 	import type { SucaiItem } from '../../types/models'
 
@@ -319,7 +320,7 @@
 	}
 	// 参照 mounted：登录态下预载关注列表
 	onMounted(() => { if (userStore.userinfo) void getSubscribe() })
-	/** 参照 subscribe：订阅/取消订阅走 api/member，不再跳作者主页 */
+	/** 参照 subscribe：订阅/取消订阅走 api/subscribe，不再跳作者主页 */
 	async function subscribe(item: Row): Promise<void> {
 		const u = (item.user || item.author) as Record<string, unknown> | undefined
 		const uid = Number(u && u.user_id ? u.user_id : 0)

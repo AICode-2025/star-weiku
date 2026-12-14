@@ -46,8 +46,8 @@
 	import Userlogin from '../../components/userlogin/userlogin.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
-	import { findTopicList } from '../../api/member'
-	import { addViewLog } from '../../api/sucai'
+	import { findTopicList } from '../../api/sucaiTopic'
+	import { addViewLog } from '../../api/viewLog'
 	import type { TopicItem } from '../../types/models'
 
 	interface TopicRow extends TopicItem {

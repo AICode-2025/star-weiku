@@ -71,11 +71,6 @@ export function getIndexSuggestSucaiList(params: { limit?: number; type?: number
 	return post<SucaiItem[]>('Sucai/getIndexSuggestSucaiList', { data: params as unknown as Record<string, unknown> })
 }
 
-/** 浏览记录 +1（公开）：素材浏览传 sucai_id；页面级埋点传 view_page（后端 ViewLog.php:18 两种都收） */
-export function addViewLog(params: { sucai_id?: number; view_page?: string }): Promise<unknown> {
-	return post<unknown>('ViewLog/add', { data: params as unknown as Record<string, unknown>, toastError: false })
-}
-
 /** 字段计数自增（公开）：field 只允许 view_count/download_count/share_count */
 export function fieldCountInc(params: { sucai_id: number; field: string }): Promise<unknown> {
 	return post<unknown>('Sucai/fieldCountInc', { data: params as unknown as Record<string, unknown>, toastError: false })
@@ -89,6 +84,11 @@ export function getMySucaiList(params: SucaiListParams & { sucai_status?: number
 /** 作者公开作品（需登录）：与 getMySucaiList 参数同构，差别只在 user_id 是作者而非解锁者 */
 export function getAuthorSucaiList(params: SucaiListParams & { user_id: number }): Promise<SucaiListResult> {
 	return post<SucaiListResult>('Sucai/getAuthorSucaiList', { data: params as unknown as Record<string, unknown>, needAuth: true })
+}
+
+/** 我的作品数（需登录）：后端 `ok($count)` 返回标量，且只统计登录用户，忽略前端 user_id（Sucai.php:385-392） */
+export function getAuthorSucaiCount(): Promise<number> {
+	return post<number>('Sucai/getAuthorSucaiCount', { needAuth: true })
 }
 
 /** 我关注的人发布的素材（需登录） */

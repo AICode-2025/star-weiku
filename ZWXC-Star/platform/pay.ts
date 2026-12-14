@@ -3,7 +3,9 @@
  *  没有 pay_params 包裹层。页面拿到下单返回后用 toPayParams() 转换，再调 pay()。
  */
 import type { PayOrderData, PayParams, PayResult } from '../types/models'
-import { mockPaySucaiOrder, mockPayVipOrder, mockPayTopicOrder } from '../api/member'
+import { mockPaySucaiOrder } from '../api/sucaiOrder'
+import { mockPayVipOrder } from '../api/vipOrder'
+import { mockPayTopicOrder } from '../api/topicOrder'
 
 /** 下单接口原始返回 → 支付参数（把后端摊平字段搬进 PayParams，字段缺失即视为参数不全）
  *  mockKind：后端 `my.pay_mock=true` 时返回的参数带 mock=true 且签名是占位值，

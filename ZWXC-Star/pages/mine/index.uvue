@@ -422,10 +422,12 @@
 	import { useThemeStore, assetUrl } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
 	import { refreshUserInfo } from '../../api/user'
-	import { getMiniQrcode } from '../../api/config'
-	import { getNextVip, getTodayScore, exchangeByCard, getVipCardInfo } from '../../api/member'
-	import { findSpreadUserList, findRebateRecordList } from '../../api/member'
-	import { addViewLog } from '../../api/sucai'
+	import { getMiniQrcode } from '../../api/miniProgram'
+	import { getNextVip, exchangeByCard, getVipCardInfo } from '../../api/vip'
+	import { getTodayScore } from '../../api/scoreRecord'
+	import { findSpreadUserList } from '../../api/user'
+	import { findRebateRecordList } from '../../api/rebateRecord'
+	import { addViewLog } from '../../api/viewLog'
 	import type { UserInfo } from '../../types/models'
 
 	interface VipBrief {

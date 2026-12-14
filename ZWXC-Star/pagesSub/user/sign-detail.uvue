@@ -47,7 +47,7 @@
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import { useUserStore } from '../../stores/user'
-	import { getTodayScore, findScoreRecordList } from '../../api/member'
+	import { getTodayScore, findScoreRecordList } from '../../api/scoreRecord'
 	import { formatDateShort } from '../../common/format'
 	import type { ScoreRecordItem } from '../../types/models'
 

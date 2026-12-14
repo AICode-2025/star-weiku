@@ -5,7 +5,8 @@
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { findMyStyle, getMiniprogramConfig } from '../api/config'
+import { findMyStyle } from '../api/myStyle'
+import { getMiniprogramConfig } from '../api/miniProgram'
 import { env } from '../common/env'
 
 type StyleMap = Record<string, string>

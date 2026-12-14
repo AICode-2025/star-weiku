@@ -58,8 +58,9 @@
 	import TimelineList from '../../components/timeline-list/timeline-list.uvue'
 	import { useThemeStore } from '../../stores/theme'
 	import { useUserStore } from '../../stores/user'
-	import { findCatList } from '../../api/config'
-	import { getMySucaiList, addViewLog } from '../../api/sucai'
+	import { findCatList } from '../../api/sucaiCat'
+	import { getMySucaiList } from '../../api/sucai'
+	import { addViewLog } from '../../api/viewLog'
 	import type { SucaiItem } from '../../types/models'
 
 	interface CatBucket {

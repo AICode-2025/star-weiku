@@ -33,8 +33,8 @@
 
 	import { ref, computed } from 'vue'
 	import { onLoad, onUnload } from '@dcloudio/uni-app'
-	import { queryOrderStatus } from '../../api/member'
-	import type { OrderStatus } from '../../api/member'
+	import { queryOrderStatus } from '../../api/order'
+	import type { OrderStatus } from '../../api/order'
 	import { refreshUserInfo } from '../../api/user'
 	import { useUserStore } from '../../stores/user'
 	import { formatMoney, formatDate } from '../../common/format'

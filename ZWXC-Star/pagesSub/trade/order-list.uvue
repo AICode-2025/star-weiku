@@ -47,8 +47,8 @@
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import { useUserStore } from '../../stores/user'
-	import { findOrderList } from '../../api/member'
-	import type { SucaiOrderItem } from '../../api/member'
+	import { findOrderList } from '../../api/sucaiOrder'
+	import type { SucaiOrderItem } from '../../api/sucaiOrder'
 	import { formatMoney, formatDateShort } from '../../common/format'
 
 	const LIMIT = 10

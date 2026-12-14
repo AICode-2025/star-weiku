@@ -53,7 +53,8 @@
 	import UiBackTop from '../../components/ui-back-top/ui-back-top.uvue'
 	import TimelineList from '../../components/timeline-list/timeline-list.uvue'
 	import { useThemeStore, assetUrl } from '../../stores/theme'
-	import { findList, addViewLog } from '../../api/sucai'
+	import { findList } from '../../api/sucai'
+	import { addViewLog } from '../../api/viewLog'
 	import { findUser } from '../../api/user'
 	import type { SucaiItem, UserBrief } from '../../types/models'
 

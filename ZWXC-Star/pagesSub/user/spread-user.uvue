@@ -60,8 +60,8 @@
 	import UiIcon from '../../components/ui-icon/ui-icon.uvue'
 	import UiEmpty from '../../components/ui-empty/ui-empty.uvue'
 	import UiLoadmore from '../../components/ui-loadmore/ui-loadmore.uvue'
-	import { findSpreadUserList } from '../../api/member'
-	import type { SpreadUserItem } from '../../api/member'
+	import { findSpreadUserList } from '../../api/user'
+	import type { SpreadUserItem } from '../../api/user'
 	import { formatDate } from '../../common/format'
 	import { assetUrl } from '../../stores/theme'
 
