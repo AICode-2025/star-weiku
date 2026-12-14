@@ -2,10 +2,13 @@
 
 namespace app\admin\controller;
 
+use think\exception\ValidateException;
+use think\facade\Db;
+
 /**
  * 菜单节点（后台）
  *
- * cd_node: id,title,val,pid,sortid,status,is_menu,icon
+ * cd_node: id,title,val,pid,sortid,status,is_menu,icon,feature_key
  */
 class Node extends AdminCrud
 {
@@ -23,4 +26,61 @@ class Node extends AdminCrud
         'status'  => '状态',
         'is_menu' => '菜单',
     ];
+
+    /**
+     * 表单渲染：列表页 iframe 以 GET 打开 /Node/add、/Node/update
+     * 父类守卫只接受 POST 写入；渲染表单不落库，故 GET 在此放行，写操作仍回调父类
+     */
+    public function add()
+    {
+        if (!$this->request->isPost()) {
+            return view('add', ['info' => []]);
+        }
+
+        return parent::add();
+    }
+
+    public function update()
+    {
+        if (!$this->request->isPost()) {
+            $id = (string) $this->request->param('id', '');
+            if ($id === '') {
+                throw new ValidateException('缺少 id');
+            }
+
+            $info = Db::name('node')->where('id', $id)->find();
+            if (!$info) {
+                throw new ValidateException('数据不存在');
+            }
+
+            return view('update', ['info' => $info]);
+        }
+
+        return parent::update();
+    }
+
+    /** 保存前校验功能模块键：只接受 config/feature.php 登记的键，空串表示通用 */
+    protected function postData(): array
+    {
+        $data = parent::postData();
+
+        if (array_key_exists('feature_key', $data)) {
+            $key = trim((string) $data['feature_key']);
+            if ($key !== '' && !in_array($key, $this->featureKeys(), true)) {
+                throw new ValidateException('功能模块键不合法：' . $key . '（可选值见 app/admin/config/feature.php）');
+            }
+            $data['feature_key'] = $key;
+        }
+
+        return $data;
+    }
+
+    /** config/feature.php 登记的全部合法模块键 */
+    protected function featureKeys(): array
+    {
+        $keys = array_values(array_unique(array_values((array) config('feature'))));
+        sort($keys);
+
+        return $keys;
+    }
 }

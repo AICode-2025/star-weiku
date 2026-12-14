@@ -259,6 +259,10 @@ class AdminCrud extends Admin
     /** 批量修改（勾选多条 + 同一批字段） */
     public function batupdate()
     {
+        if (!$this->request->isPost()) {
+            return json(['status' => 405, 'msg' => '请使用 POST 提交'], 405);
+        }
+
         $ids  = $this->paramId();
         $data = $this->filterColumns($this->toRealKeys($this->postData()));
         unset($data[$this->pk]);

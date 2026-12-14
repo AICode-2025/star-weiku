@@ -70,7 +70,7 @@
 
 	CodeGoods.updatesortid = function(pk,value) {
 		var ajax = new $ax(Feng.ctxPath + "/Node/updateExt", function (data) {
-			if ('00' === data.status) {
+			if (data.status == 200) {
 			} else {
 				Feng.error(data.msg);
 			}
@@ -93,7 +93,7 @@
 
 	CodeGoods.updatestatus = function(pk,value,field) {
 		var ajax = new $ax(Feng.ctxPath + "/Node/updateExt", function (data) {
-			if ('00' !== data.status) {
+			if (200 != data.status) {
 				Feng.error(data.msg);
 				$("."+field+pk).prop("checked",!$("."+field+pk).prop("checked"));
 			}
@@ -117,7 +117,7 @@
 
 	CodeGoods.updateis_menu = function(pk,value,field) {
 		var ajax = new $ax(Feng.ctxPath + "/Node/updateExt", function (data) {
-			if ('00' !== data.status) {
+			if (200 != data.status) {
 				Feng.error(data.msg);
 				$("."+field+pk).prop("checked",!$("."+field+pk).prop("checked"));
 			}
@@ -180,7 +180,7 @@
 		if(value){
 			Feng.confirm("是否删除选中项？", function () {
 				var ajax = new $ax(Feng.ctxPath + "/Node/delete", function (data) {
-					if ('00' === data.status) {
+					if (data.status == 200) {
 						Feng.success(data.msg);
 						CodeGoods.table.refresh();
 					} else {
@@ -199,7 +199,7 @@
 				idx = idx.substr(1);
 				Feng.confirm("是否删除选中项？", function () {
 					var ajax = new $ax(Feng.ctxPath + "/Node/delete", function (data) {
-						if ('00' === data.status) {
+						if (data.status == 200) {
 							Feng.success(data.msg,1000);
 							CodeGoods.table.refresh();
 						} else {

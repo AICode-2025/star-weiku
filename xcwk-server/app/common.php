@@ -207,7 +207,10 @@ function formatWhere($data){
 	$where = [];
 	foreach( $data as $k=>$v){
 		if(is_array($v)){
-			if(((string) $v[1] <> null && !is_array($v[1])) || (is_array($v[1]) && (string) $v[1][0] <> null)){
+			// 先判类型再转字符串：between/in 等以数组传值，直接 (string) 数组会触发
+			// "Array to string conversion" warning，被 TP6 错误处理抛成 500
+			$val = isset($v[1]) ? $v[1] : null;
+			if((!is_array($val) && (string) $val <> null) || (is_array($val) && isset($val[0]) && (string) $val[0] <> null)){
 				switch(strtolower($v[0])){			
 					//模糊查询
 					case 'like':

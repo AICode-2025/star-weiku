@@ -35,10 +35,16 @@ class Content extends Admin {
 			$where['a.class_id'] = $this->request->param('class_id', '', 'strip_tags,trim');
 			$where['a.status'] = $this->request->param('status', '', 'strip_tags,trim');
 
-			$startTime = $this->request->param('startTime', '', 'strip_tags');
-			$endTime = $this->request->param('endTime', '', 'strip_tags');
-
-			$where['a.create_time'] = ['between',[strtotime($startTime),strtotime($endTime)]];
+			// 时间筛选：空值不加条件；支持时间戳与日期字符串（结束日期补到当天 23:59:59）
+			$startTime = $this->parseTimeRange($this->request->param('startTime', '', 'strip_tags'), false);
+			$endTime   = $this->parseTimeRange($this->request->param('endTime', '', 'strip_tags'), true);
+			if($startTime > 0 && $endTime > 0){
+				$where['a.create_time'] = ['between',[$startTime,$endTime]];
+			}elseif($startTime > 0){
+				$where['a.create_time'] = ['>=',$startTime];
+			}elseif($endTime > 0){
+				$where['a.create_time'] = ['<=',$endTime];
+			}
 
 			$field = 'a.*,b.class_name';
 			$orderby='sortid desc,content_id desc';
@@ -58,6 +64,17 @@ class Content extends Admin {
 				],
 			]);
 		}
+	}
+
+	/*时间筛选参数解析：空串/非法值返回 0（不加条件），数字按时间戳，其余按日期字符串*/
+	private function parseTimeRange($value, $isEnd = false){
+		$value = trim((string)$value);
+		if($value === '') return 0;
+		if(is_numeric($value)) return (int)$value > 0 ? (int)$value : 0;
+		$ts = strtotime($value);
+		if($ts === false || $ts <= 0) return 0;
+		if($isEnd && !preg_match('/\d{1,2}:\d{2}/', $value)) $ts += 86399;
+		return $ts;
 	}
 
 	/*栏目树（视图左侧树/下拉使用 val/key/children 结构）*/

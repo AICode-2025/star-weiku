@@ -28,7 +28,7 @@ class CommonService
 	 * @param  $orderby  排序
 	 * @return array
 	 */
-	function loadList($sql,$where=[],$limit,$orderby){
+	function loadList($sql,$where=[],$limit=0,$orderby=''){
 		$sql = strtolower($sql);
 		$map = '';
 		foreach($where as $key=>$val){

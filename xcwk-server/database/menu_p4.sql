@@ -14,8 +14,14 @@ SET NAMES utf8mb4;
 --   现收窄为精确 id 集，只清理本文件确实要替换的历史占位，不动后台新建菜单。
 DELETE FROM `cd_node` WHERE `id` IN (40,41,42,43,44,45,46,47,48,49,50,51,52);
 
--- 隐藏旧框架页（节点管理视图仍是旧版页面，见 PENDING）
-UPDATE `cd_node` SET `status` = 0 WHERE `val` = 'admin/Node/index';
+-- 旧框架页（节点管理，id=4）：仅在节点缺失时以「关闭」状态插入。
+-- 修正（2026-12-14）：原语句为 `UPDATE cd_node SET status = 0 WHERE val = 'admin/Node/index'`，
+--   本文件在 deploy/pull.sh 的自动迁移清单内，每次有新提交的部署都会执行，
+--   会把运营手工「开启」的节点管理菜单重新关掉。
+--   现改为 INSERT IGNORE：已存在则完全保留现状（含手工启停），只在缺行时补一条关闭状态。
+--   代价：全新安装（schema.sql 已插入 status=1 的 id=4）不再被本文件隐藏，需人工决定是否开启。
+INSERT IGNORE INTO `cd_node` (`id`,`title`,`val`,`pid`,`sortid`,`status`,`is_menu`,`icon`) VALUES
+(4,'节点管理','admin/Node/index',1,3,0,1,'');
 
 -- 数据总览（id=30）：menu_p2 会先把它 upsert 成 admin/Dashboard/index，
 -- 旧实现靠范围 DELETE 让本文件的值生效；现改为定向 upsert，仅覆盖这一行。

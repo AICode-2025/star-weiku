@@ -53,6 +53,12 @@ class Sucai extends AdminCrud
             ->leftJoin('user u', 'u.user_id = t.user_id')
             ->field($this->listFields);
 
+        // 旧版批量导入留下的占位行（title 为空、正文为「文档素材 #id」）不是业务内容，
+        // 默认不进列表/导出；需要排查时传 include_placeholder=1
+        if (!$this->request->param('include_placeholder', 0)) {
+            $query->whereRaw("NOT (IFNULL(t.title, '') = '' AND IFNULL(t.sucai_content, '') LIKE '文档素材 #%')");
+        }
+
         return $this->appScope($query, 't');
     }
 
@@ -141,22 +147,47 @@ class Sucai extends AdminCrud
         $ids   = is_array($ids) ? $ids : explode(',', (string) $ids);
         $catId = (int) $this->request->param('sucai_cat_id', 0);
         $type  = (int) $this->request->param('sucai_type_id', 0);
+        $now   = time();
 
         $insert = [];
-        foreach ($ids as $docId) {
-            $docId = (int) $docId;
-            if ($docId <= 0) {
+        foreach (array_values($ids) as $i => $doc) {
+            // 后台表单上传给的是 [{url,name}]；旧调用可能传 id 或文件路径字符串
+            $path = '';
+            $name = '';
+            if (is_array($doc)) {
+                $path = trim((string) ($doc['url'] ?? $doc['path'] ?? ''));
+                $name = trim((string) ($doc['name'] ?? ''));
+            } elseif (is_scalar($doc)) {
+                $path = trim((string) $doc);
+            }
+            if ($path === '' && $name === '') {
                 continue;
             }
+
+            // 标题取真实文件名（文档素材靠后缀名判图标），不再留空
+            if ($name !== '') {
+                $title = $name;
+            } elseif (preg_match('/^\d+$/', $path)) {
+                $title = '文档素材 #' . $path;
+            } else {
+                $title = basename((string) parse_url($path, PHP_URL_PATH));
+            }
+            if ($title === '') {
+                $title = '文档导入素材 ' . ($i + 1);
+            }
+
             $insert[] = [
                 'app_id'        => AppContext::id(),
                 'user_id'       => (int) session('admin.user_id'),
                 'sucai_cat_id'  => $catId,
-                'sucai_type_id' => $type,
-                'sucai_content' => '文档素材 #' . $docId,
-                'sucai_doc'     => (string) $docId,
+                'sucai_type_id' => $type > 0 ? $type : 4,
+                'title'         => $title,
+                // 正文带来源标记，避免再写入「文档素材 #id」这类无语义占位正文
+                'sucai_content' => '[文档导入] ' . $title,
+                'sucai_doc'     => $path,
                 'sucai_status'  => 0,
-                'create_time'   => time(),
+                'create_time'   => $now,
+                'update_time'   => $now,
             ];
         }
 
