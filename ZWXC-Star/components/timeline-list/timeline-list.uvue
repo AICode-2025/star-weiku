@@ -264,12 +264,13 @@
 		})
 	})
 
+	// 关注按钮默认配色：浅黄底 + 棕字（后台 myStyle 可覆盖）
 	const subBtnStyle = computed<string>(() => {
-		const color = theme.s('c_index_subscribe_text_color', '#333333')
-		const bg = theme.s('c_index_subscribe_background_color', '#f3f3f3')
+		const color = theme.s('c_index_subscribe_text_color', '#8a6500')
+		const bg = theme.s('c_index_subscribe_background_color', '#FFF3D1')
 		return `color:${color};background-color:${bg};`
 	})
-	const subTxtStyle = computed<string>(() => 'color:' + theme.s('c_index_subscribe_text_color', '#333333') + ';')
+	const subTxtStyle = computed<string>(() => 'color:' + theme.s('c_index_subscribe_text_color', '#8a6500') + ';')
 	const docIconStyle = computed<string>(() => {
 		const bg = theme.s('doc_icon_color', '#3c9cff')
 		const color = theme.s('doc_icon_text_color', '#ffffff')
@@ -403,19 +404,21 @@
 <style>
 	.timeline-list {
 		flex-direction: column;
-		margin-top: 6px;
+		margin: 4px 12px 0 12px;
 	}
 	.item {
-		margin-bottom: 6px;
-		padding: 2px 12px;
+		margin-bottom: 10px;
+		padding: 4px 14px 6px 14px;
 		background-color: #ffffff;
+		border-radius: 12px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 		flex-direction: column;
 	}
 	.author {
 		flex-direction: row;
 		align-items: center;
 		justify-content: space-between;
-		height: 50px;
+		height: 54px;
 		margin-top: 6px;
 	}
 	.avatar-wrap {
@@ -423,8 +426,8 @@
 		align-items: center;
 	}
 	.avatar {
-		width: 40px;
-		height: 40px;
+		width: 38px;
+		height: 38px;
 		border-radius: 50%;
 		background-color: #f1f1f1;
 	}
@@ -436,8 +439,8 @@
 	}
 	.nickname {
 		color: #333333;
-		font-size: 16px;
-		font-weight: 500;
+		font-size: 15px;
+		font-weight: bold;
 	}
 	.meta-row {
 		flex-direction: row;
@@ -457,8 +460,8 @@
 		align-items: center;
 	}
 	.subscribe-btn {
-		width: 65px;
-		height: 25px;
+		width: 68px;
+		height: 28px;
 		border-radius: 30px;
 		flex-direction: row;
 		align-items: center;
@@ -488,7 +491,7 @@
 		height: 80px;
 		width: 80px;
 		margin-right: 6px;
-		border-radius: 5px;
+		border-radius: 8px;
 		background-color: #f1f1f1;
 	}
 	.single-img-wrap {
@@ -497,7 +500,7 @@
 	}
 	.single-img {
 		max-height: 200px;
-		border-radius: 5px;
+		border-radius: 8px;
 	}
 	.doc-block {
 		flex-direction: row;
@@ -506,8 +509,8 @@
 		height: 50px;
 		width: 100%;
 		margin: 6px 0;
-		background-color: #fafafa;
-		border-radius: 5px;
+		background-color: #F7F7F8;
+		border-radius: 8px;
 	}
 	.doc-icon {
 		min-width: 50px;
@@ -571,6 +574,11 @@
 	}
 	.operation-block {
 		margin-bottom: 6px;
+		margin-top: 8px;
+		padding-top: 8px;
+		border-top-width: 1px;
+		border-top-style: solid;
+		border-top-color: #F5F5F5;
 		width: 100%;
 		flex-direction: row;
 		align-items: center;

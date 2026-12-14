@@ -4,7 +4,7 @@
 		<view class="tabbar">
 			<view class="bar">
 				<view v-for="(nav, i) in navList" :key="i" class="item" @click="switchTo(i)">
-					<view class="icon-box">
+					<view class="icon-box" :class="i === activeIndex ? 'icon-box--on' : ''">
 						<image
 							v-if="navSrc(nav, i) !== ''"
 							class="icon"
@@ -87,7 +87,8 @@
 	const safeBottom = ref<number>(0)
 	const info = uni.getWindowInfo()
 	if (info.safeAreaInsets) safeBottom.value = info.safeAreaInsets.bottom
-	const totalHeight = computed<number>(() => 50 + safeBottom.value)
+	/** 栏高 56px（微调后），各页 .tabbar-holder 需同值 */
+	const totalHeight = computed<number>(() => 56 + safeBottom.value)
 
 	/** 参考源各 tab 页 onShow 里调用 hideTabBar() 隐藏原生层，只用自绘 u-tabbar
 	 * （wxapp/pages/index/index.js:132、pages/index/topic.js:78、pages/my/sign.js、pages/my/index.js）。
@@ -106,7 +107,7 @@
 
 	function labelStyle(i: number): string {
 		const color = i === props.active ? activeColor.value : inactiveColor.value
-		return 'margin-top:2px;font-size:12px;color:' + color + ';'
+		return 'margin-top:2px;font-size:12px;font-weight:' + (i === props.active ? 'bold' : 'normal') + ';color:' + color + ';'
 	}
 
 	function switchTo(i: number): void {
@@ -119,7 +120,8 @@
 
 <style>
 	/* 数值来自 wxapp/uni_modules/uview-ui/components/u-tabbar(-item)：
-	   栏高 50px、白底、icon 容器 150rpx 居中、文字 12px 上边距 2px、底部安全区独立一段 */
+	   栏高 50px→56px（微调）、白底、icon 容器 150rpx 居中、文字 12px 上边距 2px、底部安全区独立一段
+	   微调：去掉顶部分割线改为柔和上投影，选中项图标加浅黄圆角底、文字加粗 */
 	.tabbar-wrap { flex-direction: column; }
 	.tabbar {
 		position: fixed;
@@ -128,10 +130,11 @@
 		bottom: 0;
 		flex-direction: column;
 		background-color: var(--color-bg-card);
+		box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
 	}
 	.bar {
 		flex-direction: row;
-		height: 50px;
+		height: 56px;
 		background-color: var(--color-bg-card);
 	}
 	.item {
@@ -147,6 +150,12 @@
 		/* 参考源 u-tabbar-item__icon 的 150rpx（750 基准）≈ 75px */
 		width: 75px;
 		height: 24px;
+	}
+	.icon-box--on {
+		width: 34px;
+		height: 24px;
+		border-radius: 12px;
+		background-color: #FFF3D1;
 	}
 	.icon {
 		width: 24px;

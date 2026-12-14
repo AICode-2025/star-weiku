@@ -29,7 +29,6 @@ return [
 
     // 积分 / 充值
     'ScoreRecord'      => 'score',
-    'Member'           => 'score',
 
     // 分润 / 推广 / 申请
     'RebateRecord'     => 'rebate',

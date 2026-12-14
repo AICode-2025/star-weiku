@@ -20,6 +20,10 @@ $public = [
     'Vip/getVipList', 'Vip/find', 'Vip/getNextVip', 'Vip/getVipCardInfo',
     // 举报类型
     'SucaiReportType/findAll',
+    // 素材类型
+    'SucaiType/findList', 'SucaiType/find',
+    // 社群
+    'SocialGroup/findList', 'SocialGroup/find',
     // 浏览
     'ViewLog/add',
     // 运营配置
@@ -75,6 +79,8 @@ $auth = [
     'InviteRecord/createInviteRecord', 'InviteRecord/getUserDayHelpCount',
     // 上传
     'Upload/upload',
+    // 订阅消息（取模板 ID / 上报授权结果）
+    'SubscribeMsg/getTemplateIds', 'SubscribeMsg/report',
 ];
 
 foreach ($auth as $rule) {

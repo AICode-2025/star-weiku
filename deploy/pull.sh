@@ -182,6 +182,9 @@ MIGRATE_FILES=(
     "database/menu_p2.sql"
     "database/menu_p3.sql"
     "database/menu_p4.sql"
+    # CMS 菜单补丁放在菜单脚本之后，避免被 menu_* 的 upsert/清理覆盖
+    # 本次发布不含 CMS 站群：20261214 的 dohtml-menu / old-fields 两份补丁不入库，故不列入清单
+    "database/20261211-patch-cms-menu.sql"
 )
 # 从 .env 读取数据库连接（与站点运行时一致，避免另存一份凭据）
 ENV_FILE="$APP_DIR/.env"
@@ -215,6 +218,19 @@ db_migrate() {
         return 1
     fi
     local f failed=0
+
+    # 二次防护（2026-12-14）：迁移清单里任何脚本含 DROP TABLE / TRUNCATE 立即中止。
+    # schema.sql 已不在清单内（见上方安全约定），本守卫用于防止后续误把清库语句加回来。
+    # 命中即中止而不执行，宁可不迁移也不破坏数据。
+    for f in "${MIGRATE_FILES[@]}"; do
+        [ -n "$f" ] || continue
+        [ -f "$APP_DIR/$f" ] || continue
+        if grep -Eqi '(^|[;[:space:]])[[:space:]]*(DROP[[:space:]]+TABLE|TRUNCATE[[:space:]]+TABLE)' "$APP_DIR/$f"; then
+            log "迁移中止：$f 含 DROP TABLE/TRUNCATE，已拒绝自动执行（结构变更请走显式版本化迁移）"
+            return 1
+        fi
+    done
+
     for f in "${MIGRATE_FILES[@]}"; do
         [ -n "$f" ] || continue
         [ -f "$APP_DIR/$f" ] || { log "迁移跳过（文件不存在）：$f"; continue; }

@@ -158,6 +158,11 @@ class AdminCrud extends Admin
 
     public function add()
     {
+        // 写操作必须 POST：此前 GET /Node/add.html 会直接插入一条空记录
+        if (!$this->request->isPost()) {
+            return json(['status' => 405, 'msg' => '请使用 POST 提交'], 405);
+        }
+
         $data = $this->filterColumns($this->toRealKeys($this->postData()));
         unset($data[$this->pk]);
 
@@ -177,6 +182,10 @@ class AdminCrud extends Admin
 
     public function update()
     {
+        if (!$this->request->isPost()) {
+            return json(['status' => 405, 'msg' => '请使用 POST 提交'], 405);
+        }
+
         $id = $this->paramId();
         if ($id === '') {
             throw new ValidateException('缺少 ' . $this->pk);
@@ -203,6 +212,10 @@ class AdminCrud extends Admin
 
     public function delete()
     {
+        if (!$this->request->isPost()) {
+            return json(['status' => 405, 'msg' => '请使用 POST 提交'], 405);
+        }
+
         $id = $this->paramId();
         if ($id === '') {
             throw new ValidateException('缺少 ' . $this->pk);
@@ -219,6 +232,10 @@ class AdminCrud extends Admin
     /** 单字段更新（视图里的开关/排序） */
     public function updateExt()
     {
+        if (!$this->request->isPost()) {
+            return json(['status' => 405, 'msg' => '请使用 POST 提交'], 405);
+        }
+
         $id = $this->paramId();
         if ($id === '') {
             throw new ValidateException('缺少 ' . $this->pk);

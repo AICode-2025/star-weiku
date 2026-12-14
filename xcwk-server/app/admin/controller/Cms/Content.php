@@ -54,7 +54,7 @@ class Content extends Admin {
 				'data'   => ['data'=>$list,'total'=>$res['total'],'page'=>$page,'limit'=>$limit],
 				'sql_field_data' => [
 					'class_ids' => $this->catagoryTree(),
-					'positions' => db('position')->field('position_id as val,title as key')->order('sortid asc,position_id asc')->select()->toArray(),
+					'positions' => db('position')->field('`position_id` as val,`title` as `key`')->order('sortid asc,position_id asc')->select()->toArray(),
 				],
 			]);
 		}

@@ -77,6 +77,7 @@ function formartList($fieldConfig,$list)
 
 
 function htmlOutList($list,$err_status=false){
+	$res = [];	// 先初始化：空结果集时 foreach 不执行，直接 return 未定义变量在 PHP8 下是 Warning，TP6 会转成异常
 	foreach($list as $key=>$row) {
 		$res[$key] = checkData($row,$err_status);	
 	}
@@ -261,7 +262,8 @@ function getListUrl($newslist){
 			$url =  url('index/View/index',['content_id'=>$newslist['content_id']]);
 		}else{
 			$info = db('content')->alias('a')->join('catagory b','a.class_id=b.class_id')->where(['a.content_id'=>$newslist['content_id']])->field('a.content_id,b.filepath')->find();
-			$url = $info['filepath'].'/'.$info['content_id'].'.html';
+			// 静态模式下链接必须是站根相对路径（/news/12.html），否则从 /news/list.html 出发会被解析成 /news/news/12.html
+			$url = $info ? '/'.trim((string) $info['filepath'],'/').'/'.$info['content_id'].'.html' : '';
 		}
 		
 	}

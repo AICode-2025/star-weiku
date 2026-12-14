@@ -26,6 +26,10 @@ class Role extends AdminCrud
     /** 新增角色 + 菜单权限 */
     public function add()
     {
+        if (!$this->request->isPost()) {
+            return json(['status' => 405, 'msg' => '请使用 POST 提交'], 405);
+        }
+
         $data   = $this->postData();
         $access = $this->request->param('access/a', []);
 
@@ -46,6 +50,10 @@ class Role extends AdminCrud
     /** 修改角色 + 菜单权限 */
     public function update()
     {
+        if (!$this->request->isPost()) {
+            return json(['status' => 405, 'msg' => '请使用 POST 提交'], 405);
+        }
+
         $id = $this->paramId();
         if ($id === '') {
             throw new ValidateException('缺少 role_id');

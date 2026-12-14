@@ -148,6 +148,7 @@
 		padding: 0 12px;
 		border-bottom-left-radius: 10px;
 		border-bottom-right-radius: 10px;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 		flex-direction: column;
 	}
 	.topic-title-wrap {
@@ -170,7 +171,7 @@
 		flex-direction: row;
 	}
 	.tabbar-holder {
-		height: 50px;
+		height: 56px;
 	}
 	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
 	.page-topic.is-pc {

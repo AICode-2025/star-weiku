@@ -6,15 +6,29 @@
 -- ============================================================
 SET NAMES utf8mb4;
 
--- 清理旧占位菜单（数据总览 30 / 业务管理 40-52）
-DELETE FROM `cd_node` WHERE `id` >= 30 AND `id` < 10000;
+-- 清理旧占位菜单（仅 menu_p3 的「业务管理」占位 id 40-52，均为固定历史 id）
+-- 修正（2026-12-14）：原语句为 `DELETE ... WHERE id >= 30 AND id < 10000`，
+--   本文件在 deploy/pull.sh 的自动迁移清单内，每次部署都会执行，
+--   会连带删掉该区间内所有非种子节点（后台新建菜单、其它补丁动态插入的节点），
+--   并因「删后重建」清空种子菜单的 feature_key（应用开关）。
+--   现收窄为精确 id 集，只清理本文件确实要替换的历史占位，不动后台新建菜单。
+DELETE FROM `cd_node` WHERE `id` IN (40,41,42,43,44,45,46,47,48,49,50,51,52);
 
 -- 隐藏旧框架页（节点管理视图仍是旧版页面，见 PENDING）
 UPDATE `cd_node` SET `status` = 0 WHERE `val` = 'admin/Node/index';
 
--- 菜单 + 授权节点（INSERT IGNORE 保证幂等：重跑时已存在的节点保持原样，不撞主键）
+-- 数据总览（id=30）：menu_p2 会先把它 upsert 成 admin/Dashboard/index，
+-- 旧实现靠范围 DELETE 让本文件的值生效；现改为定向 upsert，仅覆盖这一行。
+-- 注意：列清单不含 feature_key 等后加列，重复执行不会清空其它字段。
+INSERT INTO `cd_node` (`id`,`title`,`val`,`pid`,`sortid`,`status`,`is_menu`,`icon`) VALUES
+(30,'数据总览','admin/Index/main',0,0,1,1,'bx bx-home-alt')
+ON DUPLICATE KEY UPDATE
+  `title`=VALUES(`title`), `val`=VALUES(`val`), `pid`=VALUES(`pid`),
+  `sortid`=VALUES(`sortid`), `status`=VALUES(`status`),
+  `is_menu`=VALUES(`is_menu`), `icon`=VALUES(`icon`);
+
+-- 菜单 + 授权节点（INSERT IGNORE 保证幂等：id 已被其它节点占用时保持原样，不覆盖线上菜单）
 INSERT IGNORE INTO `cd_node` (`id`,`title`,`val`,`pid`,`sortid`,`status`,`is_menu`,`icon`) VALUES
-(30,'数据总览','admin/Index/main',0,0,1,1,'bx bx-home-alt'),
 (100,'素材管理','#',0,1,1,1,'bx bx-file'),
 (101,'素材列表','admin/Sucai/index',100,1,1,1,''),
 (10001,'素材列表添加','admin/Sucai/add',101,0,1,0,''),
