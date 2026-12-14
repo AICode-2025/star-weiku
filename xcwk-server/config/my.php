@@ -32,7 +32,9 @@ return [
 
     // ---------------- JWT ----------------
     'jwt_expire_time'   => 86400 * 30,                  // 30 天
-    'jwt_secrect'       => 'CHANGE_ME_JWT_SECRET_32CHARS', // 务必替换为随机 32 位以上
+    // 签名密钥只存本机 .env 的 JWT_SECRET（64 位 hex，不入库、不落临时文件）
+    // 轮换后旧 token 全部失效，已登录用户需重新登录（预期行为）
+    'jwt_secrect'       => env('JWT_SECRET', ''),
     'jwt_iss'           => 'client.xhadmin',
     'jwt_aud'           => 'server.xhadmin',
 
