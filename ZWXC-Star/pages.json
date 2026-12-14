@@ -32,7 +32,11 @@
 				{ "path": "withdraw-record", "style": { "navigationBarTitleText": "提现记录" } },
 				{ "path": "author-apply", "style": { "navigationBarTitleText": "创作者申请" } },
 				{ "path": "report", "style": { "navigationBarTitleText": "举报" } },
-				{ "path": "setting", "style": { "navigationBarTitleText": "设置" } }
+				{ "path": "setting", "style": { "navigationBarTitleText": "设置" } },
+				{ "path": "privacy", "style": { "navigationBarTitleText": "隐私政策" } },
+				{ "path": "agreement", "style": { "navigationBarTitleText": "用户协议" } },
+				{ "path": "refund", "style": { "navigationBarTitleText": "退款说明" } },
+				{ "path": "cancel-account", "style": { "navigationBarTitleText": "账号注销" } }
 			]
 		},
 		{
@@ -66,7 +70,7 @@
 	},
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "素材大师",
+		"navigationBarTitleText": "星辰微库",
 		"navigationBarBackgroundColor": "#F8F8F8",
 		"backgroundColor": "#F8F8F8",
 		"backgroundColorContent": "#F3F3F3"

@@ -45,7 +45,11 @@ export const ROUTES = {
 	authorApply: '/pagesSub/user/author-apply',
 	report: '/pagesSub/user/report',
 	setting: '/pagesSub/user/setting',
-	subscribe: '/pagesSub/user/subscribe'
+	subscribe: '/pagesSub/user/subscribe',
+	privacy: '/pagesSub/user/privacy',
+	agreement: '/pagesSub/user/agreement',
+	refund: '/pagesSub/user/refund',
+	cancelAccount: '/pagesSub/user/cancel-account'
 } as const
 
 /** 参照 tabBar 顺序 index→sign→topic→my，供 switchTab 校验/调用 */
