@@ -72,7 +72,40 @@ class Node extends AdminCrud
             $data['feature_key'] = $key;
         }
 
+        if (array_key_exists('val', $data)) {
+            $data['val'] = $this->uniqueVal(trim((string) $data['val']));
+        }
+
         return $data;
+    }
+
+    /**
+     * val 唯一校验（排除自身 id）
+     *
+     * val 是授权树的键：Base::buildRoleTree 输出 access=val，role/update.js 用 node-key="access"，
+     * cd_access.purviewval 也存 val；重复会导致角色页勾选串组，故新增/修改时直接拒绝。
+     * 容器允许 '#<模块>' 形式占位（不对应路由），但同样要求唯一。
+     */
+    protected function uniqueVal(string $val): string
+    {
+        $query = Db::name($this->table)->where('val', $val);
+
+        $id = (string) $this->request->param($this->pk, '');
+        if ($id === '' && $this->pkAlias !== '') {
+            $id = (string) $this->request->param($this->pkAlias, '');
+        }
+        if ($id !== '') {
+            $exclude = array_values(array_filter(array_map('intval', explode(',', $id))));
+            if ($exclude) {
+                $query->where($this->pk, 'not in', $exclude);
+            }
+        }
+
+        if ($query->count() > 0) {
+            throw new ValidateException('节点值（授权键）已存在，重复会导致角色授权串组：' . $val);
+        }
+
+        return $val;
     }
 
     /** config/feature.php 登记的全部合法模块键 */
