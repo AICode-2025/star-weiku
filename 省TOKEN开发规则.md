@@ -13,7 +13,7 @@
 | 1 | 查框架源码 | 打开 `xcwk-server/vendor/` 目录逐个文件看 | 只按类名 grep，如 `Grep("class Jwt", "xcwk-server/vendor")`，命中即停 |
 | 2 | 看运行日志 | 通读 `xcwk-server/runtime/` 下的日志/缓存 | 只 grep 报错关键字，或直接读取用户给定的单条日志 |
 | 3 | 看旧小程序 | 遍历 `xcwk-server/wxapp/` 的 400+ 编译产物 | 只读 `wxapp/siteinfo.js` 单行；业务逻辑改看 `app/api` 与接口契约文档 |
-| 4 | 看静态资源 | 打开 `xcwk-server/public/static/`、`public/assets/` | 不读；确需确认文件名时用 `Glob` 只看路径 |
+| 4 | 看静态资源 | 打开 `xcwk-server/public/static/`、`public/assets/` | 不读（`xcwk-server/public/static/cms/` 除外，属手写源资产，可读写）；确需确认文件名时用 `Glob` 只看路径 |
 | 5 | 看参考实现 | 遍历 `临时文件/参考源码/` 找答案 | 已知路径下 grep 单个符号；该目录只读，禁止写入 |
 | 6 | 了解某个功能 | 从文件第 1 行读到结尾「先熟悉一下」 | 先 `Grep` 函数名拿行号，再 `Read` 该行段（≤200 行） |
 | 7 | 查项目架构 | 整篇加载 1100+ 行的 `CODE_WIKI.md` | 先 grep 小节标题（如 `^## 5\. API`），只读命中段 |
@@ -68,7 +68,7 @@
 
 ## 四、可直接粘贴的一句话指令
 
-> 在 `F:\变现宝` 工作：先读 `AGENTS.md` 与 `PROJECT_MAP.md`；用 Grep/Glob 定位到「文件:行号」再按行段读（单次 ≤200 行）；禁读 `xcwk-server/vendor/`、`runtime/`、`wxapp/`（仅 siteinfo.js 可按需）、`public/static`、`public/assets`、`临时文件/参考源码/`；`CODE_WIKI.md` 按小节 grep 后只读该段；一个任务一个会话，交接写 `临时文件/tmp/HANDOFF-<任务名>.md`（进展/待办/相关文件:行号），待办清空后归档不删；收尾只清理本次产生的一次性中间件，HANDOFF、截图、草稿、参考源码、数据库导出默认保留；输出只报结论与「文件:行号」，不复贴代码；验证范围以我指定为准。
+> 在本项目（工作目录即项目根）工作：先读 `AGENTS.md` 与 `PROJECT_MAP.md`；用 Grep/Glob 定位到「文件:行号」再按行段读（单次 ≤200 行）；禁读 `xcwk-server/vendor/`、`runtime/`、`wxapp/`（仅 siteinfo.js 可按需）、`public/static`（`static/cms/` 除外）、`public/assets`、`临时文件/参考源码/`、`.trae/attachments`；`CODE_WIKI.md` 按小节 grep 后只读该段；一个任务一个会话，交接写 `临时文件/tmp/HANDOFF-<任务名>.md`（进展/待办/相关文件:行号），待办清空后归档不删；收尾只清理本次产生的一次性中间件，HANDOFF、截图、草稿、参考源码、数据库导出默认保留；输出只报结论与「文件:行号」，不复贴代码；验证范围以我指定为准。
 
 ---
 
