@@ -85,6 +85,6 @@
 | 表结构与字段 | `PROJECT_MAP.md` 的「数据表」行号 | `schema.sql` 该表段 | `CODE_WIKI.md:806` | 整篇读 schema |
 | 配置项 | `config/my.php` 键名 grep | `CODE_WIKI.md:954` | `.env` 对应键 | 通读配置文件 |
 | 后台入口 | `app/admin/controller/Login.php:18` | `CODE_WIKI.md:605` | 后台路由 | 读 `public/assets` |
-| Web 端入口 | `app/web/controller/Index.php:11` | `CODE_WIKI.md:691` | 模板按需 | 遍历 `view/` |
+| Web 端入口 | 无：PC/H5 由 `ZWXC-Star` 承载，不存在 Web 控制器入口 | — | — | 找 `app/web` 目录 |
 | 历史决策与结论 | `CODE_WIKI.md` 对应小节 | `.trae/documents/` 计划 | `临时文件/tmp/HANDOFF-<任务名>.md` | 重新全仓扫描 |
 | 目录与临时文件规则 | `AGENTS.md` 第一、二节 | `CLAUDE.md` | — | 凭记忆执行 |

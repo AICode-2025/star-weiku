@@ -6,7 +6,7 @@
 
 ## 1. 应用与路由
 
-- 多应用：`admin`（后台）/ `api`（接口）/ `web`（PC/H5 站点）/ `index`（旧 CMS，遗留）。
+- 多应用：`admin`（后台）/ `api`（接口）/ `index`（旧 CMS，遗留）；`app/web` 已永久删除，PC/H5 由 `ZWXC-Star` 承载，不存在 Web 控制器入口。
 - 接口全部 **POST**；URL = `{baseURL}/{Controller}/{Method}`。
 - 路由集中在 `app/api/route/route.php`：`$public`（无需登录）与 `$auth`（挂 `JwtAuth`）两个数组。
 - **需登录接口必须显式进 `$auth`**；PATHINFO 兜底路由不会自动挂鉴权，禁止依赖。
@@ -60,7 +60,7 @@
 ## 8. 死代码与遗留
 
 - `app/api/controller/Member.php`、`service/MemberService.php`、`controller/Jwt.php` 为框架遗留，未在路由暴露，勿误用、勿扩展。
-- 旧 CMS `app/index` 保留不动；`app/web` 为 PC/H5 站点（PC 承载口径见决策台账 D-004）。
+- 旧 CMS `app/index` 保留不动；`app/web` 已永久删除，PC/H5 由 `ZWXC-Star` 一套代码承载（决策台账 D-004）。
 - 遗留待修：NR-1 专题订单幂等、`VipOrder::markPaidVip` 并发条件、`verify_money` 阈值未消费、金额精度统一（见《项目与源站复审报告》O-1/O-2/O-4/O-5）。
 
 ## 9. 验证
