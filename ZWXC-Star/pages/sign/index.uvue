@@ -135,7 +135,7 @@
 		</view>
 
 		<view class="tabbar-holder"></view>
-		<app-tabbar :active="2" :placeholder="true" />
+		<app-tabbar :active="1" :placeholder="true" />
 		<customer-service v-if="theme.loaded" />
 </view>
 </pc-shell></template>
@@ -278,10 +278,10 @@
 	}
 
 	function switchPage(index: number): void {
-		if (index === 2) {
+		if (index === 1) {
 			if (!userStore.isLogin) { uni.showToast({ title: '请先登录' }); return }
 		}
-		const paths: string[] = ['/pages/index/index', '/pages/topic/index', '/pages/sign/index', '/pages/mine/index']
+		const paths: string[] = ['/pages/index/index', '/pages/sign/index', '/pages/topic/index', '/pages/mine/index']
 		uni.switchTab({ url: paths[index] })
 	}
 

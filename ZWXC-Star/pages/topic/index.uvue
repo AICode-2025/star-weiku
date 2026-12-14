@@ -26,7 +26,7 @@
 		</view>
 
 		<view class="tabbar-holder"></view>
-		<app-tabbar :active="1" :placeholder="true" />
+		<app-tabbar :active="2" :placeholder="true" />
 		<customer-service v-if="theme.loaded" />
 		<userlogin v-model:show="showLoginModal" />
 </view>

@@ -31,10 +31,9 @@
 	import { useThemeStore } from '../../stores/theme'
 	import UiIcon from '../ui-icon/ui-icon.uvue'
 
-	/** 参考源 tabBar 四项：首页 / 专题 / 打卡 / 我的（wxapp/pages/index/index.js:161-185）
+	/** tabBar 四项顺序与 pages.json tabBar.list 一致：首页(0) / 打卡(1) / 专题(2) / 我的(3)
 	 * 文案与图标全部来自后台 myStyle（txt_*_text / ic_*_inactive|active）；
-	 * 选中/未选中色取 c_nav_selected_color / c_nav_text_color
-	 * （wxapp/pages/index/index.wxml:129-134 的 u-tabbar activeColor/inactiveColor）。
+	 * 选中/未选中色取 c_nav_selected_color / c_nav_text_color。
 	 */
 	const props = defineProps<{ active: number; placeholder?: boolean }>()
 
@@ -57,18 +56,18 @@
 			fallbackIcon: 'home'
 		},
 		{
-			text: theme.s('txt_topic_text', '专题'),
-			pagePath: '/pages/topic/index',
-			iconPath: theme.img('ic_topic_inactive'),
-			selectedIconPath: theme.img('ic_topic_active'),
-			fallbackIcon: 'file-text'
-		},
-		{
 			text: theme.s('txt_sign_text', '打卡'),
 			pagePath: '/pages/sign/index',
 			iconPath: theme.img('ic_sign_inactive'),
 			selectedIconPath: theme.img('ic_sign_active'),
 			fallbackIcon: 'checkmark-circle'
+		},
+		{
+			text: theme.s('txt_topic_text', '专题'),
+			pagePath: '/pages/topic/index',
+			iconPath: theme.img('ic_topic_inactive'),
+			selectedIconPath: theme.img('ic_topic_active'),
+			fallbackIcon: 'file-text'
 		},
 		{
 			text: theme.s('txt_my_text', '我的'),
