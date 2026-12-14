@@ -1,3 +1,10 @@
+# CMS 内容目录索引（决策台账 D-012）
+# 站点根 index.html 归 H5（ZWXC-Star web 产物）；CMS 静态页只写在各内容目录（栏目 filepath）内，
+# 栏目列表文件名固定为 list.html、详情为 <content_id>.html，因此内容目录以 list.html 作为目录首页，
+# 可直接访问 /news/ 这类内容路径而无需补 /news/list.html。
+# 说明：本文件仅 Apache 生效；生产为 Nginx 时需在站点配置里等价设置 index list.html index.html;
+DirectoryIndex list.html index.html
+
 <IfModule mod_rewrite.c>
  RewriteEngine on
  RewriteBase /

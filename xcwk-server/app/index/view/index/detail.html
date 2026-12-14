@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{$media.title}</title>
+<meta name="keywords" content="{$media.keyword}">
+<meta name="description" content="{$media.description}">
+<link rel="stylesheet" href="/static/cms/style.css">
+</head>
+<body>
+
+<header class="hd">
+    <div class="hd-in">
+        <a class="brand" href="/index.html"><span class="brand-mark">星</span><span>{$media.site_title}</span></a>
+        <nav class="nav" aria-label="栏目导航">
+            {class num="10"}
+            <a href="{$class.url}">{$class.class_name}</a>
+            {/class}
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+    <p class="crumb">{$position}</p>
+
+    <div class="detail-head">
+        <h1>{$info.title}</h1>
+        <div class="detail-meta">
+            {if condition="$info.author"}<span>{$info.author}</span>{/if}
+            <span>{$info.create_time|date="Y-m-d"}</span>
+            <span>{$info.views} 浏览</span>
+            <span>{$class_name}</span>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+        <div>
+            {if condition="$info.pic"}<div class="detail-cover"><img src="{$info.pic}" alt="{$info.title}"></div>{/if}
+
+            <div class="article">{$info.detail}</div>
+
+            <nav class="prevnext">
+                {if condition="$shownext.prev"}
+                <span>上一篇：<a href="/{$info.filepath}/{$shownext.prev.content_id}.html">{$shownext.prev.title}</a></span>
+                {else /}
+                <span>上一篇：已经是第一篇了</span>
+                {/if}
+                {if condition="$shownext.next"}
+                <span>下一篇：<a href="/{$info.filepath}/{$shownext.next.content_id}.html">{$shownext.next.title}</a></span>
+                {else /}
+                <span>下一篇：已经是最后一篇了</span>
+                {/if}
+            </nav>
+        </div>
+
+        <aside class="related">
+            <p class="h">最新内容</p>
+            <ul>
+                {newslist num="6"}
+                <li><a href="{$newslist.url}">{$newslist.title}</a></li>
+                {/newslist}
+            </ul>
+
+            {foreach $positions as $pos}
+            <div class="aside-sec">
+                <p class="h">{$pos.title}</p>
+                <ul>
+                    {foreach $pos.data as $it}
+                    <li><a href="{$it.url}">{$it.title}</a></li>
+                    {/foreach}
+                </ul>
+            </div>
+            {/foreach}
+        </aside>
+    </div>
+</main>
+
+<footer class="ft">
+    <div class="ft-in">
+        <span>© {$media.site_title} · All Rights Reserved</span>
+        <span>{sig id="$copyright_id" /}{if condition="!$copyright_id"}{$media.copyright}{/if}</span>
+    </div>
+</footer>
+
+</body>
+</html>

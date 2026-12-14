@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{$media.title}</title>
+<meta name="keywords" content="{$media.keyword}">
+<meta name="description" content="{$media.description}">
+<link rel="stylesheet" href="/static/cms/style.css">
+</head>
+<body>
+
+<header class="hd">
+    <div class="hd-in">
+        <a class="brand" href="/index.html"><span class="brand-mark">星</span><span>{$media.site_title}</span></a>
+        <nav class="nav" aria-label="栏目导航">
+            {class num="10"}
+            <a href="{$class.url}">{$class.class_name}</a>
+            {/class}
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+    <section class="hero">
+        <div class="hero-in">
+            <div class="hero-copy">
+                <p class="tag">精选内容</p>
+                <h1>{$media.title} · 精品资源与知识内容</h1>
+                <p class="lead">海报模板、电商主图、短视频封面与图文教程，按栏目整理归档，打开即用。</p>
+            </div>
+            <div class="hero-visual">主推内容位</div>
+        </div>
+    </section>
+
+    <nav class="cats" aria-label="栏目快捷入口">
+        {class num="10"}
+        <a class="cat" href="{$class.url}">{$class.class_name}</a>
+        {/class}
+    </nav>
+
+    <section class="grid">
+        {newslist num="12" field="author,views,description"}
+        <article class="card">
+            <a class="cover" href="{$newslist.url}">
+                {if condition="$newslist.pic"}<img src="{$newslist.pic}" alt="{$newslist.title}" loading="lazy">{/if}
+            </a>
+            <div class="body">
+                <h2 class="t"><a href="{$newslist.url}">{$newslist.title}</a></h2>
+                {if condition="$newslist.description"}<p class="d">{$newslist.description}</p>{/if}
+                <div class="meta">
+                    {if condition="$newslist.author"}<span>{$newslist.author}</span>{/if}
+                    <span>{$newslist.create_time|date="Y-m-d"}</span>
+                    <span>{$newslist.views} 浏览</span>
+                </div>
+            </div>
+        </article>
+        {/newslist}
+    </section>
+</main>
+
+<footer class="ft">
+    <div class="ft-in">
+        <span>© {$media.site_title} · All Rights Reserved</span>
+        <span>{sig id="$copyright_id" /}{if condition="!$copyright_id"}{$media.copyright}{/if}</span>
+    </div>
+</footer>
+
+</body>
+</html>

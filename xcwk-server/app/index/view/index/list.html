@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{$media.title}</title>
+<meta name="keywords" content="{$media.keyword}">
+<meta name="description" content="{$media.description}">
+<link rel="stylesheet" href="/static/cms/style.css">
+</head>
+<body>
+
+<header class="hd">
+    <div class="hd-in">
+        <a class="brand" href="/index.html"><span class="brand-mark">星</span><span>{$media.site_title}</span></a>
+        <nav class="nav" aria-label="栏目导航">
+            {class num="10"}
+            <a href="{$class.url}">{$class.class_name}</a>
+            {/class}
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+    <p class="crumb">
+        <a href="/index.html">首页</a><span class="sep">&gt;</span>
+        {if condition="$pname neq $class_name"}<span>{$pname}</span><span class="sep">&gt;</span>{/if}
+        <span>{$class_name}</span>
+    </p>
+
+    <div class="list-head">
+        <h1>{$class_name}</h1>
+        <p>{$info.description}</p>
+    </div>
+
+    {showsub num="12"}<a class="chip" href="{$sub.url}">{$sub.class_name}</a>{/showsub}
+
+    {notempty name="promo"}
+    <section class="promo">
+        <div class="sec-head"><h2>{$promo.title}</h2></div>
+        <div class="promo-grid">
+            {foreach $promo.data as $it}
+            <a class="promo-card" href="{$it.url}">
+                {if condition="$it.pic"}<span class="promo-pic"><img src="{$it.pic}" alt="{$it.title}" loading="lazy"></span>{/if}
+                <span class="promo-body">
+                    <span class="promo-t">{$it.title}</span>
+                    <span class="promo-c">{$it.class_name}</span>
+                </span>
+            </a>
+            {/foreach}
+        </div>
+    </section>
+    {/notempty}
+
+    <section class="rows">
+        {list num="12" field="author,views,description"}
+        <article class="row">
+            <a class="thumb" href="{$list.url}">
+                {if condition="$list.pic"}<img src="{$list.pic}" alt="{$list.title}" loading="lazy">{/if}
+            </a>
+            <div class="info">
+                <h2 class="t"><a href="{$list.url}">{$list.title}</a></h2>
+                {if condition="$list.description"}<p class="d">{$list.description}</p>{/if}
+                <div class="meta">
+                    {if condition="$list.author"}<span>{$list.author}</span>{/if}
+                    <span>{$list.create_time|date="Y-m-d"}</span>
+                    <span>{$list.views} 浏览</span>
+                </div>
+            </div>
+        </article>
+        {/list}
+    </section>
+
+    <div class="pager"><ul>{$showpage}</ul></div>
+</main>
+
+<footer class="ft">
+    <div class="ft-in">
+        <span>© {$media.site_title} · All Rights Reserved</span>
+        <span>{sig id="$copyright_id" /}{if condition="!$copyright_id"}{$media.copyright}{/if}</span>
+    </div>
+</footer>
+
+</body>
+</html>
