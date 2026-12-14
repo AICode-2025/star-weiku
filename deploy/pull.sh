@@ -44,17 +44,59 @@ mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || LOG_FILE="/var/log/wk-deploy.lo
 log() { echo "[$(date '+%F %T')] $*" >>"$LOG_FILE"; }
 
 # ===== 稀疏检出 =====
-# 服务器只保留 xcwk-server/（站点代码与 composer）和 deploy/（本脚本）。
+# 服务器只保留 xcwk-server 的运行必需子目录 + deploy/（本脚本）。
 # 原因：
 #   1) ZWXC-Star 前端工程在服务器上不参与编译，全量拉取每次要多传几十 MB；
 #   2) 文档、规则、分析报告对运行没有作用，留在服务器反而容易被误改；
 #   3) 站点根就在 xcwk-server/public，其余目录本来也用不到。
 # 必须用非 cone 模式：cone 模式会连带检出仓库根目录的所有文件，
-# 达不到「只要两个目录」的效果。
+# 达不到只保留指定路径的效果。
+#
+# 逐个列顶层子目录（2026-12-14 收窄，排除 xcwk-server/docs）：
+#   - 新增 xcwk-server 顶层目录/文件时必须同步登记到 SPARSE_PATHS，否则不会部署到服务器；
+#     漏登记不会静默失败，check_sparse_coverage 会在部署日志里逐条告警。
+#   - 不在列表内的路径（如 docs/）在 reset 后会被移出工作区。
+SPARSE_PATHS=(
+    "/xcwk-server/app/"
+    "/xcwk-server/config/"
+    "/xcwk-server/database/"
+    "/xcwk-server/extend/"
+    "/xcwk-server/public/"
+    "/xcwk-server/tools/"
+    "/xcwk-server/uploads/"
+    "/xcwk-server/wxapp/"
+    "/xcwk-server/composer.json"
+    "/xcwk-server/composer.lock"
+    "/xcwk-server/think"
+    "/xcwk-server/start.bat"
+    "/xcwk-server/stop.bat"
+    "/xcwk-server/DEV_GUIDE.md"
+    "/xcwk-server/DEV_RULES.md"
+    "/xcwk-server/LICENSE"
+    "/xcwk-server/README.md"
+    "/deploy/"
+)
+# 明确排除：/xcwk-server/docs/（接口契约与分析文档，生产不需要）
+
+declare -A SPARSE_SET=()
+for _p in "${SPARSE_PATHS[@]}"; do
+    SPARSE_SET["${_p%/}"]=1
+done
+
 setup_sparse_checkout() {
     git config core.sparseCheckout true
     git config core.sparseCheckoutCone false
-    printf '%s\n' '/xcwk-server/' '/deploy/' >.git/info/sparse-checkout
+    printf '%s\n' "${SPARSE_PATHS[@]}" >.git/info/sparse-checkout
+}
+
+# HEAD 里出现未登记的顶层路径时告警（漏登记 = 代码已更新但文件没下来，站点可能直接 500）
+check_sparse_coverage() {
+    local entry
+    while IFS= read -r entry; do
+        [ -n "$entry" ] || continue
+        [ -z "${SPARSE_SET["/$entry"]:-}" ] || continue
+        log "告警：HEAD 中 $entry 未登记到 deploy/pull.sh 的 SPARSE_PATHS，本次不会部署到服务器，请同步登记"
+    done < <(git ls-tree --name-only HEAD xcwk-server/ 2>/dev/null)
 }
 
 apply_sparse_checkout() {
@@ -138,6 +180,14 @@ fi
 
 # 即使没有新提交也要应用一次：旧完整 clone 首次运行靠它清掉模式外的文件
 apply_sparse_checkout
+
+# git 只删文件不删目录：稀疏规则移出的目录会留下空壳，显式回收（docs 已不在规则内）
+if [ -d "$APP_DIR/docs" ]; then
+    rm -rf "$APP_DIR/docs"
+    log "已删除稀疏规则外的目录：xcwk-server/docs"
+fi
+
+check_sparse_coverage
 
 if [ "$CHANGED" = "0" ]; then
     exit 0   # 无更新，不写日志，避免每 5 分钟刷一条

@@ -12,13 +12,13 @@
 - **前后端分工**：前端 `ZWXC-Star`（uni-app x，多端同码）；后端 `xcwk-server`（ThinkPHP6）。
 - **端承载**：`app/web` 已永久删除（D-004 已裁决，不再恢复服务端模板站点）；后端只有 `app/api`（接口）、`app/admin`（后台）、`app/index`（CMS 前台主题模板）三个应用，**没有 PHP 模板前台站**。PC、H5、微信小程序、Android、iOS、鸿蒙等全部由 `ZWXC-Star` 一套代码自适应承载。
 - **两条发布通道**：素材内容走 API 实时下发（App/小程序/H5）；CMS 内容走后台静态化生成（`public/index.html`、`public/news/*.html`），二者互不混用。
-- **CMS 站群本期不上线**：本期发布物不含 `app/index` 模板、`public/index.html`、`public/news/`、CMS 菜单/发布状态补丁（如 `database/20261211-patch-cms-menu.sql`、`database/20261214-patch-cms-publish-status.sql`）；后台 CMS 功能保留可维护。`public/static/cms` 源码入库；`app/index` 为未提交的站群源码（未入库）；生成产物（`public/index.html`、`public/news/`）由 `.gitignore` 排除。
+- **CMS 站群本期不上线**：本期发布物不含 `app/index` 模板、`public/index.html`、`public/news/`、CMS 菜单/发布状态补丁（如 `database/20261211-patch-cms-menu.sql`、`database/20261214-patch-cms-publish-status.sql`）；后台 CMS 功能保留可维护。`public/static/cms` 源码入库；`app/index` 4 个源文件已随 `2f878bb` 入库，但本期不上线、不进发布物；生成产物（`public/index.html`、`public/news/`）由 `.gitignore` 排除。
 
 | 目录 / 文件 | 职责 | 写入权限 |
 |---|---|---|
 | `xcwk-server/app/api` | 对外接口（JWT 鉴权） | 可写（稳定资产） |
 | `xcwk-server/app/admin` | 后台控制器、视图、CMS 静态化 | 可写（稳定资产） |
-| `xcwk-server/app/index` | CMS 前台主题模板 / 站群（本期未上线、未入库） | 可写 |
+| `xcwk-server/app/index` | CMS 前台主题模板 / 站群（源文件已入库，本期未上线、不进发布物） | 可写 |
 | `xcwk-server/database` | `schema_*.sql` / `patch_*.sql` / `menu_*.sql` 迁移脚本 | 可写，必须幂等 |
 | `xcwk-server/docs` | 接口契约、方案与比对报告、CMS 预览件 | 可写 |
 | `xcwk-server/tools` | 小程序 CI 等工具脚本 | 可写 |
