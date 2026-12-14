@@ -88,7 +88,7 @@
 		font-weight: 600;
 	}
 	.vip-tips__body {
-		max-height: 40vh;
+		max-height: 320px;
 		padding: 0 20px;
 	}
 	.vip-tips__content {

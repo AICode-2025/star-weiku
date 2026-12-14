@@ -454,7 +454,7 @@
 		flex-direction: column;
 		justify-content: space-between;
 		position: relative;
-		min-height: 100vh;
+		flex: 1;
 		background-color: var(--color-bg-page);
 		padding-bottom: 20px;
 		box-sizing: border-box;
@@ -668,7 +668,7 @@
 	.btn {
 		width: 94px;
 		height: 39px;
-		background-image: linear-gradient(262deg, #f9d9b3, #dcb281);
+		background-image: linear-gradient(to left, #f9d9b3, #dcb281);
 		box-shadow: 0 3px 6px rgba(118, 11, 11, 0.19);
 		border-radius: 5px;
 		flex-direction: row;
@@ -718,7 +718,7 @@
 	.pay-btn {
 		width: 110px;
 		height: 39px;
-		background-image: linear-gradient(262deg, #f9d9b3, #dcb281);
+		background-image: linear-gradient(to left, #f9d9b3, #dcb281);
 		box-shadow: 0 3px 6px rgba(118, 11, 11, 0.19);
 		border-radius: 5px;
 		flex-direction: row;

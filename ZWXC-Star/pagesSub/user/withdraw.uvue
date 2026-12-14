@@ -320,7 +320,7 @@
 	.page-withdraw {
 		flex-direction: column;
 		align-items: center;
-		min-height: 100vh;
+		flex: 1;
 		background-color: var(--color-bg-page);
 	}
 	.card-block {

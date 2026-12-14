@@ -350,7 +350,7 @@
 		flex-direction: column;
 		align-items: center;
 		background-color: #ffffff;
-		min-height: 100vh;
+		flex: 1;
 	}
 	.form {
 		flex-direction: column;

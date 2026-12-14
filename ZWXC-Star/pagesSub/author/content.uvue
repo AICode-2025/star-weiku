@@ -442,14 +442,12 @@
 <style>
 	.index-page {
 		flex-direction: column;
-		min-height: 100vh;
+		flex: 1;
 		background-color: var(--color-bg-page);
 	}
 	.tab-bar {
 		flex-direction: column;
 		background-color: #ffffff;
-		position: sticky;
-		top: 0;
 		z-index: 10;
 	}
 	.tab-scroll {

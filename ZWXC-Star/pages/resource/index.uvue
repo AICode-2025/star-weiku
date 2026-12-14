@@ -225,7 +225,7 @@
 	.index-page {
 		background-color: var(--color-bg-page);
 		flex-direction: column;
-		min-height: 100vh;
+		flex: 1;
 	}
 	.top-block {
 		padding: 2px 6px;

@@ -93,7 +93,7 @@
 	.setting {
 		background-color: var(--color-bg-page);
 		flex-direction: column;
-		min-height: 100vh;
+		flex: 1;
 		padding-bottom: 24px;
 	}
 	.account {
@@ -171,7 +171,6 @@
 		max-width: 1200px;
 		margin: 0 auto;
 		background-color: var(--color-bg-card);
-		min-height: calc(100vh - 138px);
 		border-radius: var(--radius-lg);
 		overflow: hidden;
 		box-shadow: 0 4px 24px var(--pc-shadow-panel);

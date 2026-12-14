@@ -155,7 +155,7 @@
 		position: relative;
 		flex-direction: column;
 		background-color: #ffffff;
-		min-height: 100vh;
+		flex: 1;
 	}
 	/* 参考源：绝对定位黑色 20% 遮罩，压暗背景图但低于文字层 */
 	.top-block-wrap {

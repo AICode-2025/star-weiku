@@ -1188,7 +1188,7 @@
 <style>
 	.page {
 		flex-direction: column;
-		min-height: 100vh;
+		flex: 1;
 		background-color: var(--color-bg-page);
 	}
 	.nav {
@@ -1849,10 +1849,10 @@
 	.detail-qrcode-tip {
 		font-size: 14px;
 		color: #FFFFFF;
-		margin-top: 1em;
+		margin-top: 14px;
 	}
 	.detail-qrcode-btn {
-		margin-top: 0.5em;
+		margin-top: 7px;
 		width: 280px;
 		height: 44px;
 		border-radius: 100px;
@@ -2007,5 +2007,5 @@
 	.page.is-pc .skeleton__block {
 		height: 400px;
 	}
-	.page.is-pc html, .page.is-pc body { /* 这两个 vapor 不认识，H5 VDOM 才走得到；保留占位防误删 */ }
+
 </style>

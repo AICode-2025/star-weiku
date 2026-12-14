@@ -96,15 +96,13 @@ function go(path: string) {
 <style lang="scss">
 .pc-shell {
 	width: 100%;
-	min-height: 100vh;
+	flex: 1;
 	background-color: var(--color-bg-page);
 	flex-direction: column;
 }
 .pc-topbar {
 	width: 100%;
 	height: 74px;
-	position: sticky;
-	top: 0;
 	z-index: var(--z-sticky);
 	background-color: var(--color-bg-card);
 	border-bottom-width: 1px;

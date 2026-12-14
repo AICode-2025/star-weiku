@@ -398,7 +398,7 @@
 <style>
 	.page-subscribe {
 		background-color: var(--color-bg-page);
-		min-height: 100vh;
+		flex: 1;
 		display: flex;
 		flex-direction: column;
 	}
@@ -522,7 +522,7 @@
 		height: 30px;
 		width: 80px;
 		border-radius: 15px;
-		background-image: linear-gradient(90deg, #ffc200, #ffc200);
+		background-image: linear-gradient(to right, #ffc200, #ffc200);
 		display: flex;
 		flex-direction: row;
 		align-items: center;
@@ -536,7 +536,7 @@
 		height: 30px;
 		width: 80px;
 		border-radius: 15px;
-		background-image: linear-gradient(90deg, #e6e6e6, #fafafa);
+		background-image: linear-gradient(to right, #e6e6e6, #fafafa);
 		display: flex;
 		flex-direction: row;
 		align-items: center;

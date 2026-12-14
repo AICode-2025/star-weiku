@@ -717,7 +717,7 @@
 		position: relative;
 		flex-direction: column;
 		background-color: #ffffff;
-		min-height: 100vh;
+		flex: 1;
 	}
 	/* u-alert（type=warning + light 模式）：底 #fdf6ec、字 #f9ae3d、padding 8px 10px、radius 4px */
 	.alert {

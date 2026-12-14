@@ -121,7 +121,7 @@
 	.page-topic {
 		background-color: var(--color-bg-page);
 		flex-direction: column;
-		min-height: 100vh;
+		flex: 1;
 	}
 	.topic-list {
 		width: 100%;

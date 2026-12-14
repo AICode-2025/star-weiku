@@ -184,7 +184,7 @@
 <style>
 	.page-spread-user {
 		flex-direction: column;
-		min-height: 100vh;
+		flex: 1;
 		background-color: var(--color-bg-page);
 	}
 	/* u-alert type=warning effect=light closable：padding 8px 10px；radius 4px；#fdf6ec；文字 14px #f9ae3d */

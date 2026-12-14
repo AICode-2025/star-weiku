@@ -24,9 +24,9 @@
 	})
 </script>
 <style>
-	.page { flex-direction: column; height: 100%; }
-	/* 参考源 pages/common/webview.wxss：.webview width:100vw;height:100vh */
-	.webview { width: 100vw; height: 100vh; }
+	.page { flex-direction: column; flex: 1; }
+	/* 参考源 pages/common/webview.wxss：.webview width:100vw;height:100vh（uvue 不支持 vw/vh，改 flex 撑满） */
+	.webview { width: 100%; flex: 1; }
 	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
 	.page-webview.is-pc {
 		max-width: 1200px;

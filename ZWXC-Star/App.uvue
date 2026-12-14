@@ -74,12 +74,12 @@
 	.flex-center-between { align-items: center; }
 	.flex-start-between { align-items: flex-start; }
 	.flex-align-center { display: flex; align-items: center; justify-content: space-between; }
-	.margin-left-small { margin-left: .5em; }
-	.margin-right-small { margin-right: .5em; }
-	.margin-top-small { margin-top: .5em; }
-	.margin-bottom-small { margin-bottom: .5em; }
+	.margin-left-small { margin-left: 7px; }
+	.margin-right-small { margin-right: 7px; }
+	.margin-top-small { margin-top: 7px; }
+	.margin-bottom-small { margin-bottom: 7px; }
 	.u-line-1, .u-line-2, .u-line-3, .u-line-4, .u-line-5 {
-		display: -webkit-box!important;
+		display: flex!important;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		word-break: break-all;
@@ -96,7 +96,7 @@
 	.u-border-right { border-right-width: var(--border-width-hairline)!important; border-color: var(--color-border)!important; border-right-style: solid; }
 	.u-border-bottom { border-bottom-width: var(--border-width-hairline)!important; border-color: var(--color-border)!important; border-bottom-style: solid; }
 	.u-border-top-bottom { border-top-width: var(--border-width-hairline)!important; border-bottom-width: var(--border-width-hairline)!important; border-color: var(--color-border)!important; border-top-style: solid; border-bottom-style: solid; }
-	.u-reset-button { padding: 0; background-color: initial; font-size: inherit; line-height: inherit; color: inherit; }
+	.u-reset-button { padding: 0; background-color: transparent; font-size: var(--font-base); line-height: normal; color: var(--color-text-main); }
 	.u-reset-button::after { border: none; }
 	.u-hover-class { opacity: .7; }
 	.u-main-color { color: var(--color-text-main); }
@@ -142,6 +142,5 @@
 	.u-safe-area-inset-right { padding-right: env(safe-area-inset-right); }
 	.u-safe-area-inset-bottom { padding-bottom: env(safe-area-inset-bottom); }
 	.u-safe-area-inset-left { padding-left: env(safe-area-inset-left); }
-	[data-custom-hidden="true"] { display: none!important; }
-	::-webkit-scrollbar { display: none; width: 0!important; height: 0!important; -webkit-appearance: none; background: transparent; }
+	.u-hidden { display: none!important; }
 </style>

@@ -381,7 +381,7 @@
 	.page-sign {
 		background-color: var(--color-bg-page);
 		flex-direction: column;
-		min-height: 100vh;
+		flex: 1;
 	}
 	/* 顶部背景块：260px 高，横向两端对齐、纵向居中（参考源 flex-center-between） */
 	.top-block {

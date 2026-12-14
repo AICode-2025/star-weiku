@@ -151,7 +151,7 @@
 	.sign-detail {
 		background-color: var(--color-bg-page);
 		flex-direction: column;
-		min-height: 100vh;
+		flex: 1;
 		padding-bottom: 12px;
 	}
 	.summary {
