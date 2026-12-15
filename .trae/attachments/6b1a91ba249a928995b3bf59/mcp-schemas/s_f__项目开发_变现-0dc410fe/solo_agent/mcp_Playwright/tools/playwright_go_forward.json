@@ -1,9 +1,0 @@
-{
-  "name": "playwright_go_forward",
-  "description": "Navigate forward in browser history",
-  "arguments": {
-    "type": "object",
-    "properties": {},
-    "required": []
-  }
-}

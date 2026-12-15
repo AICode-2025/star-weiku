@@ -1,9 +1,0 @@
-{
-  "name": "playwright_go_back",
-  "description": "Navigate back in browser history",
-  "arguments": {
-    "type": "object",
-    "properties": {},
-    "required": []
-  }
-}
