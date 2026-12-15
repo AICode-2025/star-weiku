@@ -109,6 +109,14 @@ return [
         'secret' => '',
         'token'  => '',
     ],
+    // H5 微信公众号网页授权（D-015）：凭据只来自 .env，空值不在加载期抛异常，
+    // 由 User/h5OauthUrl、User/h5OauthLogin 调用时返回 411「公众号网页授权未配置」。
+    'wechat_oauth' => [
+        'appid'        => env('WECHAT_OAUTH_APPID', ''),        // 认证服务号 AppID
+        'secret'       => env('WECHAT_OAUTH_SECRET', ''),       // 服务号 AppSecret（只进 .env/Vault）
+        'redirect_uri' => env('WECHAT_OAUTH_REDIRECT_URI', ''), // 固定为 https://<H5域名>/static/oauth-callback.html
+        'state_ttl'    => (int) env('WECHAT_OAUTH_STATE_TTL', 600), // 一次性 state 有效期（秒）
+    ],
 
     // ---------------- 微信支付 ----------------
     // 说明：小程序支付用 mini_program.app_id + mch_id；H5 用 official_accounts.app_id

@@ -126,7 +126,9 @@ class Common
 	 * 旧接口只下发扁平 vip_id，前端只能反查 vipList，属能力缺口；此处按 vip_id 补挂。
 	 */
 	protected function cleanUser(array $user){
-		unset($user['password']);
+		unset($user['password'], $user['session_key'], $user['access_token'], $user['refresh_token']);
+		// 契约字段：公众号 openid（D-015）。列默认 NULL，未走过 H5 授权时对外统一为空串
+		$user['oa_openid'] = (string) ($user['oa_openid'] ?? '');
 		$user['vip'] = $this->resolveUserVip($user);
 		return $user;
 	}

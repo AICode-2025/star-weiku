@@ -31,6 +31,8 @@ class User extends Common
     private const QR_LOGIN = 'qr_login_';
     /** 扫码绑定缓存前缀 */
     private const QR_BIND = 'qr_bind_';
+    /** H5 网页授权一次性 state 缓存前缀（D-015） */
+    private const H5_OAUTH_STATE = 'h5_oauth_state_';
 
     /**
      * 小程序扫码登录（原版：200 == res.status，随后取 res.userinfo / res.token）
@@ -58,6 +60,133 @@ class User extends Common
             'token'    => $token,
             'userinfo' => $user,
             'data'     => $user,
+        ], '登录成功');
+    }
+
+    /**
+     * H5 网页授权-获取授权地址（服务端签发一次性 state）
+     * 契约：openapi.yaml User_h5OauthUrl（1.1.0）；方案：docs/H5公众号网页授权登录方案.md §3.3
+     */
+    public function h5OauthUrl()
+    {
+        $cfg = $this->h5OauthConfig();
+
+        $redirect = $this->normalizeH5Redirect((string) $this->request->param('redirect', ''));
+        $pid      = max(0, (int) $this->request->param('pid', 0));
+
+        $state = bin2hex(random_bytes(16));
+        Cache::set(self::H5_OAUTH_STATE . $state, [
+            'app_id'      => (int) $this->appId,
+            'redirect'    => $redirect,
+            'pid'         => $pid,
+            'create_time' => time(),
+        ], $cfg['ttl']);
+
+        $authUrl = 'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' . $cfg['appid']
+            . '&redirect_uri=' . urlencode($cfg['redirect_uri'])
+            . '&response_type=code&scope=snsapi_userinfo&state=' . $state
+            . '#wechat_redirect';
+
+        return $this->ok([
+            'auth_url'   => $authUrl,
+            'state'      => $state,
+            'scope'      => 'snsapi_userinfo',
+            'expires_in' => $cfg['ttl'],
+        ]);
+    }
+
+    /**
+     * H5 网页授权-回调 code 换 token（unionid → oa_openid → 新建）
+     * 契约：openapi.yaml User_h5OauthLogin（1.1.0）；方案 §3.4/§3.5
+     */
+    public function h5OauthLogin()
+    {
+        $code  = trim((string) $this->request->param('code', ''));
+        $state = trim((string) $this->request->param('state', ''));
+
+        if ($state === '' || !preg_match('/^[a-f0-9]{32}$/', $state)) {
+            throw new ValidateException('state 已失效，请重新授权');
+        }
+
+        // state 单次消费：取出后立即删除，后续无论成败都不能复用
+        $cacheKey = self::H5_OAUTH_STATE . $state;
+        $saved    = Cache::get($cacheKey);
+        Cache::delete($cacheKey);
+
+        if (!is_array($saved) || (int) ($saved['app_id'] ?? 0) !== (int) $this->appId) {
+            throw new ValidateException('state 已失效，请重新授权');
+        }
+        if ($code === '') {
+            throw new ValidateException('授权码无效或已使用，请重新授权');
+        }
+
+        $cfg = $this->h5OauthConfig();
+
+        // 1) code 换 access_token/openid[/unionid]（access_token 不下发、不落库）
+        $tokenRes = $this->h5OauthHttpGet(
+            'https://api.weixin.qq.com/sns/oauth2/access_token?appid=' . $cfg['appid']
+            . '&secret=' . $cfg['secret']
+            . '&code=' . urlencode($code)
+            . '&grant_type=authorization_code'
+        );
+        if (!empty($tokenRes['errcode']) || empty($tokenRes['access_token']) || empty($tokenRes['openid'])) {
+            Log::error('[H5授权] code 换 token 失败 errcode=' . ($tokenRes['errcode'] ?? '')
+                . ' errmsg=' . ($tokenRes['errmsg'] ?? ''));
+            throw new ValidateException('授权码无效或已使用，请重新授权');
+        }
+
+        $oaOpenid    = (string) $tokenRes['openid'];
+        $unionid     = (string) ($tokenRes['unionid'] ?? '');
+        $accessToken = (string) $tokenRes['access_token'];
+
+        // 2) snsapi_userinfo 拉取昵称头像
+        $info = $this->h5OauthHttpGet(
+            'https://api.weixin.qq.com/sns/userinfo?access_token=' . urlencode($accessToken)
+            . '&openid=' . urlencode($oaOpenid) . '&lang=zh_CN'
+        );
+        if (!empty($info['errcode'])) {
+            Log::error('[H5授权] 拉取用户信息失败 errcode=' . $info['errcode']
+                . ' errmsg=' . ($info['errmsg'] ?? ''));
+            throw new ValidateException('获取用户信息失败，请重新授权');
+        }
+        if ((string) ($info['unionid'] ?? '') !== '') {
+            $unionid = (string) $info['unionid'];
+        }
+        $nickname = $this->h5Nickname((string) ($info['nickname'] ?? ''));
+        $headimg  = $this->h5Headimg((string) ($info['headimgurl'] ?? ''));
+
+        // 3) 并发首登串行化：同 unionid（无 unionid 时退化为同 oa_openid）加 MySQL 命名锁
+        $lockKey = 'h5oauth:' . md5($unionid !== '' ? $unionid : $oaOpenid);
+        $locked  = Db::query("SELECT GET_LOCK('" . $lockKey . "', 5) AS l");
+        if ((int) ($locked[0]['l'] ?? 0) !== 1) {
+            throw new ValidateException('登录繁忙，请稍后重试');
+        }
+
+        try {
+            [$user, $bindType, $isNew] = $this->h5BindOrCreate(
+                $oaOpenid,
+                $unionid,
+                $nickname,
+                $headimg,
+                (int) ($saved['pid'] ?? 0)
+            );
+        } finally {
+            Db::query("SELECT RELEASE_LOCK('" . $lockKey . "')");
+        }
+
+        $data = $this->cleanUser($user);
+        $data['is_vip'] = $this->isVipValid($data);
+        $token = $this->setToken((int) $user['user_id']);
+
+        return $this->ok([
+            'status'      => 200,
+            'code'        => 200,
+            'token'       => $token,
+            'userinfo'    => $data,
+            'data'        => $data,
+            'is_new_user' => $isNew,
+            'bind_type'   => $bindType,
+            'redirect'    => (string) ($saved['redirect'] ?? '/pages/mine/index'),
         ], '登录成功');
     }
 
@@ -664,6 +793,7 @@ class User extends Common
     /**
      * code 换 openid 并登录/注册，返回用户数组
      * 未配置 appid/secret 且开启 pay_mock 时，退化为开发期模拟用户，保证联调可用
+     * D-015：unionid 优先命中，兼容 H5 公众号已建号的用户；oa_openid 一律不动
      */
     private function loginByCode(): array
     {
@@ -672,7 +802,9 @@ class User extends Common
             throw new ValidateException('缺少 code');
         }
 
-        $openid = $this->codeToOpenid($code);
+        $session = $this->codeToMiniSession($code);
+        $openid  = (string) ($session['openid'] ?? '');
+        $unionid = (string) ($session['unionid'] ?? '');
 
         if ($openid === '') {
             // 开发期兜底
@@ -682,12 +814,19 @@ class User extends Common
             $openid = 'mock_openid_1';
         }
 
-        $user = UserModel::where('openid', $openid)->find();
+        // unionid 非空先按 unionid 命中（与 H5 同一开放平台主体），未命中再按 openid
+        $user = null;
+        if ($unionid !== '') {
+            $user = UserModel::where('unionid', $unionid)->order('user_id asc')->find();
+        }
+        if (!$user) {
+            $user = UserModel::where('openid', $openid)->find();
+        }
 
         if (!$user) {
             $user = new UserModel();
             $user->openid      = $openid;
-            $user->unionid     = '';
+            $user->unionid     = $unionid;
             $user->nickname    = (string) $this->request->param('nickname', '微信用户');
             $user->headimg     = (string) $this->request->param('headimg', '');
             $user->pid         = (int) $this->request->param('pid', 0);
@@ -698,6 +837,24 @@ class User extends Common
             $this->awardInviteScore((int) $user->pid, (int) $user->user_id);
         } else {
             $dirty = false;
+
+            if ($unionid !== '' && (string) $user->unionid === '') {
+                $user->unionid = $unionid;
+                $dirty = true;
+            }
+
+            // H5 建号用 oa_ 占位 openid，命中 unionid 后回填真实小程序 openid；
+            // 已存在的其它 openid 不覆盖，避免抢占他人唯一键。
+            $curOpenid = (string) $user->openid;
+            if ($curOpenid === '' || strpos($curOpenid, 'oa_') === 0) {
+                $occupied = UserModel::where('openid', $openid)
+                    ->where('user_id', '<>', $user->user_id)->find();
+                if (!$occupied) {
+                    $user->openid = $openid;
+                    $dirty = true;
+                }
+            }
+
             $nickname = (string) $this->request->param('nickname', '');
             $headimg  = (string) $this->request->param('headimg', '');
             if ($nickname) { $user->nickname = $nickname; $dirty = true; }
@@ -714,24 +871,181 @@ class User extends Common
         return $data;
     }
 
-    /** code 换 openid（失败返回空串，不抛错，便于开发期兜底） */
-    private function codeToOpenid(string $code): string
+    /**
+     * code 换小程序会话：返回 openid + unionid（失败返回空串，不抛错，便于开发期兜底）
+     * session_key 不落库、不下发。契约见方案 §3.7
+     */
+    private function codeToMiniSession(string $code): array
     {
+        $empty = ['openid' => '', 'unionid' => ''];
         if ($code === '') {
-            return '';
+            return $empty;
         }
         // 双轨：后台【小程序配置】优先，未配置回落 config/my.php
         $appid  = MiniConfig::miniAppId();
         $secret = MiniConfig::miniAppSecret();
         if (!$appid || !$secret) {
-            return '';
+            return $empty;
         }
 
         $url = 'https://api.weixin.qq.com/sns/jscode2session?appid=' . $appid
             . '&secret=' . $secret . '&js_code=' . urlencode($code) . '&grant_type=authorization_code';
         $res = json_decode($this->httpGet($url), true);
+        if (!is_array($res)) {
+            return $empty;
+        }
 
-        return (string) ($res['openid'] ?? '');
+        return [
+            'openid'  => (string) ($res['openid'] ?? ''),
+            'unionid' => (string) ($res['unionid'] ?? ''),
+        ];
+    }
+
+    /** code 换 openid（兼容扫码绑定旧调用，仅取 openid） */
+    private function codeToOpenid(string $code): string
+    {
+        return (string) ($this->codeToMiniSession($code)['openid'] ?? '');
+    }
+
+    // ---------------- H5 公众号网页授权（D-015） ----------------
+
+    /**
+     * 读取并校验 H5 网页授权配置；空值不抛错，调用处按需返回 411
+     * 读取顺序：config('my.wechat_oauth')（全部来自 .env）
+     */
+    private function h5OauthConfig(): array
+    {
+        $cfg = [
+            'appid'        => trim((string) config('my.wechat_oauth.appid', '')),
+            'secret'       => trim((string) config('my.wechat_oauth.secret', '')),
+            'redirect_uri' => trim((string) config('my.wechat_oauth.redirect_uri', '')),
+            'ttl'          => (int) config('my.wechat_oauth.state_ttl', 600),
+        ];
+        if ($cfg['ttl'] <= 0) {
+            $cfg['ttl'] = 600;
+        }
+        if ($cfg['appid'] === '' || $cfg['secret'] === '' || $cfg['redirect_uri'] === '') {
+            throw new ValidateException('公众号网页授权未配置');
+        }
+
+        return $cfg;
+    }
+
+    /** 回跳地址白名单：仅站内 /pages/ 相对路径，非法回落 /pages/mine/index（防开放重定向） */
+    private function normalizeH5Redirect(string $redirect): string
+    {
+        $redirect = trim($redirect);
+        if ($redirect === '' || strpos($redirect, '/pages/') !== 0 || strpos($redirect, '\\') !== false
+            || strpos($redirect, '#') !== false) {
+            return '/pages/mine/index';
+        }
+
+        return $redirect;
+    }
+
+    private function h5Nickname(string $nickname): string
+    {
+        $nickname = trim($nickname);
+        if ($nickname === '') {
+            return '';
+        }
+
+        return function_exists('mb_substr')
+            ? mb_substr($nickname, 0, 64, 'UTF-8')
+            : substr($nickname, 0, 64);
+    }
+
+    /** 去掉微信头像 URL 末尾的尺寸后缀（/0、/132 等） */
+    private function h5Headimg(string $headimg): string
+    {
+        $headimg = trim($headimg);
+        if ($headimg === '') {
+            return '';
+        }
+
+        return (string) preg_replace('#/\d+$#', '', $headimg);
+    }
+
+    /** 微信 GET + JSON 解码；网络失败由 httpGet 抛 411，非 JSON 统一报错 */
+    private function h5OauthHttpGet(string $url): array
+    {
+        $res = json_decode($this->httpGet($url), true);
+        if (!is_array($res)) {
+            throw new ValidateException('微信接口返回异常，请稍后重试');
+        }
+
+        return $res;
+    }
+
+    /**
+     * 绑定或建号：unionid → oa_openid → 新建
+     * @return array{0: array, 1: string, 2: int} [用户行, bind_type, is_new_user]
+     */
+    private function h5BindOrCreate(string $oaOpenid, string $unionid, string $nickname, string $headimg, int $pid): array
+    {
+        $user     = null;
+        $bindType = '';
+
+        if ($unionid !== '') {
+            $user = UserModel::where('unionid', $unionid)->order('user_id asc')->find();
+            if ($user) {
+                $bindType = 'unionid';
+            }
+        }
+
+        if (!$user && $oaOpenid !== '') {
+            $user = UserModel::where('oa_openid', $oaOpenid)->find();
+            if ($user) {
+                $bindType = 'oa_openid';
+            }
+        }
+
+        if ($user) {
+            if ((int) $user->status === 0) {
+                throw new ValidateException('账号已被禁用');
+            }
+
+            $save = [];
+            if ($oaOpenid !== '' && (string) $user->oa_openid !== $oaOpenid) {
+                $save['oa_openid'] = $oaOpenid;
+            }
+            if ($unionid !== '' && (string) $user->unionid === '') {
+                $save['unionid'] = $unionid;
+            }
+            if ($nickname !== '' && (string) $user->nickname === '') {
+                $save['nickname'] = $nickname;
+            }
+            if ($headimg !== '' && (string) $user->headimg === '') {
+                $save['headimg'] = $headimg;
+            }
+            if ($save) {
+                $save['update_time'] = time();
+                Db::name('user')->where('user_id', $user->user_id)->update($save);
+            }
+
+            $row = Db::name('user')->where('user_id', $user->user_id)->find();
+
+            return [$row, $bindType, 0];
+        }
+
+        $model = new UserModel();
+        // openid 唯一键不允许重复空串，公众号建号用 oa_ + md5 占位（与 sms_ 同思路，35 字符 < 64）
+        $model->openid      = 'oa_' . md5($oaOpenid);
+        $model->oa_openid   = $oaOpenid;
+        $model->unionid     = $unionid;
+        $model->nickname    = $nickname !== '' ? $nickname : '微信用户';
+        $model->headimg     = $headimg;
+        $model->pid         = $pid;
+        $model->app_id      = $this->appId;
+        $model->tenant_id   = $this->tenantId;
+        $model->create_time = time();
+        $model->save();
+
+        $this->awardInviteScore((int) $model->pid, (int) $model->user_id);
+
+        $row = Db::name('user')->where('user_id', $model->user_id)->find();
+
+        return [$row, 'new', 1];
     }
 
     private function isVipValid(array $user): int

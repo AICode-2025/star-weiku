@@ -10,6 +10,8 @@ $public = [
     'User/qrcodeLogin', 'User/qrcodeBind', 'User/mockLogin', 'User/find',
     'User/getUserInfo', 'User/updateQrcodeLoginStatus', 'User/updateQrcodeBindStatus',
     'User/smsLogin', 'User/sendSmsCode',
+    // H5 微信公众号网页授权（D-015，公开：state/code 自校验）
+    'User/h5OauthUrl', 'User/h5OauthLogin',
     // 素材
     'Sucai/findList', 'Sucai/find', 'Sucai/getIndexSuggestSucaiList', 'Sucai/fieldCountInc',
     // 分类
