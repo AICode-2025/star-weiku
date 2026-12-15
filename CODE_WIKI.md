@@ -1,11 +1,9 @@
 # 星辰微库 Code Wiki
 
-> **文档版本**：v1.2　**生成日期**：2026-11-18　**分析范围**：`F:\变现宝` 全仓
-> **最近更新**：同步临时区归档结构，并精简临时区子目录层级。
-> **分析方式**：只读静态分析（源码 + SQL + 既有分析报告交叉核对），未改动任何业务文件。
 > **适用读者**：接手本项目的后端 / 全栈 / 运维同学。
+> 本文只描述当前实现与现行约定，不含变更历史。
 
-> ⚠️ **AI 开工必读**：项目规则以根目录 [`AGENTS.md`](AGENTS.md) 为最高优先级。前端已确定用 **uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia** 在 `F:\变现宝\ZWXC-Star` 全新开发（详见 `.trae/documents/星辰微库多端前端实施计划.md`），工程已建成（主包 16 页 + 3 个分包，请求层不传 `tenant_id`、改注入 `X-App-Code`）；本文中的 `xcwk-server/wxapp` 仅为旧版编译产物，只作业务参考，不得在其上继续做深度改造。
+> ⚠️ **AI 开工必读**：项目规则以根目录 [`AGENTS.md`](AGENTS.md) 为最高优先级。前端主线为 **uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia** 工程 `ZWXC-Star`（主包 + `pagesSub/{user,author,trade}` 分包；请求层注入 `X-App-Code`，不传 `tenant_id`）；`xcwk-server/wxapp` 是编译产物，只读参考，不得在其上改造。
 
 ---
 
@@ -17,8 +15,8 @@
 4. [框架与请求生命周期](#4-框架与请求生命周期)
 5. [API 应用（app/api）](#5-api-应用appapi)
 6. [后台应用（app/admin）](#6-后台应用appadmin)
-7. [Web 应用（app/web，H5/PC）](#7-web-应用appwebh5pc)
-8. [其他组成：旧 CMS、extend 工具库、小程序前端](#8-其他组成旧-cmsextend-工具库小程序前端)
+7. [端承载与 CMS 静态站](#7-端承载与-cms-静态站)
+8. [CMS 应用、extend 工具库、小程序编译产物](#8-cms-应用extend-工具库小程序编译产物)
 9. [数据库设计](#9-数据库设计)
 10. [依赖关系](#10-依赖关系)
 11. [配置手册](#11-配置手册)
@@ -37,8 +35,8 @@
 
 - 业务主工程为 `xcwk-server`（ThinkPHP 6 多应用，明文、无加密、可自由修改）；
 - 其数据结构与接口契约对齐「梦想贩卖机·变现宝（加密商业版）」；
-- 前端主线为 uni-app x 多端工程 `ZWXC-Star`（微信小程序/App/H5/鸿蒙同代码库）；`xcwk-server/wxapp` 为旧版编译产物（只读参考）。
-- **现状（2026-12-13 核实）**：原服务端模板 PC 站 `xcwk-server/app/web` 已从当前工作区删除；PC/H5 暂由 `ZWXC-Star` 的 H5 产物承载（首页等页面自带 `isPc` 宽屏分支，通用外壳 `components/pc-shell.uvue` 仅部分作者页使用）。PC 最终承载是否沿用该方案 **待裁决**（见 `决策台账.md` D-004）。
+- 前端主线为 uni-app x 多端工程 `ZWXC-Star`（微信小程序/App/H5/鸿蒙同代码库）；`xcwk-server/wxapp` 为编译产物（只读参考）。
+- **端承载**：后端不提供 PHP 模板前台站；PC、H5、微信小程序、App、鸿蒙全部由 `ZWXC-Star` 一套代码承载（首页等页面自带 `isPc` 宽屏分支，通用外壳为 `components/pc-shell.uvue`）。
 
 系统核心业务：**素材（图文/视频/音频/文档/网盘）发布与付费解锁、会员体系、积分签到、分销分润、提现、专题、任务/邀请解锁、后台运营管理**。
 
@@ -46,7 +44,7 @@
 
 | 目录 | 职责 | 写入权限 | 说明 |
 |---|---|---|---|
-| `xcwk-server/` | **自研后端主工程**（当前主线） | 可写（稳定资产） | TP 6.0.12；当前工作区仅存 `admin/api` 两个应用（`web` 已删除，`index` 待确认是否仍在工作区） |
+| `xcwk-server/` | **自研后端主工程** | 可写（稳定资产） | TP 6.0.16；应用为 `api`（接口）、`admin`（后台）、`index`（CMS 主题模板） |
 | `临时文件/` | 唯一临时产物收容所（`tmp/参考源码/分析草稿/截图与导出件/试编译与临时数据库`） | 可写 | 文件直接放入用途目录，尽量不建二级子目录 |
 | `临时文件/参考源码/xhcms2-framework/` | 明文框架基线（对照/取件用） | **只读基线，禁止改动** | Gitee `xhcms2`，TP6、`cd_` 前缀、无授权；**不是运行工程** |
 | `临时文件/参考源码/梦想贩卖机最新升级版变现宝知识付费小程序独立版+前端/` | 加密商业版参考（后端 `sg_load` 加密、前端编译产物、`数据库/test.sql`） | **禁止修改，只读参考** | 契约/字段/表结构的原始来源 |
@@ -84,13 +82,13 @@
 |---|---|---|
 | 语言 | PHP | 实际运行 8.2.31（`.env` 无版本约束；`composer.json` 写 `>=7.1`） |
 | 框架 | ThinkPHP | 6.0.16（`composer.json:20` 为准） |
-| 模式 | 多应用 | `admin` / `api` / `web` / `index` |
+| 模式 | 多应用 | `api` / `admin` / `index` |
 | ORM | think-orm | 2.0.x；大量使用查询构造器 `Db::name()` |
 | 鉴权 | JWT（firebase/php-jwt ^6.10） | HS256，claim 含 `uid/app_id/app_code/tenant_id`；见 `extend/utils/Jwt.php` |
-| 模板 | think-template | 后台 / Web 站点均为服务端模板 |
+| 模板 | think-template | 后台视图与 CMS 主题模板 |
 | 后台前端 | Vue 2 + Element UI + axios | `public/assets/element`、`public/assets/js/axios.min.js` |
 | 前端主线 | `ZWXC-Star`：uni-app x 蒸汽模式 | `.uvue` + TS + Pinia，vapor/VDOM 兼容 |
-| 旧小程序（只读参考） | `xcwk-server/wxapp` 编译产物 | uView UI + lime-painter，403 个文件 |
+| 小程序编译产物（只读参考） | `xcwk-server/wxapp` | uView UI + lime-painter，403 个文件 |
 | 数据库 | MySQL | 本机 8.4.9，兼容 5.7；库名 `bxb`，前缀 `cd_`，utf8mb4 / InnoDB |
 | 支付 | 微信支付 V2（JSAPI/Native）+ V3 转账 | 原生 cURL 实现，无第三方 SDK |
 | 存储 | 阿里云 OSS / 七牛 / 腾讯云 COS / 本地 | `config/my.php` 的 `oss_status` 切换 |
@@ -99,23 +97,23 @@
 ### 1.5 系统架构
 
 ```
-┌─────────────────────────────── 客户端 ───────────────────────────────┐
-│  微信小程序 (wxapp/)         PC/H5 站点 (/web)        运营后台 (/admin) │
-│  uni-app 编译产物            服务端渲染 + axios         Vue2 + Element   │
-└───────────────┬──────────────────────┬──────────────────────┬────────┘
-                │ POST /api/*          │ GET/POST /web/*       │ /admin/*
-                │ Authorization: JWT   │ Session               │ Session + RBAC
-┌───────────────▼──────────────────────▼──────────────────────▼────────┐
-│                        ThinkPHP 6 多应用入口 public/index.php        │
-│  app/api            app/web              app/admin        app/index   │
-│  ├ Common 基类      ├ Base 基类          ├ Admin 基类      └ 旧 CMS    │
-│  ├ JwtAuth 中间件   ├ 12 控制器          ├ AdminCrud 基类              │
-│  ├ AccessService    └ Think 模板         ├ 45 个 CRUD 控制器           │
-│  ├ WechatPayService                      └ 系统/登录/总览              │
-│  └ 28 个业务控制器                                                   │
+┌──────────────────────────── 客户端 ─────────────────────────────┐
+│  ZWXC-Star（uni-app x 多端同码）              运营后台 (/admin)   │
+│  微信小程序 / Android / iOS / H5 / PC / 鸿蒙   Vue2 + Element     │
+└───────────────┬──────────────────────────────────┬──────────────┘
+                │ POST /api/*                      │ /admin/*
+                │ X-App-Code + JWT                 │ Session + RBAC
+┌───────────────▼──────────────────────────────────▼──────────────┐
+│                   ThinkPHP 6 多应用入口 public/index.php         │
+│  app/api                  app/admin                 app/index     │
+│  ├ Common 基类             ├ Admin 基类              └ CMS 主题模板 │
+│  ├ JwtAuth 中间件          ├ AdminCrud 基类                       │
+│  ├ AccessService           ├ 45 个 CRUD 控制器                    │
+│  ├ WechatPayService        └ 系统 / 登录 / 总览 / CMS 静态化       │
+│  └ 28 个业务控制器                                                │
 ├──────────────────────────────────────────────────────────────────────┤
 │  extend/：utils\Jwt、utils\oss\*、utils\sms\*、org\*、xhadmin\*        │
-│  vendor/：topthink/framework 6.0.12LTS、think-orm、lcobucci/jwt …    │
+│  vendor/：topthink/framework 6.0.16、think-orm、firebase/php-jwt …     │
 ├──────────────────────────────────────────────────────────────────────┤
 │  MySQL `bxb`（前缀 cd_，约 47 张表）    public/uploads + 本地/云存储    │
 └──────────────────────────────────────────────────────────────────────┘
@@ -155,22 +153,22 @@ mysql -h 127.0.0.1 -P 3306 -u root -p --default-character-set=utf8mb4 `
 
 # 2) 业务核心表（34 张）
 mysql -h 127.0.0.1 -P 3306 -u root -p --default-character-set=utf8mb4 bxb `
-  -e "source F:/变现宝/xcwk-server/database/schema.sql"
+  -e "source xcwk-server/database/schema.sql"
 
 # 3) 二期表（热词/文档图标/主题/小程序配置/升级记录/社群，6 张）
-mysql ... bxb -e "source F:/变现宝/xcwk-server/database/schema_p2.sql"
+mysql ... bxb -e "source xcwk-server/database/schema_p2.sql"
 
 # 4) 补齐原版存在但核心脚本未包含的表（file_cat / upload_config / template /
 #    custom_style / mini_upload / sys_update / tenant，7 张）+ 上传配置种子
 php database/patch_missing_tables.php
 
 # 5) 后台菜单与授权节点
-mysql ... bxb -e "source F:/变现宝/xcwk-server/database/menu_p2.sql"
-mysql ... bxb -e "source F:/变现宝/xcwk-server/database/menu_p3.sql"
-mysql ... bxb -e "source F:/变现宝/xcwk-server/database/menu_p4.sql"
+mysql ... bxb -e "source xcwk-server/database/menu_p2.sql"
+mysql ... bxb -e "source xcwk-server/database/menu_p3.sql"
+mysql ... bxb -e "source xcwk-server/database/menu_p4.sql"
 
 # 6) 测试前重置数据（可选，保证可重复）
-mysql ... bxb -e "source F:/变现宝/xcwk-server/database/test_reset.sql"
+mysql ... bxb -e "source xcwk-server/database/test_reset.sql"
 ```
 
 脚本清单：
@@ -182,7 +180,7 @@ mysql ... bxb -e "source F:/变现宝/xcwk-server/database/test_reset.sql"
 | `database/patch_missing_tables.php` | 补 7 张缺失表并植入上传配置 |
 | `database/menu_p2.sql` / `menu_p3.sql` / `menu_p4.sql` | 后台菜单：数据总览 / 业务管理 12 项 / 复刻版全量菜单 |
 | `database/test_reset.sql` | 测试数据重置 |
-| `临时文件/tmp/` | 一次性导入脚本（import_menu_p4 / import_my_style），已移出源码树 |
+| `临时文件/tmp/` | 一次性导入脚本（import_menu_p4 / import_my_style） |
 | `xcwk-server/data.sql` | **旧 CMS 演示数据，勿用于业务库** |
 
 ### 2.3 启动与停止
@@ -198,7 +196,7 @@ php -d "extension_dir=<PHP目录>\ext" -d extension=gd -S 127.0.0.1:8899 -t publ
 命令行等价方式：
 
 ```powershell
-cd F:\变现宝\xcwk-server
+cd xcwk-server
 php think run -H 127.0.0.1 -p 8899
 # 或
 php -S 127.0.0.1:8899 -t public public/router.php
@@ -214,7 +212,7 @@ php -S 127.0.0.1:8899 -t public public/router.php
 | `http://127.0.0.1:8899/api/Sucai/findList` | `{"status":200,...}`（POST + `X-App-Code: kb`） |
 | `http://127.0.0.1:5173/` | `ZWXC-Star` H5 产物首页 200（本地静态预览，见 2.5） |
 
-> `app/web` 已删除，原 `/web/` 探针不再适用。根路径 `/` 实测返回 JS 跳转到 `/admin/Login/index.html`（`config/app.php:19` 默认应用已为 `admin`）。
+> 根路径 `/` 实测返回 JS 跳转到 `/admin/Login/index.html`（`config/app.php:19` 默认应用为 `admin`）。
 
 默认后台账号：**`admin / 123456`**（`start.bat` 与 `DEV_GUIDE.md` 第 11 节一致；该文档第 8 节曾写 `admin123`，属过时描述）。密码算法：`MD5(明文 + config('my.password_secrect'))`。
 
@@ -229,14 +227,14 @@ php -S 127.0.0.1:8899 -t public public/router.php
 
 ### 2.5 前端 `ZWXC-Star`：环境切换、三端编译与本地预览
 
-**API 基址**：`ZWXC-Star/common/env.ts:9` 当前 `ENV = 'dev'`（本地联调期固定）→ `http://127.0.0.1:8899/api`；**部署上线前必须切回 `'prod'`**（`https://wk.zwxc.cc/api`，以 `DIST` 实际派生为准）。
+**API 基址**：`ZWXC-Star/common/env.ts:9` 当前 `ENV = 'prod'`（发布态）→ `https://wk.zwxc.cc/api`（以 `DIST` 实际派生为准）；本地联调可切回 `'dev'`（`http://127.0.0.1:8899/api`），改回后发布前务必再切回 `'prod'`。
 
-**编译（本机实测 HBuilderX 5.39 CLI，2026-12-13）**：
+**编译（HBuilderX 5.39 CLI）**：
 
 ```powershell
-& 'D:\HBuilderX\cli.exe' publish web --project 'f:\项目开发\变现宝\ZWXC-Star'
-& 'D:\HBuilderX\cli.exe' publish mp-weixin --project 'f:\项目开发\变现宝\ZWXC-Star'   # 未传 --upload，仅本地编译
-& 'D:\HBuilderX\cli.exe' publish app --type appResource --project 'f:\项目开发\变现宝\ZWXC-Star'
+& 'D:\HBuilderX\cli.exe' publish web --project 'ZWXC-Star'
+& 'D:\HBuilderX\cli.exe' publish mp-weixin --project 'ZWXC-Star'   # 未传 --upload，仅本地编译
+& 'D:\HBuilderX\cli.exe' publish app --type appResource --project 'ZWXC-Star'
 ```
 
 | 端 | 产物路径（均在 `unpackage/`，已被 `.gitignore` 忽略） |
@@ -256,20 +254,27 @@ php -S 127.0.0.1:8899 -t public public/router.php
 ### 3.1 仓库根目录
 
 ```
-F:\变现宝/
-├─ xcwk-server/                自研后端主工程（见 3.2）
+项目根/
+├─ xcwk-server/                后端主工程（见 3.2）
+├─ ZWXC-Star/                  前端多端工程（uni-app x，见 2.5）
+├─ deploy/                     发布脚本：pull.sh / 备份 / 健康检查 / 日志轮转
 ├─ 临时文件/                   唯一临时产物区（结构见 1.3）
 │  ├─ tmp/
 │  ├─ 参考源码/
 │  ├─ 分析草稿/
 │  ├─ 截图与导出件/
 │  └─ 试编译与临时数据库/
-├─ AGENTS.md                   工作区规范
-├─ CLAUDE.md                   规范入口
+├─ .trae/
+│  ├─ rules/                   TRAE 规则入口
+│  ├─ documents/               已批准的实施方案
+│  └─ attachments/             用户上传附件（只读）
+├─ AGENTS.md                   项目规则（最高优先级）
+├─ CLAUDE.md                   规则简版入口
 ├─ CODE_WIKI.md                本文件
-├─ 全量自研可行性评估报告.md
-├─ 变现宝二次开发分析报告.md
-└─ 路线A-明文框架复用对照报告.md
+├─ PROJECT_MAP.md              业务入口指针地图
+├─ 决策台账.md                  跨会话决策唯一事实源
+├─ 省TOKEN开发规则.md            TOKEN 规则定稿
+└─ 上线配置清单.md               上线运营配置项
 ```
 
 > 项目根只保留稳定资产与定稿交付件；框架基线与加密商业版参考已归入 `临时文件/参考源码/`，过程文档已归入 `临时文件/分析草稿/`。IDE / 截图工具可能在根目录自动生成 `.screenshots/` 缓存，属工具行为。
@@ -298,8 +303,8 @@ xcwk-server/
 │  │  ├─ model/ service/ validate/
 │  │  ├─ route/route.php        仅 Extend/Field 动态建表相关路由
 │  │  └─ view/                  Think 模板（Vue2 + Element + axios）
-│  ├─ web/                      ★ 已从当前工作区删除（见第 7 章历史存档）
-│  └─ index/                    框架自带旧 CMS（是否仍在工作区待确认，见 8.1）
+│  ├─ web/                      无（后端不提供模板前台站）
+│  └─ index/                    CMS 前台主题模板（见第 7 章）
 ├─ config/
 │  ├─ my.php                    ★ 业务总配置（密钥/支付/分销/积分/上传）
 │  ├─ app.php / route.php / database.php / view.php / session.php / cache.php …
@@ -314,19 +319,22 @@ xcwk-server/
 ├─ public/
 │  ├─ index.php                 HTTP 唯一入口
 │  ├─ router.php                PHP 内置服务器路由脚本
-│  ├─ assets/                   element/vue/axios/editor 等后台静态资源（Web 站点静态已随 app/web 删除）
+│  ├─ assets/                   element/vue/axios/editor 等后台静态资源
+│  ├─ static/cms/               CMS 主题样式与封面图（手写源资产）
+│  ├─ index.html                CMS 静态化首页产物（生成文件，不入库）
+│  ├─ news/                     CMS 静态化栏目/详情产物（生成文件，不入库）
 │  └─ uploads/                  上传目录（需可写）
 ├─ wxapp/                       微信小程序（uni-app 编译产物，403 文件）
 ├─ runtime/                     缓存/日志（需可写）
-├─ vendor/                      Composer 依赖（TP 6.0.12LTS）
-├─ docs/                        接口覆盖表、字段映射表、接口契约、Web 页面清单
+├─ vendor/                      Composer 依赖（TP 6.0.16）
+├─ docs/                        接口契约、字段映射、接口覆盖表、CMS 主题方案与预览件
 ├─ .env                         数据库/时区配置
 ├─ composer.json / composer.lock
 ├─ start.bat / stop.bat
 ├─ DEV_GUIDE.md                 开发与部署说明（权威上手文档）
 ```
 
-> 过程文档《验证报告》《并行开发任务分工方案》已归档到 `临时文件/分析草稿/`，完整归档布局见 [1.3 临时区归档布局](#13-临时区归档布局)。
+> 过程文档统一归档在 `临时文件/分析草稿/`，完整归档布局见 [1.3 临时区归档布局](#13-临时区归档布局)。
 
 ### 3.3 `临时文件/参考源码/xhcms2-framework/`
 
@@ -348,7 +356,7 @@ xcwk-server/
 教程合集/、变现宝系统介绍.pdf
 ```
 
-> 该目录仅用于补齐契约与表结构，不参与本工程构建。详细分析见根目录 [`变现宝二次开发分析报告.md`](变现宝二次开发分析报告.md)。
+> 该目录仅用于补齐契约与表结构，不参与本工程构建。详细分析见 [`临时文件/分析草稿/变现宝二次开发分析报告.md`](临时文件/分析草稿/变现宝二次开发分析报告.md)（该文件名沿用参考源商业包名称）。
 
 ---
 
@@ -358,12 +366,12 @@ xcwk-server/
 
 - HTTP 唯一入口：`public/index.php` → `vendor/autoload.php` → `(new App())->http->run()`。
 - CLI 入口：`xcwk-server/think`（`php think run` 等）。
-- `config/app.php`：`default_app = admin`（2026-12-13 核实；旧值 `index` 已失效），`with_route = true`，时区 `Asia/Shanghai`。
+- `config/app.php`：`default_app = admin`，`with_route = true`，时区 `Asia/Shanghai`。
 - URL 形如：
   - `/api/{Controller}/{action}` → `app/api/controller/{Controller}.php`
   - `/admin/{Controller}/{action}` → `app/admin/controller/{Controller}.php`
   - `/` → 默认应用 `admin`（未登录时由后台逻辑跳 `/admin/Login/index.html`）
-  - `/web/...` → **当前工作区 `app/web` 已删除，不再可用**；历史路由见第 7 章存档说明。
+  - `/index/...` → CMS 应用，仅由后台静态化调用，不对外提供页面路由
 
 ### 4.2 路由策略
 
@@ -500,7 +508,7 @@ API 返回结构：`{"status": <int>, "msg": "<string>", "data": <mixed>}`。
 
 路由来源：`app/api/route/route.php`。**全部 POST**；现前端 `ZWXC-Star/common/request.ts` 注入 `X-App-Code`/`X-Client-Platform`，**不传 `tenant_id`**（旧 `wxapp` 编译产物才注入 `tenant_id`）。
 
-#### 5.5.1 公开接口（无需 token，34 条路由，以 `route.php` 为准）
+#### 5.5.1 公开接口（无需 token，38 条路由，以 `route.php` 为准）
 
 | 控制器 | 方法 | 用途 |
 |---|---|---|
@@ -526,7 +534,7 @@ API 返回结构：`{"status": <int>, "msg": "<string>", "data": <mixed>}`。
 | MiniProgram | `getMiniprogramConfig` / `getMiniQrcode` / `getDetailMiniQrcode` | 小程序配置/码 |
 | SucaiOrder | `notify` | 微信支付回调（公开，按订单号前缀分发） |
 
-#### 5.5.2 需登录接口（挂 `JwtAuth`，61 条路由，以 `route.php` 为准）
+#### 5.5.2 需登录接口（挂 `JwtAuth`，63 条路由，以 `route.php` 为准）
 
 | 业务域 | 控制器 | 方法 |
 |---|---|---|
@@ -710,65 +718,30 @@ protected $exportTitles = ['sucai_id' => '编号', ...];
 
 ---
 
-## 7. Web 应用（app/web，已从当前工作区删除 · 历史存档）
+## 7. 端承载与 CMS 静态站
 
-> **2026-12-13 核实**：`xcwk-server/app/web` 目录在当前工作区已不存在（`app/` 仅剩 `admin`、`api`），`/web/*` 不可访问。以下 7.1–7.4 为删除前的结构存档，**不再代表运行现状**；是否恢复或改由 `ZWXC-Star` H5 承载 PC，见 `决策台账.md` D-004（待裁决）。
+### 7.1 端承载
 
-### 7.1 定位（历史）
+- 后端不提供 PHP 模板前台站，`xcwk-server/app/` 只有 `api`、`admin`、`index` 三个应用。
+- PC、H5、微信小程序、Android、iOS、鸿蒙全部由 `ZWXC-Star` 一套代码适配：页面内用 `isPc` 分支处理宽屏布局，通用 PC 外壳为 `ZWXC-Star/components/pc-shell.uvue`。
+- 小程序上传走微信 CI（`xcwk-server/tools/miniprogram-ci`），项目目录为 `ZWXC-Star/unpackage/dist/build/mp-weixin`。
 
-复刻原版 PC 站，**服务端渲染 + 原版模板**，访问前缀 `/web`。与 API 层解耦：仅读同一数据库，不修改 `app/api`。
+### 7.2 CMS 静态站
 
-### 7.2 路由（15 条）
-
-| 路由 | 控制器::方法 | 用途 |
-|---|---|---|
-| `about/:class_id` | `About::index` | 关于/栏目页（文章表未建，占位） |
-| `view/:content_id` | `View::index` | 文章详情（占位） |
-| `view_list` | `View::viewList` | 文章列表（占位） |
-| `view_search` | `View::search` | 文章搜索（占位） |
-| `sucai/:sucai_id` | `Sucai::index` | 素材详情 |
-| `search` | `Search::index` | 素材搜索 |
-| `sucai_cat` | `SucaiCat::index` | 分类列表 |
-| `sucai_topic` | `SucaiTopic::index` | 专题列表 |
-| `cat_index` | `SucaiCat::catIndex` | 分类首页 |
-| `topic_index` | `SucaiTopic::topicIndex` | 专题首页 |
-| `sitemap` | `Index::sitemap` | 站点地图 |
-| `vip` | `Vip::index` | 会员套餐 |
-| `preview_doc/:sucai_id` | `Sucai::previewTrialDoc` | 文档试看 |
-| `usercenter` | `User::index` | 个人中心 |
-| `userpage/:user_id` | `User::userpage` | 用户主页 |
-
-另有 `Ajax` 控制器作为**视图字段适配层**（`sucaiList/search/topicSucaiList/catList/topicList/swiperList/lockStatus/viewLog`），因为 API 返回新结构（`author/cat`）而原版模板绑定旧结构（`user/sucaicat/sucaitype/createtime`）。
-
-### 7.3 `app\web\controller\Base` 关键能力
-
-| 方法 | 说明 |
-|---|---|
-| `loadSiteConfig()` | 读 `cd_config`，合并默认站点配置到 `config('base_config')` |
-| `assignCommon()` | 注入 title/seo/copyright/catList/sucaiInfo 等公共变量 |
-| `catListFlat()` / `catTree()` / `catAndChildrenIds()` / `catPath()` | 分类平铺/树/子孙/祖先 |
-| `mapSucaiList()` / `mapSucai()` / `mapSucaiRow()` | 现库字段 → 原版视图字段 |
-| `sucaiPage()` / `sucaiOrder()` | 素材分页查询与排序（new/hot/price_asc/price_desc） |
-| `vipList()` | 会员套餐映射 |
-| `currentUser()` / `formatUser()` | Web session 登录态 |
-| `isUnlocked()` | Web 端轻量解锁判定（细则以 API `AccessService` 为准） |
-| `jsonOk()` / `jsonFail()` / `pageData()` | JSON 与分页结构 |
-
-Web 登录态为 session（临时方案）：`/web/user/login`、`/web/user/getUserinfoSession`、`/web/user/logout`；正式扫码登录仍待 API 补齐（见 `docs/shared/PENDING.md`）。
-
-### 7.4 页面完成情况
-
-15 条路由全部 HTTP 200，24 个模板已做兼容化改造；首页/分类/详情/搜索/会员均由服务端渲染真实数据。详见 [`xcwk-server/docs/web-页面完成清单.md`](xcwk-server/docs/web-页面完成清单.md)。
+- 前台模板：`xcwk-server/app/index/config/view.php` + `app/index/view/index/{index,list,detail}.html`，主题名取 `xhadmin.default_themes`。
+- 静态化入口：后台 `xcwk-server/app/admin/controller/Cms/DoHtml.php`（首页 / 栏目列表 / 详情），模板标签与数据聚合见 `extend/taglib/FragmentTag.php` 与 `app/admin/service/Cms/SiteService.php`。
+- 产出位置：站点根 `public/index.html`、`public/news/*.html`；样式为 `public/static/cms/style.css`。
+- 生成文件不入库；前端 `api/` 不调用 CMS 接口。
 
 ---
 
-## 8. 其他组成：旧 CMS、extend 工具库、小程序前端
+## 8. CMS 应用、extend 工具库、小程序编译产物
 
-### 8.1 `app/index`（框架自带旧 CMS）
+### 8.1 `app/index`（CMS 前台主题模板）
 
-- 内容模型：`catagory` / `content` / `form` 等，属于 xhcms 原生 CMS；
-- 因为 `config/app.php` 的 `default_app` **已改为 `admin`**（2026-12-13 核实），访问根路径 `/` 进入后台应用；旧描述「default_app = index、`/` 进入旧 CMS」已失效。
-- `app/index` 是否仍在当前工作区 **待确认**（本次只核实了 `app/` 下 `admin/api` 两个目录）；历史上业务库未建 `cd_catagory` / `cd_content`，该应用仅作占位。
+- 内容模型：`catagory` / `content` / `form` 等，沿用 xhcms 原生 CMS 表结构（`cd_catagory`、`cd_content`、`cd_frament`、`cd_position`）。
+- 该应用只提供主题模板与标签渲染，由后台 `Cms\DoHtml` 调用生成静态页，不对外提供页面路由；访问根路径 `/` 进入 `admin`（`config/app.php` 的 `default_app = admin`）。
+- 主题模板、样式与产出位置见 [7.2 CMS 静态站](#72-cms-静态站)。
 
 ### 8.2 `extend/` 工具库
 
@@ -801,9 +774,9 @@ wxapp/
 └─ static/
 ```
 
-- 本节描述的是**旧版编译产物**，仅作业务/契约参考；现行前端主线为 `ZWXC-Star`，见第 1 章与 `PROJECT_MAP.md`。
+- 本节描述的是微信小程序编译产物，仅作业务/契约参考；前端主线为 `ZWXC-Star`，见第 1 章与 `PROJECT_MAP.md`。
 - 当前 `siteinfo.js` 指向 `http://127.0.0.1:8899/api`、`base_url=http://127.0.0.1:8899`、`tenant_id=1`；
-- 请求封装在 `common/vendor.js`：统一 POST，自动注入 `tenant_id`，携带 `Authorization: token`（旧产物行为，与 `ZWXC-Star` 不同）；
+- 请求封装在 `common/vendor.js`：统一 POST，自动注入 `tenant_id`，携带 `Authorization: token`（编译产物行为，与 `ZWXC-Star` 不同）；
 - 响应约定：`status==200` 成功；`101` 提示登录过期并 3 秒后 `reLaunch` 首页；其余 toast `msg`；
 - **这是编译产物，没有 `.vue` / `manifest.json` / `src/`**。深度改造请用 `ZWXC-Star` 工程；本节文件只读，不做二次开发。
 
@@ -880,6 +853,7 @@ wxapp/
 
 - `node`：`id`、`title`、`val`（`admin/Controller/action`）、`pid`、`sortid`、`status`、`is_menu`、`icon`
 - `access`：`role_id` + `purviewval`（即 node.val）
+- 授权按 `val`（授权键）而不是 `id`：`Base::getRoleMenus` 输出 `access=val`、`role/update.js` 用 `node-key="access"`，因此 `val` 全局唯一（容器用 `#<模块>` 占位也必须唯一，Node 控制器新增/修改时校验）；权限为登录快照（`Login.php:67-71` 写入 `session('admin.nodes')`），改节点或角色后需重新登录才生效。
 - 菜单脚本：`menu_p2.sql`（数据总览）、`menu_p3.sql`（业务管理 12 项）、`menu_p4.sql`（复刻全量菜单与按钮级节点）
 
 ### 9.4 关系图（逻辑外键）
@@ -943,7 +917,7 @@ cd_admin_user ── role_id ──> cd_role ──< cd_access >── cd_node
 ```
 app/api/controller/*
   ├─ Common (响应/映射/optionalUid)
-  ├─ middleware/JwtAuth → extend/utils/Jwt → lcobucci/jwt
+  ├─ middleware/JwtAuth → extend/utils/Jwt → firebase/php-jwt
   ├─ service/AccessService → model/{User,SucaiOrder} + Db(sucai/score_order/topic/vip/task/invite)
   ├─ service/WechatPayService → 微信 V2/V3 HTTP API
   ├─ model/{User,Sucai,SucaiCat,SucaiOrder,Vip}
@@ -955,9 +929,8 @@ app/admin/controller/*
   ├─ service/*（框架 CRUD 生成器、Cms、Role/User/Node/Log）
   └─ view/*（Think 模板 + Vue2/Element/axios）
 
-app/web/controller/*（**已从当前工作区删除，仅历史结构**）
-  ├─ Base → Db(config/sucai/sucai_cat/vip) + session
-  └─ view/index/*（原版模板）
+app/index/view/index/*（CMS 主题模板）
+  └─ 由 app/admin/controller/Cms/DoHtml 调用，生成 public/index.html 与 public/news/*.html
 
 public/index.php → think\App → 路由/中间件/控制器
 config/my.php ← 被 API/后台/支付/上传共同读取
@@ -968,7 +941,7 @@ config/my.php ← 被 API/后台/支付/上传共同读取
 | 服务 | 用途 | 配置位置 | 当前状态 |
 |---|---|---|---|
 | 微信小程序 `code2Session` | 登录换 openid | `my.mini_program` | 未填 → 用 `mockLogin` 联调 |
-| 微信支付 V2 JSAPI/Native | 下单、回调 | `my.wechart_pay` | 未填 → `pay_mock=true` |
+| 微信支付 V2 JSAPI/Native | 下单、回调 | `my.wechart_pay` | 未填 → 用 mock 联调；`pay_mock` 默认 `false`，生产强制关闭 |
 | 微信支付 V3 转账 | 提现打款 | `my.wechart_pay.api_v3_key/cert/key` | 未启用 |
 | 微信小程序码 | 生成二维码 | `my.mini_program` | 待填 |
 | 阿里云 OSS / 七牛 / 腾讯 COS | 文件存储 | `my.oss_*` | `oss_status=false`（本地） |
@@ -1034,7 +1007,7 @@ default_lang = zh-cn
 - [ ] 修改后台默认账号密码
 - [ ] 关闭 `APP_DEBUG`、`show_error_msg`、Html Trace
 - [ ] 删除测试素材/分类/用户
-- [ ] 确认 `vendor_old` 已删除（若存在）
+- [ ] 确认依赖目录只有 `vendor/`，无遗留副本
 
 ---
 
@@ -1083,8 +1056,8 @@ default_lang = zh-cn
 | 3 | 默认后台账号 | `admin / 123456` | 立即改密 |
 | 4 | 多租户未强制隔离 | 保留 `tenant_id`，查询未全局过滤 | 后续加全局 scope |
 | 5 | 后台编辑/新增表单 | 仅列表与状态更新，部分模块无表单页 | 按需补视图 |
-| 6 | ~~文章模块数据~~ | ~~表已由 `database/patch_cms_tables.sql` 建好；`/web/about\|view*` 仍渲染空数据~~ | **2026-12-13 更新**：`app/web` 已删除，此风险关闭；如需文章模块另行立项 |
-| 7 | ~~Web 登录态~~ | ~~session 临时方案~~ | **2026-12-13 更新**：Web 应用已删除，PC 端最终方案见 `决策台账.md` D-004；当前 PC/H5 由 `ZWXC-Star` H5 临时承载 |
+| 6 | 文章模块数据 | `database/patch_cms_tables.sql` 已建表，但业务库无正式内容，前端不消费 | 需要文章能力时按 CMS 通道立项 |
+| 7 | PC 端承载 | PC/H5 与其它端共用 `ZWXC-Star` 一套代码，无服务端模板站 | 宽屏样式统一走 `isPc` 分支与 `pc-shell.uvue` |
 | 8 | 微信真实联调 | 支付/小程序码/短信均为空配置 | 上线前必做 |
 | 9 | 前端主线已自研 | `ZWXC-Star`（uni-app x + TS + Pinia）已建成，旧 `wxapp` 仅只读参考 | 以 `ZWXC-Star` 为唯一前端主线 |
 | 10 | 框架遗留死代码 | `api/Member*`、`api/Jwt.php`、旧 CMS `app/index` | 明确不路由即可，勿误用 |
@@ -1108,7 +1081,7 @@ Get-ChildItem -Recurse -Filter *.php app | ForEach-Object { php -l $_.FullName }
 
 ```powershell
 # 启动
-cd F:\变现宝\xcwk-server
+cd xcwk-server
 php -S 127.0.0.1:8899 -t public public/router.php
 
 # 公开接口
@@ -1126,14 +1099,14 @@ curl.exe -X POST http://127.0.0.1:8899/api/SucaiOrder/mockPay -H "Authorization:
 curl.exe -X POST http://127.0.0.1:8899/api/SucaiOrder/getSucaiStatus -H "Authorization: <token>" -d "sucai_id=2001"
 ```
 
-### 14.3 后台入口（Web 应用已删除，见第 7 章历史存档）
+### 14.3 后台与 H5 入口
 
 ```powershell
 # 后台入口（默认账号 admin/123456，立即改密）
 curl.exe -I http://127.0.0.1:8899/admin/Login/index.html              # 200 登录页
 curl.exe -I http://127.0.0.1:8899/admin/Login/verify                    # 200 image/png
 
-# ZWXC-Star H5 预览（uni-app x 编译产物，临时承载 PC/H5）
+# ZWXC-Star H5 预览（uni-app x 编译产物）
 curl.exe -I http://127.0.0.1:5173/                                     # 200 index.html
 ```
 
@@ -1145,7 +1118,7 @@ curl.exe -I http://127.0.0.1:5173/                                     # 200 ind
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `Paginator::offsetExists` 类型错误 | PHP 8.2 与旧 TP 6.0.x-dev 不兼容 | 已换 TP 6.0.12LTS vendor |
+| `Paginator::offsetExists` 类型错误 | PHP 8.2 与旧 TP 6.0.x-dev 不兼容 | 已换 TP 6.0.16 vendor |
 | `htmlspecialchars(): Passing null` | PHP 8.1+ 弃用告警被转异常 | 已修 `app/common.php::html_in()` |
 | 后台登录白屏/500 | 缺 `cd_log` / `cd_node` / `cd_extend` 表 | 执行对应建表脚本 |
 | 登录提示用户名密码错误 | 框架默认用 `cd_user` 存管理员，与业务用户表冲突 | 已改为 `cd_admin_user` |
@@ -1163,16 +1136,16 @@ curl.exe -I http://127.0.0.1:5173/                                     # 200 ind
 | [`AGENTS.md`](AGENTS.md) | 目录纪律（最高优先级工作区规范） |
 | [`CLAUDE.md`](CLAUDE.md) | 同 AGENTS 的简版入口 |
 | [`临时文件/分析草稿/变现宝二次开发分析报告.md`](临时文件/分析草稿/变现宝二次开发分析报告.md) | 加密商业版全量分析（架构/加密/API/DB/风险） |
-| [`业务开发蓝图-接口契约清单.md`](业务开发蓝图-接口契约清单.md) | 前端可无缝对接的接口契约全表 |
+| [`临时文件/分析草稿/业务开发蓝图-接口契约清单.md`](临时文件/分析草稿/业务开发蓝图-接口契约清单.md) | 接口契约全表（历史蓝图，真源为 `docs/shared/接口契约.md`） |
 | [`临时文件/分析草稿/路线A-明文框架复用对照报告.md`](临时文件/分析草稿/路线A-明文框架复用对照报告.md) | xhcms2 明文框架可复用性三级清单 |
 | [`临时文件/分析草稿/全量自研可行性评估报告.md`](临时文件/分析草稿/全量自研可行性评估报告.md) | 自研路线可行性 |
 | [`xcwk-server/DEV_GUIDE.md`](xcwk-server/DEV_GUIDE.md) | 开发、启动、支付配置、后台凭据、接口清单 |
 | [`临时文件/分析草稿/验证报告.md`](临时文件/分析草稿/验证报告.md) | 78 用例验证结果与遗留项 |
 | [`xcwk-server/docs/shared/接口契约.md`](xcwk-server/docs/shared/接口契约.md) | 前后端约定与分域接口表 |
 | [`xcwk-server/docs/shared/字段映射表.md`](xcwk-server/docs/shared/字段映射表.md) | 现库字段 ↔ 原版字段 |
-| [`xcwk-server/docs/shared/PENDING.md`](xcwk-server/docs/shared/PENDING.md) | 跨会话缺口清单（WEB-01~05 等） |
+| [`xcwk-server/docs/shared/PENDING.md`](xcwk-server/docs/shared/PENDING.md) | 跨会话待办与缺口清单 |
 | [`xcwk-server/docs/miniprogram-接口覆盖表.md`](xcwk-server/docs/miniprogram-接口覆盖表.md) | 小程序接口覆盖情况 |
-| [`xcwk-server/docs/web-页面完成清单.md`](xcwk-server/docs/web-页面完成清单.md) | Web 端 15 路由 / 24 视图完成情况 |
+| [`xcwk-server/docs/cms-主题方案-v2.html`](xcwk-server/docs/cms-主题方案-v2.html) | CMS 主题方案（A 星辰黄，单套自适应）与预览 |
 | [`临时文件/分析草稿/并行开发任务分工方案.md`](临时文件/分析草稿/并行开发任务分工方案.md) | 多会话并行开发分工 |
 
 ### 15.2 术语表
@@ -1187,7 +1160,7 @@ curl.exe -I http://127.0.0.1:5173/                                     # 200 ind
 | 专题 | 素材合集，可单独定价售卖（`sucai_topic` + `topic_sucai` + `topic_order`） |
 | 创作者 | `user.is_author=1`，可发布素材并获取分成（默认 70%，可配置） |
 | 推广员 | `user.is_spread=1`，可获得直推/间推分润 |
-| mock 支付 | `pay_mock=true` 时的开发期模拟支付链路 |
+| mock 支付 | `pay_mock` 开启时的开发期模拟支付链路（默认 `false`，`cd_config` 按 app 区分，非 debug 强制关闭） |
 | 多租户 | 所有表保留 `tenant_id`，当前单租户（默认 1） |
 
 ---

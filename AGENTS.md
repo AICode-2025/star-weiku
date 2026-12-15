@@ -12,13 +12,12 @@
 - **前后端分工**：前端 `ZWXC-Star`（uni-app x，多端同码）；后端 `xcwk-server`（ThinkPHP6）。
 - **端承载**：`app/web` 已永久删除（D-004 已裁决，不再恢复服务端模板站点）；后端只有 `app/api`（接口）、`app/admin`（后台）、`app/index`（CMS 前台主题模板）三个应用，**没有 PHP 模板前台站**。PC、H5、微信小程序、Android、iOS、鸿蒙等全部由 `ZWXC-Star` 一套代码自适应承载。
 - **两条发布通道**：素材内容走 API 实时下发（App/小程序/H5）；CMS 内容走后台静态化生成（`public/index.html`、`public/news/*.html`），二者互不混用。
-- **CMS 站群本期不上线**：本期发布物不含 `app/index` 模板、`public/index.html`、`public/news/`、CMS 菜单/发布状态补丁（如 `database/20261211-patch-cms-menu.sql`、`database/20261214-patch-cms-publish-status.sql`）；后台 CMS 功能保留可维护。`public/static/cms` 源码入库；`app/index` 4 个源文件已随 `2f878bb` 入库，但本期不上线、不进发布物；生成产物（`public/index.html`、`public/news/`）由 `.gitignore` 排除。
 
 | 目录 / 文件 | 职责 | 写入权限 |
 |---|---|---|
 | `xcwk-server/app/api` | 对外接口（JWT 鉴权） | 可写（稳定资产） |
 | `xcwk-server/app/admin` | 后台控制器、视图、CMS 静态化 | 可写（稳定资产） |
-| `xcwk-server/app/index` | CMS 前台主题模板 / 站群（源文件已入库，本期未上线、不进发布物） | 可写 |
+| `xcwk-server/app/index` | CMS 前台主题模板 / 站群 | 可写 |
 | `xcwk-server/database` | `schema_*.sql` / `patch_*.sql` / `menu_*.sql` 迁移脚本 | 可写，必须幂等 |
 | `xcwk-server/docs` | 接口契约、方案与比对报告、CMS 预览件 | 可写 |
 | `xcwk-server/tools` | 小程序 CI 等工具脚本 | 可写 |
@@ -175,7 +174,6 @@
 - 编造接口字段、返回结构、版本要求或性能数字。
 - 以「了解项目」为由通读 `vendor/`、`runtime/`、`wxapp/`、`public/static`（`cms/` 除外）、`public/assets`、`临时文件/参考源码/`，或整篇加载 `CODE_WIKI.md`。
 - 在想法/方案验证阶段替用户做决策，或引入与项目实际不符的内容模型、命名与业务假设。
-- 未经确认把 CMS 站群（`app/index`、`public/news`、CMS 菜单补丁）放进发布物。
 
 ---
 
@@ -224,4 +222,4 @@
 
 ## 十、给 AI 的一句话指令（可直接粘贴）
 
-> 在本项目（星辰微库，工作目录即项目根）开发时：品牌只用「星辰微库」；临时文件、试跑脚本、解压包、参考源码、分析草稿一律放入 `临时文件\<tmp|参考源码|分析草稿|截图与导出件|试编译与临时数据库>\`，项目根与源码树只保留稳定资产与确认过的定稿；只读目录不得改动；前端固定 uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia，vapor-first 且兼容 VDOM，页面层禁止条件编译，收尾默认跑 web / mp-weixin / app 三端编译（`publish app --type appResource`）；支付仅微信、iOS 不做虚拟内容禁售拦截；接口全部走 `common/request.ts` 并遵守 `{status,msg,data}` 契约；素材走 API、CMS 走静态化，CMS 站群本期不发布；后台授权键为 `val`、权限是登录快照、菜单改动走幂等 SQL 且排在 `menu_p4` 之后；省 TOKEN 按 `PROJECT_MAP.md` 定位、`CODE_WIKI.md` 按节 grep、只读命中行段（≤200 行），禁读 `vendor/`、`runtime/`、`wxapp/`、`public/static`（`static/cms/` 除外）、`public/assets`、`临时文件/参考源码/`；任务交接写 `临时文件/tmp/HANDOFF-<任务名>.md`（进展/待办/文件:行号），待办清空后归档不删除；复杂改动先计划、先列影响面、先验证一个再批量；任务结束只清理本次产生的一次性中间件，并分列「本次清理」与「本次保留」路径。
+> 在本项目（星辰微库，工作目录即项目根）开发时：品牌只用「星辰微库」；临时文件、试跑脚本、解压包、参考源码、分析草稿一律放入 `临时文件\<tmp|参考源码|分析草稿|截图与导出件|试编译与临时数据库>\`，项目根与源码树只保留稳定资产与确认过的定稿；只读目录不得改动；前端固定 uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia，vapor-first 且兼容 VDOM，页面层禁止条件编译，收尾默认跑 web / mp-weixin / app 三端编译（`publish app --type appResource`）；支付仅微信、iOS 不做虚拟内容禁售拦截；接口全部走 `common/request.ts` 并遵守 `{status,msg,data}` 契约；素材走 API、CMS 走静态化；后台授权键为 `val`、权限是登录快照、菜单改动走幂等 SQL 且排在 `menu_p4` 之后；省 TOKEN 按 `PROJECT_MAP.md` 定位、`CODE_WIKI.md` 按节 grep、只读命中行段（≤200 行），禁读 `vendor/`、`runtime/`、`wxapp/`、`public/static`（`static/cms/` 除外）、`public/assets`、`临时文件/参考源码/`；任务交接写 `临时文件/tmp/HANDOFF-<任务名>.md`（进展/待办/文件:行号），待办清空后归档不删除；复杂改动先计划、先列影响面、先验证一个再批量；任务结束只清理本次产生的一次性中间件，并分列「本次清理」与「本次保留」路径。

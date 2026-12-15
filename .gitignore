@@ -13,6 +13,10 @@ node_modules/
 # ===== 前端编译产物（AGENTS.md 4.7：unpackage 不进 git） =====
 **/unpackage/
 
+# ===== CMS 静态化产物（生成文件；源资产为 xcwk-server/app/index 与 public/static/cms） =====
+/xcwk-server/public/index.html
+/xcwk-server/public/news/
+
 # ===== 运行时、日志与缓存 =====
 /xcwk-server/runtime/
 *.log
@@ -33,6 +37,9 @@ id_rsa*
 id_dsa*
 .htpasswd
 /xcwk-server/cert/
+
+# ===== TRAE 会话附件（只读上传件，不入库） =====
+.trae/attachments/
 
 # ===== IDE / 系统缓存 =====
 .idea/

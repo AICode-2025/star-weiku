@@ -11,7 +11,8 @@
 - 鉴权中间件：`xcwk-server/app/api/middleware/JwtAuth.php:16`
 - JWT 工具：`xcwk-server/extend/utils/Jwt.php:14`
 - 统一响应：`xcwk-server/app/api/controller/Common.php:71`
-- 业务配置：`xcwk-server/config/my.php:34`（JWT 密钥）、`:99`（pay_mock）、`:101`（分销/提现）
+- 业务配置：`xcwk-server/config/my.php:34`（JWT 有效期 30 天）、`:99`（pay_mock）、`:101`（分销/提现）
+- 默认应用：`xcwk-server/config/app.php:19`（`default_app = admin`）
 - 启动脚本：`xcwk-server/start.bat:1`
 
 ## 登录 / 用户
@@ -43,9 +44,29 @@
 - 推广申请：`xcwk-server/app/api/controller/SpreadApply.php:15`
 - 作者申请：`xcwk-server/app/api/controller/AuthorApply.php:15`
 
-## 数据表 / 后台 / 文档
+## 后台 / 授权 / CMS
+- 后台登录：`xcwk-server/app/admin/controller/Login.php:18`（权限快照在 `:67-71`）
+- 授权树键：`xcwk-server/app/admin/controller/Node.php:85`（`val` 唯一校验）、`app/admin/controller/Base.php:111`、`:264`
+- 角色授权保存：`xcwk-server/app/admin/controller/Base.php:96-101`
+- CMS 静态化：`xcwk-server/app/admin/controller/Cms/DoHtml.php:17`
+- CMS 保存即同步生成（失败只告警）：`xcwk-server/app/admin/service/Cms/HtmlService.php:36`（syncContent）、`:168`（buildClassList）、`:238`（buildContentDetail）
+- CMS 生成阈值：`xcwk-server/config/my.php:29`（`my.cms.auto_gen_max_pages` / `lock_wait`）
+- CMS 数据聚合：`xcwk-server/app/admin/service/Cms/SiteService.php:1`
+- CMS 模板标签：`xcwk-server/extend/taglib/FragmentTag.php:1`
+- CMS 主题模板：`xcwk-server/app/index/view/index/index.html:1`、`list.html:1`、`detail.html:1`
+- CMS 主题样式：`xcwk-server/public/static/cms/style.css:1`
+- 菜单与迁移：`xcwk-server/database/menu_p4.sql:1`、`deploy/pull.sh:171`（`MIGRATE_FILES`）
+
+## 前端（ZWXC-Star）
+- 环境与基址：`ZWXC-Star/common/env.ts:9`（`ENV`）、`:19`（`DIST`）
+- 请求层：`ZWXC-Star/common/request.ts:44-48`（请求头与鉴权）、`:92`（上传）
+- 端标识：`ZWXC-Star/platform/env.ts:16`
+- 支付封装：`ZWXC-Star/platform/pay.ts:1`
+- tabBar：`ZWXC-Star/pages.json:55-65`（原生 list）、`ZWXC-Star/components/app-tabbar/app-tabbar.uvue:51`（`navList`）
+- PC 外壳：`ZWXC-Star/components/pc-shell.uvue:76`
+
+## 数据表 / 文档
 - 表结构：`xcwk-server/database/schema.sql:18`（user）、`:171`（sucai）、`:225`（sucai_order）、`:297`（score_record）、`:332`（rebate_record）、`:351`（withdraw_apply）
-- 后台登录：`xcwk-server/app/admin/controller/Login.php:18`
-- Web 端入口：`app/web` 已删除；PC/H5 由 `ZWXC-Star`（uni-app x）H5 产物临时承载，无服务端入口
+- 端承载：后端无 PHP 模板前台站，`xcwk-server/app/` 只有 `api` / `admin` / `index`；全部端由 `ZWXC-Star` 承载（见 D-004）
 - 接口契约：`xcwk-server/docs/shared/接口契约.md:1`
-- CODE_WIKI：总览 `CODE_WIKI.md:32`、API `:426`、后台 `:627`、Web 存档 `:713`、数据库 `:812`、配置 `:979`、验证 `:1097`
+- CODE_WIKI：总览 `CODE_WIKI.md:30`、运行 `:133`、结构 `:252`、API `:434`、后台 `:635`、端承载与 CMS 静态站 `:721`、数据库 `:785`、配置 `:952`、验证 `:1070`

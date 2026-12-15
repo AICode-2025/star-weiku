@@ -6,7 +6,7 @@
 3. 前端固定使用 uni-app x 蒸汽模式 + uni-ui-x + TypeScript + Pinia，vapor-first 且兼容 VDOM；禁止选项式 API、mixin、scoped、关系选择器；平台差异只写在 `ZWXC-Star/platform/` 与 `ZWXC-Star/common/`。
 4. 收尾默认跑三端编译：`publish web`、`publish mp-weixin`、`publish app --type appResource`（`--project` 指向 `ZWXC-Star`）。
 5. 请求统一走 `ZWXC-Star/common/request.ts`，遵守 `{status,msg,data}` 契约；支付仅微信，iOS 不做虚拟内容禁售拦截。
-6. 素材内容走 API 通道、CMS 内容走后台静态化，二者不混；CMS 站群（`app/index`、`public/news`）本期不进发布物。
+6. 素材内容走 API 通道、CMS 内容走后台静态化，二者不混。
 7. 后台授权树键为节点 `val`（必须唯一），权限是登录时快照，改节点或角色后需重新登录；菜单类改动只走幂等 SQL，并排在 `menu_p4.sql` 之后登记到 `deploy/pull.sh`。
 8. 复杂改动先计划、先列影响面、先改一个文件验证再批量；同一方案失败两次即停手换思路。
 9. 交付前只清理本次任务的一次性中间件（HANDOFF、截图、草稿、参考源码保留），汇总改动、验证结果、未完成项，并分别列出「本次清理」与「本次保留」路径。
