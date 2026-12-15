@@ -245,7 +245,10 @@ MIGRATE_FILES=(
     "database/20261214-patch-menu-stage1-2.sql"
     "database/20261214-patch-cms-old-fields.sql"
     "database/20261214-patch-cms-publish-status.sql"
+    "database/20261215-patch-cms-gen-error.sql"
     "database/20261214-patch-cms-dohtml-menu.sql"
+    # 菜单图标统一必须最后执行：前面的 cms-menu 会把 id=13/14 的 icon 写成 ''
+    "database/20261215-patch-menu-icons.sql"
 )
 # 从 .env 读取数据库连接（与站点运行时一致，避免另存一份凭据）
 ENV_FILE="$APP_DIR/.env"
