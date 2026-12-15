@@ -50,7 +50,7 @@ return [
     'SucaiReportType'  => 'report',
 
     // CMS 内容（子命名空间控制器，请求控制器名为 Cms.xxx）
-    // Cms.DoHtml（静态页生成）本期不发布，不纳入开关，保持通用
+    // Cms.DoHtml（静态页生成）不纳入开关，保持通用
     'Cms.Catagory'     => 'cms',
     'Cms.Content'      => 'cms',
     'Cms.Position'     => 'cms',

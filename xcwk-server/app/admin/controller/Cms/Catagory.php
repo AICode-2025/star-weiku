@@ -35,9 +35,20 @@ class Catagory extends Admin {
 			$orderby = 'sortid asc';
 			
 			$res = CatagoryService::indexList(formatWhere($where),$field,$orderby,$limit,$page);
-			$rows = formartList(['class_id', 'pid', 'class_name','class_name'],$res['rows']) ?: [];
-			foreach($rows as $key=>$row){
-				$rows[$key]['menu'] = ['title'=>isset($row['module_name']) ? $row['module_name'] : ''];
+			//行字段保持原样，仅按 pid 组装 children 供前端 el-table 树形表格展示（不再拼接 &nbsp;／├─ 前缀）
+			$list = [];
+			foreach($res['rows'] as $row){
+				$row['menu'] = ['title'=>isset($row['module_name']) ? $row['module_name'] : ''];
+				$list[] = $row;
+			}
+			$used = [];
+			$rows = $this->formatTree($list,0,$used);
+			//分页截断导致父级不在当前结果集时，孤立行按顶级展示，避免整行丢失
+			foreach($list as $key=>$row){
+				if(isset($used[$key])) continue;
+				$children = $this->formatTree($list,(int)$row['class_id'],$used);
+				if(!empty($children)) $row['children'] = $children;
+				$rows[] = $row;
 			}
 			return json([
 				'status' => 200,
@@ -45,6 +56,19 @@ class Catagory extends Admin {
 				'data'   => ['data'=>$rows,'total'=>$res['total'],'page'=>$page,'limit'=>$limit],
 			]);
 		}
+	}
+
+	/*按 pid 组装栏目树：行内字段全部保留，仅在有子栏目时追加 children；$used 记录已挂载行，便于识别孤立行*/
+	private function formatTree($list,$pid=0,&$used=[]){
+		$tree = [];
+		foreach($list as $key=>$row){
+			if(isset($used[$key]) || (int)$row['pid'] !== (int)$pid) continue;
+			$used[$key] = true;
+			$children = $this->formatTree($list,(int)$row['class_id'],$used);
+			if(!empty($children)) $row['children'] = $children;
+			$tree[] = $row;
+		}
+		return $tree;
 	}
 
 	/*修改排序*/

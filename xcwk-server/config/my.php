@@ -23,6 +23,15 @@ return [
     // 后台登录验证码：仅后台登录使用，默认开启；本地调试可在 .env 顶层写 ADMIN_LOGIN_CAPTCHA = false 关闭
     'login_captcha'     => env('ADMIN_LOGIN_CAPTCHA', true),
 
+    // ---------------- CMS 静态页自动化 ----------------
+    // 内容新增/修改/删除/上下架/排序/换栏目/推荐位变更后，同步重建所在栏目的列表页与详情页。
+    // 阈值可调：超过 auto_gen_max_pages 的大栏目只标待生成，提示到「静态页生成」手动重建。
+    'cms' => [
+        'auto_gen'           => true,   // 保存即同步生成（false 时只标待生成）
+        'auto_gen_max_pages' => 30,     // 单栏目列表分页上限
+        'lock_wait'          => 2,      // 同栏目生成锁最长等待秒数
+    ],
+
     // ---------------- API 返回码（前端契约） ----------------
     'api_input_log'     => false,     // 生产环境建议关闭
     'successCode'       => '200',     // 成功

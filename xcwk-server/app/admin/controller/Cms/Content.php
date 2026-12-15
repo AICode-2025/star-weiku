@@ -13,6 +13,7 @@
  
 namespace app\admin\controller\Cms;
 use app\admin\service\Cms\ContentService;
+use app\admin\service\Cms\HtmlService;
 use app\admin\model\Cms\Content as ContentModel;
 use app\admin\model\Cms\Catagory;
 use app\admin\controller\Admin;
@@ -46,16 +47,15 @@ class Content extends Admin {
 				$where['a.create_time'] = ['<=',$endTime];
 			}
 
-			$field = 'a.*,b.class_name,b.gen_time as class_gen_time,b.gen_status as class_gen_status';
+			$field = 'a.*,b.class_name,b.gen_error as class_gen_error';
 			$orderby='sortid desc,content_id desc';
 			$res = ContentService::indexList(formatWhere($where),$field,$orderby,$limit,$page);
 			$list = $res['rows'];
 			foreach($list as $key=>$val){
 				$list[$key]['catagory'] = ['class_name'=>$val['class_name']];
-				$changedAt = !empty($val['update_time']) ? (int)$val['update_time'] : (int)$val['create_time'];
-				$generated = (int)$val['class_gen_status'] === 1 && (int)$val['class_gen_time'] > 0 && $changedAt <= (int)$val['class_gen_time'];
-				$list[$key]['publish_status'] = $generated ? 1 : 0;
-				$list[$key]['publish_status_text'] = $generated ? '已生成' : '内容待生成';
+				// 正常不显示状态标签；只有最近一次自动生成失败时才展示「生成失败」+ 原因
+				$genError = trim((string)$val['class_gen_error']);
+				$list[$key]['publish_error'] = $genError;
 			}
 
 			return json([
@@ -94,14 +94,28 @@ class Content extends Admin {
 		return $tree;
 	}
 
-	/*修改排序*/
+	/*修改排序 / 上下架*/
 	function updateExt(){
 		$postField = 'content_id,status,sortid';
 		$data = $this->request->only(explode(',',$postField),'post',null);
 		if(!$data['content_id']) $this->error('参数错误');
+		$ids = array_values(array_filter(array_map('intval', explode(',', (string)$data['content_id']))));
+		// 取旧状态：上下架会改变详情页是否存在（下架要同时移除详情文件），排序只影响列表
+		$oldStatus = $ids ? ContentModel::where('content_id','in',$ids)->column('status','content_id') : [];
 		ContentModel::update($data);
 		ContentService::markPending($data['content_id']);
-		return json(['status'=>200,'msg'=>'操作成功']);
+
+		$statusChanged = false;
+		foreach($ids as $id){
+			if(isset($data['status']) && (int)($oldStatus[$id] ?? -1) !== (int)$data['status']) $statusChanged = true;
+		}
+		return $this->genResponse($ids, [], $statusChanged ? [] : ['skip_detail'=>1], '操作成功');
+	}
+
+	/*统一返回：静态页生成失败只告警，不影响内容保存结果*/
+	private function genResponse($contentIds, $oldClassIds, $opts, $okMsg){
+		$gen = HtmlService::syncContent($contentIds, $oldClassIds, $opts);
+		return json(['status'=>200,'msg'=> $gen['ok'] ? $okMsg : HtmlService::notice($gen)]);
 	}
 
 	/*添加*/
@@ -112,11 +126,12 @@ class Content extends Admin {
 			$data = $this->request->post();
 			$this->normalizeContent($data);
 			try{
-				ContentService::add($data);
+				$contentId = ContentService::add($data);
 			}catch(ValidateException $e){
 				return json(['status'=>400,'msg'=>$e->getMessage()]);
 			}
-			return json(['status'=>200,'msg'=>'添加成功']);
+			$gen = HtmlService::syncContent([$contentId]);
+			return json(['status'=>200,'msg'=> $gen['ok'] ? '添加成功' : HtmlService::notice($gen)]);
 		}
 	}
 
@@ -130,12 +145,17 @@ class Content extends Admin {
 		}else{
 			$data = $this->request->post();
 			$this->normalizeContent($data);
+			// 换栏目时详情文件路径随之改变，需先记录旧栏目
+			$contentId = (int)($data['content_id'] ?? 0);
+			$oldInfo = $contentId ? ContentModel::find($contentId) : null;
+			$oldClassId = $oldInfo ? (int)$oldInfo['class_id'] : 0;
 			try{
 				ContentService::update($data);
 			}catch(ValidateException $e){
 				return json(['status'=>400,'msg'=>$e->getMessage()]);
 			}
-			return json(['status'=>200,'msg'=>'修改成功']);
+			$gen = HtmlService::syncContent([$contentId], $oldClassId ? [$oldClassId] : []);
+			return json(['status'=>200,'msg'=> $gen['ok'] ? '修改成功' : HtmlService::notice($gen)]);
 		}
 	}
 
@@ -155,8 +175,12 @@ class Content extends Admin {
 	function delete(){
 		$idx =  $this->request->post('content_id', '', 'serach_in');
 		if(!$idx) return json(['status'=>400,'msg'=>'参数错误']);
+		$ids = array_values(array_filter(array_map('intval', explode(',',(string)$idx))));
+		// 删除后无法再查所属栏目，删除前先取好，用于移除详情文件并重建列表
+		$rows = $ids ? ContentModel::where('content_id','in',$ids)->field('content_id,class_id')->select()->toArray() : [];
 		ContentService::delete(['content_id'=>explode(',',(string)$idx)]);
-		return json(['status'=>200,'msg'=>'操作成功']);
+		$gen = HtmlService::syncDeleted($rows);
+		return json(['status'=>200,'msg'=> $gen['ok'] ? '操作成功' : HtmlService::notice($gen)]);
 	}
 	
 	//删除推荐位
@@ -165,7 +189,7 @@ class Content extends Admin {
 		$position_id = $this->request->post('position_id','','intval');
 		if(empty($content_id) || empty($position_id)) $this->error('参数错误');
 		ContentService::delPosition($content_id,$position_id);
-		return json(['status'=>200,'msg'=>'操作成功']);
+		return $this->genResponse([$content_id], [], [], '操作成功');
 	}
 	
 	
@@ -174,9 +198,11 @@ class Content extends Admin {
 		$content_ids = $this->request->post('content_ids','','strval');
 		$class_id = $this->request->post('class_id','','intval');
 		if(empty($content_ids) || empty($class_id)) $this->error('参数错误');
+		$ids = array_values(array_filter(array_map('intval', explode(',',(string)$content_ids))));
+		$oldClassIds = $ids ? ContentModel::where('content_id','in',$ids)->column('class_id') : [];
 		$data['class_id'] = $class_id;
-		$res = ContentModel::where(['content_id'=>explode(',',$content_ids)])->update($data);
-		return json(['status'=>200,'msg'=>'操作成功']);
+		ContentModel::where(['content_id'=>explode(',',$content_ids)])->update($data);
+		return $this->genResponse($ids, $oldClassIds, [], '操作成功');
 	}
 	
 	
@@ -190,9 +216,11 @@ class Content extends Admin {
 		$ids = array_values(array_filter(array_map('intval', $ids)));
 		if(empty($ids)) return json(['status'=>400,'msg'=>'参数错误']);
 
+		$oldClassIds = [];
 		if($action_type === '100'){
 			$class_id = $this->request->post('class_id', 0, 'intval');
 			if(empty($class_id)) return json(['status'=>400,'msg'=>'请选择目标栏目']);
+			$oldClassIds = ContentModel::where('content_id','in',$ids)->column('class_id');
 			ContentModel::where('content_id','in',$ids)->update(['class_id'=>$class_id]);
 		}else{
 			$position_id = (int)$action_type;
@@ -201,7 +229,7 @@ class Content extends Admin {
 				ContentService::setPosition($id,$position_id);
 			}
 		}
-		return json(['status'=>200,'msg'=>'操作成功']);
+		return $this->genResponse($ids, $oldClassIds, [], '操作成功');
 	}
 
 	/*数组字段转逗号串，避免写入 Array*/
