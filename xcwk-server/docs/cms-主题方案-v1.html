@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMS 静态主题 · 三版视觉评审稿</title>
+<style>
+  :root{
+    --brand:#FFC000; --brand-dark:#F5A800; --brand-light:#FFF3D1;
+    --bg-page:#FAF6ED; --bg-card:#FFFFFF; --text-main:#303133; --text-sub:#606266;
+    --text-tip:#909193; --border:#DADBDE; --divider:#F0F0F0;
+    --radius:12px; --shadow-card:0 4px 12px rgba(24,28,35,.06);
+    --dark-hero-a:#191B1E; --dark-hero-b:#26231C; --dark-hero-c:#41341A; --gold:#C9A227;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#F3F0E8;color:var(--text-main);line-height:1.6}
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 20px 80px}
+  h1{font-size:24px;margin-bottom:8px}
+  .meta{color:var(--text-sub);font-size:13px;margin-bottom:20px}
+  .note{background:#fff;border-left:4px solid var(--brand);padding:14px 16px;border-radius:10px;font-size:13px;color:var(--text-sub);margin-bottom:24px}
+  .note b{color:var(--text-main)}
+  .tabs{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+  .tab{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:14px;color:var(--text-sub)}
+  .tab.on{background:var(--text-main);color:#fff;border-color:var(--text-main)}
+  .theme{display:none}
+  .theme.on{display:block}
+  .theme-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:24px 0 6px}
+  .theme-head h2{font-size:20px}
+  .theme-head .sub{color:var(--text-sub);font-size:13px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 20px}
+  .chip{font-size:12px;color:var(--text-tip);background:#fff;border:1px solid var(--divider);border-radius:6px;padding:3px 10px}
+  .stage{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .frame{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(24,28,35,.10);display:flex;flex-direction:column}
+  .frame-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--divider);background:#FBFBFB}
+  .dot{width:9px;height:9px;border-radius:50%;background:#E5E5E5}
+  .frame-bar .label{font-size:12px;color:var(--text-tip);margin-left:auto}
+  .screen{padding:0;min-height:560px}
+  .anno{padding:10px 14px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--text-tip);display:flex;flex-wrap:wrap;gap:6px}
+  .anno code{background:#F7F7F7;border-radius:4px;padding:1px 6px;color:#606266}
+
+  /* ============ 通用站点骨架 ============ */
+  .site{display:flex;flex-direction:column;min-height:560px}
+  .site-top{display:flex;align-items:center;gap:16px;padding:14px 18px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700}
+  .brand-mark{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+  .nav{display:flex;gap:18px;font-size:13px;color:var(--text-sub)}
+  .nav a{color:inherit;text-decoration:none}
+  .site-body{flex:1;padding:16px 18px}
+  .site-foot{padding:14px 18px;font-size:12px;color:var(--text-tip);text-align:center}
+
+  /* ============ 方案 A：星辰黄 · 同构 H5 ============ */
+  .theme-a .stage{grid-template-columns:repeat(3,420px);justify-content:center}
+  .theme-a .screen{background:var(--bg-page)}
+  .theme-a .site-top{background:#fff}
+  .theme-a .brand-mark{background:var(--brand);color:#303133}
+  .theme-a .hero{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-light) 100%);border-radius:var(--radius);padding:22px 18px;margin-bottom:16px}
+  .theme-a .hero .tag{display:inline-block;font-size:11px;background:rgba(255,255,255,.7);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+  .theme-a .hero h3{font-size:19px;margin-bottom:6px}
+  .theme-a .hero p{font-size:12px;color:#6b5a1e}
+  .theme-a .hero-btns{display:flex;gap:10px;margin-top:14px}
+  .theme-a .btn{font-size:12px;border-radius:999px;padding:7px 14px;background:var(--text-main);color:#fff}
+  .theme-a .btn.ghost{background:rgba(255,255,255,.6);color:var(--text-main)}
+  .theme-a .cats{display:flex;gap:8px;overflow:hidden;margin-bottom:16px}
+  .theme-a .cat{font-size:12px;padding:5px 12px;border-radius:999px;background:#fff;color:var(--text-sub)}
+  .theme-a .cat.on{background:var(--text-main);color:#fff}
+  .theme-a .card{background:#fff;border-radius:var(--radius);overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow-card)}
+  .theme-a .card .cover{height:120px;background:#EFEFEF;display:flex;align-items:center;justify-content:center;color:var(--text-tip);font-size:12px}
+  .theme-a .card .body{padding:10px 12px 12px}
+  .theme-a .card .t{font-size:14px;font-weight:600;color:#333;margin-bottom:4px}
+  .theme-a .card .d{font-size:12px;color:#7c7c7c;line-height:1.6}
+  .theme-a .meta-row{display:flex;gap:10px;font-size:11.5px;color:var(--text-tip);margin-top:6px}
+  /* A 列表行 */
+  .theme-a .row{display:flex;gap:12px;background:#fff;border-radius:var(--radius);padding:12px;margin-bottom:12px;box-shadow:var(--shadow-card)}
+  .theme-a .row .thumb{width:88px;height:64px;border-radius:8px;background:#EFEFEF;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-tip)}
+  .theme-a .row .t{font-size:14px;font-weight:600;margin-bottom:6px}
+  /* A 详情 */
+  .theme-a .crumb{font-size:11.5px;color:var(--text-tip);margin-bottom:12px}
+  .theme-a .detail-title{font-size:18px;font-weight:700;margin-bottom:8px}
+  .theme-a .detail-meta{font-size:12px;color:var(--text-tip);margin-bottom:14px}
+  .theme-a .detail-cover{height:170px;border-radius:var(--radius);background:#EFEFEF;display:flex;align-items:center;justify-content:center;color:var(--text-tip);margin-bottom:14px}
+  .theme-a .detail p{font-size:13px;color:#474747;margin-bottom:12px}
+  .theme-a .prevnext{margin-top:18px;border-top:1px solid var(--divider);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text-sub)}
+
+  /* ============ 方案 B：黑金杂志 · PC 知识站 ============ */
+  .theme-b .screen{background:#F5F1E8}
+  .theme-b .site-top{background:var(--dark-hero-a)}
+  .theme-b .brand{color:#fff}
+  .theme-b .brand-mark{background:var(--gold);color:#1A1A1A}
+  .theme-b .nav a{color:#C9C9C9}
+  .theme-b .hero{background:linear-gradient(120deg,var(--dark-hero-a) 0%,var(--dark-hero-b) 55%,var(--dark-hero-c) 100%);padding:34px 26px;color:#fff}
+  .theme-b .hero .tag{font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:10px}
+  .theme-b .hero h3{font-size:26px;font-family:Georgia,"Songti SC",serif;margin-bottom:10px}
+  .theme-b .hero p{font-size:13px;color:#D8D2C4;max-width:420px}
+  .theme-b .hero-btns{display:flex;gap:12px;margin-top:18px}
+  .theme-b .btn{font-size:12px;border-radius:4px;padding:9px 18px;background:var(--gold);color:#1A1A1A}
+  .theme-b .btn.ghost{background:transparent;border:1px solid #6b6353;color:#E8C89A}
+  .theme-b .section-title{font-family:Georgia,"Songti SC",serif;font-size:17px;margin:22px 0 12px;display:flex;align-items:center;gap:10px}
+  .theme-b .section-title::before{content:"";width:4px;height:16px;background:var(--gold)}
+  .theme-b .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .theme-b .card{background:#fff;border-radius:6px;overflow:hidden;border:1px solid #E8E2D4}
+  .theme-b .card .cover{height:100px;background:#2B2B2B;color:#9a9a9a;display:flex;align-items:center;justify-content:center;font-size:12px}
+  .theme-b .card .body{padding:12px}
+  .theme-b .card .t{font-size:14px;font-weight:600;margin-bottom:6px;font-family:Georgia,"Songti SC",serif}
+  .theme-b .card .d{font-size:12px;color:#7c7c7c}
+  .theme-b .meta-row{font-size:11.5px;color:var(--text-tip);margin-top:8px;display:flex;gap:10px}
+  .theme-b .crumb{font-size:11.5px;color:var(--text-tip);margin-bottom:16px}
+  .theme-b .detail-title{font-family:Georgia,"Songti SC",serif;font-size:23px;margin-bottom:10px;line-height:1.4}
+  .theme-b .detail-meta{font-size:12px;color:var(--text-tip);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--divider)}
+  .theme-b .detail-cover{height:200px;border-radius:6px;background:#2B2B2B;color:#9a9a9a;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+  .theme-b .detail p{font-size:14px;color:#3a3a3a;margin-bottom:14px;line-height:1.9}
+  .theme-b .prevnext{margin-top:24px;border-top:1px solid var(--divider);padding-top:14px;display:flex;justify-content:space-between;font-size:12px;color:var(--text-sub)}
+
+  /* ============ 方案 C：极简白底 · SEO 资讯 ============ */
+  .theme-c .screen{background:#fff}
+  .theme-c .site-top{border-bottom:1px solid var(--divider)}
+  .theme-c .brand-mark{background:var(--text-main);color:#fff}
+  .theme-c .hero{padding:30px 4px;border-bottom:1px solid var(--divider);margin-bottom:20px}
+  .theme-c .hero h3{font-size:24px;font-weight:700;margin-bottom:8px;letter-spacing:.5px}
+  .theme-c .hero p{font-size:13px;color:var(--text-sub);max-width:520px}
+  .theme-c .section-title{font-size:15px;font-weight:600;margin:20px 0 12px}
+  .theme-c .list{display:flex;flex-direction:column}
+  .theme-c .row{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--divider)}
+  .theme-c .row .thumb{width:96px;height:68px;border-radius:4px;background:#F4F4F5;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-tip)}
+  .theme-c .row .t{font-size:15px;font-weight:600;margin-bottom:6px}
+  .theme-c .row .d{font-size:12.5px;color:#7c7c7c}
+  .theme-c .meta-row{font-size:11.5px;color:var(--text-tip);margin-top:6px;display:flex;gap:10px}
+  .theme-c .crumb{font-size:11.5px;color:var(--text-tip);margin-bottom:16px}
+  .theme-c .detail-title{font-size:22px;font-weight:700;margin-bottom:10px}
+  .theme-c .detail-meta{font-size:12px;color:var(--text-tip);margin-bottom:20px}
+  .theme-c .detail-cover{height:190px;background:#F4F4F5;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text-tip);margin-bottom:20px}
+  .theme-c .detail p{font-size:14px;color:#3a3a3a;margin-bottom:14px;line-height:1.85}
+  .theme-c .prevnext{margin-top:24px;border-top:1px solid var(--divider);padding-top:14px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--text-sub)}
+
+  table.cmp{width:100%;border-collapse:collapse;margin-top:30px;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}
+  table.cmp th,table.cmp td{padding:12px 14px;border-bottom:1px solid var(--divider);text-align:left;vertical-align:top}
+  table.cmp th{background:#FBFBFB;font-weight:600}
+  .todo{margin-top:24px;background:#fff;border-radius:12px;padding:18px 20px;font-size:13px;color:var(--text-sub)}
+  .todo li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CMS 静态主题 · 三版视觉评审稿</h1>
+  <div class="meta">xcwk-server · app/index/view/&lt;主题&gt;/ ｜ 评审日期 2026-12-14 ｜ 数据字段依据 cd_content / cd_catagory 表结构</div>
+
+  <div class="note">
+    <b>这是什么：</b>纯静态视觉稿，用于先定风格；<b>不是</b>最终 TP 模板。确认方向后，再按所选风格落地
+    <code>index.html</code>（首页）、<code>list.html</code>（栏目列表）、<code>detail.html</code>（详情），并接上标签库
+    <code>{newslist}</code> / <code>{list}</code> / <code>{class}</code> 与变量 <code>{$info.*}</code>、<code>{$shownext}</code>。
+    <br><b>视觉基线取自现有前端：</b>品牌黄 <code>#FFC000</code>、米底 <code>#FAF6ED</code>、白卡、圆角 12、PC 宽屏 1200（见 ZWXC-Star tokens.css）。
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="a">A · 星辰黄（同构 H5）</button>
+    <button class="tab" data-t="b">B · 黑金杂志（PC 知识站）</button>
+    <button class="tab" data-t="c">C · 极简白底（SEO 资讯）</button>
+  </div>
+
+  <!-- ================= 方案 A ================= -->
+  <section class="theme theme-a on" id="theme-a">
+    <div class="theme-head"><h2>方案 A · 星辰黄 · 同构 H5</h2><span class="sub">与 ZWXC-Star 现有小程序/H5 视觉一套延续，移动端优先，PC 端 480 居中</span></div>
+    <div class="chips">
+      <span class="chip">底色 #FAF6ED</span><span class="chip">品牌黄 #FFC000</span><span class="chip">白卡圆角 12</span><span class="chip">左图右文 / 封面卡</span><span class="chip">适合：素材库、图文教程、网盘资源</span>
+    </div>
+    <div class="stage">
+
+      <!-- A 首页 -->
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">首页 · index.html</span></div>
+        <div class="screen site">
+          <div class="site-top">
+            <div class="brand"><span class="brand-mark">素</span>素材大师</div>
+            <nav class="nav"><a>首页</a><a>专题</a><a>资源</a><a>会员</a></nav>
+          </div>
+          <div class="site-body">
+            <div class="hero">
+              <span class="tag">本周上新</span>
+              <h3>精选素材，一站配齐</h3>
+              <p>海报、电商主图、短视频封面与公众号配图，下载即用。</p>
+              <div class="hero-btns"><span class="btn">立即查看专题</span><span class="btn ghost">开通会员</span></div>
+            </div>
+            <div class="cats">
+              <span class="cat on">全部</span><span class="cat">图文教程</span><span class="cat">海报模板</span><span class="cat">短视频</span><span class="cat">音频</span>
+            </div>
+            <div class="card"><div class="cover">封面图 pic</div><div class="body"><div class="t">新手也能上手：公众号头图 15 种排版思路</div><div class="d">从字号、配色到留白，一套可复用的头图排版框架。</div><div class="meta-row"><span>作者 运营组</span><span>12-14</span><span>1,286 浏览</span></div></div></div>
+            <div class="card"><div class="cover">封面图 pic</div><div class="body"><div class="t">电商主图配色：黄金比例搭配公式</div><div class="d">主图点击率与底色、角标、卖点字重的关系拆解。</div><div class="meta-row"><span>作者 设计组</span><span>12-12</span><span>964 浏览</span></div></div></div>
+          </div>
+          <div class="site-foot">© 素材大师 · All Rights Reserved</div>
+        </div>
+        <div class="anno"><code>{$media.title}</code><code>{$media.copyright}</code><code>{newslist num=8}</code><code>getListUrl(item)</code><code>getSpic(item)</code></div>
+      </div>
+
+      <!-- A 列表 -->
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">栏目列表 · list.html</span></div>
+        <div class="screen site">
+          <div class="site-top">
+            <div class="brand"><span class="brand-mark">素</span>素材大师</div>
+          </div>
+          <div class="site-body">
+            <div class="crumb">首页 &gt;&gt; {$pname} &gt;&gt; {$class_name}</div>
+            <h3 style="font-size:18px;margin-bottom:6px">图文教程</h3>
+            <p style="font-size:12px;color:var(--text-tip);margin-bottom:16px">栏目简介 description</p>
+            <div class="row"><div class="thumb">缩略图</div><div><div class="t">新手也能上手：公众号头图 15 种排版思路</div><div class="meta-row"><span>作者 运营组</span><span>12-14</span><span>1,286 浏览</span></div></div></div>
+            <div class="row"><div class="thumb">缩略图</div><div><div class="t">电商主图配色：黄金比例搭配公式</div><div class="meta-row"><span>作者 设计组</span><span>12-12</span><span>964 浏览</span></div></div></div>
+            <div class="row"><div class="thumb">缩略图</div><div><div class="t">短视频封面模板合集（第 12 期）</div><div class="meta-row"><span>作者 视频组</span><span>12-10</span><span>752 浏览</span></div></div></div>
+          </div>
+          <div class="site-foot">第 {$p} 页 · 分页 {list num=10}</div>
+        </div>
+        <div class="anno"><code>{$class_name}</code><code>{$pname}</code><code>{$position}</code><code>{$sub_data}</code><code>{list table=content num=10}</code><code>{$p}</code></div>
+      </div>
+
+      <!-- A 详情 -->
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">详情 · detail.html</span></div>
+        <div class="screen site">
+          <div class="site-top"><div class="brand"><span class="brand-mark">素</span>素材大师</div></div>
+          <div class="site-body detail">
+            <div class="crumb">{$position}（面包屑 HTML）</div>
+            <div class="detail-title">新手也能上手：公众号头图 15 种排版思路</div>
+            <div class="detail-meta">作者 {$info.author} · 2026-12-14 · {$info.views} 浏览</div>
+            <div class="detail-cover">{$info.pic} 封面图</div>
+            <p>这里是正文内容 {$info.detail}。头图排版的核心是信息层级：主标题最大、其次副标题，最后是辅助说明。</p>
+            <p>配色上建议不超过三种主色，品牌色只用于强调按钮与关键标签，其余留白。</p>
+            <div class="prevnext">
+              <span>上一篇：{$shownext.prev.title}</span>
+              <span>下一篇：{$shownext.next.title}</span>
+            </div>
+          </div>
+          <div class="site-foot">© 素材大师 · All Rights Reserved</div>
+        </div>
+        <div class="anno"><code>{$info.title/author/pic/detail/views}</code><code>{$position}</code><code>{$shownext.prev}</code><code>{$shownext.next}</code><code>{$class_name}</code></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 方案 B ================= -->
+  <section class="theme theme-b" id="theme-b">
+    <div class="theme-head"><h2>方案 B · 黑金杂志 · PC 知识站</h2><span class="sub">宽屏 1200、深色 Hero、金色点缀、衬线标题，偏杂志/教程型知识付费内容</span></div>
+    <div class="chips">
+      <span class="chip">深色渐变 #191B1E→#41341A</span><span class="chip">金 #C9A227</span><span class="chip">双列卡片</span><span class="chip">衬线标题</span><span class="chip">适合：教程专栏、行业观点、深度文章</span>
+    </div>
+    <div class="stage">
+
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">首页 · index.html</span></div>
+        <div class="screen site">
+          <div class="site-top">
+            <div class="brand"><span class="brand-mark">素</span>素材大师</div>
+            <nav class="nav"><a>首页</a><a>专栏</a><a>专题</a><a>会员</a></nav>
+          </div>
+          <div class="hero">
+            <div class="tag">WEEKLY EDITORIAL</div>
+            <h3>精选素材，一站配齐</h3>
+            <p>海报、电商主图、短视频封面与公众号配图，支持在线改字，下载即用。</p>
+            <div class="hero-btns"><span class="btn">立即查看专题</span><span class="btn ghost">开通会员</span></div>
+          </div>
+          <div class="site-body">
+            <div class="section-title">最新专栏</div>
+            <div class="grid2">
+              <div class="card"><div class="cover">封面 pic</div><div class="body"><div class="t">公众号头图 15 种排版思路</div><div class="d">主标题、副标题与辅助说明的层级框架。</div><div class="meta-row"><span>运营组</span><span>12-14</span><span>1,286</span></div></div></div>
+              <div class="card"><div class="cover">封面 pic</div><div class="body"><div class="t">电商主图配色公式</div><div class="d">底色、角标与卖点字重的点击率拆解。</div><div class="meta-row"><span>设计组</span><span>12-12</span><span>964</span></div></div></div>
+            </div>
+          </div>
+          <div class="site-foot" style="color:#8a8a8a">© 素材大师 · All Rights Reserved</div>
+        </div>
+        <div class="anno"><code>{$media.title}</code><code>{newslist num=6}</code><code>getListUrl(item)</code></div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">栏目列表 · list.html</span></div>
+        <div class="screen site">
+          <div class="site-top"><div class="brand"><span class="brand-mark">素</span>素材大师</div></div>
+          <div class="site-body">
+            <div class="crumb">首页 &gt;&gt; {$pname} &gt;&gt; {$class_name}</div>
+            <div class="section-title">图文教程</div>
+            <div class="list">
+              <div class="row" style="display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--divider)">
+                <div class="thumb" style="width:96px;height:68px;background:#2B2B2B;color:#9a9a9a;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px">缩略图</div>
+                <div><div class="t" style="font-family:Georgia,serif;font-size:15px;margin-bottom:6px">公众号头图 15 种排版思路</div><div class="d" style="font-size:12px;color:#7c7c7c">层级、配色与留白的可复用框架。</div><div class="meta-row"><span>运营组</span><span>12-14</span><span>1,286</span></div></div>
+              </div>
+              <div class="row" style="display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--divider)">
+                <div class="thumb" style="width:96px;height:68px;background:#2B2B2B;color:#9a9a9a;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px">缩略图</div>
+                <div><div class="t" style="font-family:Georgia,serif;font-size:15px;margin-bottom:6px">电商主图配色公式</div><div class="d" style="font-size:12px;color:#7c7c7c">底色、角标与卖点字重拆解。</div><div class="meta-row"><span>设计组</span><span>12-12</span><span>964</span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="site-foot" style="color:#8a8a8a">第 {$p} 页</div>
+        </div>
+        <div class="anno"><code>{$class_name}</code><code>{$pname}</code><code>{list num=10}</code><code>{$p}</code></div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">详情 · detail.html</span></div>
+        <div class="screen site">
+          <div class="site-top"><div class="brand"><span class="brand-mark">素</span>素材大师</div></div>
+          <div class="site-body detail">
+            <div class="crumb">{$position}</div>
+            <div class="detail-title">公众号头图 15 种排版思路</div>
+            <div class="detail-meta">{$info.author} · 2026-12-14 · {$info.views} 浏览 · {$class_name}</div>
+            <div class="detail-cover">{$info.pic}</div>
+            <p>正文 {$info.detail}。头图排版的核心是信息层级：主标题最大，其次副标题，最后辅助说明。</p>
+            <p>配色建议不超过三种主色，品牌色只用于强调按钮与关键标签。</p>
+            <div class="prevnext"><span>← 上一篇：{$shownext.prev.title}</span><span>下一篇：{$shownext.next.title} →</span></div>
+          </div>
+          <div class="site-foot" style="color:#8a8a8a">© 素材大师</div>
+        </div>
+        <div class="anno"><code>{$info.*}</code><code>{$shownext.prev/next}</code><code>{$position}</code></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 方案 C ================= -->
+  <section class="theme theme-c" id="theme-c">
+    <div class="theme-head"><h2>方案 C · 极简白底 · SEO 资讯</h2><span class="sub">白底、细线分隔、窄栏正文、中性灰，品牌色仅做点缀，追求加载快与搜索友好</span></div>
+    <div class="chips">
+      <span class="chip">纯白 #FFFFFF</span><span class="chip">细线 1px #F0F0F0</span><span class="chip">可读窄栏</span><span class="chip">弱品牌色</span><span class="chip">适合：公告、资讯、教程归档、SEO 落地页</span>
+    </div>
+    <div class="stage">
+
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">首页 · index.html</span></div>
+        <div class="screen site">
+          <div class="site-top">
+            <div class="brand"><span class="brand-mark">素</span>素材大师</div>
+            <nav class="nav"><a>首页</a><a>资讯</a><a>专题</a><a>关于</a></nav>
+          </div>
+          <div class="site-body">
+            <div class="hero"><h3>素材教程与资源归档</h3><p>海报、主图、封面模板与使用说明，持续更新，按栏目检索。</p></div>
+            <div class="section-title">最新文章</div>
+            <div class="list">
+              <div class="row"><div class="thumb">缩略图</div><div><div class="t">公众号头图 15 种排版思路</div><div class="d">字号、配色与留白的可复用框架。</div><div class="meta-row"><span>运营组</span><span>12-14</span><span>1,286</span></div></div></div>
+              <div class="row"><div class="thumb">缩略图</div><div><div class="t">电商主图配色：黄金比例搭配公式</div><div class="d">点击率与底色、角标的关系拆解。</div><div class="meta-row"><span>设计组</span><span>12-12</span><span>964</span></div></div></div>
+              <div class="row"><div class="thumb">缩略图</div><div><div class="t">短视频封面模板合集（第 12 期）</div><div class="d">可直接套用的封面版式清单。</div><div class="meta-row"><span>视频组</span><span>12-10</span><span>752</span></div></div></div>
+            </div>
+          </div>
+          <div class="site-foot">© 素材大师 · All Rights Reserved</div>
+        </div>
+        <div class="anno"><code>{$media.title/keyword/description}</code><code>{newslist num=10}</code><code>getListUrl(item)</code></div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">栏目列表 · list.html</span></div>
+        <div class="screen site">
+          <div class="site-top"><div class="brand"><span class="brand-mark">素</span>素材大师</div></div>
+          <div class="site-body">
+            <div class="crumb">首页 &gt;&gt; {$pname} &gt;&gt; {$class_name}</div>
+            <div class="section-title">图文教程</div>
+            <div class="list">
+              <div class="row"><div class="thumb">缩略图</div><div><div class="t">公众号头图 15 种排版思路</div><div class="d">层级、配色与留白框架。</div><div class="meta-row"><span>运营组</span><span>12-14</span><span>1,286</span></div></div></div>
+              <div class="row"><div class="thumb">缩略图</div><div><div class="t">电商主图配色公式</div><div class="d">底色、角标与卖点字重拆解。</div><div class="meta-row"><span>设计组</span><span>12-12</span><span>964</span></div></div></div>
+            </div>
+          </div>
+          <div class="site-foot">第 {$p} 页 · {list num=10}</div>
+        </div>
+        <div class="anno"><code>{$class_name}</code><code>{$pname}</code><code>{$position}</code><code>{list num=10}</code><code>{$p}</code></div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="label">详情 · detail.html</span></div>
+        <div class="screen site">
+          <div class="site-top"><div class="brand"><span class="brand-mark">素</span>素材大师</div></div>
+          <div class="site-body detail">
+            <div class="crumb">{$position}</div>
+            <div class="detail-title">公众号头图 15 种排版思路</div>
+            <div class="detail-meta">{$info.author} · 2026-12-14 · {$info.views} 浏览</div>
+            <div class="detail-cover">{$info.pic}</div>
+            <p>正文 {$info.detail}。主标题最大，其次副标题，最后是辅助说明，三层结构保证扫读效率。</p>
+            <p>品牌色仅用于按钮与关键标签，其余区域保持中性留白。</p>
+            <div class="prevnext"><span>上一篇：{$shownext.prev.title}</span><span>下一篇：{$shownext.next.title}</span></div>
+          </div>
+          <div class="site-foot">© 素材大师</div>
+        </div>
+        <div class="anno"><code>{$info.*}</code><code>{$shownext.prev/next}</code><code>{$position}</code><code>{$media.title}</code></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 对比表 ================= -->
+  <table class="cmp">
+    <tr><th style="width:120px">方案</th><th>视觉特征</th><th>最适合的内容</th><th>风险 / 注意</th></tr>
+    <tr><td><b>A 星辰黄</b></td><td>延续小程序/H5 现有体验，米底白卡、品牌黄高识别</td><td>素材库、图文教程、网盘资源；需要和 ZWXC-Star 观感一致时</td><td>PC 端若直接用 480 居中，宽屏利用率低；需补 PC 宽屏栅格</td></tr>
+    <tr><td><b>B 黑金杂志</b></td><td>深色 Hero + 金色 + 衬线标题，专栏感强</td><td>深度教程、行业观点、知识付费专栏</td><td>深色块对图片素材质量要求高；品牌黄在深色下需重新校准对比度</td></tr>
+    <tr><td><b>C 极简白底</b></td><td>细线分隔、窄栏正文、中性灰，加载轻</td><td>公告、资讯归档、SEO 落地页</td><td>品牌存在感弱，偏工具页；营销氛围不足</td></tr>
+  </table>
+
+  <div class="todo">
+    <b>选定后我会做的事（需你确认风格后再动代码）：</b>
+    <ol>
+      <li>在 <code>app/index/view/&lt;主题&gt;/</code> 下建 <code>index.html</code>、<code>list.html</code>、<code>detail.html</code>，按所选方案还原布局；</li>
+      <li>把稿子里的占位文字替换成 TP 标签与变量：<code>{$info.title}</code>、<code>{newslist}</code>、<code>{list}</code>、<code>getListUrl()</code>、<code>getSpic()</code>、<code>U()</code>；</li>
+      <li>在后台「栏目管理」把 <code>list_tpl</code> / <code>detail_tpl</code> 指到对应模板，再点「静态页生成」出真实文件；</li>
+      <li>联调空态、分页、面包屑、上一篇/下一篇与推荐位（<code>position</code>）。</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const themes = document.querySelectorAll('.theme');
+  tabs.forEach(btn => btn.addEventListener('click', () => {
+    tabs.forEach(b => b.classList.remove('on'));
+    themes.forEach(t => t.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById('theme-' + btn.dataset.t).classList.add('on');
+  }));
+</script>
+</body>
+</html>
