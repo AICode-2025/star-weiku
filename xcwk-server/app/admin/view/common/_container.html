@@ -52,6 +52,15 @@
     #legacy-side a:hover { color: #fff; background: #2b3d52; }
     #legacy-side a.active { color: #fff; background: #3b82f6; }
     #legacy-side a.lv3 { padding-left: 30px; }
+    /* 分组可折叠：默认收起，仅展开当前页所属分组 */
+    #legacy-side .grp-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+    #legacy-side .grp-head:hover { color: #fff; background: #2b3d52; }
+    #legacy-side .grp-head.has-active { color: #fff; }
+    #legacy-side .grp-arrow { width: 6px; height: 6px; margin-right: 2px; border-right: 1px solid #8fa3b8; border-bottom: 1px solid #8fa3b8; transform: rotate(-45deg); transition: transform .15s; }
+    #legacy-side .grp-head.open .grp-arrow { transform: rotate(45deg); }
+    #legacy-side .grp-items { display: none; }
+    #legacy-side .grp-items.open { display: block; }
+    #legacy-side .grp .grp .g { padding-left: 26px; font-size: 12px; }
     #legacy-topbar { position: fixed; left: 200px; right: 0; top: 0; height: 48px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e5e8ec; font-size: 13px; z-index: 999; }
     #legacy-topbar a { color: #333; text-decoration: none; }
     body.legacy-shell .wrapper { margin-left: 200px; padding-top: 58px; }
@@ -94,6 +103,20 @@
 		}
 		return '<a class="' + (cls || '') + '" href="' + item.url + '">' + esc(item.title) + '</a>';
 	}
+	// 有子项的分组：标题可点击折叠，子项默认收起（当前页所在分组由下方逻辑展开）
+	function groupHtml(item, depth) {
+		var html = '<div class="grp">'
+			+ '<div class="g grp-head"><span class="grp-title">' + esc(item.title) + '</span><i class="grp-arrow"></i></div>'
+			+ '<div class="grp-items">';
+		item.children.forEach(function (child) {
+			if (child.children && child.children.length) {
+				html += groupHtml(child, depth + 1);
+				return;
+			}
+			html += linkHtml(child, depth > 0 ? 'lv3' : '');
+		});
+		return html + '</div></div>';
+	}
 
 	$.post(base + '/Base/getMenu', {}, function (res) {
 		if (!res || res.status != 200 || !res.data) return;
@@ -103,26 +126,34 @@
 				html += linkHtml(one);
 				return;
 			}
-			html += '<div class="g">' + esc(one.title) + '</div>';
-			one.children.forEach(function (two) {
-				if (!two.children || !two.children.length) {
-					html += linkHtml(two);
-					return;
-				}
-				html += '<div class="g">' + esc(two.title) + '</div>';
-				two.children.forEach(function (third) {
-					html += linkHtml(third, 'lv3');
-				});
-			});
+			html += groupHtml(one, 0);
 		});
 		side.innerHTML = html;
+
+		// 只展开当前页所属分组（含多级父分组），其余保持收起
 		var here = decodeURIComponent(location.pathname);
+		var hasActive = false;
 		$('#legacy-side a').each(function () {
 			var l = document.createElement('a');
 			l.href = this.getAttribute('href');
 			if (decodeURIComponent(l.pathname) === here) {
 				$(this).addClass('active');
+				hasActive = true;
+				$(this).parents('.grp').each(function () {
+					$(this).children('.grp-head').addClass('open has-active');
+					$(this).children('.grp-items').addClass('open');
+				});
 			}
+		});
+		if (!hasActive) {
+			$('#legacy-side .grp-head').removeClass('open has-active');
+			$('#legacy-side .grp-items').removeClass('open');
+		}
+
+		// 点击分组标题只切换该分组，不影响跳转与高亮
+		$('#legacy-side .grp-head').on('click', function () {
+			var open = !$(this).hasClass('open');
+			$(this).toggleClass('open', open).next('.grp-items').toggleClass('open', open);
 		});
 	}, 'json');
 })();

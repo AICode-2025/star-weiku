@@ -82,7 +82,7 @@
 			<el-table-column align="center" type="selection" width="50"></el-table-column>
 			<el-table-column align="center" type = '' property="user_id"  label="编号"  width="80">
 			</el-table-column>
-			<el-table-column align="center"  property="headimg"  label="用户" show-overflow-tooltip>
+			<el-table-column align="center"  property="headimg"  label="用户" show-overflow-tooltip min-width="180">
 				<template slot-scope="scope">
 					<div class="demo-image__preview">
 						<el-image style="border-radius:50%;" v-if="scope.row.headimg" class="table_list_pic" :src="scope.row.headimg"  :preview-src-list="[scope.row.headimg]"></el-image>
@@ -119,16 +119,13 @@
 			</el-table-column>
 			<el-table-column align="center"  property="p_nickname"  label="上级用户" show-overflow-tooltip>
 			</el-table-column>
-			<el-table-column :fixed="ismobile()?false:'right'" label="操作" align="center" width="270">
-				<template slot-scope="scope">
-					<div v-if="scope.row.user_id">
-						<el-button v-if="checkPermission('/admin/User/update.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-edit" type="primary" @click="update(scope.row)" >修改</el-button>
-						<el-button v-if="checkPermission('/admin/User/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" @click="del(scope.row)" >删除</el-button>
-						<el-button v-if="checkPermission('/admin/User/resetPwd.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-lock" type="warning" @click="resetPwd(scope.row)" >重置密码</el-button>
-					</div>
-				</template>
-			</el-table-column>
 		</el-table>
+		<div style="margin-top:10px;padding:10px 0;border-top:1px solid #ebeef5;display:flex;align-items:center;flex-wrap:wrap;">
+			<span style="font-size:12px;color:#909399;margin-right:10px;">选中行操作（已选 {{ids.length}} 行）：</span>
+			<el-button v-if="checkPermission('/admin/User/update.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-edit" type="primary" :disabled="!ids.length" @click="barUpdate">修改</el-button>
+			<el-button v-if="checkPermission('/admin/User/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" :disabled="!ids.length" @click="barDel">删除</el-button>
+			<el-button v-if="checkPermission('/admin/User/resetPwd.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-lock" type="warning" :disabled="!ids.length" @click="barResetPwd">重置密码</el-button>
+		</div>
 		<Page :total="page_data.total" :page.sync="page_data.page" :limit.sync="page_data.limit" @pagination="index" />
 	</el-card>
 
@@ -235,7 +232,7 @@
 					cancelButtonText: '取消',
 					type: 'warning'
 				}).then(() => {
-					let ids = row.user_id ? row.user_id : this.ids.join(',')
+					let ids = (row && row.user_id) ? row.user_id : this.ids.join(',')
 					axios.post(base_url + '/User/delete',{user_id:ids}).then(res => {
 						if(res.data.status == 200){
 							this.$message({message: res.data.msg, type: 'success'})
@@ -254,6 +251,17 @@
 				this.dialog.resetPwdDialogStatus = true
 				this.resetPwdInfo = {user_id:row.user_id ? row.user_id : this.ids.join(',')}
 			},
+			/*表格下方操作条：作用于勾选行，未勾选时按钮禁用*/
+			requireSingle(tip,fn){
+				if(this.ids.length !== 1){ this.$message.warning('请只勾选 1 行用户进行'+tip); return }
+				fn(this.$refs.multipleTable.selection[0])
+			},
+			barUpdate(){ this.requireSingle('修改',row=>this.update(row)) },
+			barDel(){
+				if(!this.ids.length){ this.$message.warning('请先勾选要删除的用户'); return }
+				this.del()
+			},
+			barResetPwd(){ this.requireSingle('重置密码',row=>this.resetPwd(row)) },
 			selection(selection) {
 				this.ids = selection.map(item => item.user_id)
 				this.single = selection.length != 1

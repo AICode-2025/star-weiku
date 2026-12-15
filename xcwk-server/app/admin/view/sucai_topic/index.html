@@ -35,7 +35,7 @@
 			<el-table-column align="center" type="selection" width="42"></el-table-column>
 			<el-table-column align="center" type = '' property="sucai_topic_id"  label="编号"  width="70">
 			</el-table-column>
-			<el-table-column align="center"  property="sucai_topic_title"  label="标题" show-overflow-tooltip width="">
+			<el-table-column align="center"  property="sucai_topic_title"  label="标题" show-overflow-tooltip min-width="220">
 			</el-table-column>
 			<el-table-column align="center"  property="sucai_topic_cover"  label="封面" show-overflow-tooltip width="80px">
 				<template slot-scope="scope">
@@ -65,17 +65,14 @@
 					{{parseTime(scope.row.createtime)}}
 				</template>
 			</el-table-column>
-			<el-table-column :fixed="ismobile()?false:'right'" label="操作" align="center" width="360">
-				<template slot-scope="scope">
-					<div v-if="scope.row.sucai_topic_id">
-						<el-button v-if="checkPermission('/admin/SucaiTopic/update.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-edit" type="primary" @click="update(scope.row)" >修改</el-button>
-						<el-button v-if="checkPermission('/admin/SucaiTopic/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" @click="del(scope.row)" >删除</el-button>
-						<el-button v-if="checkPermission('/admin/SucaiTopic/dialogUrl.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-s-cooperation" type="warning" @click="dialogUrl(scope.row)" >专题素材</el-button>
-						<el-button v-if="checkPermission('/admin/SucaiTopic/detail.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-view" type="info" @click="detail(scope.row)" >描述</el-button>
-					</div>
-				</template>
-			</el-table-column>
 		</el-table>
+		<div style="margin-top:10px;padding:10px 0;border-top:1px solid #ebeef5;display:flex;align-items:center;flex-wrap:wrap;">
+			<span style="font-size:12px;color:#909399;margin-right:10px;">选中行操作（已选 {{ids.length}} 行）：</span>
+			<el-button v-if="checkPermission('/admin/SucaiTopic/update.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-edit" type="primary" :disabled="!ids.length" @click="barUpdate">修改</el-button>
+			<el-button v-if="checkPermission('/admin/SucaiTopic/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" :disabled="!ids.length" @click="barDel">删除</el-button>
+			<el-button v-if="checkPermission('/admin/SucaiTopic/dialogUrl.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-s-cooperation" type="warning" :disabled="!ids.length" @click="barDialogUrl">专题素材</el-button>
+			<el-button v-if="checkPermission('/admin/SucaiTopic/detail.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-view" type="info" :disabled="!ids.length" @click="barDetail">描述</el-button>
+		</div>
 		<Page :total="page_data.total" :page.sync="page_data.page" :limit.sync="page_data.limit" @pagination="index" />
 	</el-card>
 
@@ -183,7 +180,7 @@
 					cancelButtonText: '取消',
 					type: 'warning'
 				}).then(() => {
-					let ids = row.sucai_topic_id ? row.sucai_topic_id : this.ids.join(',')
+					let ids = (row && row.sucai_topic_id) ? row.sucai_topic_id : this.ids.join(',')
 					axios.post(base_url + '/SucaiTopic/delete',{sucai_topic_id:ids}).then(res => {
 						if(res.data.status == 200){
 							this.$message({message: res.data.msg, type: 'success'})
@@ -213,6 +210,18 @@
 				this.dialog.batchUpAndDownDialogStatus = true
 				this.batchUpAndDownInfo = {sucai_topic_id:row.sucai_topic_id ? row.sucai_topic_id : this.ids.join(',')}
 			},
+			/*表格下方操作条：作用于勾选行，未勾选时按钮禁用*/
+			requireSingle(tip,fn){
+				if(this.ids.length !== 1){ this.$message.warning('请只勾选 1 行专题进行'+tip); return }
+				fn(this.$refs.multipleTable.selection[0])
+			},
+			barUpdate(){ this.requireSingle('修改',row=>this.update(row)) },
+			barDel(){
+				if(!this.ids.length){ this.$message.warning('请先勾选要删除的专题'); return }
+				this.del()
+			},
+			barDialogUrl(){ this.requireSingle('维护专题素材',row=>this.dialogUrl(row)) },
+			barDetail(){ this.requireSingle('查看描述',row=>this.detail(row)) },
 			selection(selection) {
 				this.ids = selection.map(item => item.sucai_topic_id)
 				this.single = selection.length != 1

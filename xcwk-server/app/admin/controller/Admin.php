@@ -43,7 +43,7 @@ class Admin extends BaseController
 		// App 的上下文入口不属于业务节点，不做角色节点校验
 		$nodeExempt = $controller === 'App' && in_array($action, ['index', 'options', 'switch'], true);
 		if(!$nodeExempt && session('admin.role_id') <> 1 && !in_array($url,config('my.nocheck')) && $action !== 'getExtends' && $controller <> 'FormData'){	
-			if(!in_array($url,session('admin.nodes'))){
+			if(!in_array($url,session('admin.nodes') ?? [])){
 				throw new ValidateException ('你没操作权限');
 			}
 		}

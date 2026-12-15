@@ -3,18 +3,47 @@
 <div class="home" style="margin:0 15px 15px 15px;min-height:650px;" v-cloak>
 	<el-row :gutter="15">
 		<el-col v-for="(item,index) in web_card_data" :key="index" :xs="12" :sm="12" :md="12" :lg="6">
-			<el-card shadow="never">
+			<el-card shadow="never" :class="{'stat-card-link': !!cardRoute(item.card_title)}" @click.native="goCard(item.card_title)">
 				<div slot="header" class="clearfix">
 					<span><i :class='item.title_icon'></i> {{item.card_title}}</span>
 					<div class="cycle" :style="{backgroundColor:item.card_cycle_back_color,width:'120px',fontSize:'14px'}">{{item.card_cycle}}</div>
 				</div>
 				<div style="padding:0">
 					<h1 style="font-size:150%;color:#909399; margin:0; padding:0">{{item.vist_all_num}}</h1>
-					<p style="float:left;color:#909399">{{item.bottom_title}}</p>
-					<p style="float:right;color:#909399">{{item.vist_num}}</p>
+					<div style="display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px;">
+						<p class="stat-foot-item" :class="{'stat-sub-link': item.card_title === '待处理申请'}" :title="item.card_title === '待处理申请' ? '推广待审在「推广申请」；作者待审在「创作者申请」，两页分开审核' : ''" @click="goApply(item, 'spread')">{{item.bottom_title}}</p>
+						<p class="stat-foot-item" :class="{'stat-sub-link': item.card_title === '待处理申请'}" :title="item.card_title === '待处理申请' ? '进入「提现申请」列表处理待审提现' : ''" @click="goApply(item, 'withdraw')">{{item.vist_num}}</p>
+					</div>
 				</div>
 			</el-card>
 		</el-col>
+	</el-row>
+	<el-row v-if="menus" :gutter="15" style="margin-top:5px; text-align:center">
+      <el-col :xs="12" :sm="12" :md="6" :lg="3" v-for="(item,index) in menus" :key="index">
+        <a :href="item.url">
+          <el-card shadow="hover">
+            <el-image :src="item.menu_pic"  style="width: 32px; height: 32px"></el-image>
+            <div class="icon_title">{{item.title}}</div>
+          </el-card>
+        </a>
+      </el-col>
+    </el-row>
+	<el-row v-if="echat_data">
+		<el-card shadow="never" style="margin-top:5px;">
+			<div slot="header" class="clearfix"><span>业务数据</span></div>
+			<div>
+				<el-row :gutter="20">
+					<el-col :xs="24" :sm="24" :md="24" :lg="24">
+						<div id="myChart" style="height:300px; margin-bottom:10px"></div>
+					</el-col>
+				</el-row>
+				<el-row :gutter="20">
+					<el-col :xs="24" :sm="24" :md="24" :lg="24">
+						<div id="vipChart" style="height:300px; margin-bottom:10px"></div>
+					</el-col>
+				</el-row>
+			</div>
+		</el-card>
 	</el-row>
 	<el-row :gutter="15" style="margin-top:5px;">
 		<el-col :xs="24" :sm="24" :md="24" :lg="24">
@@ -72,39 +101,19 @@
 			</el-card>
 		</el-col>
 	</el-row>
-	<el-row v-if="menus" :gutter="15" style="margin-top:5px; text-align:center">
-      <el-col :xs="12" :sm="12" :md="6" :lg="3" v-for="(item,index) in menus" :key="index">
-        <a :href="item.url">
-          <el-card shadow="hover">
-            <el-image :src="item.menu_pic"  style="width: 32px; height: 32px"></el-image>
-            <div class="icon_title">{{item.title}}</div>
-          </el-card>
-        </a>
-      </el-col>
-    </el-row>
-	<el-row v-if="echat_data">
-		<el-card shadow="never" style="margin-top:5px;">
-			<div slot="header" class="clearfix"><span>业务数据</span></div>
-			<div>
-				<el-row :gutter="20">
-					<el-col :xs="24" :sm="24" :md="24" :lg="24">
-						<div id="myChart" style="height:300px; margin-bottom:10px"></div>
-					</el-col>
-				</el-row>
-				<el-row :gutter="20">
-					<el-col :xs="24" :sm="24" :md="24" :lg="24">
-						<div id="vipChart" style="height:300px; margin-bottom:10px"></div>
-					</el-col>
-				</el-row>
-			</div>
-		</el-card>
-	</el-row>
 </div>
 
 
 {/block}
 
 {block name="script"}
+<style>
+	.stat-card-link { cursor: pointer; transition: box-shadow .2s ease; }
+	.stat-card-link:hover { box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+	.stat-foot-item { margin: 0; min-width: 0; color: #909399; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.stat-sub-link { cursor: pointer; transition: color .2s ease; }
+	.stat-sub-link:hover { color: #2c62ef; }
+</style>
 <script src="__PUBLIC__/assets/js/app.js"></script>
 <script src="__PUBLIC__/assets/js/echarts-all.js"></script>
 <script>
@@ -129,6 +138,23 @@ new Vue({
 		this.checkUpdate()
 	},
 	methods: {
+		cardRoute(title){
+			var map = {
+				'用户总数': '/User/index',
+				'素材总数': '/Sucai/index',
+				'素材订单收入': '/SucaiOrder/index'
+			}
+			return map[title] || ''
+		},
+		goCard(title){
+			var route = this.cardRoute(title)
+			if(!route){ return }
+			window.location.href = base_url + route + '.html'
+		},
+		goApply(item,type){
+			if(item.card_title !== '待处理申请'){ return }
+			window.location.href = base_url + (type === 'spread' ? '/SpreadApply/index.html' : '/WithdrawApply/index.html')
+		},
 		workbenchData(){
 			axios.post(base_url+'/Workbench/blocks').then(res => {
 				if(res.data.status == 200){

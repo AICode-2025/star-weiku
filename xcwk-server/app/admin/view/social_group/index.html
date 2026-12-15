@@ -29,7 +29,7 @@
 	<el-table-column align="center" type="selection" width="42"></el-table-column>
 	<el-table-column align="center" type = '' property="social_group_id"  label="编号"  width="70">
 	</el-table-column>
-	<el-table-column align="center"  property="social_group_name"  label="社群名称" show-overflow-tooltip width="">
+	<el-table-column align="center"  property="social_group_name"  label="社群名称" show-overflow-tooltip min-width="180">
 	</el-table-column>
 	<el-table-column align="center"  property="social_group_qrcode"  label="群二维码" show-overflow-tooltip width="">
 		<template slot-scope="scope">
@@ -59,16 +59,13 @@
 			{{parseTime(scope.row.createtime)}}
 		</template>
 	</el-table-column>
-	<el-table-column :fixed="ismobile()?false:'right'" label="操作" align="center" width="270">
-		<template slot-scope="scope">
-			<div v-if="scope.row.social_group_id">
-				<el-button v-if="checkPermission('/admin/SocialGroup/update.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-edit" type="primary" @click="update(scope.row)" >修改</el-button>
-				<el-button v-if="checkPermission('/admin/SocialGroup/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" @click="del(scope.row)" >删除</el-button>
-				<el-button v-if="checkPermission('/admin/SocialGroup/getDesc.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-view" type="info" @click="getDesc(scope.row)" >描述</el-button>
-			</div>
-		</template>
-	</el-table-column>
 </el-table>
+<div style="margin-top:10px;padding:10px 0;border-top:1px solid #ebeef5;display:flex;align-items:center;flex-wrap:wrap;">
+	<span style="font-size:12px;color:#909399;margin-right:10px;">选中行操作（已选 {{ids.length}} 行）：</span>
+	<el-button v-if="checkPermission('/admin/SocialGroup/update.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-edit" type="primary" :disabled="!ids.length" @click="barUpdate">修改</el-button>
+	<el-button v-if="checkPermission('/admin/SocialGroup/delete.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-delete" type="danger" :disabled="!ids.length" @click="barDel">删除</el-button>
+	<el-button v-if="checkPermission('/admin/SocialGroup/getDesc.html','{:implode(",",session("admin.access"))}','{:session("admin.role_id")}',[1])" size="mini" icon="el-icon-view" type="info" :disabled="!ids.length" @click="barGetDesc">描述</el-button>
+</div>
 <Page :total="page_data.total" :page.sync="page_data.page" :limit.sync="page_data.limit" @pagination="index" />
 </el-card>
 
@@ -171,7 +168,7 @@ new Vue({
 				cancelButtonText: '取消',
 				type: 'warning'
 			}).then(() => {
-				let ids = row.social_group_id ? row.social_group_id : this.ids.join(',')
+				let ids = (row && row.social_group_id) ? row.social_group_id : this.ids.join(',')
 				axios.post(base_url + '/SocialGroup/delete',{social_group_id:ids}).then(res => {
 					if(res.data.status == 200){
 						this.$message({message: res.data.msg, type: 'success'})
@@ -190,6 +187,17 @@ new Vue({
 			this.dialog.batupdateDialogStatus = true
 			this.batupdateInfo = {social_group_id:row.social_group_id ? row.social_group_id : this.ids.join(',')}
 		},
+		/*表格下方操作条：作用于勾选行，未勾选时按钮禁用*/
+		requireSingle(tip,fn){
+			if(this.ids.length !== 1){ this.$message.warning('请只勾选 1 行社群进行'+tip); return }
+			fn(this.$refs.multipleTable.selection[0])
+		},
+		barUpdate(){ this.requireSingle('修改',row=>this.update(row)) },
+		barDel(){
+			if(!this.ids.length){ this.$message.warning('请先勾选要删除的社群'); return }
+			this.del()
+		},
+		barGetDesc(){ this.requireSingle('查看描述',row=>this.getDesc(row)) },
 		selection(selection) {
 			this.ids = selection.map(item => item.social_group_id)
 			this.single = selection.length != 1
