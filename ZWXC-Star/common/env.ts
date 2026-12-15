@@ -4,9 +4,10 @@
  *  【分发配置源】换域名 / 换应用编码只改下方 DIST 一处，其余字段全部由它派生；
  *  其它文件不得再写死站点自有域名。
  */
-/** 当前状态：本地联调期固定 'dev'（基址 http://127.0.0.1:8899/api）；
- *  部署上线前必须切回 'prod'。 */
-const ENV: 'dev' | 'prod' = 'dev'
+/** 当前状态：发布态 'prod'（基址 https://wk.zwxc.cc/api）。
+ *  本地联调可切回 'dev'（基址 http://127.0.0.1:8899/api，需后端 php think run -H 127.0.0.1 -p 8899）；
+ *  改回后提交/发布前务必再切回 'prod'。 */
+const ENV: 'dev' | 'prod' = 'prod'
 
 export const APP_CODE = {
 	kb: 'kb', // 知识付费
