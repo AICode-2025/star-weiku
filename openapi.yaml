@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
   title: 星辰微库 API
-  version: 1.0.0
+  version: 1.1.0
   description: |-
     星辰微库 · 对外 API 契约（单一事实来源，D-014）。
 
     ## 范围与口径
-    - 入口：`xcwk-server/app/api/route/route.php`；`$public` 38 条 + `$auth` 63 条 = **101 条路由**，每条仅 1 个 POST 方法，因此 paths=101、operations=101。
+    - 入口：`xcwk-server/app/api/route/route.php`；`$public` 40 条（含 2026-12-16 新增的 H5 公众号网页授权 2 条，D-015）+ `$auth` 63 条 = **103 条路由**，每条仅 1 个 POST 方法，因此 paths=103、operations=103。
     - URL = `{apiUrl}/{Controller}/{Method}`（`AGENTS.md` 五）；servers 已带 `/api` 前缀。
-    - `route.php` 用 `Route::rule($rule, $rule)` 注册，**未链式限定 HTTP method**（ThinkPHP 默认任意 method）；项目约定与前端实际调用均为 POST，本契约每条路由只声明 1 个 POST operation，因此 paths=101、operations=101。若未来在路由层加 `->post()` 或同一 path 增加 method，按 operation 重新计数。
+    - `route.php` 用 `Route::rule($rule, $rule)` 注册，**未链式限定 HTTP method**（ThinkPHP 默认任意 method）；项目约定与前端实际调用均为 POST，本契约每条路由只声明 1 个 POST operation，因此 paths=103、operations=103。若未来在路由层加 `->post()` 或同一 path 增加 method，按 operation 重新计数。
     - 本文件的字段/必填/类型逐条来自控制器、验证分支、模型与 `xcwk-server/database/schema*.sql`；无法从代码确认的项用 `x-todo` 标注，当前共 2 类：DECIMAL 的 JSON 序列化类型、提现 `pay_status=3` 的语义（均在对应 schema 字段上）。
+    - H5 登录（D-015）：认证服务号网页授权 `snsapi_userinfo`，服务端签发一次性 `state`；账号打通 **unionid 优先、openid 分端**（`cd_user.openid` 只存小程序 openid，新增 `oa_openid` 存公众号 openid）。接口见 `User/h5OauthUrl`、`User/h5OauthLogin`，两条均为设计态（实现前 `x-source` 标注「待实现」）。
 
     ## 鉴权
     - 需登录接口挂 `JwtAuth` 中间件：请求头 `Authorization: <token>`，**没有 `Bearer ` 前缀**（`JwtAuth.php:18` 直接取 header 原值）。`bearerAuth` 仅用于表达「JWT bearer」语义。
@@ -724,6 +725,154 @@ paths:
                   description: mobile 的兼容别名
               required:
               - mobile
+  /User/h5OauthUrl:
+    post:
+      tags:
+      - User
+      summary: H5 网页授权-获取授权地址（服务端签发一次性 state）
+      description: |-
+        H5 登录第一步。服务端生成一次性 `state`（Cache，默认 TTL 600s，使用后立即删除），
+        并拼装认证服务号网页授权地址；`scope` 固定 `snsapi_userinfo`（原因见 D-015）。
+
+        - `redirect` 只接受站内相对路径（必须以 `/pages/` 开头），随 `state` 存在服务端，登录成功后原样返回给前端回跳；非法值回落到 `/pages/mine/index`，不接受绝对地址（防开放重定向）。
+        - `pid` 只在本次回调新建账号时写入 `cd_user.pid`，并复用 `awardInviteScore`。
+        - 服务号 AppID/Secret 缺失时返回 411「公众号网页授权未配置」，不返回半成品地址。
+        - `state` 与当前 `X-App-Code` 解析出的 `app_id` 绑定，跨应用使用按 411 拒绝。
+
+        设计依据：`xcwk-server/docs/H5公众号网页授权登录方案.md`（D-015，待实现）
+      operationId: User_h5OauthUrl
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/XAppCode'
+      - $ref: '#/components/parameters/XClientPlatform'
+      x-source: 待实现（D-015；设计稿 xcwk-server/docs/H5公众号网页授权登录方案.md）
+      x-auth: public
+      x-error-codes:
+      - '403'
+      - '404'
+      - '411'
+      - '500'
+      responses:
+        '200':
+          description: HTTP 200；body.status=200 表示业务成功（data 结构见 schema）
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ApiSuccess'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/H5OauthUrlPayload'
+                  required:
+                  - data
+        default:
+          $ref: '#/components/responses/ApiError'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                redirect:
+                  type: string
+                  description: 登录成功后的站内相对路径，须以 /pages/ 开头；非法值回落 /pages/mine/index
+                  example: /pages/sucai/detail?id=123
+                pid:
+                  type: integer
+                  description: 推广人 user_id，仅本次新建账号时写入
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                redirect:
+                  type: string
+                  description: 登录成功后的站内相对路径，须以 /pages/ 开头
+                pid:
+                  type: integer
+                  description: 推广人 user_id，仅本次新建账号时写入
+  /User/h5OauthLogin:
+    post:
+      tags:
+      - User
+      summary: H5 网页授权-回调 code 换 token（unionid 优先绑定或建号）
+      description: |-
+        H5 登录第二步。校验并消费一次性 `state` → `code` 换 `access_token/openid[/unionid]` →
+        以 `snsapi_userinfo` 拉取昵称头像 → 绑定或建号 → 签发与小程序共用的 JWT。
+
+        账号打通规则（D-015）：
+        1. `unionid` 非空时先按 `cd_user.unionid` 命中（跨小程序/H5 同一开放平台主体），命中后回写 `oa_openid`、补空昵称头像；
+        2. 无 `unionid` 或未命中时按 `oa_openid` 命中；
+        3. 仍未命中则新建：`oa_openid` 写公众号 openid，`openid` 写 `oa_` + md5(oa_openid) 占位（`cd_user.uk_openid` 不允许重复空串，与既有 `sms_` 占位规则一致，`User.php:335`）；
+        4. `unionid` 为空说明服务号与小程序未绑定同一开放平台账号，此时无法与小程序账号合并，仅记录 `oa_openid`。
+
+        错误语义（统一 `status=411` + `msg`，前端按 `msg` 区分）：
+        - `state 已失效，请重新授权`（不存在 / 超时 / 已使用 / 跨应用）
+        - `授权码无效或已使用，请重新授权`（微信 40029 / 40163 等）
+        - `获取用户信息失败，请重新授权`（`/sns/userinfo` 返回错误）
+
+        本接口不下发公众号 access_token/refresh_token，不建立服务端会话；code 仅消费一次，前端不得自动重试同一 code。
+
+        设计依据：`xcwk-server/docs/H5公众号网页授权登录方案.md`（D-015，待实现）
+      operationId: User_h5OauthLogin
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/XAppCode'
+      - $ref: '#/components/parameters/XClientPlatform'
+      x-source: 待实现（D-015；设计稿 xcwk-server/docs/H5公众号网页授权登录方案.md）
+      x-auth: public
+      x-error-codes:
+      - '403'
+      - '404'
+      - '411'
+      - '500'
+      responses:
+        '200':
+          description: HTTP 200；body.status=200 表示业务成功（data 结构见 schema）
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/ApiSuccess'
+                - type: object
+                  properties:
+                    data:
+                      $ref: '#/components/schemas/H5OauthLoginPayload'
+                  required:
+                  - data
+        default:
+          $ref: '#/components/responses/ApiError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 微信回调带回的 code，单次有效
+                state:
+                  type: string
+                  description: h5OauthUrl 返回的 state，原样带回
+                  pattern: ^[a-f0-9]{32}$
+              required:
+              - code
+              - state
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 微信回调带回的 code，单次有效
+                state:
+                  type: string
+                  description: h5OauthUrl 返回的 state，原样带回
+              required:
+              - code
+              - state
   /Sucai/findList:
     post:
       tags:
@@ -3270,7 +3419,7 @@ paths:
       - SucaiOrder
       summary: 素材微信支付下单
       description: |-
-        已解锁时直接返回 {is_unlock:1}；否则按 X-Client-Platform 返回 JSAPI/APP/MWEB 参数。
+        已解锁时直接返回 {is_unlock:1}；否则按 X-Client-Platform 返回 JSAPI/APP/MWEB 参数（h5 在微信内且已有公众号 openid 时走公众号 JSAPI，否则 MWEB，D-015）。
 
         代码依据：`xcwk-server/app/api/controller/SucaiOrder.php:24-87`
       operationId: SucaiOrder_wechatPay
@@ -6606,7 +6755,7 @@ components:
       name: X-Client-Platform
       in: header
       required: false
-      description: 端标识，仅用于分端下单与统计，不做禁售拦截（D-001）；影响支付参数形态：mp-weixin→JSAPI、android/ios/harmony→APP、h5→MWEB。
+      description: 端标识，仅用于分端下单与统计，不做禁售拦截（D-001）；影响支付参数形态：mp-weixin→JSAPI（小程序 openid）、android/ios/harmony→APP、h5→微信内 JSAPI（公众号 openid，D-015）/ 微信外 MWEB。
       schema:
         type: string
         enum:
@@ -6779,6 +6928,9 @@ components:
           type: string
         unionid:
           type: string
+        oa_openid:
+          type: string
+          description: 公众号 openid（H5 网页授权写入，D-015）；未在 H5 登录过时为空串
         nickname:
           type: string
         headimg:
@@ -6929,6 +7081,54 @@ components:
       - data
       - userinfo
       description: getUserInfo / refreshUserInfo / saveProfile 的 data
+    H5OauthUrlPayload:
+      type: object
+      description: H5 网页授权第一步返回（User/h5OauthUrl，D-015）
+      properties:
+        auth_url:
+          type: string
+          description: 服务号网页授权地址，前端整页跳转（location.href）；已对 redirect_uri 做 urlEncode，含 #wechat_redirect
+        state:
+          type: string
+          description: 一次性 state，32 位小写 hex；回调时原样带回，服务端校验后立即删除
+          pattern: ^[a-f0-9]{32}$
+        scope:
+          type: string
+          const: snsapi_userinfo
+        expires_in:
+          type: integer
+          description: state 有效期秒数，默认 600
+      required:
+      - auth_url
+      - state
+      - scope
+      - expires_in
+    H5OauthLoginPayload:
+      allOf:
+      - $ref: '#/components/schemas/LoginPayload'
+      - type: object
+        properties:
+          is_new_user:
+            type: integer
+            enum:
+            - 0
+            - 1
+            description: 1 表示本次新建账号（用于前端引导补充资料/新人权益）
+          bind_type:
+            type: string
+            enum:
+            - unionid
+            - oa_openid
+            - new
+            description: unionid=按 unionid 命中既有账号；oa_openid=按公众号 openid 命中；new=新建
+          redirect:
+            type: string
+            description: h5OauthUrl 时传入并存入 state 的站内相对路径；未传或非法时为 /pages/mine/index
+        required:
+        - is_new_user
+        - bind_type
+        - redirect
+      description: H5 网页授权登录返回（User/h5OauthLogin，D-015）；登录包与小程序 qrcodeLogin 同构
     SucaiListItemBase:
       type: object
       properties:
@@ -7962,7 +8162,10 @@ components:
           description: 订单金额（元）
         timestamp:
           type: string
-          description: JSAPI 时为 timeStamp 同值；APP/MWEB 时为秒级时间戳
+          description: JSAPI（小程序/公众号）时为 timeStamp 同值；APP/MWEB 时为秒级时间戳
+        appId:
+          type: string
+          description: H5 微信内 JSAPI 必填的公众号 AppID（服务号）；仅公众号 JSAPI 分支返回，小程序 JSAPI 不返回（D-015）
         timeStamp:
           type: string
           description: JSAPI 支付时间戳
@@ -7977,10 +8180,10 @@ components:
           description: JSAPI 固定 MD5
         paySign:
           type: string
-          description: JSAPI 签名
+          description: JSAPI 签名；公众号 JSAPI 参与签名的 appId 为服务号 AppID
         appid:
           type: string
-          description: APP 支付 appid
+          description: APP 支付 appid（开放平台移动应用）
         partnerid:
           type: string
           description: APP 支付商户号
@@ -7998,7 +8201,7 @@ components:
           description: APP 支付参数 JSON 字符串
         mweb_url:
           type: string
-          description: H5(MWEB) 跳转地址
+          description: H5 微信外浏览器 MWEB 跳转地址（微信内无公众号 openid 时回落）
         prepay_id:
           type: string
           description: H5(MWEB) 预支付 ID
@@ -8009,7 +8212,7 @@ components:
       - order_no
       - price
       - timestamp
-      description: 微信支付参数（WechatPayService::jsapi/app/mweb + Base 组装的 order_no/price/timestamp）
+      description: 微信支付参数（WechatPayService::jsapi/jsapiH5/app/mweb + Base 组装的 order_no/price/timestamp）
       additionalProperties: true
     ScoreRecordRow:
       type: object
