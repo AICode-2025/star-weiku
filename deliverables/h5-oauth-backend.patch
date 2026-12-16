@@ -1,0 +1,499 @@
+diff --git a/deploy/pull.sh b/deploy/pull.sh
+index d905b50..2ee6f83 100644
+--- a/deploy/pull.sh
++++ b/deploy/pull.sh
+@@ -225,6 +225,7 @@ fi
+ MIGRATE_FILES=(
+     "database/schema_p2.sql"
+     "database/patch_app_id.sql"
++    "database/20261216-patch-user-oa-openid.sql"
+     "database/patch_cms_tables.sql"
+     "database/patch_miniprogram_intro.sql"
+     "database/patch_view_log_page.sql"
+diff --git a/xcwk-server/app/api/controller/Common.php b/xcwk-server/app/api/controller/Common.php
+index 8589b83..4bf0724 100644
+--- a/xcwk-server/app/api/controller/Common.php
++++ b/xcwk-server/app/api/controller/Common.php
+@@ -126,7 +126,9 @@ class Common
+ 	 * 旧接口只下发扁平 vip_id，前端只能反查 vipList，属能力缺口；此处按 vip_id 补挂。
+ 	 */
+ 	protected function cleanUser(array $user){
+-		unset($user['password']);
++		unset($user['password'], $user['session_key'], $user['access_token'], $user['refresh_token']);
++		// 契约字段：公众号 openid（D-015）。列默认 NULL，未走过 H5 授权时对外统一为空串
++		$user['oa_openid'] = (string) ($user['oa_openid'] ?? '');
+ 		$user['vip'] = $this->resolveUserVip($user);
+ 		return $user;
+ 	}
+diff --git a/xcwk-server/app/api/controller/User.php b/xcwk-server/app/api/controller/User.php
+index a08db36..5ba7971 100644
+--- a/xcwk-server/app/api/controller/User.php
++++ b/xcwk-server/app/api/controller/User.php
+@@ -31,6 +31,8 @@ class User extends Common
+     private const QR_LOGIN = 'qr_login_';
+     /** 扫码绑定缓存前缀 */
+     private const QR_BIND = 'qr_bind_';
++    /** H5 网页授权一次性 state 缓存前缀（D-015） */
++    private const H5_OAUTH_STATE = 'h5_oauth_state_';
+ 
+     /**
+      * 小程序扫码登录（原版：200 == res.status，随后取 res.userinfo / res.token）
+@@ -61,6 +63,133 @@ class User extends Common
+         ], '登录成功');
+     }
+ 
++    /**
++     * H5 网页授权-获取授权地址（服务端签发一次性 state）
++     * 契约：openapi.yaml User_h5OauthUrl（1.1.0）；方案：docs/H5公众号网页授权登录方案.md §3.3
++     */
++    public function h5OauthUrl()
++    {
++        $cfg = $this->h5OauthConfig();
++
++        $redirect = $this->normalizeH5Redirect((string) $this->request->param('redirect', ''));
++        $pid      = max(0, (int) $this->request->param('pid', 0));
++
++        $state = bin2hex(random_bytes(16));
++        Cache::set(self::H5_OAUTH_STATE . $state, [
++            'app_id'      => (int) $this->appId,
++            'redirect'    => $redirect,
++            'pid'         => $pid,
++            'create_time' => time(),
++        ], $cfg['ttl']);
++
++        $authUrl = 'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' . $cfg['appid']
++            . '&redirect_uri=' . urlencode($cfg['redirect_uri'])
++            . '&response_type=code&scope=snsapi_userinfo&state=' . $state
++            . '#wechat_redirect';
++
++        return $this->ok([
++            'auth_url'   => $authUrl,
++            'state'      => $state,
++            'scope'      => 'snsapi_userinfo',
++            'expires_in' => $cfg['ttl'],
++        ]);
++    }
++
++    /**
++     * H5 网页授权-回调 code 换 token（unionid → oa_openid → 新建）
++     * 契约：openapi.yaml User_h5OauthLogin（1.1.0）；方案 §3.4/§3.5
++     */
++    public function h5OauthLogin()
++    {
++        $code  = trim((string) $this->request->param('code', ''));
++        $state = trim((string) $this->request->param('state', ''));
++
++        if ($state === '' || !preg_match('/^[a-f0-9]{32}$/', $state)) {
++            throw new ValidateException('state 已失效，请重新授权');
++        }
++
++        // state 单次消费：取出后立即删除，后续无论成败都不能复用
++        $cacheKey = self::H5_OAUTH_STATE . $state;
++        $saved    = Cache::get($cacheKey);
++        Cache::delete($cacheKey);
++
++        if (!is_array($saved) || (int) ($saved['app_id'] ?? 0) !== (int) $this->appId) {
++            throw new ValidateException('state 已失效，请重新授权');
++        }
++        if ($code === '') {
++            throw new ValidateException('授权码无效或已使用，请重新授权');
++        }
++
++        $cfg = $this->h5OauthConfig();
++
++        // 1) code 换 access_token/openid[/unionid]（access_token 不下发、不落库）
++        $tokenRes = $this->h5OauthHttpGet(
++            'https://api.weixin.qq.com/sns/oauth2/access_token?appid=' . $cfg['appid']
++            . '&secret=' . $cfg['secret']
++            . '&code=' . urlencode($code)
++            . '&grant_type=authorization_code'
++        );
++        if (!empty($tokenRes['errcode']) || empty($tokenRes['access_token']) || empty($tokenRes['openid'])) {
++            Log::error('[H5授权] code 换 token 失败 errcode=' . ($tokenRes['errcode'] ?? '')
++                . ' errmsg=' . ($tokenRes['errmsg'] ?? ''));
++            throw new ValidateException('授权码无效或已使用，请重新授权');
++        }
++
++        $oaOpenid    = (string) $tokenRes['openid'];
++        $unionid     = (string) ($tokenRes['unionid'] ?? '');
++        $accessToken = (string) $tokenRes['access_token'];
++
++        // 2) snsapi_userinfo 拉取昵称头像
++        $info = $this->h5OauthHttpGet(
++            'https://api.weixin.qq.com/sns/userinfo?access_token=' . urlencode($accessToken)
++            . '&openid=' . urlencode($oaOpenid) . '&lang=zh_CN'
++        );
++        if (!empty($info['errcode'])) {
++            Log::error('[H5授权] 拉取用户信息失败 errcode=' . $info['errcode']
++                . ' errmsg=' . ($info['errmsg'] ?? ''));
++            throw new ValidateException('获取用户信息失败，请重新授权');
++        }
++        if ((string) ($info['unionid'] ?? '') !== '') {
++            $unionid = (string) $info['unionid'];
++        }
++        $nickname = $this->h5Nickname((string) ($info['nickname'] ?? ''));
++        $headimg  = $this->h5Headimg((string) ($info['headimgurl'] ?? ''));
++
++        // 3) 并发首登串行化：同 unionid（无 unionid 时退化为同 oa_openid）加 MySQL 命名锁
++        $lockKey = 'h5oauth:' . md5($unionid !== '' ? $unionid : $oaOpenid);
++        $locked  = Db::query("SELECT GET_LOCK('" . $lockKey . "', 5) AS l");
++        if ((int) ($locked[0]['l'] ?? 0) !== 1) {
++            throw new ValidateException('登录繁忙，请稍后重试');
++        }
++
++        try {
++            [$user, $bindType, $isNew] = $this->h5BindOrCreate(
++                $oaOpenid,
++                $unionid,
++                $nickname,
++                $headimg,
++                (int) ($saved['pid'] ?? 0)
++            );
++        } finally {
++            Db::query("SELECT RELEASE_LOCK('" . $lockKey . "')");
++        }
++
++        $data = $this->cleanUser($user);
++        $data['is_vip'] = $this->isVipValid($data);
++        $token = $this->setToken((int) $user['user_id']);
++
++        return $this->ok([
++            'status'      => 200,
++            'code'        => 200,
++            'token'       => $token,
++            'userinfo'    => $data,
++            'data'        => $data,
++            'is_new_user' => $isNew,
++            'bind_type'   => $bindType,
++            'redirect'    => (string) ($saved['redirect'] ?? '/pages/mine/index'),
++        ], '登录成功');
++    }
++
+     /**
+      * 扫码绑定（微信账号绑定到已有账号，原版：200 == res.status）
+      */
+@@ -664,6 +793,7 @@ class User extends Common
+     /**
+      * code 换 openid 并登录/注册，返回用户数组
+      * 未配置 appid/secret 且开启 pay_mock 时，退化为开发期模拟用户，保证联调可用
++     * D-015：unionid 优先命中，兼容 H5 公众号已建号的用户；oa_openid 一律不动
+      */
+     private function loginByCode(): array
+     {
+@@ -672,7 +802,9 @@ class User extends Common
+             throw new ValidateException('缺少 code');
+         }
+ 
+-        $openid = $this->codeToOpenid($code);
++        $session = $this->codeToMiniSession($code);
++        $openid  = (string) ($session['openid'] ?? '');
++        $unionid = (string) ($session['unionid'] ?? '');
+ 
+         if ($openid === '') {
+             // 开发期兜底
+@@ -682,12 +814,19 @@ class User extends Common
+             $openid = 'mock_openid_1';
+         }
+ 
+-        $user = UserModel::where('openid', $openid)->find();
++        // unionid 非空先按 unionid 命中（与 H5 同一开放平台主体），未命中再按 openid
++        $user = null;
++        if ($unionid !== '') {
++            $user = UserModel::where('unionid', $unionid)->order('user_id asc')->find();
++        }
++        if (!$user) {
++            $user = UserModel::where('openid', $openid)->find();
++        }
+ 
+         if (!$user) {
+             $user = new UserModel();
+             $user->openid      = $openid;
+-            $user->unionid     = '';
++            $user->unionid     = $unionid;
+             $user->nickname    = (string) $this->request->param('nickname', '微信用户');
+             $user->headimg     = (string) $this->request->param('headimg', '');
+             $user->pid         = (int) $this->request->param('pid', 0);
+@@ -698,6 +837,24 @@ class User extends Common
+             $this->awardInviteScore((int) $user->pid, (int) $user->user_id);
+         } else {
+             $dirty = false;
++
++            if ($unionid !== '' && (string) $user->unionid === '') {
++                $user->unionid = $unionid;
++                $dirty = true;
++            }
++
++            // H5 建号用 oa_ 占位 openid，命中 unionid 后回填真实小程序 openid；
++            // 已存在的其它 openid 不覆盖，避免抢占他人唯一键。
++            $curOpenid = (string) $user->openid;
++            if ($curOpenid === '' || strpos($curOpenid, 'oa_') === 0) {
++                $occupied = UserModel::where('openid', $openid)
++                    ->where('user_id', '<>', $user->user_id)->find();
++                if (!$occupied) {
++                    $user->openid = $openid;
++                    $dirty = true;
++                }
++            }
++
+             $nickname = (string) $this->request->param('nickname', '');
+             $headimg  = (string) $this->request->param('headimg', '');
+             if ($nickname) { $user->nickname = $nickname; $dirty = true; }
+@@ -714,24 +871,181 @@ class User extends Common
+         return $data;
+     }
+ 
+-    /** code 换 openid（失败返回空串，不抛错，便于开发期兜底） */
+-    private function codeToOpenid(string $code): string
++    /**
++     * code 换小程序会话：返回 openid + unionid（失败返回空串，不抛错，便于开发期兜底）
++     * session_key 不落库、不下发。契约见方案 §3.7
++     */
++    private function codeToMiniSession(string $code): array
+     {
++        $empty = ['openid' => '', 'unionid' => ''];
+         if ($code === '') {
+-            return '';
++            return $empty;
+         }
+         // 双轨：后台【小程序配置】优先，未配置回落 config/my.php
+         $appid  = MiniConfig::miniAppId();
+         $secret = MiniConfig::miniAppSecret();
+         if (!$appid || !$secret) {
+-            return '';
++            return $empty;
+         }
+ 
+         $url = 'https://api.weixin.qq.com/sns/jscode2session?appid=' . $appid
+             . '&secret=' . $secret . '&js_code=' . urlencode($code) . '&grant_type=authorization_code';
+         $res = json_decode($this->httpGet($url), true);
++        if (!is_array($res)) {
++            return $empty;
++        }
++
++        return [
++            'openid'  => (string) ($res['openid'] ?? ''),
++            'unionid' => (string) ($res['unionid'] ?? ''),
++        ];
++    }
++
++    /** code 换 openid（兼容扫码绑定旧调用，仅取 openid） */
++    private function codeToOpenid(string $code): string
++    {
++        return (string) ($this->codeToMiniSession($code)['openid'] ?? '');
++    }
++
++    // ---------------- H5 公众号网页授权（D-015） ----------------
++
++    /**
++     * 读取并校验 H5 网页授权配置；空值不抛错，调用处按需返回 411
++     * 读取顺序：config('my.wechat_oauth')（全部来自 .env）
++     */
++    private function h5OauthConfig(): array
++    {
++        $cfg = [
++            'appid'        => trim((string) config('my.wechat_oauth.appid', '')),
++            'secret'       => trim((string) config('my.wechat_oauth.secret', '')),
++            'redirect_uri' => trim((string) config('my.wechat_oauth.redirect_uri', '')),
++            'ttl'          => (int) config('my.wechat_oauth.state_ttl', 600),
++        ];
++        if ($cfg['ttl'] <= 0) {
++            $cfg['ttl'] = 600;
++        }
++        if ($cfg['appid'] === '' || $cfg['secret'] === '' || $cfg['redirect_uri'] === '') {
++            throw new ValidateException('公众号网页授权未配置');
++        }
++
++        return $cfg;
++    }
++
++    /** 回跳地址白名单：仅站内 /pages/ 相对路径，非法回落 /pages/mine/index（防开放重定向） */
++    private function normalizeH5Redirect(string $redirect): string
++    {
++        $redirect = trim($redirect);
++        if ($redirect === '' || strpos($redirect, '/pages/') !== 0 || strpos($redirect, '\\') !== false
++            || strpos($redirect, '#') !== false) {
++            return '/pages/mine/index';
++        }
++
++        return $redirect;
++    }
++
++    private function h5Nickname(string $nickname): string
++    {
++        $nickname = trim($nickname);
++        if ($nickname === '') {
++            return '';
++        }
++
++        return function_exists('mb_substr')
++            ? mb_substr($nickname, 0, 64, 'UTF-8')
++            : substr($nickname, 0, 64);
++    }
++
++    /** 去掉微信头像 URL 末尾的尺寸后缀（/0、/132 等） */
++    private function h5Headimg(string $headimg): string
++    {
++        $headimg = trim($headimg);
++        if ($headimg === '') {
++            return '';
++        }
++
++        return (string) preg_replace('#/\d+$#', '', $headimg);
++    }
++
++    /** 微信 GET + JSON 解码；网络失败由 httpGet 抛 411，非 JSON 统一报错 */
++    private function h5OauthHttpGet(string $url): array
++    {
++        $res = json_decode($this->httpGet($url), true);
++        if (!is_array($res)) {
++            throw new ValidateException('微信接口返回异常，请稍后重试');
++        }
++
++        return $res;
++    }
++
++    /**
++     * 绑定或建号：unionid → oa_openid → 新建
++     * @return array{0: array, 1: string, 2: int} [用户行, bind_type, is_new_user]
++     */
++    private function h5BindOrCreate(string $oaOpenid, string $unionid, string $nickname, string $headimg, int $pid): array
++    {
++        $user     = null;
++        $bindType = '';
++
++        if ($unionid !== '') {
++            $user = UserModel::where('unionid', $unionid)->order('user_id asc')->find();
++            if ($user) {
++                $bindType = 'unionid';
++            }
++        }
++
++        if (!$user && $oaOpenid !== '') {
++            $user = UserModel::where('oa_openid', $oaOpenid)->find();
++            if ($user) {
++                $bindType = 'oa_openid';
++            }
++        }
++
++        if ($user) {
++            if ((int) $user->status === 0) {
++                throw new ValidateException('账号已被禁用');
++            }
++
++            $save = [];
++            if ($oaOpenid !== '' && (string) $user->oa_openid !== $oaOpenid) {
++                $save['oa_openid'] = $oaOpenid;
++            }
++            if ($unionid !== '' && (string) $user->unionid === '') {
++                $save['unionid'] = $unionid;
++            }
++            if ($nickname !== '' && (string) $user->nickname === '') {
++                $save['nickname'] = $nickname;
++            }
++            if ($headimg !== '' && (string) $user->headimg === '') {
++                $save['headimg'] = $headimg;
++            }
++            if ($save) {
++                $save['update_time'] = time();
++                Db::name('user')->where('user_id', $user->user_id)->update($save);
++            }
++
++            $row = Db::name('user')->where('user_id', $user->user_id)->find();
++
++            return [$row, $bindType, 0];
++        }
++
++        $model = new UserModel();
++        // openid 唯一键不允许重复空串，公众号建号用 oa_ + md5 占位（与 sms_ 同思路，35 字符 < 64）
++        $model->openid      = 'oa_' . md5($oaOpenid);
++        $model->oa_openid   = $oaOpenid;
++        $model->unionid     = $unionid;
++        $model->nickname    = $nickname !== '' ? $nickname : '微信用户';
++        $model->headimg     = $headimg;
++        $model->pid         = $pid;
++        $model->app_id      = $this->appId;
++        $model->tenant_id   = $this->tenantId;
++        $model->create_time = time();
++        $model->save();
++
++        $this->awardInviteScore((int) $model->pid, (int) $model->user_id);
++
++        $row = Db::name('user')->where('user_id', $model->user_id)->find();
+ 
+-        return (string) ($res['openid'] ?? '');
++        return [$row, 'new', 1];
+     }
+ 
+     private function isVipValid(array $user): int
+diff --git a/xcwk-server/app/api/route/route.php b/xcwk-server/app/api/route/route.php
+index e2ae8d7..b21e1a1 100644
+--- a/xcwk-server/app/api/route/route.php
++++ b/xcwk-server/app/api/route/route.php
+@@ -10,6 +10,8 @@ $public = [
+     'User/qrcodeLogin', 'User/qrcodeBind', 'User/mockLogin', 'User/find',
+     'User/getUserInfo', 'User/updateQrcodeLoginStatus', 'User/updateQrcodeBindStatus',
+     'User/smsLogin', 'User/sendSmsCode',
++    // H5 微信公众号网页授权（D-015，公开：state/code 自校验）
++    'User/h5OauthUrl', 'User/h5OauthLogin',
+     // 素材
+     'Sucai/findList', 'Sucai/find', 'Sucai/getIndexSuggestSucaiList', 'Sucai/fieldCountInc',
+     // 分类
+diff --git a/xcwk-server/config/my.php b/xcwk-server/config/my.php
+index 6b4550d..d25e66f 100644
+--- a/xcwk-server/config/my.php
++++ b/xcwk-server/config/my.php
+@@ -109,6 +109,14 @@ return [
+         'secret' => '',
+         'token'  => '',
+     ],
++    // H5 微信公众号网页授权（D-015）：凭据只来自 .env，空值不在加载期抛异常，
++    // 由 User/h5OauthUrl、User/h5OauthLogin 调用时返回 411「公众号网页授权未配置」。
++    'wechat_oauth' => [
++        'appid'        => env('WECHAT_OAUTH_APPID', ''),        // 认证服务号 AppID
++        'secret'       => env('WECHAT_OAUTH_SECRET', ''),       // 服务号 AppSecret（只进 .env/Vault）
++        'redirect_uri' => env('WECHAT_OAUTH_REDIRECT_URI', ''), // 固定为 https://<H5域名>/static/oauth-callback.html
++        'state_ttl'    => (int) env('WECHAT_OAUTH_STATE_TTL', 600), // 一次性 state 有效期（秒）
++    ],
+ 
+     // ---------------- 微信支付 ----------------
+     // 说明：小程序支付用 mini_program.app_id + mch_id；H5 用 official_accounts.app_id
+diff --git a/xcwk-server/database/20261216-patch-user-oa-openid.sql b/xcwk-server/database/20261216-patch-user-oa-openid.sql
+new file mode 100644
+index 0000000..5eafdf6
+--- /dev/null
++++ b/xcwk-server/database/20261216-patch-user-oa-openid.sql
+@@ -0,0 +1,34 @@
++-- ----------------------------------------------------------------------------
++-- 用户表新增公众号 openid（H5 网页授权登录，D-015，2026-12-16）
++-- 只追加列与唯一索引，不改既有列、不改既有数据语义。
++-- oa_openid 允许 NULL：MySQL 唯一索引对 NULL 不做重复判定，未走过 H5 授权的
++--   存量用户保持 NULL，不会因多行空串冲突（多个 NULL 合法）。
++-- 幂等：列/索引不存在才加，可重复执行。
++-- 运行：mysql -u<user> -p <database> < database/20261216-patch-user-oa-openid.sql
++-- 回退：ALTER TABLE `cd_user` DROP INDEX `uk_oa_openid`, DROP COLUMN `oa_openid`;
++-- ----------------------------------------------------------------------------
++SET NAMES utf8mb4;
++SET @db := DATABASE();
++
++-- 1) 列：oa_openid varchar(64) DEFAULT NULL（放在 openid 之后）
++SET @sql := IF(
++  (SELECT COUNT(*) FROM information_schema.COLUMNS
++    WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'cd_user' AND COLUMN_NAME = 'oa_openid') = 0,
++  'ALTER TABLE `cd_user` ADD COLUMN `oa_openid` varchar(64) DEFAULT NULL COMMENT ''公众号 openid（H5 网页授权）'' AFTER `openid`',
++  'DO 0'
++);
++PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
++
++-- 2) 唯一索引：NULL 不参与唯一判重，允许多行 NULL
++SET @sql := IF(
++  (SELECT COUNT(*) FROM information_schema.STATISTICS
++    WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'cd_user' AND INDEX_NAME = 'uk_oa_openid') = 0,
++  'ALTER TABLE `cd_user` ADD UNIQUE KEY `uk_oa_openid` (`oa_openid`)',
++  'DO 0'
++);
++PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
++
++-- 自检：应返回 1 行（IS_NULLABLE=YES、COLUMN_DEFAULT 为 NULL）
++SELECT 'cd_user' AS tbl, `COLUMN_NAME`, `IS_NULLABLE`, `COLUMN_DEFAULT`
++FROM information_schema.COLUMNS
++WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'cd_user' AND COLUMN_NAME = 'oa_openid';
