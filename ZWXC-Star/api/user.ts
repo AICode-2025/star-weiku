@@ -33,6 +33,57 @@ export function smsLogin(params: { mobile: string; code: string; pid?: number })
 	return post<UserPayload>('User/smsLogin', { data: params as unknown as Record<string, unknown> }).then(normalizeUser)
 }
 
+/** H5 网页授权第一步返回（openapi.yaml 1.1.0 H5OauthUrlPayload） */
+export interface H5OauthUrlResult {
+	auth_url: string
+	state: string
+	scope: string
+	expires_in: number
+}
+
+/** H5 网页授权回调返回（H5OauthLoginPayload）：登录包与 qrcodeLogin 同构，另带新账号标记与回跳路径 */
+export interface H5OauthLoginResult {
+	info: UserInfo | null
+	token: string
+	redirect: string
+	is_new_user: number
+	bind_type: string
+}
+
+interface H5OauthLoginPayload extends UserPayload {
+	is_new_user?: number
+	bind_type?: string
+	redirect?: string
+}
+
+/** H5 网页授权-获取授权地址（公开，openapi.yaml 1.1.0 User_h5OauthUrl）
+ *  redirect 只接受 /pages/ 开头的站内相对路径，pid 仅新建账号时写入。
+ *  toastError=false：失败由登录页展示后端 msg 并提供「重新授权」，不弹一次性 toast。 */
+export function h5OauthUrl(params: { redirect?: string; pid?: number } = {}): Promise<H5OauthUrlResult> {
+	return post<H5OauthUrlResult>('User/h5OauthUrl', {
+		data: params as unknown as Record<string, unknown>,
+		toastError: false
+	})
+}
+
+/** H5 网页授权-回调 code 换 token（公开，openapi.yaml 1.1.0 User_h5OauthLogin）
+ *  state 单次消费、code 单次有效，失败统一 411 + msg，调用方不得自动重试同一 code。 */
+export function h5OauthLogin(params: { code: string; state: string }): Promise<H5OauthLoginResult> {
+	return post<H5OauthLoginPayload>('User/h5OauthLogin', {
+		data: params as unknown as Record<string, unknown>,
+		toastError: false
+	}).then((res) => {
+		const base = normalizeUser(res)
+		return {
+			info: base.info,
+			token: base.token,
+			redirect: res.redirect || '',
+			is_new_user: Number(res.is_new_user || 0),
+			bind_type: res.bind_type || ''
+		}
+	})
+}
+
 /** 刷新用户信息（需登录，route.php:41） */
 export function refreshUserInfo(): Promise<{ info: UserInfo | null; token: string }> {
 	return post<UserPayload>('User/refreshUserInfo', { needAuth: true }).then(normalizeUser)

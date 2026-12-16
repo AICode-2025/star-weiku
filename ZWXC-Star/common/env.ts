@@ -46,6 +46,8 @@ interface EnvConf {
 	timeout: number
 	/** 短信登录是否开放：后端短信通道（juhe/jisu/ali 任一）配置并验证通过后置 true */
 	smsEnabled: boolean
+	/** H5 微信网页授权是否开放（D-015）：需公众号网页授权域名可公网访问后置 true */
+	h5OauthEnabled: boolean
 }
 
 const CONF: Record<'dev' | 'prod', EnvConf> = {
@@ -54,7 +56,9 @@ const CONF: Record<'dev' | 'prod', EnvConf> = {
 		siteRoot: DIST.devOrigin,
 		appCode: DIST.appCode,
 		timeout: DIST.timeout,
-		smsEnabled: false
+		smsEnabled: false,
+		// 本地无公网可访问的网页授权域名，默认关闭；内网穿透后手动置 true 联调
+		h5OauthEnabled: false
 	},
 	prod: {
 		apiUrl: SITE_API,
@@ -62,7 +66,9 @@ const CONF: Record<'dev' | 'prod', EnvConf> = {
 		appCode: DIST.appCode,
 		timeout: DIST.timeout,
 		// 上线前必须确认后端短信通道已配置并实测收到验证码，否则保持 false
-		smsEnabled: false
+		smsEnabled: false,
+		// D-015：公众号网页授权登录（/static/oauth-callback.html 必须可公网访问）
+		h5OauthEnabled: true
 	}
 }
 

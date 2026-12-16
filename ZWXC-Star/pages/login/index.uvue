@@ -19,8 +19,8 @@
 			</view>
 		</view>
 
-		<!-- 手机号 + 验证码：仅非微信小程序端展示（原型 styles.css:604-609） -->
-		<view v-if="!isMpWeixin" class="login-form">
+		<!-- 手机号 + 验证码：仅 App / 鸿蒙等无微信授权的端展示（原型 styles.css:604-609） -->
+		<view v-if="loginMode === 'unsupported'" class="login-form">
 			<view class="login-field">
 				<input
 					class="login-field__input"
@@ -48,7 +48,28 @@
 			</view>
 		</view>
 
-		<view class="btn" @click="onConfirm">
+		<!-- H5 微信内：公众号网页授权登录（D-015），失败留在本页可重试 -->
+		<view v-if="loginMode === 'h5-wechat'" class="login-oauth">
+			<view class="btn btn--oauth" :class="oauthBusy ? 'btn--off' : ''" @click="onH5Oauth">
+				<text class="btn__txt">{{ oauthBusy ? '正在跳转微信…' : '微信授权登录' }}</text>
+			</view>
+			<view v-if="oauthError" class="oauth-tip">
+				<text class="oauth-tip__txt">{{ oauthError }}</text>
+			</view>
+			<view v-if="oauthError" class="oauth-retry" @click="onH5Oauth">
+				<text class="oauth-retry__txt">重新授权</text>
+			</view>
+		</view>
+
+		<!-- H5 非微信浏览器：只做引导，不展示微信登录按钮 -->
+		<view v-if="loginMode === 'h5-browser'" class="login-guide">
+			<view class="login-guide__box">
+				<text class="login-guide__title">请在微信中打开</text>
+				<text class="login-guide__desc">复制本页链接，在微信内打开后使用微信授权登录</text>
+			</view>
+		</view>
+
+		<view v-if="showConfirm" class="btn" @click="onConfirm">
 			<text class="btn__txt">确认登录</text>
 		</view>
 		<view class="cancel" @click="onCancel">
@@ -69,6 +90,8 @@
 	 * 取消文字 14px #fa7627 居中。
 	 * 骨架按原型补：手机号 + 验证码输入（60 秒倒计时、手机号/验证码校验），
 	 * 复用既有短信接口 User/sendSmsCode、User/smsLogin（route.php:12，未新增后端接口）。
+	 * H5（D-015）：微信内走公众号网页授权 User/h5OauthUrl → static/oauth-callback.html →
+	 * 登录页 onLoad 取 code/state → User/h5OauthLogin；非微信浏览器只做「请在微信中打开」引导。
 	 */
 	import { ref, computed } from 'vue'
 	import { onLoad, onUnload } from '@dcloudio/uni-app'
@@ -83,7 +106,16 @@
 
 	const phone = ref<string>('')
 	const code = ref<string>('')
-	const isMpWeixin = ref<boolean>(auth.isMpWeixin())
+	/** 登录形态由 platform/auth 判定，页面不写端判断：mp-weixin / h5-wechat / h5-browser / unsupported */
+	const loginMode = ref<string>(auth.getLoginMode())
+	const isMpWeixin = computed<boolean>(() => loginMode.value === 'mp-weixin')
+	/** 短信表单与「确认登录」只保留在小程序与 App/鸿蒙端（H5 走网页授权） */
+	const showConfirm = computed<boolean>(() => loginMode.value === 'mp-weixin' || loginMode.value === 'unsupported')
+	/** H5 网页授权进行中/失败态：失败留在本页展示 msg 与「重新授权」 */
+	const oauthBusy = ref<boolean>(false)
+	const oauthError = ref<string>('')
+	/** 同一次进入页面只消费一次 code，避免重复 onLoad 触发同一 code（code 单次有效） */
+	let handledCode = ''
 
 	/** 倒计时秒数（0 表示可再次获取） */
 	const countdown = ref<number>(0)
@@ -104,7 +136,10 @@
 		return ''
 	})
 	const descText = computed<string>(() => {
-		return isMpWeixin.value ? ('将使用微信登录' + appName.value + '平台') : '请使用手机号验证码登录'
+		if (loginMode.value === 'mp-weixin') return '将使用微信登录' + appName.value + '平台'
+		if (loginMode.value === 'h5-wechat') return '请授权微信登录' + appName.value
+		if (loginMode.value === 'h5-browser') return '当前浏览器不支持微信登录'
+		return '请使用手机号验证码登录'
 	})
 
 	function finish(info: UserInfo | null, token: string): void {
@@ -114,6 +149,55 @@
 		}
 		userStore.setLogin(token, info)
 		uni.switchTab({ url: '/pages/mine/index' })
+	}
+
+	/** 登录成功后的回跳：只接受站内 /pages/ 路径（后端已校验，这里二次兜底防开放重定向） */
+	function finishH5(info: UserInfo | null, token: string, redirect: string): void {
+		if (!token) {
+			oauthError.value = '登录失败：未返回 token，请重新授权'
+			return
+		}
+		userStore.setLogin(token, info)
+		const target: string = redirect.indexOf('/pages/') === 0 ? redirect : '/pages/mine/index'
+		uni.reLaunch({ url: target })
+	}
+
+	/** H5 回调落地：code/state 由静态回调页搬到登录页 query，校验后交给 platform/auth */
+	function handleH5Callback(opts: Record<string, string>): void {
+		if (opts.oauth_error) {
+			oauthError.value = '已取消微信授权，请重新授权'
+			return
+		}
+		const cbCode: string = opts.code ? String(opts.code) : ''
+		const cbState: string = opts.state ? String(opts.state) : ''
+		if (cbCode === '' || cbState === '') return
+		if (cbCode === handledCode) return
+		handledCode = cbCode
+		oauthBusy.value = true
+		auth.completeH5Oauth(cbCode, cbState)
+			.then((res) => {
+				oauthBusy.value = false
+				finishH5(res.info, res.token, res.redirect)
+			})
+			.catch((e: Error) => {
+				oauthBusy.value = false
+				// 三类失败提示均由这里兜底：state 失效 / 用户拒绝授权 / code 已使用（禁止自动重试同一 code）
+				oauthError.value = e.message || '登录失败，请重新授权'
+			})
+	}
+
+	function onH5Oauth(): void {
+		if (oauthBusy.value) return
+		oauthBusy.value = true
+		oauthError.value = ''
+		auth.startH5Oauth()
+			.then(() => {
+				// 成功即整页跳转微信，保持 busy 直到页面离开
+			})
+			.catch((e: Error) => {
+				oauthBusy.value = false
+				oauthError.value = e.message || '获取授权地址失败，请重试'
+			})
 	}
 
 	function stopTimer(): void {
@@ -183,9 +267,10 @@
 		uni.switchTab({ url: '/pages/index/index' })
 	}
 
-	onLoad(() => {
+	onLoad((opts) => {
 		userStore.hydrate()
 		theme.load()
+		handleH5Callback((opts || {}) as Record<string, string>)
 	})
 
 	onUnload(() => {
@@ -302,6 +387,74 @@
 	.cancel__txt {
 		font-size: 14px;
 		color: #fa7627;
+	}
+	/* H5 公众号网页授权（D-015）：入口、失败提示与重试 */
+	.login-oauth {
+		width: 260px;
+		margin-top: 28px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.btn--oauth {
+		margin-top: 0;
+	}
+	.btn--off {
+		background-color: #f7b98d;
+	}
+	.oauth-tip {
+		margin-top: 14px;
+		width: 260px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.oauth-tip__txt {
+		font-size: 13px;
+		text-align: center;
+		color: var(--color-error);
+	}
+	.oauth-retry {
+		margin-top: 10px;
+		padding: 6px 18px;
+		border-radius: 15px;
+		border-width: 1px;
+		border-style: solid;
+		border-color: #fa7627;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+	}
+	.oauth-retry__txt {
+		font-size: 13px;
+		color: #fa7627;
+	}
+	/* H5 非微信浏览器：引导去微信打开 */
+	.login-guide {
+		margin-top: 40px;
+		width: 300px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.login-guide__box {
+		padding: 18px 20px;
+		border-radius: 12px;
+		background-color: var(--color-bg-hover);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.login-guide__title {
+		font-size: 15px;
+		color: var(--color-text-main);
+	}
+	.login-guide__desc {
+		margin-top: 8px;
+		font-size: 12px;
+		text-align: center;
+		color: var(--color-text-tips);
 	}
 	/* PC 宽屏：分组选择器（vapor 兼容），H5 端生效 */
 	.common-login-main.is-pc {

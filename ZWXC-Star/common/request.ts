@@ -2,7 +2,7 @@
  *  Authorization: token；101（及 201 且 msg 为鉴权文案）跳登录、102 无权限；X-App-Code=kb/psy；不传 tenant_id。
  */
 import { env } from './env'
-import { getToken, clearToken, clearUserinfo } from './storage'
+import { getToken, clearToken, clearUserinfo, recordLoginRedirect } from './storage'
 import { clientPlatform } from '../platform/env'
 import type { ApiResponse } from '../types/api'
 import { API_SUCCESS, API_ERROR, API_UNAUTHORIZED, API_NO_PERMISSION } from '../types/api'
@@ -27,6 +27,10 @@ function goLogin(): void {
 	redirecting = true
 	clearToken()
 	clearUserinfo()
+	// #ifdef H5
+	// H5 授权登录后回跳原页（记录必须在 reLaunch 改写 hash 之前）
+	recordLoginRedirect()
+	// #endif
 	uni.reLaunch({ url: '/pages/login/index' })
 	setTimeout(() => { redirecting = false }, 1500)
 }

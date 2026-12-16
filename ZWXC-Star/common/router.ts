@@ -1,5 +1,5 @@
 /** 路由守卫：uni-app x 用 uni.onBeforeAppRoute（用户约束 4，非 addInterceptor） */
-import { getToken } from './storage'
+import { getToken, recordLoginRedirect } from './storage'
 import { isLoginWhitelist } from './const'
 
 /**
@@ -69,6 +69,10 @@ export function setupRouteGuard(): void {
 		if (getToken()) return true
 		if (isLoginWhitelist(path)) return true
 		if (path.indexOf('pages/login/') === 0) return true
+		// #ifdef H5
+		// 记录被拦截的站内路由，微信网页授权成功后回跳（App/小程序不写入）
+		recordLoginRedirect(to.indexOf('/') === 0 ? to : '/' + to)
+		// #endif
 		uni.reLaunch({ url: ROUTES.login })
 		return false
 	})
